@@ -212,7 +212,24 @@ export async function kiemTuongPhan(trinhDuyet) {
     }
     await ctx.close()
   }
-  const ghiChu = [`${soNut} lượt chữ đạt tương phản ≥ ${NGUONG.tuongPhan}:1 (axe-core, WCAG 2.2 AA, cả trang)`]
+  // Bước 4: trang chủ khi chuyển động bình thường (chữ đầu trang trồi lên xong, lưới hạt chạy, đã cuộn hết trang để mọi
+  // khối hiện dần xong) — axe chạy trên trạng thái người xem thật thấy, không chỉ trạng thái giảm chuyển động.
+  {
+    const ctx = await trinhDuyet.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' })
+    const trang = await ctx.newPage()
+    for (const duongDan of ['/', '/en']) {
+      await trang.goto(GOC_URL + duongDan, { waitUntil: 'networkidle' })
+      const cao = await trang.evaluate(() => document.documentElement.scrollHeight)
+      for (let y = 0; y < cao; y += 500) { await trang.evaluate((y) => window.scrollTo(0, y), y); await trang.waitForTimeout(80) }
+      await trang.evaluate(() => window.scrollTo(0, 0))
+      await trang.waitForTimeout(1200)
+      const kq = await new AxeBuilder({ page: trang }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+      for (const v of kq.violations) for (const n of v.nodes) loi.push(`máy tính ${duongDan} (chuyển động bình thường): ${v.id} — ${n.target.join(' ')} — ${(n.failureSummary || '').split('\n').slice(1, 2).join(' ').trim()}`)
+      soNut += kq.passes.find((x) => x.id === 'color-contrast')?.nodes.length || 0
+    }
+    await ctx.close()
+  }
+  const ghiChu = [`${soNut} lượt chữ đạt tương phản ≥ ${NGUONG.tuongPhan}:1 (axe-core, WCAG 2.2 AA, cả trang; bước 4: thêm trang chủ vi/en khi chuyển động bình thường)`]
   if (canXemTay.size) ghiChu.push(`${canXemTay.size} chỗ axe không tự đo được (nền chuyển sắc/ảnh): đo ở mục "Tương phản đo bằng điểm ảnh"`)
   return ketQua(loi, ghiChu)
 }
@@ -601,19 +618,27 @@ async function doTuongPhanTrang(trinhDuyet, trang, boLoc = null) {
       // Độ mờ của phần tử và tổ tiên nhân vào alpha của màu chữ (không bỏ qua chữ mờ — soát vòng 2, N3)
       const m = st.color.match(/[\d.]+/g).map(Number)
       m[3] = (m[3] ?? 1) * mo
+      // Bước 4: chữ tô bằng dải chuyển sắc (background-clip: text, màu chữ trong suốt — câu chủ đề trang chủ): đo từng màu
+      // của dải như một màu chữ riêng, lấy kết quả thấp nhất (mỗi điểm của chữ mang một màu của dải hoặc màu xen giữa).
+      const caiNen = `${st.backgroundClip || ''} ${st.webkitBackgroundClip || ''}`
+      const cacMau = /text/.test(caiNen) && m[3] < 0.05
+        ? [...st.backgroundImage.matchAll(/rgba?\(([^)]+)\)/g)].map((x) => { const c = x[1].split(',').map(Number); return [c[0], c[1], c[2], (c[3] ?? 1) * mo] })
+        : [m]
       const r = document.createRange()
       r.selectNodeContents(n)
       for (const h of r.getClientRects()) {
         if (h.width < 2 || h.height < 4) continue
-        kq.push({
-          chu: n.textContent.trim().slice(0, 40), mau: m, coChu: parseFloat(st.fontSize), dam: Number(st.fontWeight),
-          x: h.left + window.scrollX, y: h.top + window.scrollY, w: h.width, h: h.height,
-        })
+        for (const mau of cacMau) {
+          kq.push({
+            chu: n.textContent.trim().slice(0, 40), mau, coChu: parseFloat(st.fontSize), dam: Number(st.fontWeight),
+            x: h.left + window.scrollX, y: h.top + window.scrollY, w: h.width, h: h.height,
+          })
+        }
       }
     }
     return kq
   }, boLoc)
-  const the = await trang.addStyleTag({ content: '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}' })
+  const the = await trang.addStyleTag({ content: '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}[data-chu-chuyen-sac],[data-chu-chuyen-sac]::after{background:none!important}' })
   await trang.waitForTimeout(30)
   const anh = await trang.screenshot({ fullPage: !boLoc })
   await the.evaluate((e) => e.remove())
@@ -690,8 +715,29 @@ export async function kiemTuongPhanDiemAnh(trinhDuyet) {
     }
     await ctx.close()
   }
+  // Bước 4: đầu trang chủ khi chuyển động bình thường — lưới hạt đang chạy và quầng theo con trỏ nằm ngay dưới chữ
+  // (con trỏ đặt lên giữa câu chủ đề, rồi giữa đoạn mô tả, rồi giữa dải bốn lĩnh vực): chữ trên nền tối vẫn ≥ 4,5:1.
+  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const ctx = await trinhDuyet.newContext({ viewport: vp, reducedMotion: 'no-preference' })
+    const trang = await ctx.newPage()
+    for (const duongDan of ['/', '/en']) {
+      await trang.goto(GOC_URL + duongDan, { waitUntil: 'networkidle' })
+      await trang.evaluate(() => document.fonts.ready)
+      await trang.waitForTimeout(1400) // chữ đầu trang trồi lên xong
+      for (const [ten, chon] of [['câu chủ đề', '[data-dau-trang-chu] h1'], ['đoạn mô tả', '[data-dau-trang-chu] .chu p'], ['dải lĩnh vực', '[data-dau-trang-chu] .caps']]) {
+        const o = trang.locator(chon)
+        await o.scrollIntoViewIfNeeded()
+        const h = await o.boundingBox()
+        if (!h) continue
+        await trang.mouse.move(h.x + h.width / 2, h.y + h.height / 2)
+        await trang.waitForTimeout(400)
+        ghiLoi(`${vp.width}px ${duongDan} quầng theo con trỏ ở ${ten}`, await doTuongPhanTrang(trinhDuyet, trang, '[data-dau-trang-chu]'))
+      }
+    }
+    await ctx.close()
+  }
   return ketQua(loi, [
-    `${soDong} dòng chữ đo bằng điểm ảnh nền thật (22 trang × 2 bề rộng + bảng lĩnh vực, menu điện thoại, nút Liên hệ khi rê chuột)`,
+    `${soDong} dòng chữ đo bằng điểm ảnh nền thật (22 trang × 2 bề rộng + bảng lĩnh vực, menu điện thoại, nút Liên hệ khi rê chuột; bước 4: đầu trang chủ khi chuyển động bình thường, quầng theo con trỏ dưới câu chủ đề / đoạn mô tả / dải lĩnh vực; chữ chuyển sắc đo từng màu của dải)`,
     `thấp nhất ${thapNhat.tiSo?.toFixed(2)}:1 — "${thapNhat.chu}" (${thapNhat.nhan})`,
   ])
 }

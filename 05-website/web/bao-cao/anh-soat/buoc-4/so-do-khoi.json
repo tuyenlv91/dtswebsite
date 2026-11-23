@@ -1,0 +1,320 @@
+{
+ "moi-1440": {
+  "tong": 4823,
+  "khoi": [
+   {
+    "cls": "",
+    "top": 0,
+    "h": 4192,
+    "bg": "rgba(0, 0, 0, 0) none",
+    "pt": "0px",
+    "pb": "0px",
+    "td": "Kiến tạo giải pháp số, tối ưu năng lượng cho công ",
+    "tdSize": "43px"
+   }
+  ],
+  "h1": {
+   "size": "43px",
+   "lh": "51.6px",
+   "text": "Kiến tạo giải pháp số, tối ưu năng lượng cho công nghiệp Việt Nam."
+  },
+  "soKhoi": 1
+ },
+ "v9-1440": {
+  "tong": 4828,
+  "khoi": [
+   {
+    "cls": "hero",
+    "top": 36,
+    "h": 820,
+    "bg": "rgba(0, 0, 0, 0) radial-gradient(760px 460px at",
+    "pt": "0px",
+    "pb": "0px",
+    "td": "Kiến tạo giải pháp số, tối ưu năng lượng cho công ",
+    "tdSize": "43px"
+   },
+   {
+    "cls": "sec",
+    "top": 856,
+    "h": 1162,
+    "bg": "rgba(0, 0, 0, 0) none",
+    "pt": "84px",
+    "pb": "84px",
+    "td": "Lĩnh vực hoạt động",
+    "tdSize": "38px"
+   },
+   {
+    "cls": "sec pale",
+    "top": 2019,
+    "h": 1024,
+    "bg": "rgb(244, 246, 249) none",
+    "pt": "84px",
+    "pb": "84px",
+    "td": "Hệ thống giám sát điện năng",
+    "tdSize": "38px"
+   },
+   {
+    "cls": "sec",
+    "top": 3043,
+    "h": 488,
+    "bg": "rgba(0, 0, 0, 0) none",
+    "pt": "84px",
+    "pb": "84px",
+    "td": "Quy trình triển khai",
+    "tdSize": "38px"
+   },
+   {
+    "cls": "sec pale",
+    "top": 3530,
+    "h": 667,
+    "bg": "rgb(244, 246, 249) none",
+    "pt": "84px",
+    "pb": "84px",
+    "td": "Tin tức và sự kiện",
+    "tdSize": "38px"
+   },
+   {
+    "cls": "cta",
+    "top": 4197,
+    "h": 236,
+    "bg": "rgba(0, 0, 0, 0) radial-gradient(520px 300px at",
+    "pt": "64px",
+    "pb": "64px",
+    "td": "Trao đổi yêu cầu kỹ thuật với DTS",
+    "tdSize": "34px"
+   }
+  ],
+  "h1": {
+   "size": "43px",
+   "lh": "51.6px",
+   "text": "Kiến tạo giải pháp số, tối ưu năng lượng cho công nghiệp Việt Nam."
+  },
+  "soKhoi": 6
+ },
+ "moi-en-1440": {
+  "tong": 4996,
+  "khoi": [
+   {
+    "cls": "",
+    "top": 0,
+    "h": 4323,
+    "bg": "rgba(0, 0, 0, 0) none",
+    "pt": "0px",
+    "pb": "0px",
+    "td": "Building digital solutions and optimising energy f",
+    "tdSize": "43px"
+   }
+  ],
+  "h1": {
+   "size": "43px",
+   "lh": "51.6px",
+   "text": "Building digital solutions and optimising energy for Vietnamese industry."
+  },
+  "soKhoi": 1
+ },
+ "moi-768": {
+  "tong": 8634,
+  "khoi": [
+   {
+    "cls": "",
+    "top": 0,
+    "h": 7479,
+    "bg": "rgba(0, 0, 0, 0) none",
+    "pt": "0px",
+    "pb": "0px",
+    "td": "Kiến tạo giải pháp số, tối ưu năng lượng cho công ",
+    "tdSize": "30px"
+   }
+  ],
+  "h1": {
+   "size": "30px",
+   "lh": "36px",
+   "text": "Kiến tạo giải pháp số, tối ưu năng lượng cho công nghiệp Việt Nam."
+  },
+  "soKhoi": 1
+ },
+ "v9-768": {
+  "tong": 8623,
+  "khoi": [
+   {
+    "cls": "hero",
+    "top": 36,
+    "h": 1245,
+    "bg": "rgba(0, 0, 0, 0) radial-gradient(760px 460px at",
+    "pt": "0px",
+    "pb": "0px",
+    "td": "Kiến tạo giải pháp số, tối ưu năng lượng cho công ",
+    "tdSize": "30px"
+   },
+   {
+    "cls": "sec",
+    "top": 1281,
+    "h": 1890,
+    "bg": "rgba(0, 0, 0, 0) none",
+    "pt": "60px",
+    "pb": "60px",
+    "td": "Lĩnh vực hoạt động",
+    "tdSize": "26px"
+   },
+   {
+    "cls": "sec pale",
+    "top": 3171,
+    "h": 1301,
+    "bg": "rgb(244, 246, 249) none",
+    "pt": "60px",
+    "pb": "60px",
+    "td": "Hệ thống giám sát điện năng",
+    "tdSize": "26px"
+   },
+   {
+    "cls": "sec",
+    "top": 4472,
+    "h": 847,
+    "bg": "rgba(0, 0, 0, 0) none",
+    "pt": "60px",
+    "pb": "60px",
+    "td": "Quy trình triển khai",
+    "tdSize": "26px"
+   },
+   {
+    "cls": "sec pale",
+    "top": 5319,
+    "h": 2149,
+    "bg": "rgb(244, 246, 249) none",
+    "pt": "60px",
+    "pb": "60px",
+    "td": "Tin tức và sự kiện",
+    "tdSize": "26px"
+   },
+   {
+    "cls": "cta",
+    "top": 7468,
+    "h": 303,
+    "bg": "rgba(0, 0, 0, 0) radial-gradient(520px 300px at",
+    "pt": "64px",
+    "pb": "64px",
+    "td": "Trao đổi yêu cầu kỹ thuật với DTS",
+    "tdSize": "24px"
+   }
+  ],
+  "h1": {
+   "size": "30px",
+   "lh": "36px",
+   "text": "Kiến tạo giải pháp số, tối ưu năng lượng cho công nghiệp Việt Nam."
+  },
+  "soKhoi": 6
+ },
+ "moi-390": {
+  "tong": 9975,
+  "khoi": [
+   {
+    "cls": "",
+    "top": 0,
+    "h": 8739,
+    "bg": "rgba(0, 0, 0, 0) none",
+    "pt": "0px",
+    "pb": "0px",
+    "td": "Kiến tạo giải pháp số, tối ưu năng lượng cho công ",
+    "tdSize": "30px"
+   }
+  ],
+  "h1": {
+   "size": "30px",
+   "lh": "36px",
+   "text": "Kiến tạo giải pháp số, tối ưu năng lượng cho công nghiệp Việt Nam."
+  },
+  "soKhoi": 1
+ },
+ "v9-390": {
+  "tong": 9951,
+  "khoi": [
+   {
+    "cls": "hero",
+    "top": 59,
+    "h": 1433,
+    "bg": "rgba(0, 0, 0, 0) radial-gradient(760px 460px at",
+    "pt": "0px",
+    "pb": "0px",
+    "td": "Kiến tạo giải pháp số, tối ưu năng lượng cho công ",
+    "tdSize": "30px"
+   },
+   {
+    "cls": "sec",
+    "top": 1491,
+    "h": 3282,
+    "bg": "rgba(0, 0, 0, 0) none",
+    "pt": "60px",
+    "pb": "60px",
+    "td": "Lĩnh vực hoạt động",
+    "tdSize": "26px"
+   },
+   {
+    "cls": "sec pale",
+    "top": 4774,
+    "h": 1549,
+    "bg": "rgb(244, 246, 249) none",
+    "pt": "60px",
+    "pb": "60px",
+    "td": "Hệ thống giám sát điện năng",
+    "tdSize": "26px"
+   },
+   {
+    "cls": "sec",
+    "top": 6323,
+    "h": 951,
+    "bg": "rgba(0, 0, 0, 0) none",
+    "pt": "60px",
+    "pb": "60px",
+    "td": "Quy trình triển khai",
+    "tdSize": "26px"
+   },
+   {
+    "cls": "sec pale",
+    "top": 7274,
+    "h": 1441,
+    "bg": "rgb(244, 246, 249) none",
+    "pt": "60px",
+    "pb": "60px",
+    "td": "Tin tức và sự kiện",
+    "tdSize": "26px"
+   },
+   {
+    "cls": "cta",
+    "top": 8714,
+    "h": 361,
+    "bg": "rgba(0, 0, 0, 0) radial-gradient(520px 300px at",
+    "pt": "64px",
+    "pb": "64px",
+    "td": "Trao đổi yêu cầu kỹ thuật với DTS",
+    "tdSize": "24px"
+   }
+  ],
+  "h1": {
+   "size": "30px",
+   "lh": "36px",
+   "text": "Kiến tạo giải pháp số, tối ưu năng lượng cho công nghiệp Việt Nam."
+  },
+  "soKhoi": 6
+ },
+ "moi-en-390": {
+  "tong": 10207,
+  "khoi": [
+   {
+    "cls": "",
+    "top": 0,
+    "h": 8971,
+    "bg": "rgba(0, 0, 0, 0) none",
+    "pt": "0px",
+    "pb": "0px",
+    "td": "Building digital solutions and optimising energy f",
+    "tdSize": "30px"
+   }
+  ],
+  "h1": {
+   "size": "30px",
+   "lh": "36px",
+   "text": "Building digital solutions and optimising energy for Vietnamese industry."
+  },
+  "soKhoi": 1
+ }
+}

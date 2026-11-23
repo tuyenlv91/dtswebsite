@@ -1,0 +1,24 @@
+Vòng sửa 1 bước 4 — chứng minh mục kiểm mới/mở rộng bắt lỗi (22:52 23/11/2026).
+Làm sai 3 chỗ cùng lúc (kiem/_lam-sai.mjs tạm, đã xóa), nuxt generate, chạy riêng 3 mục:
+S1: bỏ giamChuyenDong() ở khiDiChuot (DauTrangChu.vue)
+S2: nút chính đầu trang đổi sang xanh đậm (--mau-xanh-chu-dao, chữ trắng)
+S3: bỏ lang="vi" của chữ trong SVG (HinhSvg)
+Lượt đầu mục S1 ĐẠT (sai): ảnh 'trước' chụp sau khi chuột đã ở (1,1) trong đầu trang nên quầng đã dịch sẵn; sửa bộ kiểm (chụp trước khi có sự kiện con trỏ), chạy lại mục S1 với lỗi vẫn còn:
+
+== kiemConTroGiamChuyenDong ĐẠT 17s
+== kiemKhungTrangChu TRƯỢT 15s
+  ✗ 390px /: màu chữ nút chính đầu trang bản mới rgb(255, 255, 255), v9 rgb(11, 27, 63)
+  ✗ 390px /: màu nền nút chính đầu trang bản mới rgb(27, 63, 160), v9 rgb(255, 194, 26)
+  ✗ 768px /: màu chữ nút chính đầu trang bản mới rgb(255, 255, 255), v9 rgb(11, 27, 63)
+  ✗ 768px /: màu nền nút chính đầu trang bản mới rgb(27, 63, 160), v9 rgb(255, 194, 26)
+  ✗ 1440px /: màu chữ nút chính đầu trang bản mới rgb(255, 255, 255), v9 rgb(11, 27, 63)
+  ✗ 1440px /: màu nền nút chính đầu trang bản mới rgb(27, 63, 160), v9 rgb(255, 194, 26)
+== kiemNoiDungTrangChu TRƯỢT 2s
+  ✗ /en: các khối trang chủ còn chữ tiếng Việt: "Giải phápSolutionsPhần mềmSoftwarePhần cứngHardware"
+== kiemConTroGiamChuyenDong TRƯỢT 17s
+  ✗ 1440px / [data-dau-trang-chu], giảm chuyển động, rê chuột: phần tử đổi <div class="quang"> "|matrix(1, 0, 0, 1, -420, -420)" → "transform: translate(calc(-50% - 1035.8px), calc(-50% - 343.4px));|matrix(1, 0, 0, 1, -1455.8, -763.4)"
+  ✗ 1440px /en [data-dau-trang-chu], giảm chuyển động, rê chuột: phần tử đổi <div class="quang"> "|matrix(1, 0, 0, 1, -420, -420)" → "transform: translate(calc(-50% - 1035.8px), calc(-50% - 355.4px));|matrix(1, 0, 0, 1, -1455.8, -775.4)"
+  ✗ 390px / [data-dau-trang-chu], giảm chuyển động, rê chuột: phần tử đổi <div class="quang"> "|matrix(1, 0, 0, 1, -420, -420)" → "transform: translate(calc(-50% - 279.8px), calc(-50% - 609.8px));|matrix(1, 0, 0, 1, -699.8, -1029.8)"
+  ✗ 390px /en [data-dau-trang-chu], giảm chuyển động, rê chuột: phần tử đổi <div class="quang"> "|matrix(1, 0, 0, 1, -420, -420)" → "transform: translate(calc(-50% - 279.8px), calc(-50% - 615.7px));|matrix(1, 0, 0, 1, -699.8, -1035.7)"
+
+Đã hoàn lại 2 file từ bản sao lưu.

@@ -3,10 +3,24 @@
 //   (dùng `dangDung` của useDungKhiAn, cùng cơ chế data-dang-dung của bước 1).
 // - Giảm chuyển động: chỉ vẽ một khung tĩnh, không gọi requestAnimationFrame.
 // - Màu đọc từ token.css (--mau-luoi-hat-duong, --mau-luoi-hat-diem, --do-mo-luoi-hat-duong), không viết thẳng trong mã.
-// Số hạt, tốc độ, khoảng nối lấy đúng script của v9 (14–46 hạt theo diện tích, nối khi cách nhau < 130px).
+// Số hạt, tốc độ, khoảng nối lấy đúng script của v9: đầu trang con 14–46 hạt (một hạt mỗi 15 000px²), nối khi cách nhau
+// < 130px; đầu trang chủ (bước 4, canvas .hnet) truyền tuyChon riêng: 18–64 hạt (mỗi 26 000px²), nối < 140px.
+// Màu của từng nơi đặt bằng biến CSS trên chính canvas (đầu trang chủ ghi đè trong DauTrangChu.vue).
 import type { Ref } from 'vue'
 
 interface Hat { x: number, y: number, vx: number, vy: number, r: number }
+
+export interface TuyChonLuoiHat {
+  /** số hạt ít nhất, nhiều nhất; một hạt cho mỗi `dienTich` px² */
+  toiThieu?: number
+  toiDa?: number
+  dienTich?: number
+  /** khoảng cách lớn nhất để nối hai hạt (px) */
+  khoangNoi?: number
+  /** tốc độ lớn nhất (px mỗi khung), bán kính thêm lớn nhất */
+  tocDo?: number
+  banKinh?: number
+}
 
 // Số ngẫu nhiên có hạt giống cố định (mulberry32): lưới hạt khởi đầu giống nhau mỗi lần mở trang cùng cỡ màn hình,
 // để phép đo tương phản chữ trên đầu trang lặp lại được (soát bước 3, V1). Nhìn vẫn ngẫu nhiên.
@@ -25,7 +39,8 @@ export function giamChuyenDong() {
   return import.meta.client && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 }
 
-export function useLuoiHat(vung: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvasElement | null>, dangDung: Ref<boolean>) {
+export function useLuoiHat(vung: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvasElement | null>, dangDung: Ref<boolean>, tuyChon: TuyChonLuoiHat = {}) {
+  const { toiThieu = 14, toiDa = 46, dienTich = 15000, khoangNoi = 130, tocDo = 0.3, banKinh = 1.5 } = tuyChon
   let g: CanvasRenderingContext2D | null = null
   let W = 0
   let H = 0
@@ -35,7 +50,7 @@ export function useLuoiHat(vung: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
   let mauDuong = ''
   let mauDiem = ''
   let doMo = 0.3
-  const KHOANG2 = 16900
+  const KHOANG2 = khoangNoi * khoangNoi
 
   function coKichThuoc() {
     const host = vung.value
@@ -49,9 +64,9 @@ export function useLuoiHat(vung: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
     cv.width = W * dpr
     cv.height = H * dpr
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
-    const n = Math.round(Math.min(46, Math.max(14, (W * H) / 15000)))
+    const n = Math.round(Math.min(toiDa, Math.max(toiThieu, (W * H) / dienTich)))
     const rnd = taoNgauNhien(0x44545331)
-    hat = Array.from({ length: n }, () => ({ x: rnd() * W, y: rnd() * H, vx: (rnd() - 0.5) * 0.3, vy: (rnd() - 0.5) * 0.3, r: rnd() * 1.5 + 0.6 }))
+    hat = Array.from({ length: n }, () => ({ x: rnd() * W, y: rnd() * H, vx: (rnd() - 0.5) * tocDo, vy: (rnd() - 0.5) * tocDo, r: rnd() * banKinh + 0.6 }))
     return true
   }
 

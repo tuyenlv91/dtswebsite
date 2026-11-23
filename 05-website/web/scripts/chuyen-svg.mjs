@@ -17,6 +17,7 @@
 //   Các lớp fl, pl, gz, trc, flow trong hình giữ nguyên; định nghĩa nằm ở app/assets/css/chuyen-dong-hinh.css (lấy từ CSS của v9).
 //
 // Biểu tượng lục giác (tĩnh, không chuyển động) chép nguyên byte: tai-san/bieu-tuong/luc-giac-*.svg → public/bieu-tuong/ (dùng bằng <img>).
+// Bước 4: ba biểu tượng lợi ích (loi-ich-*.svg, trang chủ) chép cùng cách.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -49,9 +50,30 @@ export function chuyenMotHinh(ten, goc) {
   let s = goc.replace(/<metadata>[\s\S]*?<\/metadata>/g, '').replace(/\s+xmlns:c2pa="[^"]*"/g, '')
   // 2. Đổi id
   const tienTo = ten.replace(/\.svg$/, '')
+  // Chỉ đổi href trỏ tới id có trong hình. Liên kết sang trang (v9: href="#phan-mem" trên nhãn tầng của ba-tang.svg) giữ
+  // nguyên để component thay bằng địa chỉ thật (bước 4: HinhSvg, prop lienKet) — trước bước 4 chúng bị đổi thành id hỏng.
+  const cacId = new Set([...s.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))
   s = s.replace(/\sid="([^"]+)"/g, (_, id) => ` id="${tienTo}--${id}"`)
     .replace(/url\(#([^)]+)\)/g, (_, id) => `url(#${tienTo}--${id})`)
-    .replace(/(\s(?:xlink:)?href)="#([^"]+)"/g, (_, k, id) => `${k}="#${tienTo}--${id}"`)
+    .replace(/(\s(?:xlink:)?href)="#([^"]+)"/g, (toan, k, id) => (cacId.has(id) ? `${k}="#${tienTo}--${id}"` : toan))
+  // 2b. Ngôn ngữ của chữ trong hình (soát bước 4, S3): nhãn hai thứ tiếng của v9 là một dòng tiếng Việt và ngay dưới là
+  //     một dòng tiếng Anh nghiêng. Không dịch gì, chỉ khai báo: dòng nghiêng không dấu → lang="en"; dòng có dấu tiếng Việt,
+  //     hoặc dòng đứng ngay trước một dòng tiếng Anh nghiêng (ví dụ "Gateway") → lang="vi". Số, giờ để nguyên.
+  const DAU_VIET = /[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i
+  const cacChu = [...s.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)]
+  const ngonNgu = cacChu.map((m, i) => {
+    if (/\slang=/.test(m[1])) return null
+    const nghieng = /font-style="italic"/.test(m[1])
+    if (nghieng && !DAU_VIET.test(m[2])) return 'en'
+    if (DAU_VIET.test(m[2])) return 'vi'
+    const sau = cacChu[i + 1]
+    return sau && /font-style="italic"/.test(sau[1]) && !DAU_VIET.test(sau[2]) && /[a-z]/i.test(m[2]) ? 'vi' : null
+  })
+  let iChu = 0
+  s = s.replace(/<text\b([^>]*)>([^<]*)<\/text>/g, (m, a, t) => {
+    const nn = ngonNgu[iChu++]
+    return nn ? `<text${a} lang="${nn}">${t}</text>` : m
+  })
   // 3. SMIL → CSS
   const quyTac = []
   let dem = 0
@@ -131,7 +153,7 @@ export function sinhTatCa() {
   for (const f of fs.readdirSync(path.join(TAI_SAN, 'hinh')).filter((x) => x.endsWith('.svg')).sort()) {
     ra.set(path.join(THU_MUC_HINH_RA, f), chuyenMotHinh(f, fs.readFileSync(path.join(TAI_SAN, 'hinh', f), 'utf8')))
   }
-  for (const f of fs.readdirSync(path.join(TAI_SAN, 'bieu-tuong')).filter((x) => x.startsWith('luc-giac-') && x.endsWith('.svg')).sort()) {
+  for (const f of fs.readdirSync(path.join(TAI_SAN, 'bieu-tuong')).filter((x) => /^(luc-giac|loi-ich)-.*.svg$/.test(x)).sort()) {
     ra.set(path.join(THU_MUC_BIEU_TUONG_RA, f), fs.readFileSync(path.join(TAI_SAN, 'bieu-tuong', f), 'utf8'))
   }
   return ra

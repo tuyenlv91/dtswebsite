@@ -101,7 +101,8 @@
   font-style: italic;
   font-weight: var(--do-dam-vua);
   font-size: var(--co-chu-ghi-chu);
-  line-height: var(--gian-dong-noi-dung);
+  /* v9 .en dùng thuộc tính rút gọn font: nên giãn dòng normal (soát bước 4, S4) */
+  line-height: var(--gian-dong-gon);
   color: var(--mau-chu-mo-ta-menu);
 }
 
@@ -111,6 +112,7 @@
   display: inline-block;
   font-weight: var(--do-dam-dam-vua);
   font-size: var(--co-chu-lien-ket-them);
+  line-height: var(--gian-dong-gon); /* v9 .more: normal (soát bước 4, S4) */
   color: var(--mau-xanh-chu-dao);
   text-decoration: none;
   transition: transform var(--tg-vua), color var(--tg-nhanh);

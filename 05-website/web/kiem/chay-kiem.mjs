@@ -18,6 +18,7 @@ import { kiemLighthouse } from './kiem-lighthouse.mjs'
 import { kiemHopKieu, kiemDuHaiNgonNgu, kiemNhapCsv, kiemNgoacVuong } from './kiem-noi-dung.mjs'
 import { kiemStudio } from './kiem-studio.mjs'
 import { kiemKhungLinhVuc, kiemChuyenDongHinh, kiemCauHoi, kiemSeo, kiemMoRong, kiemKhongPhuChu } from './kiem-linh-vuc.mjs'
+import { kiemKhungTrangChu, kiemNoiDungTrangChu, kiemHieuNangChuyenDong, kiemDungTrangChu, kiemLighthouseTrangChu, kiemConTroGiamChuyenDong } from './kiem-trang-chu.mjs'
 
 const thamSo = new Set(process.argv.slice(2))
 const MUC_BUOC_3 = [
@@ -27,6 +28,16 @@ const MUC_BUOC_3 = [
   'SEO từng trang (tiêu đề, mô tả theo ngôn ngữ)',
   'Quy tắc mở rộng: thêm hạng mục con, bật trang riêng',
   'Không phủ màu, không nghiêng vùng chữ nền trắng khi rê chuột (mục 8.1)',
+]
+// Bước 4: trang chủ với hình ba tầng và chuyển động
+const MUC_BUOC_4 = [
+  'Trang chủ: ảnh chụp và khung so với v9 (390/768/1440)',
+  'Trang chủ: câu chủ đề và các khối đủ ở vi/en',
+  'Trang chủ: chuyển động chỉ transform/opacity, không giật khung',
+  'Trang chủ: dừng chuyển động khi ra khỏi màn hình / thẻ ẩn',
+  'Lighthouse trang chủ (hiệu năng, LCP)',
+  // vòng sửa 1 (soát S1)
+  'Giảm chuyển động: chuyển động theo con trỏ đứng yên',
 ]
 const ketQua = []
 
@@ -240,7 +251,7 @@ async function main() {
   await chayMuc('Mã băm logo (SHA-256)', async () => kiemMaBamLogo())
 
   if (!coBanDung) {
-    for (const ten of ['Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1440)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5]]) {
+    for (const ten of ['Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1440)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5], ...MUC_BUOC_4]) {
       ghi(ten, { boQua: true, dat: false, lyDo: 'không có bản dựng (bước dựng trượt)' })
     }
   } else {
@@ -265,10 +276,17 @@ async function main() {
       await chayMuc(MUC_BUOC_3[2], () => kiemCauHoi(trinhDuyet))
       await chayMuc(MUC_BUOC_3[3], () => kiemSeo())
       await chayMuc(MUC_BUOC_3[5], () => kiemKhongPhuChu(trinhDuyet))
+      // Bước 4: trang chủ
+      await chayMuc(MUC_BUOC_4[0], () => kiemKhungTrangChu(trinhDuyet))
+      await chayMuc(MUC_BUOC_4[1], () => kiemNoiDungTrangChu(trinhDuyet))
+      await chayMuc(MUC_BUOC_4[2], () => kiemHieuNangChuyenDong(trinhDuyet))
+      await chayMuc(MUC_BUOC_4[3], () => kiemDungTrangChu(trinhDuyet))
+      await chayMuc(MUC_BUOC_4[5], () => kiemConTroGiamChuyenDong(trinhDuyet))
     } finally {
       await trinhDuyet.close()
     }
     await chayMuc('Lighthouse (điện thoại giả lập)', () => kiemLighthouse())
+    await chayMuc(MUC_BUOC_4[4], () => kiemLighthouseTrangChu())
     mayChu.close()
   }
   if (thamSo.has('--khong-dung')) {

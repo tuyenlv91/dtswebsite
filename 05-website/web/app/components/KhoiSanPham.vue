@@ -206,8 +206,10 @@ useDungKhiAn(vungHinh)
   margin-top: var(--k-3-5);
 }
 
+/* Ghi chú ngay dưới nút: cách xa đủ để bóng sáng của nút khi rê chuột (0 14px 30px) không phủ lên dòng chữ nền trắng
+   (bước 4: mục kiểm 8.1 rê từng dòng chữ bắt được; v9 cách 14px). */
 .sau-nut {
-  margin-top: var(--k-3-5);
+  margin-top: var(--k-11);
 }
 
 @media (max-width: 980px) {

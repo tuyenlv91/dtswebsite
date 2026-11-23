@@ -169,7 +169,9 @@ const khoiTieuDe = z.object({ nhan: chu.optional(), tieu_de: chu.optional(), mo_
 
 export const trangChu = z.object({
   ma: z.literal('trang-chu'),
-  dau_trang: z.object({ nhan: chu, tieu_de: chu, mo_ta: chu, nut_linh_vuc: chu }).strict(),
+  // nhan_manh: cụm chữ nằm trong tieu_de được tô chuyển sắc (câu chủ đề, DEC-24; v9 <em>). Không có hoặc không khớp thì
+  // cả câu hiện một màu. Bộ kiểm soát cụm này phải nằm trong tiêu đề ở cả hai ngôn ngữ (bước 4).
+  dau_trang: z.object({ nhan: chu, tieu_de: chu, nhan_manh: chu.optional(), mo_ta: chu, nut_linh_vuc: chu }).strict(),
   linh_vuc: khoiTieuDe,
   giai_phap_tieu_bieu: z.object({
     nhan: chu, tieu_de: chu, mo_ta: chu,

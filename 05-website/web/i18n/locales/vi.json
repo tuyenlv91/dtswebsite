@@ -74,6 +74,13 @@
   },
   "hinh": {
     "minhHoa": "Hình minh họa: {ten}",
-    "soDoGiamSat": "Sơ đồ hệ thống giám sát điện năng: công tơ điện, gateway thu thập dữ liệu, máy chủ web, người dùng trên web và điện thoại"
+    "soDoGiamSat": "Sơ đồ hệ thống giám sát điện năng: công tơ điện, gateway thu thập dữ liệu, máy chủ web, người dùng trên web và điện thoại",
+    "baTang": "Ba tầng năng lực của DTS: phần cứng, phần mềm, giải pháp",
+    "tangPhanCung": "Phần cứng",
+    "tangPhanMem": "Phần mềm",
+    "tangGiaiPhap": "Giải pháp"
+  },
+  "trangChu": {
+    "linhVuc": "Bốn lĩnh vực hoạt động"
   }
 }

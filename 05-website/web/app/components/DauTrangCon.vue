@@ -122,17 +122,7 @@ function khiDiChuot(e: PointerEvent) {
   animation: troi-2 var(--tg-troi-2) ease-in-out infinite alternate;
 }
 
-.scanl {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  z-index: 2;
-  background: var(--chuyen-sac-vach-quet) no-repeat;
-  background-size: 40% 100%;
-  animation: vach-quet var(--tg-vach-quet) linear infinite;
-}
+/* .scanl (vạch quét dưới đáy): định nghĩa chung ở chuyen-dong-hinh.css (bước 4: dùng cả ở đầu trang chủ, chạy bằng transform) */
 
 .part {
   position: absolute;
@@ -216,16 +206,6 @@ h1::after {
 @keyframes troi-2 {
   to {
     transform: translate(140px, -50px) scale(.88);
-  }
-}
-
-@keyframes vach-quet {
-  from {
-    background-position: -70% 0;
-  }
-
-  to {
-    background-position: 170% 0;
   }
 }
 

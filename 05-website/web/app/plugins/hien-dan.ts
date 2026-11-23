@@ -3,7 +3,7 @@
 //   không có JS thì mọi thứ vẫn hiện.
 // - Giảm chuyển động: không làm gì (nội dung hiện ngay, không chuyển tiếp).
 // - Giá trị truyền vào (số thứ tự) đặt độ trễ --d = min(i, 6) × 70ms như v9.
-// - Hiện xong thì gỡ thuộc tính để chuyển tiếp của hiện dần không chồng lên hiệu ứng rê chuột.
+// - Hiện xong (transitionend của chính phần tử) thì gỡ thuộc tính để chuyển tiếp của hiện dần không chồng lên hiệu ứng rê chuột.
 // - Dùng thuộc tính data-hien ("an" / "hien"), không dùng class: Vue vá lại class khi :class đổi và xóa lớp gắn tay
 //   (soát bước 3, L4; cùng loại lỗi N1 vòng 2 bước 1).
 import type { Directive } from 'vue'
@@ -17,7 +17,15 @@ export default defineNuxtPlugin((nuxtApp) => {
         const el = d.target as HTMLElement
         el.setAttribute('data-hien', 'hien')
         quanSat?.unobserve(el)
-        el.addEventListener('transitionend', () => { el.removeAttribute('data-hien'); el.style.removeProperty('--d') }, { once: true })
+        // Chỉ sự kiện của chính phần tử (soát bước 3, L8): transitionend của phần tử con (rê chuột lên con trong lúc
+        // khối đang hiện dần) nổi lên tới đây và làm khối nhảy thẳng tới trạng thái cuối.
+        const xong = (e: TransitionEvent) => {
+          if (e.target !== el) return
+          el.removeEventListener('transitionend', xong)
+          el.removeAttribute('data-hien')
+          el.style.removeProperty('--d')
+        }
+        el.addEventListener('transitionend', xong)
       }
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 })
     return quanSat

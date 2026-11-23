@@ -17,6 +17,8 @@ withDefaults(defineProps<{
       <component :is="cap" :id="idTieuDe" class="tieu-de-khoi">{{ tieuDe }}</component>
     </div>
     <p v-if="moTa">{{ moTa }}</p>
+    <!-- Bước 4: cột phải là liên kết ("Xem tất cả →" của khối Cập nhật trang chủ) thay cho câu mô tả -->
+    <p v-else-if="$slots.phai" class="phai"><slot name="phai" /></p>
   </div>
 </template>
 
@@ -35,6 +37,10 @@ withDefaults(defineProps<{
 
 p {
   color: var(--mau-chu-phu);
+}
+
+.phai {
+  padding-top: var(--k-2-5);
 }
 
 @media (max-width: 980px) {

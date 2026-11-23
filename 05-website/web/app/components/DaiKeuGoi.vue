@@ -37,14 +37,19 @@ useDungKhiAn(dai)
   padding: var(--k-16) 0;
 }
 
-/* vệt sáng quét chậm qua dải (nền tối, không có chữ trên nền trắng) */
+/* vệt sáng quét chậm qua dải (nền tối, không có chữ trên nền trắng). Bước 4: chạy bằng transform thay cho
+   background-position của v9 (chỉ transform/opacity, trình duyệt không phải vẽ lại dải mỗi khung). Cùng quãng đường:
+   vệt rộng 60% dải, v9 background-position −70% → 170% tương ứng translateX(−46,67%) → translateX(113,33%) của vệt. */
 .cta::after {
   content: '';
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 60%;
   pointer-events: none;
-  background: var(--chuyen-sac-quet-keu-goi) no-repeat;
-  background-size: 60% 100%;
+  background: var(--chuyen-sac-quet-keu-goi);
+  transform: translateX(-46.67%);
   animation: quet-keu-goi var(--tg-quet-keu-goi) linear infinite;
 }
 
@@ -72,11 +77,11 @@ p {
 
 @keyframes quet-keu-goi {
   from {
-    background-position: -70% 0;
+    transform: translateX(-46.67%);
   }
 
   to {
-    background-position: 170% 0;
+    transform: translateX(113.33%);
   }
 }
 </style>

@@ -150,7 +150,8 @@ export async function kiemChuyenDongHinh(trinhDuyet) {
   }
   ghiChu.push(`${soFile} file trong bản dựng không có thẻ <animate>/<animateTransform>/<set>; app/assets/hinh khớp tai-san`)
 
-  const trangMoi = ['/giai-phap', ...LINH_VUC.map((m) => `/giai-phap/${m}`), '/en/solutions/nang-luong']
+  // Bước 4: thêm trang chủ hai ngôn ngữ (đầu trang chủ có lưới hạt, hình ba tầng, sơ đồ, quy trình)
+  const trangMoi = ['/', '/en', '/giai-phap', ...LINH_VUC.map((m) => `/giai-phap/${m}`), '/en/solutions/nang-luong']
   // 2. Giảm chuyển động: không SMIL trong DOM, không hoạt ảnh, không requestAnimationFrame lặp
   {
     const ctx = await trinhDuyet.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
@@ -231,95 +232,115 @@ export async function kiemChuyenDongHinh(trinhDuyet) {
 }
 
 // ===== Quy tắc 8.1: không hiệu ứng nào phủ màu hay làm nghiêng vùng có chữ trên nền trắng (soát bước 3, N2) =====
-// Cách kiểm, trên 5 trang mới ở 1440px, chuyển động bình thường: với từng thẻ / khối có chữ (thẻ lĩnh vực, dòng dịch vụ,
-// thẻ thành phần, câu hỏi, khối sản phẩm, bước quy trình, đầu khối, liên kết…):
+// Cách kiểm, chuyển động bình thường, ở 1440px và 390px (bước 4, soát bước 3 L7), trên trang chủ và 5 trang của bước 3:
+// với từng thẻ / khối có chữ (thẻ lĩnh vực, dòng dịch vụ, thẻ thành phần, thẻ lợi ích, thẻ tin, câu hỏi, khối sản phẩm,
+// bước quy trình, đầu khối, liên kết…):
 //  1. làm mọi chữ trong suốt, chụp vùng của khối khi chuột ở xa;
-//  2. đưa chuột lên giữa dòng chữ đầu tiên của khối (nơi quầng theo con trỏ sẽ hiện nếu có), chờ chuyển tiếp xong, chụp lại;
-//  3. với mỗi dòng chữ có nền sáng (độ sáng trung bình nền > 0,7 khi chưa rê), so điểm ảnh nền dưới dòng chữ trước/sau:
-//     nền phải giữ nguyên (chênh trung bình ≤ 3/255, bách phân vị 95 ≤ 16/255) — khối được nhấc lên thì so theo vị trí tương đối;
+//  2. lần lượt đưa chuột lên giữa TỪNG dòng chữ của khối (bước 4, L7: không chỉ dòng đầu — quầng bán kính nhỏ theo con trỏ
+//     chỉ hiện quanh dòng đang rê), chờ chuyển tiếp xong, chụp lại;
+//  3. sau mỗi lần rê, với mọi dòng chữ có nền sáng (độ sáng trung bình nền > 0,7 khi chưa rê), so điểm ảnh nền dưới dòng chữ
+//     trước/sau: nền phải giữ nguyên (chênh trung bình ≤ 3/255, bách phân vị 95 ≤ 16/255) — khối được nhấc lên thì so theo
+//     vị trí tương đối;
 //  4. lúc rê, chữ và mọi tổ tiên của chữ không được xoay, nghiêng, phối cảnh (transform có thành phần b, c ≠ 0, matrix3d,
 //     thuộc tính rotate, perspective).
-const CHON_KHOI_CHU = ['.gcard', '.svc', '.ben > li', '.faq .muc', '.split > div:not(.media)', '.step', '.shead', '.ovl', '.banner', '.lien-ket-them']
+const CHON_KHOI_CHU = ['.gcard', '.svc', '.ben > li', '.ncard', '.faq .muc', '.split > div:not(.media)', '.step', '.shead', '.ovl', '.banner', '.lien-ket-them']
+const TRANG_8_1 = ['/', '/giai-phap', ...LINH_VUC.map((m) => `/giai-phap/${m}`)]
 
 export async function kiemKhongPhuChu(trinhDuyet) {
   const loi = []
-  let soKhoi = 0
-  let soDong = 0
-  const ctx = await trinhDuyet.newContext({ viewport: { width: 1440, height: 900 } })
-  const trang = await ctx.newPage()
-  const anChu = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}'
-  for (const u of ['/giai-phap', ...LINH_VUC.map((m) => `/giai-phap/${m}`)]) {
-    await trang.goto(GOC_URL + u, { waitUntil: 'networkidle' })
-    // cuộn hết trang để mọi khối đã hiện (hiện dần khi cuộn)
-    const cao = await trang.evaluate(() => document.documentElement.scrollHeight)
-    for (let y = 0; y < cao; y += 500) { await trang.evaluate((y) => window.scrollTo(0, y), y); await trang.waitForTimeout(60) }
-    await trang.waitForTimeout(800)
-    const soLuong = await trang.evaluate((ds) => ds.map((s) => document.querySelectorAll(`main ${s}`).length), CHON_KHOI_CHU)
-    for (const [k, chon] of CHON_KHOI_CHU.entries()) {
-      for (let i = 0; i < soLuong[k]; i++) {
-        const loc = trang.locator(`main ${chon}`).nth(i)
-        await loc.scrollIntoViewIfNeeded()
-        await trang.mouse.move(2, 899)
-        await trang.waitForTimeout(350)
-        const doDong = () => loc.evaluate((el) => {
-          const kq = []
-          const hop = el.getBoundingClientRect()
-          const di = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
-          for (let n = di.nextNode(); n; n = di.nextNode()) {
-            if (!n.textContent.trim() || n.parentElement.closest('svg, .an-cho-trinh-doc')) continue
-            const r = document.createRange(); r.selectNodeContents(n)
-            for (const h of r.getClientRects()) if (h.width > 4 && h.height > 6) kq.push({ x: h.left - hop.left, y: h.top - hop.top, w: h.width, h: h.height, chu: n.textContent.trim().slice(0, 30) })
-          }
-          return { hop: { x: hop.left, y: hop.top, w: hop.width, h: hop.height }, dong: kq }
-        })
-        const truoc = await doDong()
-        if (!truoc.dong.length || truoc.hop.w < 4) continue
-        soKhoi++
-        const the = await trang.addStyleTag({ content: anChu })
-        const clip = (h) => ({ x: Math.max(0, h.x), y: Math.max(0, h.y), width: Math.min(1440 - Math.max(0, h.x), h.w), height: Math.min(900 - Math.max(0, h.y), h.h) })
-        const anhTruoc = await trang.screenshot({ clip: clip(truoc.hop) })
-        await the.evaluate((e) => e.remove())
-        const d0 = truoc.dong[0]
-        await trang.mouse.move(truoc.hop.x + d0.x + d0.w / 2, truoc.hop.y + d0.y + d0.h / 2)
-        await trang.waitForTimeout(450)
-        // Nghiêng / xoay / phối cảnh của chữ và tổ tiên khi đang rê
-        const nghieng = await loc.evaluate((el) => {
-          const ra = new Set()
-          const di = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
-          for (let n = di.nextNode(); n; n = di.nextNode()) {
-            if (!n.textContent.trim()) continue
-            for (let a = n.parentElement; a && a !== document.body; a = a.parentElement) {
-              const st = getComputedStyle(a)
-              const m = st.transform
-              const coNghieng = m.startsWith('matrix3d') || (m.startsWith('matrix(') && (() => { const [, b, c] = m.slice(7, -1).split(',').map(Number); return Math.abs(b) > 1e-3 || Math.abs(c) > 1e-3 })())
-              if (coNghieng || (st.rotate && st.rotate !== 'none') || st.perspective !== 'none') ra.add(`<${a.tagName.toLowerCase()} class="${a.className?.baseVal ?? a.className}"> ${m} ${st.rotate ?? ''}`)
+  const ghiChu = []
+  const anChu = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}[data-chu-chuyen-sac],[data-chu-chuyen-sac]::after{background:none!important}'
+  const ctxSo = await trinhDuyet.newContext()
+  const trangSo = await ctxSo.newPage()
+  for (const be of [1440, 390]) {
+    let soKhoi = 0
+    let soLanRe = 0
+    let soSo = 0
+    const ctx = await trinhDuyet.newContext({ viewport: { width: be, height: 900 } })
+    const trang = await ctx.newPage()
+    const xa = { x: 2, y: 899 }
+    for (const u of TRANG_8_1) {
+      await trang.goto(GOC_URL + u, { waitUntil: 'networkidle' })
+      // cuộn hết trang để mọi khối đã hiện (hiện dần khi cuộn)
+      const cao = await trang.evaluate(() => document.documentElement.scrollHeight)
+      for (let y = 0; y < cao; y += 500) { await trang.evaluate((y) => window.scrollTo(0, y), y); await trang.waitForTimeout(60) }
+      await trang.waitForTimeout(800)
+      const soLuong = await trang.evaluate((ds) => ds.map((s) => document.querySelectorAll(`main ${s}`).length), CHON_KHOI_CHU)
+      for (const [k, chon] of CHON_KHOI_CHU.entries()) {
+        for (let i = 0; i < soLuong[k]; i++) {
+          const loc = trang.locator(`main ${chon}`).nth(i)
+          await loc.scrollIntoViewIfNeeded()
+          await trang.mouse.move(xa.x, xa.y)
+          await trang.waitForTimeout(350)
+          const doDong = () => loc.evaluate((el) => {
+            const kq = []
+            const hop = el.getBoundingClientRect()
+            const di = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+            for (let n = di.nextNode(); n; n = di.nextNode()) {
+              if (!n.textContent.trim() || n.parentElement.closest('svg, .an-cho-trinh-doc')) continue
+              const r = document.createRange(); r.selectNodeContents(n)
+              for (const h of r.getClientRects()) if (h.width > 4 && h.height > 6) kq.push({ x: h.left - hop.left, y: h.top - hop.top, w: h.width, h: h.height, chu: n.textContent.trim().slice(0, 30) })
+            }
+            return { hop: { x: hop.left, y: hop.top, w: hop.width, h: hop.height }, dong: kq }
+          })
+          const truoc = await doDong()
+          if (!truoc.dong.length || truoc.hop.w < 4) continue
+          // chỉ rê được dòng nằm trong màn hình (khối cao hơn màn hình)
+          const dongRe = truoc.dong.filter((d) => truoc.hop.y + d.y + d.h / 2 > 0 && truoc.hop.y + d.y + d.h / 2 < 900)
+          soKhoi++
+          const clip = (h) => ({ x: Math.max(0, h.x), y: Math.max(0, h.y), width: Math.min(be - Math.max(0, h.x), h.w), height: Math.min(900 - Math.max(0, h.y), h.h) })
+          const the = await trang.addStyleTag({ content: anChu })
+          const anhTruoc = await trang.screenshot({ clip: clip(truoc.hop) })
+          await the.evaluate((e) => e.remove())
+          const baoLoi = new Set()
+          for (const [j, d] of dongRe.entries()) {
+            await trang.mouse.move(truoc.hop.x + d.x + d.w / 2, truoc.hop.y + d.y + d.h / 2)
+            await trang.waitForTimeout(j === 0 ? 450 : 160)
+            soLanRe++
+            if (j === 0 || j === dongRe.length - 1) {
+              // Nghiêng / xoay / phối cảnh của chữ và tổ tiên khi đang rê
+              const nghieng = await loc.evaluate((el) => {
+                const ra = new Set()
+                const di = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+                for (let n = di.nextNode(); n; n = di.nextNode()) {
+                  if (!n.textContent.trim()) continue
+                  for (let a = n.parentElement; a && a !== document.body; a = a.parentElement) {
+                    const st = getComputedStyle(a)
+                    const m = st.transform
+                    const coNghieng = m.startsWith('matrix3d') || (m.startsWith('matrix(') && (() => { const [, b, c] = m.slice(7, -1).split(',').map(Number); return Math.abs(b) > 1e-3 || Math.abs(c) > 1e-3 })())
+                    if (coNghieng || (st.rotate && st.rotate !== 'none') || st.perspective !== 'none') ra.add(`<${a.tagName.toLowerCase()} class="${a.className?.baseVal ?? a.className}"> ${m} ${st.rotate ?? ''}`)
+                  }
+                }
+                return [...ra]
+              })
+              for (const x of nghieng) baoLoi.add(`${be}px ${u} ${chon}[${i}] khi rê chuột: chữ bị xoay/nghiêng/phối cảnh: ${x}`)
+            }
+            const sau = await doDong()
+            const the2 = await trang.addStyleTag({ content: anChu })
+            const anhSau = await trang.screenshot({ clip: clip(sau.hop) })
+            await the2.evaluate((e) => e.remove())
+            const ss = await soNenDuoiChu(trangSo, anhTruoc, anhSau, truoc.dong)
+            for (const s of ss) {
+              if (!s.sang) continue
+              soSo++
+              if (s.tb > 3 || s.p95 > 16) baoLoi.add(`${be}px ${u} ${chon}[${i}] "${s.chu}" (chuột ở dòng "${d.chu}"): nền dưới chữ đổi khi rê chuột (chênh trung bình ${s.tb.toFixed(1)}/255, p95 ${s.p95.toFixed(0)}): có lớp phủ/quầng trên vùng chữ nền trắng`)
             }
           }
-          return [...ra]
-        })
-        for (const x of nghieng) loi.push(`${u} ${chon}[${i}] khi rê chuột: chữ bị xoay/nghiêng/phối cảnh: ${x}`)
-        const sau = await doDong()
-        const the2 = await trang.addStyleTag({ content: anChu })
-        const anhSau = await trang.screenshot({ clip: clip(sau.hop) })
-        await the2.evaluate((e) => e.remove())
-        const ss = await soNenDuoiChu(trinhDuyet, anhTruoc, anhSau, truoc.dong)
-        for (const s of ss) {
-          if (!s.sang) continue
-          soDong++
-          if (s.tb > 3 || s.p95 > 16) loi.push(`${u} ${chon}[${i}] "${s.chu}": nền dưới chữ đổi khi rê chuột (chênh trung bình ${s.tb.toFixed(1)}/255, p95 ${s.p95.toFixed(0)}): có lớp phủ/quầng trên vùng chữ nền trắng`)
+          loi.push(...baoLoi)
+          await trang.mouse.move(xa.x, xa.y)
         }
-        await trang.mouse.move(2, 899)
       }
     }
+    await ctx.close()
+    ghiChu.push(`${be}px: ${soKhoi} khối có chữ trên ${TRANG_8_1.length} trang, ${soLanRe} lần rê chuột (từng dòng chữ), ${soSo} lần so nền dưới dòng chữ nền sáng`)
   }
-  await ctx.close()
-  return ketQua(loi, [`${soKhoi} khối có chữ trên 5 trang (1440px, chuyển động bình thường); ${soDong} dòng chữ nền sáng so nền trước/sau khi rê chuột lên chính dòng chữ; kiểm không xoay/nghiêng/phối cảnh chữ`])
+  await ctxSo.close()
+  ghiChu.push(`trang: ${TRANG_8_1.join(', ')}; chuyển động bình thường; rê lên từng dòng chữ của mỗi khối, so nền mọi dòng chữ nền sáng trước/sau; kiểm không xoay/nghiêng/phối cảnh chữ`)
+  return ketQua(loi, ghiChu)
 }
 
-async function soNenDuoiChu(trinhDuyet, a, b, dong) {
-  const ctx = await trinhDuyet.newContext()
-  const p = await ctx.newPage()
-  const kq = await p.evaluate(async ({ a, b, dong }) => {
+async function soNenDuoiChu(p, a, b, dong) {
+  return p.evaluate(async ({ a, b, dong }) => {
     const nap = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src })
     const [ia, ib] = await Promise.all([nap(a), nap(b)])
     const lay = (img) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); return { d: g.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height } }
@@ -339,8 +360,6 @@ async function soNenDuoiChu(trinhDuyet, a, b, dong) {
       return { chu: r.chu, sang: sang / dem > 0.7, tb: ch.reduce((s, v) => s + v, 0) / dem, p95: ch[Math.floor(dem * 0.95)] }
     })
   }, { a: 'data:image/png;base64,' + a.toString('base64'), b: 'data:image/png;base64,' + b.toString('base64'), dong })
-  await ctx.close()
-  return kq
 }
 
 // ===== Câu hỏi thường gặp: bàn phím, ARIA =====
@@ -387,6 +406,7 @@ export async function kiemSeo() {
   const { ban } = docNoiDung()
   const lvs = Object.fromEntries(ban.filter((b) => b.bst === 'linh_vuc').map((b) => [b.du_lieu.ma, b.du_lieu]))
   const gp = ban.find((b) => b.bst === 'giai_phap_trang').du_lieu
+  const tc = ban.find((b) => b.bst === 'trang_chu').du_lieu
   const i18n = Object.fromEntries(['vi', 'en'].map((m) => [m, JSON.parse(fs.readFileSync(path.join(THU_MUC_WEB, 'i18n', 'locales', `${m}.json`), 'utf8'))]))
   const giaiMa = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   const chuaCo = []
@@ -400,6 +420,8 @@ export async function kiemSeo() {
     let mong = null
     if (ma && lvs[ma]) mong = { tieuDe: `${lvs[ma].ten[nn]} – DTS`, moTa: lvs[ma].tom_tat[nn] }
     else if (/^\/(en\/solutions|giai-phap)$/.test(u)) mong = { tieuDe: `${i18n[nn].trang.giaiPhap.tieuDe} – DTS`, moTa: gp.linh_vuc.mo_ta[nn] }
+    // Bước 4: trang chủ — "DTS – <câu chủ đề>", mô tả là đoạn năng lực chung của đầu trang
+    else if (u === '/' || u === '/en') mong = { tieuDe: `DTS – ${tc.dau_trang.tieu_de[nn].replace(/\.$/, '')}`, moTa: tc.dau_trang.mo_ta[nn] }
     if (mong) {
       if (mong.tieuDe && tieuDe !== mong.tieuDe) loi.push(`${u}: <title> "${tieuDe}" (mong đợi "${mong.tieuDe}")`)
       if (moTa !== mong.moTa) loi.push(`${u}: mô tả "${moTa}" (mong đợi "${mong.moTa}", content/, ${nn})`)
@@ -408,7 +430,7 @@ export async function kiemSeo() {
     } else if (!moTa) chuaCo.push(u)
     if (nn === 'en' && /[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i.test(tieuDe + moTa)) loi.push(`${u}: tiêu đề/mô tả tiếng Anh có chữ tiếng Việt`)
   }
-  ghiChu.push('5 trang của bước 3 × 2 ngôn ngữ: <title>, mô tả, og:description lấy từ content/ đúng ngôn ngữ')
+  ghiChu.push('5 trang của bước 3 và trang chủ (bước 4) × 2 ngôn ngữ: <title>, mô tả, og:description lấy từ content/ đúng ngôn ngữ')
   if (chuaCo.length) ghiChu.push(`chưa có mô tả (trang dựng ở bước 4–5): ${chuaCo.join(', ')}`)
   return ketQua(loi, ghiChu)
 }

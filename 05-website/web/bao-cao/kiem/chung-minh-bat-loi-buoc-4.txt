@@ -1,0 +1,171 @@
+Chứng minh bộ kiểm bước 4 bắt lỗi — 21:47 23/11/2026. Cố ý làm sai 6 file (7 lỗi) bằng kiem/_lam-sai.mjs, nuxt generate, npm run kiem -- --khong-dung:
+1. vạch quét .scanl chạy background-position (chuyen-dong-hinh.css)
+2. DauTrangChu bỏ useDungKhiAn (dangDung = ref(false))
+3. chữ đầu trang trồi lên từ opacity 0 (LCP)
+4. khối Giải pháp tiêu biểu nền trắng thay vì xám
+5. content nhan_manh.en sai (optimizing)
+6. thẻ tin: lớp quầng phủ lên vùng chữ khi rê chuột
+7. tên phụ dải lĩnh vực về màu v9 #A9C4F5
+
+BẢNG TÓM TẮT BỘ KIỂM
+==============================================================================================
+Kiểm kiểu (nuxi typecheck)                                              ĐẠT       11.1 s
+                                                                          · vue-tsc, strict
+Dựng bản tĩnh (nuxt generate)                                           BỎ QUA  
+                                                                          · chạy với --khong-dung, dùng bản dựng có sẵn
+Khóa dịch đủ vi và en                                                   ĐẠT        0.0 s
+                                                                          · 53 khóa vi, 53 khóa en, 48 khóa tĩnh dùng trong mã
+Nội dung hợp kiểu (mô hình mục 5)                                       ĐẠT        0.1 s
+                                                                          · 38 file, 13 bộ sưu tập: cai_dat 1, du_an 3, hang_muc 13, linh_vuc 4, tai_lieu 4, bai_viet 6, du_an_trang 1, giai_phap_trang 1, gioi_thieu 1, lien_he_trang 1, tai_lieu_trang 1, tin_tuc_trang 1, trang_chu 1
+                                                                          · soát chặt (không cho khóa lạ) theo mo-hinh-noi-dung.mjs
+Nội dung đủ vi và en, cờ chờ duyệt                                      ĐẠT        0.0 s
+                                                                          · 279 khối chữ đủ vi và en
+                                                                          · 38/38 file còn tiếng Anh nháp chờ duyệt (en_da_duyet: false)
+                                                                          · i18n/locales/en.json: _enDaDuyet = false
+Bảng câu chữ CSV đã nhập đủ                                             TRƯỢT      0.1 s
+                                                                          · CSV 297 dòng, 49 dòng chờ
+                                                                          · xếp: 256 noi-dung, 1 bo, 16 i18n, 14 gop, 10 dan-xuat = 297
+                                                                          ✗ nội dung khác bản sinh từ CSV (chạy "node scripts/nhap-csv.mjs" hoặc, nếu đã sửa bằng trang quản trị, đặt NOI_DUNG_THEO_CSV = false): trang/trang-chu.yml
+Ngoặc vuông chỉ ở dòng chờ                                              ĐẠT        0.0 s
+                                                                          · 49/49 dòng chờ còn ngoặc vuông ở cả hai ngôn ngữ; không chỗ nào khác có ngoặc vuông
+Soát token (màu, phông, cỡ chữ, điểm gãy, màu tím)                      ĐẠT        0.1 s
+                                                                          · 50 file nguồn, 1894 mã màu đã soát sắc độ
+Mã băm logo (SHA-256)                                                   ĐẠT        0.0 s
+                                                                          · CẢNH BÁO: 01-goc/Logo_DTS.png có thêm khối caBX (C2PA) so với lúc ghi SHA256SUMS.txt; bỏ khối đó thì khớp, phần hình không đổi
+                                                                          · public/logo-dts.png SHA-256 920c5c19c9565e6a…
+Phông tự lưu                                                            ĐẠT        0.1 s
+                                                                          · 8 file woff2 tự lưu
+Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404                            ĐẠT       42.9 s
+                                                                          · bắt cả lỗi console (mức error) trên mọi trang và trang 404
+                                                                          · 22 trang, 632 thẻ liên kết, 22 địa chỉ khác nhau, 6 địa chỉ 404
+Bản dịch hiện trên trang                                                ĐẠT       18.6 s
+Logo trên trang                                                         ĐẠT       11.8 s
+                                                                          · 1440px logo menu: chênh với logo gốc 0.0/255, phần tư lớn nhất 0.0
+                                                                          · 390px logo menu: chênh với logo gốc 0.0/255, phần tư lớn nhất 0.0
+                                                                          · 2 trang × 2 bề rộng × 2 logo; so điểm ảnh với logo gốc (toàn vùng ≤ 4, mỗi phần tư ngang ≤ 6); lưới 36 điểm chống che; soát clip-path, mask, filter, opacity, overflow của ảnh và mọi tổ tiên
+Ảnh chụp so với v9 (390/768/1440)                                       ĐẠT       19.5 s
+                                                                          · 390px: chênh điểm ảnh vùng logo 6.1/255
+                                                                          · 768px: chênh điểm ảnh vùng logo 6.9/255
+                                                                          · 1440px: chênh điểm ảnh vùng logo 6.9/255
+                                                                          · ảnh đặt cạnh nhau: bao-cao/kiem/anh/ (đầu trang, chân trang × 390, 768, 1440px; bảng lĩnh vực 1440; menu điện thoại 390)
+                                                                          · giới hạn: chỉ so khung và thành phần chung (menu, logo, chân trang); v9 ẩn dải "Bản demo"; v9 không có nút VI/EN nên vị trí các mục menu lệch sang trái
+Khung menu so với v9 (±4px)                                             ĐẠT        5.6 s
+                                                                          · 1440px (mới/v9): mục menu (cao) 39/39; mục Giải pháp (cao) 39/39; nút Liên hệ (cao) 45/45; bảng lĩnh vực (rộng) 680/680; bảng lĩnh vực (cao) 232/232; mục lĩnh vực (rộng) 322/322; mục lĩnh vực (cao) 72/72; "Tất cả lĩnh vực" (cao) 40/40
+                                                                          · 390px (mới/v9): mục menu điện thoại (cao) 43/43; mục lĩnh vực điện thoại (rộng) 284/284; menu điện thoại (cao) 608/607
+Bề rộng, tràn ngang                                                     ĐẠT       15.2 s
+                                                                          · bề rộng 390, 768, 981, 1100, 1280, 1440, 1920
+Bàn phím                                                                ĐẠT        3.6 s
+Tương phản và trợ năng (axe-core)                                       ĐẠT       66.4 s
+                                                                          · 1940 lượt chữ đạt tương phản ≥ 4.5:1 (axe-core, WCAG 2.2 AA, cả trang; bước 4: thêm trang chủ vi/en khi chuyển động bình thường)
+                                                                          · 204 chỗ axe không tự đo được (nền chuyển sắc/ảnh): đo ở mục "Tương phản đo bằng điểm ảnh"
+Tương phản đo bằng điểm ảnh (mọi chữ)                                   TRƯỢT     88.1 s
+                                                                          · 3815 dòng chữ đo bằng điểm ảnh nền thật (22 trang × 2 bề rộng + bảng lĩnh vực, menu điện thoại, nút Liên hệ khi rê chuột; bước 4: đầu trang chủ khi chuyển động bình thường, quầng theo con trỏ dưới câu chủ đề / đoạn mô tả / dải lĩnh vực; chữ chuyển sắc đo từng màu của dải)
+                                                                          · thấp nhất 3.85:1 — "An toàn thông tin" (390px /en quầng theo con trỏ ở dải lĩnh vực)
+                                                                          ✗ 1440px / quầng theo con trỏ ở dải lĩnh vực: "Information Security" 4.26:1 < 4.5:1 (màu chữ rgb(169,196,245))
+                                                                          ✗ 1440px /en quầng theo con trỏ ở dải lĩnh vực: "An toàn thông tin" 4.26:1 < 4.5:1 (màu chữ rgb(169,196,245))
+                                                                          ✗ 390px / quầng theo con trỏ ở dải lĩnh vực: "Embedded Systems and Automation" 3.97:1 < 4.5:1 (màu chữ rgb(169,196,245))
+                                                                          ✗ 390px / quầng theo con trỏ ở dải lĩnh vực: "Embedded Systems and Automation" 3.88:1 < 4.5:1 (màu chữ rgb(169,196,245))
+                                                                          ✗ 390px /en quầng theo con trỏ ở dải lĩnh vực: "An toàn thông tin" 3.85:1 < 4.5:1 (màu chữ rgb(169,196,245))
+Giảm chuyển động                                                        ĐẠT       28.1 s
+                                                                          · bình thường: 99 hoạt ảnh đang chạy, 162 phần tử có chuyển tiếp
+                                                                          · giảm chuyển động (22 trang): 0 hoạt ảnh, 0 phần tử có chuyển tiếp
+Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn                          ĐẠT        2.3 s
+                                                                          · 3 hoạt ảnh; dải kêu gọi dừng khi ngoài màn hình, chạy lại khi vào; mọi hoạt ảnh dừng khi thẻ ẩn, kể cả sau khi cuộn làm Vue vá lại class
+Trang lĩnh vực: ảnh chụp và khung so với v9 (390/768/1440)              ĐẠT       59.0 s
+                                                                          · /giai-phap/phan-mem: 4 khối (Tổng quan / Sản phẩm DTS / Dịch vụ phần mềm theo yêu cầu / Quy trình), nền trắng/trắng/trắng/xám, đầu trang 352/346px
+                                                                          · /giai-phap/he-thong-nhung: 4 khối (Tổng quan / Sản phẩm DTS / Phạm vi cung cấp / Quy trình), nền trắng/trắng/trắng/xám, đầu trang 352/346px
+                                                                          · /giai-phap/an-toan-thong-tin: 3 khối (Tổng quan / Phạm vi cung cấp / Quy trình), nền trắng/trắng/xám, đầu trang 352/346px
+                                                                          · /giai-phap/nang-luong: 4 khối (Giải pháp 01 / Giải pháp 02 / Giải pháp 03 / Quy trình), nền trắng/xám/trắng/xám, đầu trang 352/346px
+                                                                          · /giai-phap: 3 khối (Tổng quan / Yêu cầu khác / Quy trình), nền trắng/xám, đầu trang 352/346px
+                                                                          · ảnh đặt cạnh v9 (cả trang): bao-cao/kiem/anh/linh-vuc/ — 5 trang × 390, 768, 1440px
+                                                                          · so khung bằng số đo DOM: tiêu đề, đầu trang (hình, lưới hạt, quầng, vạch quét, chiều cao ±12px), dãy nhãn khối, số dòng dịch vụ/khối sản phẩm/tích/thông số/bước/sơ đồ/câu hỏi/thẻ, số cột từng khối ở mỗi bề rộng, cỡ chữ, dải kêu gọi
+                                                                          · so thêm (soát V3): nền từng khối, loại hình và bên đặt hình của khối sản phẩm
+                                                                          · chỗ khác v9 có chủ ý: trang Năng lượng thêm khối Quy trình triển khai (khung chung); Phần mềm: khối dịch vụ nền trắng (v9 xám, dính liền Quy trình xám)
+Chuyển động SVG, lưới hạt: không SMIL, tắt khi giảm, dừng khi ẩn        TRƯỢT     65.8 s
+                                                                          · 120 file trong bản dựng không có thẻ <animate>/<animateTransform>/<set>; app/assets/hinh khớp tai-san
+                                                                          · giảm chuyển động: 22 trang không còn thẻ SMIL; 8 trang mới không gọi requestAnimationFrame lặp, không hoạt ảnh
+                                                                          · bình thường (8 trang mới): lưới hạt chạy khi đầu trang hiện, dừng khi ra khỏi màn hình và khi thẻ ẩn; sơ đồ, quy trình chạy/dừng theo màn hình; không hoạt ảnh liên tục nào ngoài vùng [data-co-dung]
+                                                                          ✗ /: hoạt ảnh chạy liên tục nằm ngoài vùng có cơ chế dừng: vach-quet, chuyen-sac-d019e9e8, anh-quet, fl, trc, pl, flow, gz, cd-ba-tang-1-b, cd-ba-tang-1-m, cd-ba-tang-2-b, cd-ba-tang-2-m, cd-ba-tang-3-b, cd-ba-tang-3-m, cd-ba-tang-4-b, cd-ba-tang-4-m, cd-ba-tang-5-b, cd-ba-tang-5-m, cd-ba-tang-6-b, cd-ba-tang-6-m, cd-ba-tang-7-b, cd-ba-tang-7-m, cd-ba-tang-8-b, cd-ba-tang-8-m, cd-ba-tang-9-b, cd-ba-tang-9-m, cd-ba-tang-10-b, cd-ba-tang-10-m, cd-ba-tang-11-b, cd-ba-tang-11-m, cd-ba-tang-12-b, cd-ba-tang-12-m, cd-ba-tang-13-b, cd-ba-tang-13-m, cd-ba-tang-14-b, cd-ba-tang-14-m
+                                                                          ✗ /: lưới hạt vẫn chạy khi đầu trang ra khỏi màn hình (31 khung)
+                                                                          ✗ /: hoạt ảnh đầu trang vẫn chạy khi ra khỏi màn hình
+                                                                          ✗ /: lưới hạt vẫn chạy khi thẻ bị ẩn (31 khung)
+                                                                          ✗ /: 50 hoạt ảnh vẫn chạy khi thẻ bị ẩn
+                                                                          ✗ /en: hoạt ảnh chạy liên tục nằm ngoài vùng có cơ chế dừng: vach-quet, anh-quet, fl, trc, pl, flow, gz, cd-ba-tang-1-b, cd-ba-tang-1-m, cd-ba-tang-2-b, cd-ba-tang-2-m, cd-ba-tang-3-b, cd-ba-tang-3-m, cd-ba-tang-4-b, cd-ba-tang-4-m, cd-ba-tang-5-b, cd-ba-tang-5-m, cd-ba-tang-6-b, cd-ba-tang-6-m, cd-ba-tang-7-b, cd-ba-tang-7-m, cd-ba-tang-8-b, cd-ba-tang-8-m, cd-ba-tang-9-b, cd-ba-tang-9-m, cd-ba-tang-10-b, cd-ba-tang-10-m, cd-ba-tang-11-b, cd-ba-tang-11-m, cd-ba-tang-12-b, cd-ba-tang-12-m, cd-ba-tang-13-b, cd-ba-tang-13-m, cd-ba-tang-14-b, cd-ba-tang-14-m
+                                                                          ✗ /en: lưới hạt vẫn chạy khi đầu trang ra khỏi màn hình (31 khung)
+                                                                          ✗ /en: hoạt ảnh đầu trang vẫn chạy khi ra khỏi màn hình
+                                                                          ✗ … 2 lỗi nữa (xem bao-cao/kiem/ket-qua.md)
+Câu hỏi thường gặp: bàn phím, ARIA                                      ĐẠT        2.1 s
+                                                                          · 2 trang × 3 câu hỏi: nút trong tiêu đề, aria-expanded, aria-controls → role="region" + aria-labelledby, hidden khi đóng; Tab tới, Enter mở, Space đóng, có viền focus
+SEO từng trang (tiêu đề, mô tả theo ngôn ngữ)                           ĐẠT        0.1 s
+                                                                          · 5 trang của bước 3 và trang chủ (bước 4) × 2 ngôn ngữ: <title>, mô tả, og:description lấy từ content/ đúng ngôn ngữ
+                                                                          · chưa có mô tả (trang dựng ở bước 4–5): /gioi-thieu, /en/about, /du-an, /en/projects, /tai-lieu, /en/literature, /tin-tuc, /en/news, /lien-he, /en/contact
+Không phủ màu, không nghiêng vùng chữ nền trắng khi rê chuột (mục 8.1)  TRƯỢT    440.6 s
+                                                                          · 1440px: 91 khối có chữ trên 6 trang, 466 lần rê chuột (từng dòng chữ), 3740 lần so nền dưới dòng chữ nền sáng
+                                                                          · 390px: 91 khối có chữ trên 6 trang, 491 lần rê chuột (từng dòng chữ), 4185 lần so nền dưới dòng chữ nền sáng
+                                                                          · trang: /, /giai-phap, /giai-phap/phan-mem, /giai-phap/he-thong-nhung, /giai-phap/an-toan-thong-tin, /giai-phap/nang-luong; chuyển động bình thường; rê lên từng dòng chữ của mỗi khối, so nền mọi dòng chữ nền sáng trước/sau; kiểm không xoay/nghiêng/phối cảnh chữ
+                                                                          ✗ 390px / .ncard[0] "[Tiêu đề bài viết 1]" (chuột ở dòng "Ảnh bài viết"): nền dưới chữ đổi khi rê chuột (chênh trung bình 3.1/255, p95 12): có lớp phủ/quầng trên vùng chữ nền trắng
+                                                                          ✗ 390px / .ncard[0] "[Tiêu đề bài viết 1]" (chuột ở dòng "Tin tức"): nền dưới chữ đổi khi rê chuột (chênh trung bình 3.1/255, p95 12): có lớp phủ/quầng trên vùng chữ nền trắng
+                                                                          ✗ 390px / .ncard[0] "[Tiêu đề bài viết 1]" (chuột ở dòng "[Ngày đăng]"): nền dưới chữ đổi khi rê chuột (chênh trung bình 3.1/255, p95 12): có lớp phủ/quầng trên vùng chữ nền trắng
+                                                                          ✗ 390px / .ncard[0] "[Tiêu đề bài viết 1]" (chuột ở dòng "[Tiêu đề bài viết 1]"): nền dưới chữ đổi khi rê chuột (chênh trung bình 3.1/255, p95 12): có lớp phủ/quầng trên vùng chữ nền trắng
+                                                                          ✗ 390px / .ncard[0] "[Tiêu đề bài viết 1]" (chuột ở dòng "[Tóm tắt hai dòng về nội dung "): nền dưới chữ đổi khi rê chuột (chênh trung bình 3.1/255, p95 12): có lớp phủ/quầng trên vùng chữ nền trắng
+                                                                          ✗ 390px / .ncard[1] "[Tiêu đề bài viết 2]" (chuột ở dòng "Ảnh bài viết"): nền dưới chữ đổi khi rê chuột (chênh trung bình 3.1/255, p95 12): có lớp phủ/quầng trên vùng chữ nền trắng
+                                                                          ✗ 390px / .ncard[1] "[Tiêu đề bài viết 2]" (chuột ở dòng "Sự kiện"): nền dưới chữ đổi khi rê chuột (chênh trung bình 3.1/255, p95 12): có lớp phủ/quầng trên vùng chữ nền trắng
+                                                                          ✗ 390px / .ncard[1] "[Tiêu đề bài viết 2]" (chuột ở dòng "[Ngày đăng]"): nền dưới chữ đổi khi rê chuột (chênh trung bình 3.1/255, p95 12): có lớp phủ/quầng trên vùng chữ nền trắng
+                                                                          ✗ … 7 lỗi nữa (xem bao-cao/kiem/ket-qua.md)
+Trang chủ: ảnh chụp và khung so với v9 (390/768/1440)                   TRƯỢT     14.5 s
+                                                                          · 390px: 6 khối, nền tối+hình / trắng+hình / trắng+hình / trắng / xám+hình / tối; đầu trang 1454/1433px (mới/v9)
+                                                                          · 768px: 6 khối, nền tối+hình / trắng+hình / trắng+hình / trắng / xám+hình / tối; đầu trang 1245/1245px (mới/v9)
+                                                                          · 1440px: 6 khối, nền tối+hình / trắng+hình / trắng+hình / trắng / xám+hình / tối; đầu trang 820/820px (mới/v9)
+                                                                          · ảnh đặt cạnh v9 (cả trang): bao-cao/kiem/anh/trang-chu/ — 390, 768, 1440px
+                                                                          · so bằng số đo DOM: nền và hình từng khối, nhãn khối, câu chủ đề, cụm chuyển sắc, đầu trang (lưới hạt, quầng, vạch quét, ba tầng, hai nút, chiều cao ±24px), số thẻ/lợi ích/bước/thẻ tin/sơ đồ, số cột, tràn ngang
+                                                                          ✗ 390px /: nền từng khối (tối/trắng/xám) bản mới ["tối","trắng","trắng","trắng","xám","tối"], v9 ["tối","trắng","xám","trắng","xám","tối"]
+                                                                          ✗ 768px /: nền từng khối (tối/trắng/xám) bản mới ["tối","trắng","trắng","trắng","xám","tối"], v9 ["tối","trắng","xám","trắng","xám","tối"]
+                                                                          ✗ 1440px /: nền từng khối (tối/trắng/xám) bản mới ["tối","trắng","trắng","trắng","xám","tối"], v9 ["tối","trắng","xám","trắng","xám","tối"]
+Trang chủ: câu chủ đề và các khối đủ ở vi/en                            TRƯỢT      2.1 s
+                                                                          · / và /en: câu chủ đề (DEC-24) và cụm chuyển sắc, nhãn, mô tả năng lực chung (DEC-22), hai nút, dải bốn lĩnh vực (tên hai ngôn ngữ), bốn thẻ, "Yêu cầu khác", tiêu đề bốn khối, ba lợi ích, sơ đồ, năm bước, ba thẻ tin, "Xem tất cả", dải kêu gọi, <title>, mô tả, og — đúng câu trong content/ theo ngôn ngữ; /en không còn chữ tiếng Việt ngoài tên phụ có lang="vi"
+                                                                          ✗ content: nhan_manh.en "optimizing energy" không nằm trong tieu_de.en
+                                                                          ✗ /en: cụm chuyển sắc hiện null, mong đợi "optimizing energy"
+Trang chủ: chuyển động chỉ transform/opacity, không giật khung          TRƯỢT     43.0 s
+                                                                          · 46 hoạt ảnh/chuyển tiếp (keyframe, hiện dần khi cuộn) khác nhau trên / và /en (cuộn hết trang; chuyển tiếp trạng thái khi rê chuột không tính): phần tử HTML chỉ transform/opacity; trong SVG thêm stroke-dashoffset/dasharray (.trc, .flow, .gz của v9)
+                                                                          · hoạt ảnh HTML (4 đang chạy, SVG dừng): 0 lần tính lại bố cục trong 2 giây
+                                                                          · 1440px, CPU bình thường: 301 khung/5 s, p95 16.9 ms, lớn nhất 18.1 ms, 0 long task, việc luồng chính 640 ms/5 s, tính bố cục 302 lần
+                                                                          · 1440px, CPU chậm 4 lần: 302 khung/5 s, p95 16.8 ms, lớn nhất 17.5 ms, 0 long task, việc luồng chính 2885 ms/5 s, tính bố cục 303 lần
+                                                                          · 390px, CPU chậm 4 lần: 289 khung/5 s, p95 16.8 ms, lớn nhất 65.9 ms, 1 long task, việc luồng chính 3328 ms/5 s, tính bố cục 290 lần
+                                                                          · v9 cùng phép đo (1440px, CPU chậm 4 lần): 225 khung/5 s, p95 33.4 ms, việc luồng chính 5063 ms/5 s
+                                                                          · ngưỡng: không long task; bình thường p95 ≤ 20 ms, không khung > 50 ms; CPU chậm 4 lần p95 ≤ 34 ms; HTML không tính lại bố cục (≤ 2 lần/2 s). Đo bằng Chrome không giao diện: chỉ để so, máy thật có GPU nhẹ hơn
+                                                                          ✗ /: hoạt ảnh "vach-quet" trên <div.scanl::before> chạy thuộc tính backgroundPositionX (chỉ được transform/opacity)
+                                                                          ✗ /: hoạt ảnh "vach-quet" trên <div.scanl::before> chạy thuộc tính backgroundPositionY (chỉ được transform/opacity)
+                                                                          ✗ /: hoạt ảnh "vach-quet" trên <div.scanl::before> chạy thuộc tính backgroundPositionX (chỉ được transform/opacity)
+                                                                          ✗ /: hoạt ảnh "vach-quet" trên <div.scanl::before> chạy thuộc tính backgroundPositionY (chỉ được transform/opacity)
+                                                                          ✗ /: hoạt ảnh "vach-quet" trên <div.scanl::before> chạy thuộc tính backgroundPositionX (chỉ được transform/opacity)
+                                                                          ✗ /: hoạt ảnh "vach-quet" trên <div.scanl::before> chạy thuộc tính backgroundPositionY (chỉ được transform/opacity)
+                                                                          ✗ /: hoạt ảnh "vach-quet" trên <div.scanl::before> chạy thuộc tính backgroundPositionX (chỉ được transform/opacity)
+                                                                          ✗ /: hoạt ảnh "vach-quet" trên <div.scanl::before> chạy thuộc tính backgroundPositionY (chỉ được transform/opacity)
+                                                                          ✗ … 33 lỗi nữa (xem bao-cao/kiem/ket-qua.md)
+Trang chủ: dừng chuyển động khi ra khỏi màn hình / thẻ ẩn               TRƯỢT      4.0 s
+                                                                          · đầu trang chủ: 50 hoạt ảnh lặp (trong đó hình ba tầng); chạy khi hiện, dừng khi cuộn ra khỏi màn hình, chạy lại khi cuộn về, dừng khi thẻ ẩn; lưới hạt dừng requestAnimationFrame
+                                                                          ✗ đầu trang ra khỏi màn hình mà 50/50 hoạt ảnh vẫn chạy
+                                                                          ✗ đầu trang ra khỏi màn hình mà lưới hạt vẫn chạy (30 khung)
+                                                                          ✗ thẻ ẩn mà 50 hoạt ảnh đầu trang vẫn chạy
+                                                                          ✗ thẻ ẩn mà lưới hạt vẫn chạy
+Lighthouse (điện thoại giả lập)                                         ĐẠT       27.9 s
+                                                                          · /: hiệu năng 65, trợ năng 100, thực hành tốt 100, SEO 100; LCP 13.5 s; Total size was 2,351 KiB
+                                                                          · /en/about: hiệu năng 100, trợ năng 100, thực hành tốt 100, SEO 92; LCP 0.9 s; Total size was 2,079 KiB
+                                                                          · /giai-phap/nang-luong: hiệu năng 99, trợ năng 100, thực hành tốt 100, SEO 100; LCP 1.4 s; Total size was 2,267 KiB
+                                                                          · hiệu năng chưa đặt ngưỡng (DAC-TA mục 11); trợ năng ≥ 90
+Lighthouse trang chủ (hiệu năng, LCP)                                   TRƯỢT     27.3 s
+                                                                          · /: hiệu năng 69, trợ năng 100; LCP 12.5 s (phần tử: header.top > div.bar > a.router-link-active > img.logo), FCP 1.5 s, TBT 275 ms, CLS 0.000; Total size was 2,351 KiB
+                                                                          · /en: hiệu năng 71, trợ năng 100; LCP 12.5 s (phần tử: header.top > div.bar > a.router-link-active > img.logo), FCP 1.4 s, TBT 201 ms, CLS 0.011; Total size was 2,338 KiB
+                                                                          · ngưỡng: hiệu năng ≥ 70, LCP ≤ 2.5 s, TBT ≤ 400 ms, CLS ≤ 0.1, trợ năng ≥ 90; một lượt khởi động bỏ kết quả
+                                                                          ✗ /: hiệu năng 69 < 70
+                                                                          ✗ /: LCP 12.5 s > 2.5 s (phần tử: header.top > div.bar > a.router-link-active > img.logo)
+                                                                          ✗ /en: LCP 12.5 s > 2.5 s (phần tử: header.top > div.bar > a.router-link-active > img.logo)
+Trang quản trị Nuxt Studio (bản máy chủ)                                ĐẠT        1.0 s
+                                                                          · không khóa: /_studio có, trả 404 "chưa cấu hình đăng nhập"
+                                                                          · có khóa thử: /_studio → GitHub OAuth (scope "user:email repo", callback /__nuxt_studio/auth/github)
+Quy tắc mở rộng: thêm hạng mục con, bật trang riêng                     BỎ QUA  
+                                                                          · chạy với --khong-dung (mục này phải dựng lại 3 lần; thêm --mo-rong để chạy)
+----------------------------------------------------------------------------------------------
+KHÔNG ĐẠT: 9 mục trượt
+
+Chi tiết: bao-cao\kiem\ket-qua.md

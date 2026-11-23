@@ -493,6 +493,8 @@ function sinhNoiDung() {
     dau_trang: {
       nhan: C('home-001', 'Industrial Digital'),
       tieu_de: C('home-002', 'Building digital solutions and optimising energy for Vietnamese industry.'),
+      // Cụm tô chuyển sắc trong câu chủ đề (v9: <em>tối ưu năng lượng</em>); phải là một đoạn của tieu_de (bước 4)
+      nhan_manh: T('tối ưu năng lượng', 'optimising energy'),
       mo_ta: C('home-003', 'DTS delivers software products and services, embedded systems, information security and energy solutions for plants and industrial enterprises, either as individual work packages or as turnkey projects.'),
       nut_linh_vuc: C('home-004', 'Areas of expertise'),
     },

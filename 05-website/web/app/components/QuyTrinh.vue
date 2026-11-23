@@ -23,6 +23,7 @@ useDungKhiAn(cacBuoc)
       <KhoiTieuDe id-tieu-de="quy-trinh-tieu-de" :nhan="chu(quyTrinh.nhan)" :tieu-de="chu(quyTrinh.tieu_de)" :mo-ta="chu(quyTrinh.mo_ta)" />
       <ol ref="cacBuoc" class="steps">
         <li v-for="(b, i) in quyTrinh.buoc" :key="i" v-hien-dan="i" class="step" :style="{ '--k': i }">
+          <div class="noi" aria-hidden="true" />
           <div class="snode" aria-hidden="true">
             <img class="hx" :src="duongDanBieuTuong(BIEU_TUONG[i] ?? 'luc-giac-gear.svg')" width="72" height="72" alt="">
           </div>
@@ -88,15 +89,26 @@ useDungKhiAn(cacBuoc)
   animation-delay: calc(var(--k, 0) * 1s);
 }
 
-/* Đường đứt chạy nối sang bước sau (sdash) và mũi tên chỉ chiều */
-.step::before {
-  content: '';
+/* Đường đứt chạy nối sang bước sau (sdash) và mũi tên chỉ chiều. Bước 4: v9 chạy bằng background-position; ở đây
+   khung .noi cắt (overflow) một dải vạch dài hơn đúng một chu kỳ (--qt-chu-ky-vach) và dải đó dịch bằng transform,
+   nhìn như nhau mà trình duyệt không phải vẽ lại mỗi khung (chỉ transform/opacity). */
+.noi {
   position: absolute;
   left: calc(50% + var(--qt-noi-trai));
   width: calc(100% - 88px);
   top: var(--qt-noi-tren);
   height: 3px;
   border-radius: 2px;
+  overflow: hidden;
+}
+
+.noi::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: calc(-1 * var(--qt-chu-ky-vach));
   background: var(--vach-quy-trinh-ngang);
   animation: vach-chay var(--tg-vach-quy-trinh) linear infinite;
 }
@@ -111,7 +123,7 @@ useDungKhiAn(cacBuoc)
   border-bottom: 8.5px solid transparent;
 }
 
-.step:last-child::before,
+.step:last-child .noi,
 .step:last-child::after {
   display: none;
 }
@@ -158,7 +170,7 @@ span {
 
 @keyframes vach-chay {
   to {
-    background-position: 18px 0;
+    transform: translateX(var(--qt-chu-ky-vach));
   }
 }
 
@@ -187,11 +199,15 @@ span {
     max-width: none;
   }
 
-  .step::before {
+  .noi {
     left: var(--qt-noi-tren);
     top: var(--qt-doc-tren);
     width: 3px;
     height: calc(100% - 100px);
+  }
+
+  .noi::before {
+    left: 0;
     background: var(--vach-quy-trinh-doc);
     animation: none;
   }

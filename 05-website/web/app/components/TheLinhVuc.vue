@@ -135,6 +135,7 @@ function khiDiChuot(e: PointerEvent) {
   padding: var(--k-1) var(--k-3-5);
   font-weight: var(--do-dam-dam);
   font-size: var(--co-chu-lien-ket-them);
+  line-height: var(--gian-dong-gon); /* v9 .gno: normal (soát bước 4, S4) */
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   transition: background var(--tg-vua), color var(--tg-vua), border-color var(--tg-vua);

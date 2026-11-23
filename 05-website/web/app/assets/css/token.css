@@ -277,6 +277,7 @@
   --qt-mui-tren: 27px;
   --qt-mui-trai: 47px;
   --qt-doc-tren: 80px;
+  --qt-chu-ky-vach: 18px;           /* chu kỳ vạch đứt của quy trình (10px vạch + 8px trống): dải dịch đúng một chu kỳ */
   --bo-cau-hoi: 4px;                /* details */
   --cao-the-hinh: 300 / 215;        /* .gart aspect-ratio */
 
@@ -298,4 +299,66 @@
   --tg-vach-quy-trinh: .9s;         /* .step::before (sdash) */
   --tg-the: .28s;                   /* .gcard (v8) */
   --tg-thi-sai: .35s;               /* .part: dịch theo con trỏ */
+
+  /* ===== Bước 4: trang chủ (đầu trang chủ .hero, .caps; giải pháp tiêu biểu .ben .bi; thẻ tin .ncard) — đo từ v9 ===== */
+  --mau-chu-de-1: #9AF5C0;             /* .hero h1 em: điểm cuối dải chuyển sắc của câu chủ đề */
+  --mau-chu-ten-phu-dai: #CFE0FF;      /* .caps span (tên lĩnh vực ở ngôn ngữ kia); v9 #A9C4F5 chỉ 3,8–4,3:1 khi quầng theo con trỏ nằm dưới (bước 4) */
+  --mau-chu-ngay: #5B5F7A;             /* .ncard .date */
+  --mau-nen-the-tin-1: #E6F0FF;        /* .ncard .tag */
+  --mau-nen-bieu-tuong-1: #E6F3FF;     /* .ben .bi */
+  --mau-nen-the-tin-2: #DFFBF5;        /* .ncard .tag, .ben .bi (điểm cuối) */
+  --mau-trang-08: rgba(255, 255, 255, .08);
+  --mau-trang-14: rgba(255, 255, 255, .14);
+  --mau-trang-20: rgba(255, 255, 255, .2);
+  --mau-trang-45: rgba(255, 255, 255, .45);
+  --mau-luoi-hat-diem-chu: rgba(170, 240, 255, .75); /* .hnet: hạt (đầu trang chủ) */
+  --do-mo-luoi-hat-duong-chu: .26;     /* .hnet: đường nối */
+  --mau-quang-ngoc-vien: rgba(45, 212, 191, .25);    /* .eyebrow::before vòng ngoài */
+  --mau-quang-xanh-sang-90: rgba(53, 194, 240, .9);  /* .caps a:hover .hx (drop-shadow) */
+  --nen-dau-trang-chu:
+    radial-gradient(760px 460px at 76% 40%, rgba(53, 194, 240, .26), transparent 66%),
+    radial-gradient(560px 380px at 8% 100%, rgba(45, 212, 191, .16), transparent 70%),
+    linear-gradient(118deg, var(--mau-nen-toi-nhat) 0%, var(--mau-nen-dam) 46%, var(--mau-nen-so-do-3) 100%); /* .hero */
+  --luoi-diem-dau-trang-chu: radial-gradient(var(--mau-trang-16) 1px, transparent 1.6px);              /* .hero::before */
+  --mat-na-luoi-diem-chu: radial-gradient(60% 80% at 74% 46%, var(--mau-nen-toi-nhat) 0, transparent 72%); /* .hero::before (mặt nạ) */
+  --mang-cheo-dau-trang-chu:
+    linear-gradient(114deg, transparent 0 50%, rgba(22, 104, 214, .16) 50% 66%, rgba(53, 194, 240, .08) 66% 79%, rgba(27, 63, 160, .26) 79%),
+    linear-gradient(66deg, transparent 0 81%, rgba(45, 212, 191, .09) 81% 88%, transparent 88%); /* .hero::after */
+  --mat-na-luoi-hat-chu: linear-gradient(90deg, transparent 18%, var(--mau-nen-toi-nhat) 62%);           /* .hnet (mặt nạ) */
+  --quang-con-tro-chu: radial-gradient(circle closest-side, var(--mau-quang-xanh-sang-18), transparent 62%); /* .hglow (420px circle) */
+  --chuyen-sac-chu-de: linear-gradient(90deg, var(--mau-xanh-sang), var(--mau-xanh-ngoc) 55%, var(--mau-chu-de-1));
+  /* Bản dời của dải trên (bước 4): v9 cho dải 220% chạy background-position 0 → 100%; ở đây hai lớp chữ (đầu, cuối dải)
+     hòa vào nhau bằng opacity, cùng ba màu, nên chữ vẫn chuyển sắc mà chỉ dùng opacity */
+  --chuyen-sac-chu-de-cuoi: linear-gradient(90deg, var(--mau-xanh-ngoc), var(--mau-chu-de-1) 45%, var(--mau-xanh-sang));
+  --chuyen-sac-the-tin: linear-gradient(120deg, var(--mau-nen-the-tin-1), var(--mau-nen-the-tin-2));    /* .ncard .tag */
+  --chuyen-sac-bieu-tuong-loi-ich: linear-gradient(135deg, var(--mau-nen-bieu-tuong-1), var(--mau-nen-the-tin-2)); /* .ben .bi */
+  --loc-bieu-tuong-dai-re: drop-shadow(0 0 10px var(--mau-quang-xanh-sang-90)); /* .caps a:hover .hx */
+
+  --co-chu-chu-de: clamp(30px, 3.05vw, 43px); /* .hero h1 */
+  --gian-dong-chu-de: 1.2;
+  --khoang-chu-chu-de: -.025em;
+  --co-chu-nhan-chu-de: 15px;       /* .eyebrow */
+  --co-chu-mo-ta-chu-de: 18px;      /* .hero p */
+  --co-chu-ten-dai: 16px;           /* .caps b */
+  --gian-dong-ten-dai: 1.3;
+  --co-chu-ten-phu-dai: 13px;       /* .caps span */
+  --co-chu-nhan-the-tin: 12px;      /* .ncard .tag */
+  --co-chu-ngay-the-tin: 13px;      /* .ncard .date */
+  --co-chu-tieu-de-the-tin: 18px;   /* .ncard h3 */
+  --co-chu-tom-tat-the-tin: 15px;   /* .ncard p */
+
+  --dem-tren-dau-trang-chu: 150px;      /* .hero .hgrid padding-top */
+  --dem-tren-dau-trang-chu-hep: 128px;  /* ≤ 980px */
+  --k-11: 44px;                     /* .caps margin-bottom */
+  --rong-chu-de: 540px;             /* .hero p max-width */
+  --rong-hinh-ba-tang: 700px;       /* .hart svg max-width */
+  --bo-vien-thuoc: 99px;            /* .eyebrow, .ncard .tag (viên thuốc) */
+  --bo-bieu-tuong-loi-ich: 12px;    /* .ben .bi */
+  --co-quang-con-tro: 840px;        /* .hglow: vòng 420px */
+  --tg-hien-chu-de: .8s;            /* .hero .eyebrow, h1, p, .btns (rise) */
+  --tg-hien-ba-tang: 1.1s;          /* .hart (pop) */
+  --tg-chuyen-sac-chu-de: 7s;       /* .hero h1 em (shim) */
+  --tg-quang-con-tro: .2s;          /* .hglow */
+  --nen-dai-linh-vuc: linear-gradient(var(--mau-trang-07), var(--mau-trang-07)), rgba(5, 13, 32, .45); /* .caps: kính mờ có lót tối (bước 4) */
+  --bong-the-tin-re: 0 18px 42px rgba(22, 104, 214, .18); /* .ncard:hover */
 }

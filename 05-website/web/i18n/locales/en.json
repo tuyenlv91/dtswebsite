@@ -76,6 +76,13 @@
   "_enDaDuyet": false,
   "hinh": {
     "minhHoa": "Illustration: {ten}",
-    "soDoGiamSat": "Power monitoring system diagram: electricity meters, data-collection gateway, web server, web and mobile users"
+    "soDoGiamSat": "Power monitoring system diagram: electricity meters, data-collection gateway, web server, web and mobile users",
+    "baTang": "The three layers of DTS capability: hardware, software, solutions",
+    "tangPhanCung": "Hardware",
+    "tangPhanMem": "Software",
+    "tangGiaiPhap": "Solutions"
+  },
+  "trangChu": {
+    "linhVuc": "Four areas of expertise"
   }
 }

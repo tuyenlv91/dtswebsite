@@ -1,22 +1,34 @@
 import { copyFileSync, existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parse as docYaml } from 'yaml'
 
+// Thư mục chứa file cấu hình này (05-website/web): đọc content/ theo đường dẫn tuyệt đối, không theo thư mục đang đứng
+// (soát bước 3, L6: chạy `npx nuxt generate 05-website/web` từ gốc kho thì process.cwd() là gốc kho).
+const THU_MUC_DU_AN = dirname(fileURLToPath(import.meta.url))
+
 // Trang hạng mục con có co_trang_rieng: true (DAC-TA mục 4, 5): khai báo thẳng cho bộ dựng sẵn từ content/,
-// không dựa vào việc bò theo liên kết (soát bước 3, N1). Cả hai ngôn ngữ.
+// không dựa vào việc bò theo liên kết (soát bước 3, N1). Cả hai ngôn ngữ. Lĩnh vực lấy theo trường linh_vuc của
+// hạng mục (soát bước 3, L6), không theo tên thư mục; duyệt mọi thư mục con.
 function trangHangMucRieng(): string[] {
-  const goc = join(process.cwd(), 'content', 'hang-muc')
+  const goc = join(THU_MUC_DU_AN, 'content', 'hang-muc')
   if (!existsSync(goc)) return []
   const ra: string[] = []
-  for (const lv of readdirSync(goc, { withFileTypes: true }).filter((d) => d.isDirectory())) {
-    for (const tep of readdirSync(join(goc, lv.name)).filter((t) => t.endsWith('.md') && !t.endsWith('.en.md'))) {
-      const dau = readFileSync(join(goc, lv.name, tep), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)
+  const duyet = (thuMuc: string) => {
+    for (const muc of readdirSync(thuMuc, { withFileTypes: true })) {
+      const p = join(thuMuc, muc.name)
+      if (muc.isDirectory()) { duyet(p); continue }
+      if (!muc.name.endsWith('.md') || muc.name.endsWith('.en.md')) continue
+      const dau = readFileSync(p, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)
       try {
         const d = dau ? docYaml(dau[1]!) : null
-        if (d?.co_trang_rieng === true && typeof d.ma === 'string') ra.push(`/giai-phap/${lv.name}/${d.ma}`, `/en/solutions/${lv.name}/${d.ma}`)
+        if (d?.co_trang_rieng === true && typeof d.ma === 'string' && typeof d.linh_vuc === 'string') {
+          ra.push(`/giai-phap/${d.linh_vuc}/${d.ma}`, `/en/solutions/${d.linh_vuc}/${d.ma}`)
+        }
       } catch { /* file lỗi YAML: bộ kiểm nội dung báo */ }
     }
   }
+  duyet(goc)
   return ra
 }
 

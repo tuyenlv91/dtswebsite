@@ -89,3 +89,39 @@
   opacity: 1;
   transform: none;
 }
+
+/* Vạch quét dưới đáy đầu trang (.scanl của v9; đầu trang con và đầu trang chủ). Bước 4: chạy bằng transform thay cho
+   background-position của v9 để trình duyệt không vẽ lại mỗi khung (chỉ transform/opacity). Cùng quãng đường: vệt rộng
+   40% bề ngang, v9 background-position −70% → 170% tương ứng translateX(−105%) → translateX(255%) của vệt. */
+.scanl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scanl::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: var(--chuyen-sac-vach-quet);
+  transform: translateX(-105%);
+  animation: vach-quet var(--tg-vach-quet) linear infinite;
+}
+
+@keyframes vach-quet {
+  from {
+    transform: translateX(-105%);
+  }
+
+  to {
+    transform: translateX(255%);
+  }
+}
