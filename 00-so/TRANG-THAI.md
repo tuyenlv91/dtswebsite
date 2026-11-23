@@ -1,0 +1,125 @@
+# Trạng thái dự án
+
+Cập nhật 22/11/2026 (17 giờ 45).
+
+## Đang ở đâu
+
+Chủ dự án chuyển sang làm **website trước** (DEC-17). Việc thiết kế bìa hồ sơ năng lực tạm dừng, chưa chốt bìa nào.
+
+Hai luồng việc, mỗi luồng một phiên trò chuyện riêng trong cùng Project DTS_Brand:
+
+| Luồng | Trạng thái | File để đọc trước |
+|---|---|---|
+| Website | Bản demo **v9**: **giao diện và bố cục đã ổn (DEC-30)**, dùng làm mẫu hình ảnh chuẩn. Đang ở bước chuẩn bị dựng website thật. Đã có: bản đặc tả `05-website/DAC-TA-WEBSITE.md` (chờ duyệt), 32 file SVG trong `05-website/tai-san/`, bảng câu chữ `05-website/noi-dung/noi-dung-website.csv` (297 dòng, 49 dòng chờ nội dung thật, cột tiếng Anh còn trống). Hạ tầng đã quyết ở DEC-31. Trình tự hạ tầng ở DEC-32 (dựng trên máy cá nhân, mua tên miền sớm đứng tên công ty, thuê máy chủ sát ngày đưa lên). Cách dựng và kiểm ở DEC-33, ghi tại mục 12.1 của bản đặc tả: mỗi bước một phiên Claude Code trên nhánh riêng, ba lớp kiểm. DEC-34, DEC-35: Claude Code trên máy tự chạy liền bước 1–6 ở chế độ auto, xem mục "Lượt chạy tự động" bên dưới. Bước kế: chủ dự án mở Claude Code tại `F:\DEV\DTS` và dán lệnh khởi động; song song điền bảng câu chữ và mua tên miền. Nội dung v9: giữ bố cục, đồ họa, màu sắc của v6 (tạm thời ổn, DEC-27) và bốn lĩnh vực (DEC-28); v7 thêm logo gốc, menu nổi, lớp chuyển động theo DEC-29; v8 sửa thẻ lĩnh vực, sơ đồ giám sát điện năng, quy trình triển khai; v9 thêm hiệu ứng nút, chuyển động ở đầu các trang con, chân trang rõ tiêu đề. File trên máy: `05-website/demo/v9/index.html`; cũng đăng thành artifact "DTS – Bản demo website v9". Việc tiếp: chủ dự án cung cấp nội dung thật cho các chỗ ngoặc vuông; thêm hạng mục con cho từng lĩnh vực; thêm tiếng Anh; dựng bằng Vue/Nuxt (DEC-02) | `00-so/BAN-GIAO-WEBSITE.md`, rồi `05-website/Y-TUONG-WEBSITE.md` |
+| Bìa và hồ sơ năng lực | Tạm dừng | `03-nhan-dien/TONG-KET-BIA.md`, `03-nhan-dien/BIA-DA-CHON.md` |
+
+## Lượt chạy tự động dựng website (DEC-34, DEC-35), CHƯA BẮT ĐẦU
+
+Chạy bằng Claude Code trên máy, mở tại `F:\DEV\DTS`, chế độ quyền auto. Không hỏi lại chủ dự án; gặp chỗ phải chọn thì tự chọn phương án hợp bản đặc tả nhất và ghi vào báo cáo.
+
+1. Commit hiện trạng thư mục làm mốc, rồi tạo nhánh `web`.
+2. Chạy bước 1–6 của mục 12 bản đặc tả theo mục 12.1, dự án đặt tại `05-website/web/`: mỗi bước giao cho một subagent mới, một subagent khác soát độc lập (tối đa hai vòng sửa), chạy lại toàn bộ bộ kiểm, rồi commit.
+3. Sau mỗi bước cập nhật dòng "Tiến độ" bên dưới và ghi phiếu duyệt của bước vào `05-website/web/bao-cao/`.
+4. Không làm bước 7; không đẩy mã lên mạng; không tạo tài khoản. Không bịa nội dung: 49 dòng chờ giữ ngoặc vuông. Tiếng Anh soạn nháp, đánh dấu chờ duyệt. Trang quản trị cấu hình theo GitHub, để lại hướng dẫn điền khóa.
+5. Nếu Nuxt Studio không dùng được: không dừng; dựng xong website với nội dung sửa bằng file, ghi rõ trong báo cáo và nêu phương án quản trị thay thế để chủ dự án quyết.
+6. Kết thúc: viết `05-website/web/bao-cao/BAO-CAO-TONG.md` gồm làm được gì, điểm nổi bật, hạn chế cần cải tiến, ảnh chụp đối chiếu với v9, cách chạy thử, việc chủ dự án cần kiểm tay.
+
+Nếu lượt chạy đứt giữa chừng: mở lại Claude Code, gõ "tiếp tục"; phiên mới đọc dòng Tiến độ và làm tiếp từ bước dang dở.
+
+Tiến độ: chưa bước nào xong.
+
+## Nhận xét của chủ dự án qua các bản demo web (để không lặp lỗi)
+
+- v1: hình đường mạch rối, chưa bao hàm giá trị công ty; phông khó đọc; còn "AI".
+- v2 (nền sáng, phẳng): đơn giản, thiếu màu sắc công nghệ hiện đại, tương lai.
+- v3, v4 (nền tối phát sáng, hình ba tầng): "khá tốt", "tư duy bản v4 đã khá ổn nhưng chưa hoàn hảo"; mảng hình học chưa nhiều, chưa kết hợp tốt biểu tượng kỹ thuật trừu tượng.
+- v5 (thêm lưới tam giác, vòng chia vạch, lục giác, dấu cộng, sóng): nhiều chi tiết thừa, trong khi chi tiết chính vẫn đơn giản, phổ biến.
+- v6: bố cục, đồ họa, màu sắc tạm thời ổn. Đã sửa: biểu tượng chưa gắn với nội dung; đường nhấp nhô ở nhóm Giải pháp năng lượng "hơi nhạy cảm".
+- v6 (xem lại ngày 22/11): logo bị che (thực ra bản vector bị cắt đỉnh chữ); menu chính đơn giản quá. Chủ dự án cho tự do thiết kế, muốn có chuyển động thể hiện công nghệ cao (DEC-29).
+- v7: quầng sáng xanh đi theo con trỏ phủ lên chữ trên nền trắng ở các thẻ, làm mờ chữ. Đã sửa: hiệu ứng theo con trỏ chỉ đặt trên vùng nền tối, không nghiêng thẻ có chữ.
+- Bài học: không thêm đồ trang trí rải rác quanh hình; đầu tư vào chính hình chủ đạo và giữ nền gọn; mỗi biểu tượng phải nói đúng nội dung đi kèm; tránh đường cong nhấp nhô.
+
+## Bản demo v6
+
+Đã chốt: DEC-22 (trang chủ nói năng lực chung), DEC-23 (hiệu ứng mạnh tay, màu tự do không tím), DEC-24 (câu chủ đề), DEC-25 và DEC-28 (bốn lĩnh vực), DEC-26 (ngôn từ trang trọng, chuyên môn), DEC-27 (bố cục, đồ họa, màu sắc tạm thời ổn).
+
+Cấu trúc:
+- Bốn lĩnh vực và mã trang: Phần mềm và chuyển đổi số (`phan-mem`); Hệ thống nhúng và tự động hóa (`he-thong-nhung`); An toàn thông tin (`an-toan-thong-tin`); Giải pháp năng lượng (`nang-luong`).
+- Menu: Trang chủ; Giới thiệu; Giải pháp và sản phẩm (bốn lĩnh vực); Dự án; Tài liệu; Tin tức và sự kiện; Liên hệ. Tổng cộng 11 trang trong một file.
+- Mỗi trang lĩnh vực cùng một khung: Tổng quan; Sản phẩm DTS (nếu có); Phạm vi cung cấp kèm Kết quả bàn giao; Quy trình triển khai; Liên hệ.
+- Trang An toàn thông tin chỉ có khung, nội dung trong ngoặc vuông.
+- Hạng mục con: hiện là các dòng trong khối "Phạm vi cung cấp" của trang lĩnh vực, chưa có trang chi tiết riêng. Chủ dự án định bổ sung thêm hạng mục con về sau.
+
+Đồ họa:
+- Nền: dải màu tối, lưới điểm mờ, vài mảng hình học lớn.
+- Hình ba tầng, mỗi tầng một tiểu cảnh khối 3D: Phần cứng là bo mạch có vi mạch, linh kiện, đường dẫn; Phần mềm là khung giao diện, dòng lệnh, cột số liệu; Giải pháp là cụm khối nhà xưởng nối về một nút trung tâm có vòng đo màu xanh lá.
+- Bốn thẻ lĩnh vực cùng ngôn ngữ khối 3D: giao diện phần mềm; bo mạch; khu vực có tường bao và khiên; khối đo đếm với dãy cột thấp dần từ xanh lam sang xanh lá.
+- Biểu tượng lục giác: bốn lĩnh vực (mã lệnh, vi mạch, khiên, tia điện); tám dịch vụ mỗi cái một biểu tượng riêng.
+- Phông Be Vietnam Pro; màu phụ xanh ngọc #2DD4BF, xanh lá #6EE7A8 thêm vào bảng DEC-12.
+
+Bản v7 thêm so với v6 (đề xuất, chưa duyệt):
+- Logo: dùng ảnh gốc `01-goc/Logo_DTS.png` nhúng vào trang, thay bản vector bị cắt đỉnh chữ.
+- Menu: thanh nổi bo góc nền trắng, bám đầu trang khi cuộn, có vạch tiến độ cuộn; mục đang chọn có nền chuyển sắc nhạt, gạch chân chạy khi rê chuột; "Giải pháp và sản phẩm" mở bảng bốn lĩnh vực có biểu tượng; nút Liên hệ chuyển sắc có ánh quét. Trên điện thoại menu mở thành thẻ nổi.
+- Chuyển động: xung sáng chạy từ tầng Phần cứng lên tầng Giải pháp; vòng đo quét; quầng vi mạch nhấp nháy; dòng chạy trên đường mạch; gói tin chạy trên sơ đồ giám sát điện năng; lưới hạt nối nhau và quầng sáng theo con trỏ ở đầu trang chủ; vạch quét dưới đầu mỗi trang; nội dung hiện dần khi cuộn; thẻ lĩnh vực nhấc nhẹ khi rê chuột, quầng sáng theo con trỏ chỉ nằm trên phần hình nền tối; chữ chủ đề chuyển sắc. Tất cả tắt khi máy đặt chế độ giảm chuyển động.
+- Claude đã mở xem cả 11 trang ở màn hình 1440, trang chủ và trang Giải pháp năng lượng ở cỡ 390, menu điện thoại khi mở. Chuyển động chỉ kiểm bằng ảnh tĩnh và không có lỗi script; chưa xem được độ mượt thực tế.
+
+Bản v8 thêm so với v7 (theo nhận xét ngày 22/11, chưa duyệt):
+- Thẻ lĩnh vực khi rê chuột hoặc chọn: nhấc cao hơn, viền sáng xanh, vạch chuyển sắc chạy dưới đáy, số thứ tự đổi sang hổ phách, tên đổi màu, mũi tên "Xem chi tiết" trượt; hình của các thẻ còn lại tối đi, chữ của chúng giữ nguyên. Dải bốn lĩnh vực ở đầu trang và bảng lĩnh vực trong menu cũng có trạng thái nổi bật; lĩnh vực đang xem được đánh dấu trong menu.
+- Sơ đồ giám sát điện năng: mỗi ô là một vật đúng nghĩa dựng khối 3D: công tơ (hộp đứng có màn hình số, cọc đấu dây), gateway (hộp có đèn, cổng mạng, hai ăng-ten, sóng), máy chủ (ba khối xếp chồng), người dùng (màn hình máy tính có biểu đồ và điện thoại). Trên điện thoại sơ đồ cuộn ngang được.
+- Quy trình triển khai: sơ đồ năm nút lục giác có biểu tượng riêng (kính lúp, bút, bánh răng, bảng kiểm, tai nghe), nối bằng đường đứt chạy có mũi tên chỉ chiều; nhãn "Bước 01" đến "Bước 05". Trên điện thoại thành trục dọc có mũi tên xuống.
+- Claude đã mở xem cả 11 trang ở màn hình 1440, trang chủ ở cỡ 390, thẻ khi rê chuột; không có lỗi script.
+
+Bản v9 thêm so với v8 (theo nhận xét ngày 22/11, chưa duyệt):
+- Nút: khi rê chuột nút nhấc lên, có vòng sáng và bóng theo màu nút, mũi tên trượt sang phải; khi bấm nút lún xuống; có viền rõ khi chọn bằng bàn phím. Liên kết chữ có gạch chân chạy ra; thẻ tin tức, dự án, câu hỏi thường gặp, ô nhập liệu, nút menu điện thoại cũng có trạng thái rê chuột.
+- Đầu mười trang con: lưới hạt nối nhau trôi chậm, hai quầng sáng trôi, một tiểu cảnh khối 3D nổi riêng cho từng trang (Giới thiệu: tòa nhà trụ sở sáng đèn; Giải pháp và sản phẩm: bốn phiến lĩnh vực; bốn trang lĩnh vực: hình của lĩnh vực đó; Dự án: nhà xưởng mái răng cưa có ghim vị trí; Tài liệu: chồng hồ sơ có mũi tên tải về; Tin tức và sự kiện: tờ tin và tấm lịch; Liên hệ: phong thư, điện thoại, bong bóng trò chuyện). Lượt đầu Claude dùng lại hình có sẵn nên lệch nghĩa (trang Tin tức dùng hình "Người dùng"), chủ dự án yêu cầu vẽ lại đúng nghĩa từng trang, có chấm sáng bay lên và dịch nhẹ theo con trỏ; đường dẫn, tiêu đề, tên tiếng Anh hiện dần; vạch chuyển sắc chạy ra dưới tiêu đề.
+- Chân trang: hai tiêu đề "Giải pháp và sản phẩm", "Công ty" to và đậm hơn, có dấu hình thoi phát sáng, vạch chuyển sắc và đường kẻ ngăn với các mục con; mục con thụt vào có mũi tên nhỏ, trượt nhẹ khi rê chuột.
+- Claude đã mở xem đầu cả mười trang con ở màn hình 1440, một trang ở cỡ 390, chân trang và một nút khi rê chuột; không có lỗi script.
+
+File trên máy (`05-website/demo/`):
+- `index.html`, `build_demo.py`: bản v1, giữ nguyên không sửa.
+- `v9/index.html`: bản v9. `v9/ma-dung/`: chạy `python build_v9.py index_v1.html ..\..\..\..\01-goc\Logo_DTS.png ..\index.html` (cần thư viện Pillow).
+- `v8/`, `v7/`: các bản trước, cùng cách tổ chức.
+- `v6/index.html`: bản v6.
+- `v6/ma-dung/`: mã dựng v6. Chạy `python build_v6.py index_v1.html ..\index.html`. Chuỗi script biến đổi từ bản v1 (`build_v2.py`, `build_v3.py`, `build_v6.py`, `gfx5.py`, `gfx6.py`), chỉ để dựng lại bản demo. Khi chuyển sang Nuxt nên viết lại từ đầu, không giữ chuỗi script này.
+
+Điểm yếu của bản demo khi xét làm nền cho website thật (Claude tự phản biện ngày 22/11):
+- Một file HTML khoảng 450 KB sinh ra từ chuỗi chín lớp script vá chồng lên nhau; không bảo trì được, phải viết lại.
+- Nội dung nằm cứng trong mã Python; chưa có tiếng Anh; mọi trang chung một địa chỉ (dùng dấu #) nên công cụ tìm kiếm chỉ thấy một trang.
+- Hình minh họa do script Python vẽ ra; khi dựng thật cần xuất thành file SVG riêng. Hạng mục con thêm sau nên dùng bộ biểu tượng lục giác, không vẽ cảnh 3D riêng cho từng cái.
+- Chưa đo tốc độ; logo PNG nhúng hai lần; nhiều chuyển động chạy liên tục. Các chuyển động viết bằng SMIL (xung sáng, chấm bay lên, hình nhấp nhô) chưa tắt theo chế độ giảm chuyển động.
+- Mới kiểm bằng Chrome không giao diện với phông Inter; chưa thử Safari, iPhone, Firefox, phông Be Vietnam Pro thật.
+- Biểu mẫu Liên hệ chưa gửi được đi đâu; chưa có trang chi tiết cho tin tức, dự án, hạng mục con.
+
+Giới hạn:
+- Không mở được trang masothue.com; cách chia chỉ dựa trên đoạn ngành nghề chính chủ dự án dán vào.
+- Claude chưa mở các website kỹ thuật tham khảo; khung trang dựa trên hiểu biết sẵn có.
+- Claude xem trước bằng phông Inter (máy dựng không có Be Vietnam Pro).
+- Sau lần sửa cuối, Claude mới xem lại trang chủ và các phần bị đổi ở bốn trang lĩnh vực (màn hình 1440); chưa xem lại cỡ điện thoại.
+
+## Đã có
+
+- Logo vector dựng lại từ PNG: `03-nhan-dien/logo/`.
+- Khảo sát 10 website công nghiệp: `02-khao-sat/KHAO-SAT.md`.
+- Ba bản mẫu website đầu tiên, đã bị bác (DEC-07): `02-khao-sat/ba-huong/`. Giữ để biết cái cần tránh.
+- Bản thử hồ sơ năng lực 4 trang, bảng màu ngả xanh lam, chữ Montserrat và Fira Sans: `04-mau-tai-lieu/hsnl/hsnl.pdf` (mã: `build.py`, `render.py`). Bìa trong file này là bản 3, chưa phải bìa được chọn.
+- 21 phương án bìa qua sáu đợt; đang giữ làm ứng viên: 1, 2, 4, 7. Mã: `covers.py`, `bia_hai_hoa.py`.
+
+## Giả định chờ xác nhận
+
+- Tên tiếng Anh "Vietnam Industrial Services and Digital Transformation JSC".
+- Toàn bộ câu chữ trong bản thử hồ sơ.
+- Tên sản phẩm "DTS Gateway", "DTS Energy Monitor" (bản demo web ghi "[Tên sản phẩm]").
+- Bản demo web: tính năng gateway, phần mềm, phạm vi cung cấp, kết quả bàn giao, đầu ra các bước, câu hỏi thường gặp là nội dung mẫu do Claude viết.
+- Bản demo web mới chỉ có tiếng Việt; sơ đồ menu trong `Y-TUONG-WEBSITE.md` chưa sửa theo DEC-19, DEC-28.
+- Hồ sơ năng lực và các tài liệu khác vẫn theo ba nhóm của DEC-13, chưa sửa theo DEC-28.
+
+## Việc chưa làm được
+
+- Thư mục `F:\DEV\DTS` đã có `.git`; các file v6 mới chép vào chưa được commit.
+- Chưa có ảnh thật, số điện thoại, email, tên miền.
+- Phản biện độc lập mới chạy một lần (ở Cổng 1 đầu tiên); các đợt bìa sau và các bản demo web chỉ do Claude tự xem lại.
+- Trong `04-mau-tai-lieu/hsnl/xem-truoc/` trên máy còn ảnh của các bìa đã bỏ (3, 5, 6, 8, 9, 10).
+
+## Quy trình
+
+`QUY-TRINH.md` (4 giai đoạn, 4 cổng) được duyệt ngày 19/11 nhưng giai đoạn thiết kế đã đi khác: sau khi Cổng 1 không đạt, công việc chuyển thành các vòng làm thử ngắn và sửa theo phản hồi. Từ khi dựng website thật, luồng website theo DEC-33: dùng lại phần bộ kiểm, soát độc lập và Cổng 3, Cổng 4 của file đó; chi tiết ở mục 12.1 của `05-website/DAC-TA-WEBSITE.md`.
