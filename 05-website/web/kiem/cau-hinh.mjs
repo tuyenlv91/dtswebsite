@@ -1,0 +1,52 @@
+// Cấu hình chung của bộ kiểm: đường dẫn, danh sách trang, ngưỡng.
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+export const THU_MUC_WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+export const THU_MUC_KHO = path.resolve(THU_MUC_WEB, '..', '..')
+export const THU_MUC_BAO_CAO = path.join(THU_MUC_WEB, 'bao-cao', 'kiem')
+export const THU_MUC_ANH = path.join(THU_MUC_BAO_CAO, 'anh')
+export const THU_MUC_BAN_DUNG = path.join(THU_MUC_WEB, '.output', 'public')
+
+export const CONG = 4173
+export const GOC_URL = `http://127.0.0.1:${CONG}`
+export const V9_URL = 'file:///' + path.join(THU_MUC_KHO, '05-website', 'demo', 'v9', 'index.html').replace(/\\/g, '/')
+
+export const CHROME = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+
+const LINH_VUC = ['phan-mem', 'he-thong-nhung', 'an-toan-thong-tin', 'nang-luong']
+
+// Các trang đã dựng ở bước 1 (DAC-TA mục 4), theo cặp vi ↔ en để kiểm đổi ngôn ngữ.
+export const CAP_TRANG = [
+  ['/', '/en'],
+  ['/gioi-thieu', '/en/about'],
+  ['/giai-phap', '/en/solutions'],
+  ...LINH_VUC.map((ma) => [`/giai-phap/${ma}`, `/en/solutions/${ma}`]),
+  ['/du-an', '/en/projects'],
+  ['/tai-lieu', '/en/literature'],
+  ['/tin-tuc', '/en/news'],
+  ['/lien-he', '/en/contact'],
+]
+export const MOI_TRANG = CAP_TRANG.flat()
+
+// Địa chỉ không có: phải ra trang 404 đúng ngôn ngữ.
+export const TRANG_404 = [
+  { url: '/khong-co-trang-nay', lang: 'vi' },
+  { url: '/en/no-such-page', lang: 'en' },
+  { url: '/giai-phap/khong-co-linh-vuc', lang: 'vi' },
+  { url: '/en/solutions/phan-mem/khong-co-hang-muc', lang: 'en' },
+]
+
+// Trang dùng cho Lighthouse (tốn thời gian, chỉ chạy vài trang tiêu biểu).
+export const TRANG_LIGHTHOUSE = ['/', '/en/about']
+
+export const NGUONG = {
+  lighthouseTroNang: 90,      // điểm trợ năng tối thiểu (mục 11)
+  tuongPhan: 4.5,             // tỉ lệ tương phản tối thiểu
+  lechKhungPx: 4,             // lệch cho phép khi so khung với v9 (chiều cao menu, vị trí logo...)
+  lechDiemAnh: 12,            // chênh trung bình mỗi điểm ảnh (0–255) vùng logo, bản mới so với v9
+  logoTong: 4,                // chênh trung bình vùng có hình so với chính logo gốc trên nền trắng
+  logoDai: 6,                 // chênh lớn nhất của một phần tư (theo chiều ngang) vùng có hình
+}
+
+export const BE_RONG_ANH = [390, 768, 1440]

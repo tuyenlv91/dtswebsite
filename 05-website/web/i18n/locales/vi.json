@@ -1,0 +1,66 @@
+{
+  "_nguon": "Câu chữ menu, chân trang, dải kêu gọi lấy từ 05-website/noi-dung/noi-dung-website.csv (dòng chung-lap-lai-001 đến 016, 040 đến 042; chung-dau-trang-002; chung-chan-trang-001 đến 004) và tên tiếng Anh dưới tiêu đề trang (dòng div.en). Câu chữ giao diện (nhãn nút, trang lỗi) do Claude viết. Chỗ chờ nội dung thật giữ ngoặc vuông.",
+  "chung": {
+    "tenCongTy": "Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam",
+    "tenNgan": "DTS",
+    "logoAlt": "DTS Industrial Digital",
+    "veTrangChu": "DTS, về trang chủ",
+    "boQuaMenu": "Bỏ qua menu, đến nội dung chính",
+    "duongDan": "Đường dẫn",
+    "trangChuNgan": "Trang chủ"
+  },
+  "menu": {
+    "nhan": "Menu chính",
+    "trangChu": "Trang chủ",
+    "gioiThieu": "Giới thiệu",
+    "giaiPhap": "Giải pháp và sản phẩm",
+    "duAn": "Dự án",
+    "taiLieu": "Tài liệu",
+    "tinTuc": "Tin tức và sự kiện",
+    "lienHe": "Liên hệ",
+    "tatCaLinhVuc": "Tất cả lĩnh vực",
+    "moBangLinhVuc": "Mở danh sách lĩnh vực",
+    "moMenu": "Mở menu",
+    "dongMenu": "Đóng menu"
+  },
+  "ngonNgu": {
+    "nhan": "Chọn ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "linhVuc": {
+    "phan-mem": { "ten": "Phần mềm và chuyển đổi số", "tenPhu": "Software and Digital Transformation" },
+    "he-thong-nhung": { "ten": "Hệ thống nhúng và tự động hóa", "tenPhu": "Embedded Systems and Automation" },
+    "an-toan-thong-tin": { "ten": "An toàn thông tin", "tenPhu": "Information Security" },
+    "nang-luong": { "ten": "Giải pháp năng lượng", "tenPhu": "Energy Solutions" }
+  },
+  "keuGoi": {
+    "tieuDe": "Trao đổi yêu cầu kỹ thuật với DTS",
+    "moTa": "Đội ngũ kỹ sư DTS tiếp nhận yêu cầu, khảo sát hiện trạng và đề xuất phương án kỹ thuật phù hợp.",
+    "nut": "Liên hệ DTS"
+  },
+  "chanTrang": {
+    "thongTin": "MST 0111191430 · Phường Dương Nội, Hà Nội",
+    "lienLac": "[Điện thoại] · [Email]",
+    "tieuDeGiaiPhap": "Giải pháp và sản phẩm",
+    "tieuDeCongTy": "Công ty",
+    "banQuyen": "© 2026 DTS."
+  },
+  "trang": {
+    "trangChu": { "tieuDe": "Trang chủ", "tenPhu": "Home" },
+    "gioiThieu": { "tieuDe": "Giới thiệu", "tenPhu": "About DTS" },
+    "giaiPhap": { "tieuDe": "Giải pháp và sản phẩm", "tenPhu": "Solutions and Products" },
+    "duAn": { "tieuDe": "Dự án", "tenPhu": "Projects" },
+    "taiLieu": { "tieuDe": "Tài liệu", "tenPhu": "Literature" },
+    "tinTuc": { "tieuDe": "Tin tức và sự kiện", "tenPhu": "News and Events" },
+    "lienHe": { "tieuDe": "Liên hệ", "tenPhu": "Contact" },
+    "tam": "Trang đang dựng. Nội dung sẽ có ở các bước sau."
+  },
+  "loi": {
+    "maLoi": "Lỗi {ma}",
+    "khongTimThay": "Không tìm thấy trang",
+    "khongTimThayMoTa": "Địa chỉ này không có hoặc đã được chuyển. Quý khách vui lòng quay về trang chủ hoặc chọn mục trên menu.",
+    "loiKhac": "Đã có lỗi xảy ra",
+    "veTrangChu": "Về trang chủ"
+  }
+}

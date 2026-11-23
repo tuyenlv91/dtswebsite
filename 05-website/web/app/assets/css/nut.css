@@ -1,0 +1,110 @@
+/* Nút dùng chung (.btn của v9). Hiệu ứng rê chuột theo v9: nhấc lên, vòng sáng và bóng theo màu nút,
+   mũi tên trượt sang phải; bấm thì lún xuống; viền rõ khi chọn bằng bàn phím. */
+.nut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--phong-chu);
+  font-weight: var(--do-dam-dam-vua);
+  font-size: var(--co-chu-nut);
+  line-height: var(--gian-dong-gon);
+  text-decoration: none;
+  padding: var(--k-3-5) var(--k-6-5);
+  min-height: 48px;
+  border-radius: var(--bo-nut);
+  border: 2px solid transparent;
+  cursor: pointer;
+  position: relative;
+  transition:
+    transform var(--tg-nhanh) var(--duong-cong),
+    box-shadow var(--tg-nhanh),
+    background var(--tg-nhanh),
+    color var(--tg-nhanh),
+    border-color var(--tg-nhanh);
+}
+
+.nut:hover {
+  transform: translateY(-3px);
+}
+
+.nut:active {
+  transform: translateY(0) scale(.97);
+  transition-duration: var(--tg-rat-nhanh);
+}
+
+.nut:focus-visible {
+  outline: 3px solid var(--mau-xanh-sang);
+  outline-offset: 3px;
+}
+
+.nut-nho {
+  padding: var(--k-2-5) var(--k-5);
+  font-size: var(--co-chu-nut-nho);
+  min-height: 44px;
+}
+
+.nut-nhan,
+.nut .mui-ten {
+  position: relative;
+  z-index: 1;
+}
+
+.mui-ten {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-left: var(--k-2-25);
+  transition: transform var(--tg-vua);
+}
+
+.nut:hover .mui-ten {
+  transform: translateX(5px);
+}
+
+/* Nút hổ phách (nút chính) có ánh quét chạy qua */
+.nut-ho-phach {
+  background: var(--mau-ho-phach);
+  color: var(--mau-nen-dam);
+  box-shadow: var(--bong-nut-ho-phach);
+  overflow: hidden;
+}
+
+.nut-ho-phach:hover {
+  background: var(--mau-ho-phach-sang);
+  color: var(--mau-nen-dam);
+  box-shadow: var(--bong-nut-ho-phach-re);
+}
+
+.nut-ho-phach::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--chuyen-sac-anh-quet-manh);
+  transform: translateX(-120%);
+  animation: anh-quet var(--tg-anh-quet-nut-ho-phach) ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.nut-xanh {
+  background: var(--chuyen-sac-nut-xanh);
+  color: var(--mau-trang);
+}
+
+.nut-xanh:hover {
+  background: var(--chuyen-sac-nut-xanh-re);
+  color: var(--mau-trang);
+  box-shadow: var(--bong-nut-xanh-re);
+}
+
+@keyframes anh-quet {
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+
+  85%,
+  100% {
+    transform: translateX(120%);
+  }
+}

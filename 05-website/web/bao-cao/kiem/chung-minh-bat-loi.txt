@@ -1,0 +1,91 @@
+
+> kiem
+> node kiem/chay-kiem.mjs
+
+Bộ kiểm lớp 1 — website DTS
+
+[ĐẠT] Kiểm kiểu (nuxi typecheck)
+[ĐẠT] Dựng bản tĩnh (nuxt generate)
+[TRƯỢT] Khóa dịch đủ vi và en — 2 lỗi
+[TRƯỢT] Soát token (màu, phông, cỡ chữ, điểm gãy, màu tím) — 2 lỗi
+[TRƯỢT] Mã băm logo (SHA-256) — 3 lỗi
+[ĐẠT] Phông tự lưu
+[ĐẠT] Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404
+[TRƯỢT] Bản dịch hiện trên trang — 11 lỗi
+[ĐẠT] Logo trên trang
+[ĐẠT] Ảnh chụp so với v9 (390/768/1440)
+[ĐẠT] Bề rộng, tràn ngang
+[ĐẠT] Bàn phím
+[TRƯỢT] Tương phản và trợ năng (axe-core) — 48 lỗi
+[ĐẠT] Giảm chuyển động
+[ĐẠT] Lighthouse (điện thoại giả lập)
+
+==========================================================================
+BẢNG TÓM TẮT BỘ KIỂM
+==========================================================================
+Kiểm kiểu (nuxi typecheck)                          ĐẠT       12.6 s
+                                                      · vue-tsc, strict
+Dựng bản tĩnh (nuxt generate)                       ĐẠT       15.7 s
+                                                      · dựng sẵn 48 địa chỉ (trang + dữ liệu)
+Khóa dịch đủ vi và en                               TRƯỢT      0.0 s
+                                                      · 58 khóa vi, 57 khóa en, 46 khóa tĩnh dùng trong mã
+                                                      ✗ en thiếu khóa menu.duAn
+                                                      ✗ mã dùng khóa menu.duAn nhưng en.json không có
+Soát token (màu, phông, cỡ chữ, điểm gãy, màu tím)  TRƯỢT      0.0 s
+                                                      · 27 file nguồn, 187 mã màu đã soát sắc độ
+                                                      ✗ app/components/ChanTrang.vue:174 mã màu #8B2FC9 ngoài token.css
+                                                      ✗ .output/public/_nuxt/default.DpQ6-1GN.css:1 màu ngả tím #8b2fc9 (sắc độ 276°)
+Mã băm logo (SHA-256)                               TRƯỢT      0.0 s
+                                                      · CẢNH BÁO: 01-goc/Logo_DTS.png có thêm khối caBX (C2PA) so với lúc ghi SHA256SUMS.txt; bỏ khối đó thì khớp, phần hình không đổi
+                                                      · public/logo-dts.png SHA-256 27434bed8e57b874…
+                                                      ✗ public/logo-dts.png: 27434bed8e57b8744b3265d71b8378abf783c9076692cbd0261f9a36d656a625 ≠ 920c5c19c9565e6a3905a159a128e8dc205f5ce4eaad19c25958178df11f5329 (SHA256SUMS.txt)
+                                                      ✗ public/logo-dts.png không trùng 01-goc/Logo_DTS.png (kể cả khi bỏ khối caBX)
+                                                      ✗ .output/public/logo-dts.png: 27434bed8e57b8744b3265d71b8378abf783c9076692cbd0261f9a36d656a625 ≠ 920c5c19c9565e6a3905a159a128e8dc205f5ce4eaad19c25958178df11f5329
+Phông tự lưu                                        ĐẠT        0.0 s
+                                                      · 8 file woff2 tự lưu
+Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404        ĐẠT       39.8 s
+                                                      · 22 trang, 578 thẻ liên kết, 22 địa chỉ khác nhau, 4 địa chỉ 404
+Bản dịch hiện trên trang                            TRƯỢT     17.2 s
+                                                      ✗ /en: khóa dịch chưa dịch menu.duAn
+                                                      ✗ /en/about: khóa dịch chưa dịch menu.duAn
+                                                      ✗ /en/solutions: khóa dịch chưa dịch menu.duAn
+                                                      ✗ /en/solutions/phan-mem: khóa dịch chưa dịch menu.duAn
+                                                      ✗ /en/solutions/he-thong-nhung: khóa dịch chưa dịch menu.duAn
+                                                      ✗ /en/solutions/an-toan-thong-tin: khóa dịch chưa dịch menu.duAn
+                                                      ✗ /en/solutions/nang-luong: khóa dịch chưa dịch menu.duAn
+                                                      ✗ /en/projects: khóa dịch chưa dịch menu.duAn
+                                                      ✗ … 3 lỗi nữa (xem bao-cao/kiem/ket-qua.md)
+Logo trên trang                                     ĐẠT        2.1 s
+Ảnh chụp so với v9 (390/768/1440)                   ĐẠT       19.6 s
+                                                      · 390px: chênh điểm ảnh vùng logo 6.9/255
+                                                      · 768px: chênh điểm ảnh vùng logo 6.9/255
+                                                      · 1440px: chênh điểm ảnh vùng logo 6.9/255
+                                                      · ảnh đặt cạnh nhau: bao-cao/kiem/anh/ (đầu trang, chân trang × 390, 768, 1440px; bảng lĩnh vực 1440; menu điện thoại 390)
+                                                      · giới hạn: chỉ so khung và thành phần chung (menu, logo, chân trang); v9 ẩn dải "Bản demo"; v9 không có nút VI/EN nên vị trí các mục menu lệch sang trái
+Bề rộng, tràn ngang                                 ĐẠT       14.2 s
+                                                      · bề rộng 390, 768, 981, 1100, 1280, 1440, 1920
+Bàn phím                                            ĐẠT        3.5 s
+Tương phản và trợ năng (axe-core)                   TRƯỢT     61.3 s
+                                                      · 377 lượt chữ đạt tương phản ≥ 4.5:1 (axe-core, WCAG 2.2 AA, cả trang)
+                                                      · axe không tự đo được (nền chuyển sắc/ảnh), cần xem tay: .act; .muc[href$="gioi-thieu"]; a[aria-controls="bang-linh-vuc"]; .muc[href$="du-an"]; .muc[href$="tai-lieu"]; .muc[href$="tin-tuc"]; .nut-nho; .dang-chon > span[aria-hidden="true"][data-v-0453e640=""]; a[href="/en"] > span[aria-hidden="true"][data-v-0453e640=""]; .crumb > .router-link-active.router-link-exact-active[href="/"]; span[aria-current="page"][data-v-677bc750=""]; h1; .en; .tam; #keu-goi-tieu-de; div[data-v-89849828=""] > p; .nut-ho-phach; p:nth-child(3); .cot-cong-ty > p:nth-child(4); div:nth-child(2) > .tieu-de; li:nth-child(1) > a[href$="phan-mem"]; li:nth-child(2) > a[href$="he-thong-nhung"]; li:nth-child(3) > a[href$="an-toan-thong-tin"]; li:nth-child(4) > a[href$="nang-luong"]; div:nth-child(3) > .tieu-de; li:nth-child(1) > a[href$="gioi-thieu"]; li:nth-child(2) > a[href$="du-an"]; li:nth-child(3) > a[href$="tai-lieu"]; li:nth-child(4) > a[href$="tin-tuc"]; li:nth-child(5) > a[href$="lien-he"]; .mm[href$="phan-mem"] > span > b; .mm[href$="phan-mem"] > span > i; .mm[href$="he-thong-nhung"] > span > b; .mm[href$="he-thong-nhung"] > span > i; .mm[href$="an-toan-thong-tin"] > span > b; .mm[href$="an-toan-thong-tin"] > span > i; .mm[href$="nang-luong"] > span > b; .mm[href$="nang-luong"] > span > i; .muc[href$="about"]; .muc[href$="projects"]; .muc[href$="literature"]; .muc[href$="news"]; a[href="/"] > span[aria-hidden="true"][data-v-0453e640=""]; .crumb > .router-link-active.router-link-exact-active[href="/en"]; .cot-cong-ty > p:nth-child(2); div:nth-child(2) > ul > li:nth-child(3) > a; li:nth-child(1) > a[href$="about"]; li:nth-child(2) > a[href$="projects"]; li:nth-child(3) > a[href$="literature"]; li:nth-child(4) > a[href$="news"]; li:nth-child(5) > a[href$="contact"]; .mm:nth-child(3) > span > b; .mm:nth-child(3) > span > i; .muc[href="/"]; a[data-doi-ngon-ngu=""] > span[aria-hidden="true"][data-v-0453e640=""]; a[href="/"][data-v-677bc750=""]; li:nth-child(1) > .router-link-active.router-link-exact-active[href$="gioi-thieu"]; .muc[href="/en"]; a[href$="gioi-thieu"] > span[aria-hidden="true"][data-v-0453e640=""]; a[href="/en"][data-v-677bc750=""]; li:nth-child(1) > .router-link-active.router-link-exact-active[aria-current="page"]; a[href$="solutions"] > span[aria-hidden="true"][data-v-0453e640=""]; a[href$="giai-phap"] > span[aria-hidden="true"][data-v-0453e640=""]; .dang-chon > span[data-v-0453e640=""][aria-hidden="true"]; a[data-doi-ngon-ngu=""] > span[data-v-0453e640=""][aria-hidden="true"]; a[href$="giai-phap"][data-v-677bc750=""]; li:nth-child(1) > .router-link-active.router-link-exact-active[href$="phan-mem"]; a[href$="solutions"][data-v-677bc750=""]; li:nth-child(2) > .router-link-active.router-link-exact-active[href$="he-thong-nhung"]; li:nth-child(3) > .router-link-active.router-link-exact-active[href$="an-toan-thong-tin"]; a[href$="an-toan-thong-tin"] > span[data-v-0453e640=""][aria-hidden="true"]; li:nth-child(3) > .router-link-active.router-link-exact-active[aria-current="page"]; li:nth-child(4) > .router-link-active.router-link-exact-active[href$="nang-luong"]; a[href$="projects"] > span[aria-hidden="true"][data-v-0453e640=""]; li:nth-child(2) > .router-link-active.router-link-exact-active[aria-current="page"]; li:nth-child(2) > .router-link-active.router-link-exact-active[href$="projects"]; a[href$="literature"] > span[aria-hidden="true"][data-v-0453e640=""]; li:nth-child(3) > .router-link-active.router-link-exact-active[href$="literature"]; li:nth-child(4) > .router-link-active.router-link-exact-active[aria-current="page"]; .nut; a[href$="contact"] > span[aria-hidden="true"][data-v-0453e640=""]; div:nth-child(2) > h2; div:nth-child(3) > h2; li:nth-child(5) > .router-link-active.router-link-exact-active[aria-current="page"]; p:nth-child(2); li:nth-child(5) > .router-link-active.router-link-exact-active[href$="contact"]
+                                                      ✗ máy tính / (bình thường): color-contrast — .copy — Element has insufficient color contrast of 2.69 (foreground color: #8b2fc9, background color: #0b1b3f, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1
+                                                      ✗ máy tính / (mở bảng lĩnh vực): color-contrast — .copy — Element has insufficient color contrast of 2.69 (foreground color: #8b2fc9, background color: #0b1b3f, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1
+                                                      ✗ máy tính /en (bình thường): color-contrast — .copy — Element has insufficient color contrast of 2.69 (foreground color: #8b2fc9, background color: #0b1b3f, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1
+                                                      ✗ máy tính /en (mở bảng lĩnh vực): color-contrast — .copy — Element has insufficient color contrast of 2.69 (foreground color: #8b2fc9, background color: #0b1b3f, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1
+                                                      ✗ máy tính /gioi-thieu (bình thường): color-contrast — .copy — Element has insufficient color contrast of 2.69 (foreground color: #8b2fc9, background color: #0b1b3f, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1
+                                                      ✗ máy tính /en/about (bình thường): color-contrast — .copy — Element has insufficient color contrast of 2.69 (foreground color: #8b2fc9, background color: #0b1b3f, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1
+                                                      ✗ máy tính /giai-phap (bình thường): color-contrast — .copy — Element has insufficient color contrast of 2.69 (foreground color: #8b2fc9, background color: #0b1b3f, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1
+                                                      ✗ máy tính /en/solutions (bình thường): color-contrast — .copy — Element has insufficient color contrast of 2.69 (foreground color: #8b2fc9, background color: #0b1b3f, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1
+                                                      ✗ … 40 lỗi nữa (xem bao-cao/kiem/ket-qua.md)
+Giảm chuyển động                                    ĐẠT        2.5 s
+                                                      · bình thường: 9 hoạt ảnh đang chạy, 32 phần tử có chuyển tiếp
+                                                      · giảm chuyển động: 0 hoạt ảnh, 0 phần tử có chuyển tiếp
+Lighthouse (điện thoại giả lập)                     ĐẠT       19.4 s
+                                                      · /: hiệu năng 98, trợ năng 96, thực hành tốt 96, SEO 92; LCP 1.0 s; Total size was 1,958 KiB
+                                                      · /en/about: hiệu năng 100, trợ năng 96, thực hành tốt 96, SEO 92; LCP 0.9 s; Total size was 1,947 KiB
+                                                      · hiệu năng chưa đặt ngưỡng (DAC-TA mục 11); trợ năng ≥ 90
+--------------------------------------------------------------------------
+KHÔNG ĐẠT: 5 mục trượt
+
+Chi tiết: bao-cao\kiem\ket-qua.md
+exit=1

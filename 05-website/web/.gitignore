@@ -1,0 +1,13 @@
+node_modules
+.nuxt
+.output
+.data
+.nitro
+.cache
+dist
+*.log
+.env
+.env.*
+!.env.example
+# Ảnh chụp và báo cáo của bộ kiểm: giữ thư mục, chỉ lần chạy mới nhất (CHI-DAN-CHUNG)
+bao-cao/kiem/lighthouse-*.json

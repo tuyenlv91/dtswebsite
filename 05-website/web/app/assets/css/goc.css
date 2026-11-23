@@ -1,0 +1,123 @@
+/* Kiểu gốc toàn trang. Chỉ dùng biến trong token.css. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--phong-chu);
+  font-size: var(--co-chu-noi-dung);
+  line-height: var(--gian-dong-noi-dung);
+  color: var(--mau-chu);
+  background: var(--mau-trang);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--phong-chu);
+  margin: 0;
+  line-height: var(--gian-dong-tieu-de);
+  letter-spacing: var(--khoang-chu-tieu-de);
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--mau-xanh-chu-dao);
+}
+
+a:hover {
+  color: var(--mau-xanh-phu);
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+}
+
+/* Khung nội dung (.wrap của v9) */
+.khung {
+  max-width: calc(var(--be-rong-noi-dung) + 2 * var(--le-noi-dung));
+  margin: 0 auto;
+  padding: 0 var(--le-noi-dung);
+}
+
+/* Viền focus rõ khi dùng bàn phím. v9 dùng hổ phách / xanh sáng; trên nền trắng hai màu đó
+   tương phản thấp, nên nền sáng dùng xanh phụ, nền tối dùng hổ phách (ghi trong phiếu bước 1). */
+:focus-visible {
+  outline: 3px solid var(--mau-xanh-phu);
+  outline-offset: 2px;
+}
+
+.nen-toi :focus-visible {
+  outline-color: var(--mau-ho-phach);
+}
+
+/* Chữ chỉ dành cho trình đọc màn hình */
+.an-cho-trinh-doc {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Liên kết bỏ qua menu */
+.bo-qua-menu {
+  position: absolute;
+  left: var(--k-4);
+  top: calc(-1 * var(--k-16));
+  z-index: 100;
+  padding: var(--k-3) var(--k-5);
+  border-radius: var(--bo-nut);
+  background: var(--mau-trang);
+  color: var(--mau-xanh-chu-dao);
+  font-weight: var(--do-dam-dam-vua);
+  box-shadow: var(--bong-menu-cuon);
+}
+
+.bo-qua-menu:focus {
+  top: var(--k-4);
+}
+
+/* Mọi chuyển động tắt khi máy đặt giảm chuyển động (DAC-TA mục 8, luật 6 CHI-DAN-CHUNG). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Dừng chuyển động khi ra khỏi màn hình / thẻ bị ẩn (composable useDungKhiAn, thuộc tính data-dang-dung) */
+[data-dang-dung],
+[data-dang-dung]::before,
+[data-dang-dung]::after,
+[data-dang-dung] *,
+[data-dang-dung] *::before,
+[data-dang-dung] *::after {
+  animation-play-state: paused !important;
+}

@@ -26,7 +26,7 @@ Chạy bằng Claude Code trên máy, mở tại `F:\DEV\DTS`, chế độ quy�
 
 Nếu lượt chạy đứt giữa chừng: mở lại Claude Code, gõ "tiếp tục"; phiên mới đọc dòng Tiến độ và làm tiếp từ bước dang dở.
 
-Tiến độ: chưa bước nào xong.
+Tiến độ: bước 1 xong (23/11, khung Nuxt 4, menu, chân trang, song ngữ, bộ kiểm 18 mục; phiếu `05-website/web/bao-cao/buoc-1.md`). Bước kế: 2.
 
 ## Nhận xét của chủ dự án qua các bản demo web (để không lặp lỗi)
 

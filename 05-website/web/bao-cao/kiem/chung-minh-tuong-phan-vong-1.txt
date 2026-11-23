@@ -1,0 +1,5 @@
+TRƯỢT 1375 dòng chữ đo bằng điểm ảnh nền thật (22 trang × 2 bề rộng + bảng lĩnh vực, menu điện thoại, nút Liên hệ khi rê chuột) / thấp nhất 2.80:1 — "Contact" (1440px /en rê chuột nút Liên hệ)
+ ✗ 1440px / rê chuột nút Liên hệ: "Liên hệ" 2.85:1 < 4.5:1 (màu chữ rgb(255,255,255))
+ ✗ 1440px /en rê chuột nút Liên hệ: "Contact" 2.80:1 < 4.5:1 (màu chữ rgb(255,255,255))
+ ✗ 390px / rê chuột nút Liên hệ: "Liên hệ" 3.75:1 < 4.5:1 (màu chữ rgb(255,255,255))
+ ✗ 390px /en rê chuột nút Liên hệ: "Contact" 3.71:1 < 4.5:1 (màu chữ rgb(255,255,255))

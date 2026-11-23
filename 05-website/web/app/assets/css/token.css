@@ -1,0 +1,183 @@
+/*
+ * BẢNG THÔNG SỐ GIAO DIỆN (token) — file duy nhất được chứa mã màu, họ phông, cỡ chữ.
+ * Nguồn: 05-website/DAC-TA-WEBSITE.md mục 6 (DEC-12, DEC-23) và số đo trong bản demo v9
+ * (05-website/demo/v9/index.html, các lớp CSS ghi trong ngoặc).
+ * Bộ kiểm `npm run kiem` (mục "Soát token") báo lỗi nếu mã màu, font-family hoặc cỡ chữ
+ * bằng số xuất hiện ngoài file này, hoặc nếu có màu ngả tím.
+ *
+ * Điểm gãy bố cục (không đặt được thành biến CSS trong @media, nên ghi ở đây làm chuẩn;
+ * bộ kiểm chỉ cho phép các giá trị này trong @media):
+ *   640px  — điện thoại        (max-width: 640px)  / (min-width: 641px)
+ *   980px  — máy tính bảng     (max-width: 980px)  / (min-width: 981px)
+ *   1100px — màn hình hẹp      (max-width: 1100px) / (min-width: 1101px)
+ */
+:root {
+  /* ===== Màu chính (mục 6) ===== */
+  --mau-nen-toi-nhat: #050D20;
+  --mau-nen-dam: #0B1B3F;
+  --mau-xanh-chu-dao: #1B3FA0;
+  --mau-xanh-phu: #1668D6;
+  --mau-xanh-sang: #35C2F0;
+  --mau-xanh-ngoc: #2DD4BF;
+  --mau-xanh-la: #6EE7A8;
+  --mau-ho-phach: #FFC21A;
+  --mau-chu: #1B2233;
+  --mau-chu-phu: #4A5266;
+  --mau-nen-phu: #F4F6F9;
+  --mau-vien: #E3E7EE;
+  --mau-trang: #FFFFFF;
+
+  /* ===== Màu phụ đo từ v9 ===== */
+  --mau-ho-phach-sang: #FFD34F;        /* .btn.amber:hover */
+  --mau-chu-mo-ta-menu: #55607A;       /* .mm i */
+  --mau-nen-muc-chon-1: #EEF4FF;       /* nav a.act, .ddm a.mm:hover */
+  --mau-nen-muc-chon-2: #E4FBF5;
+  --mau-vien-burger-re: #8FD3F4;       /* .burger:hover */
+  --mau-vien-thanh-cuon: #DFE5F0;      /* .top.scr .bar */
+  /* Nút Liên hệ: v9 dùng #17A3B8 (cuối dải) và #1FA7D8, #2DD4BF (rê chuột), chữ trắng chỉ đạt 1,9–3,0:1.
+     Giữ dải lam → ngọc của v9 nhưng hạ độ sáng phần ngọc để chữ trắng ≥ 4,5:1 ở mọi điểm (soát vòng 1, K2). */
+  --mau-xanh-nut-cuoi: #0F7A8C;        /* nav a.btn.blue, cuối dải (v9 #17A3B8) — 5,0:1 */
+  --mau-xanh-nut-re: #1373C4;          /* rê chuột, giữa dải (v9 #1FA7D8) — 4,9:1 */
+  --mau-ngoc-nut-re: #0D7A8F;          /* rê chuột, cuối dải (v9 #2DD4BF) — 5,0:1 */
+  --mau-chu-chan-trang: #D5E2FA;       /* .foot */
+  --mau-chu-muc-chan-trang: #C3D3F0;   /* .foot .fgrid a */
+  --mau-mui-ten-chan-trang: #6C8CCB;   /* .foot .fgrid a::before */
+  --mau-chu-ban-quyen: #9FB4DA;        /* .copy */
+  --mau-vien-ban-quyen: #23386B;
+  --mau-chu-duong-dan: #C6DBFF;        /* .crumb, .phead .en */
+  --mau-chu-keu-goi: #D5E2FA;          /* .cta p */
+  --mau-cta-2: #0A1F52;                /* .cta, bốn mảng chéo */
+  --mau-cta-3: #0F2A6B;
+  --mau-cta-4: #14378C;
+
+  /* Màu trong suốt (bóng, quầng, viền mờ) */
+  --mau-trang-70: rgba(255, 255, 255, .7);
+  --mau-trang-50: rgba(255, 255, 255, .5);
+  --mau-trang-38: rgba(255, 255, 255, .38);
+  --mau-trang-22: rgba(255, 255, 255, .22);
+  --mau-trang-16: rgba(255, 255, 255, .16);
+  --mau-trang-07: rgba(255, 255, 255, .07);
+  --mau-quang-xanh-sang-30: rgba(53, 194, 240, .3);
+  --mau-quang-xanh-sang-28: rgba(53, 194, 240, .28);
+  --mau-quang-xanh-sang-80: rgba(53, 194, 240, .8);
+  --mau-quang-xanh-ngoc-20: rgba(45, 212, 191, .2);
+
+  /* ===== Dải chuyển sắc dùng chung (mục 6) ===== */
+  --chuyen-sac: linear-gradient(90deg, var(--mau-xanh-phu), var(--mau-xanh-sang), var(--mau-xanh-ngoc));
+  --chuyen-sac-gach: linear-gradient(90deg, var(--mau-xanh-phu), var(--mau-xanh-ngoc));           /* gạch chân mục menu */
+  --chuyen-sac-sang: linear-gradient(90deg, var(--mau-xanh-sang), var(--mau-xanh-ngoc));          /* vạch dưới tiêu đề chân trang */
+  --chuyen-sac-vien-chan-trang: linear-gradient(90deg, var(--mau-xanh-phu), var(--mau-xanh-sang), var(--mau-xanh-ngoc), var(--mau-xanh-phu));
+  --chuyen-sac-thoi: linear-gradient(135deg, var(--mau-xanh-sang), var(--mau-xanh-ngoc));         /* hình thoi tiêu đề chân trang */
+  --chuyen-sac-muc-chon: linear-gradient(120deg, var(--mau-nen-muc-chon-1), var(--mau-nen-muc-chon-2));
+  --chuyen-sac-nut-xanh: linear-gradient(120deg, var(--mau-xanh-chu-dao), var(--mau-xanh-phu));
+  --chuyen-sac-nut-xanh-re: linear-gradient(120deg, var(--mau-xanh-phu), var(--mau-xanh-nut-re));
+  --chuyen-sac-nut-lien-he: linear-gradient(120deg, var(--mau-xanh-chu-dao), var(--mau-xanh-phu) 55%, var(--mau-xanh-nut-cuoi));
+  --chuyen-sac-nut-lien-he-re: linear-gradient(120deg, var(--mau-xanh-phu), var(--mau-xanh-nut-re) 60%, var(--mau-ngoc-nut-re));
+  --chuyen-sac-anh-quet: linear-gradient(110deg, transparent 32%, var(--mau-trang-38) 50%, transparent 68%);
+  --chuyen-sac-anh-quet-manh: linear-gradient(110deg, transparent 32%, var(--mau-trang-50) 50%, transparent 68%);
+  --chuyen-sac-dau-trang: linear-gradient(110deg, var(--mau-nen-dam), var(--mau-xanh-chu-dao) 70%, var(--mau-xanh-phu)); /* .phead */
+  --chuyen-sac-vach-tieu-de: linear-gradient(90deg, var(--mau-xanh-sang), var(--mau-xanh-ngoc) 60%, transparent);    /* .phead h1::after */
+  --nen-keu-goi:
+    radial-gradient(520px 300px at 84% 30%, var(--mau-quang-xanh-sang-30), transparent 70%),
+    radial-gradient(420px 260px at 6% 110%, var(--mau-quang-xanh-ngoc-20), transparent 70%),
+    linear-gradient(112deg, var(--mau-nen-toi-nhat) 0 58%, var(--mau-cta-2) 58% 74%, var(--mau-cta-3) 74% 90%, var(--mau-cta-4) 90%);
+  --chuyen-sac-quet-keu-goi: linear-gradient(105deg, transparent 40%, var(--mau-trang-07) 50%, transparent 60%);
+
+  /* ===== Bóng (đo từ v9) ===== */
+  --bong-menu: 0 12px 36px rgba(5, 13, 32, .30), 0 0 0 1px var(--mau-trang-70);
+  --bong-menu-cuon: 0 8px 26px rgba(11, 27, 63, .16), 0 0 0 1px var(--mau-vien-thanh-cuon);
+  --bong-bang-noi: 0 26px 64px rgba(11, 27, 63, .24);
+  --bong-menu-dien-thoai: 0 14px 30px rgba(11, 27, 63, .18);
+  --bong-nut-lien-he: 0 6px 18px rgba(22, 104, 214, .35);
+  --bong-nut-xanh-re: 0 14px 30px rgba(22, 104, 214, .45), 0 0 0 4px var(--mau-quang-xanh-sang-28);
+  --bong-nut-ho-phach: 0 8px 26px rgba(255, 194, 26, .28);
+  --bong-nut-ho-phach-re: 0 14px 34px rgba(255, 194, 26, .5), 0 0 0 4px rgba(255, 194, 26, .28);
+  --bong-thoi-phat-sang: 0 0 12px var(--mau-quang-xanh-sang-80);
+
+  /* ===== Chữ (mục 6) ===== */
+  --phong-chu: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --do-dam-thuong: 400;
+  --do-dam-vua: 500;
+  --do-dam-dam-vua: 600;
+  --do-dam-dam: 700;
+
+  --co-chu-noi-dung: 17px;          /* body */
+  --gian-dong-noi-dung: 1.65;
+  --gian-dong-tieu-de: 1.22;        /* h1–h4 */
+  --gian-dong-gon: normal;          /* nav a, .btn: v9 dùng thuộc tính rút gọn font: nên giãn dòng về normal */
+  --khoang-chu-tieu-de: -.015em;    /* h1–h4 (v9 thu hẹp nhẹ, không giãn) */
+  --khoang-chu-tieu-de-trang: -.02em; /* .phead h1 */
+  --co-chu-menu: 15px;              /* nav a */
+  --co-chu-mo-ta-menu: 12.5px;      /* .mm i */
+  --co-chu-nut: 16px;               /* .btn */
+  --co-chu-nut-nho: 15px;           /* .btn.sm */
+  --co-chu-ngon-ngu: 13px;          /* nút đổi ngôn ngữ (không có trong v9) */
+  --co-chu-duong-dan: 14px;         /* .crumb */
+  --co-chu-chan-trang: 15px;        /* .foot */
+  --co-chu-tieu-de-chan-trang: 18.5px; /* .foot h4 */
+  --co-chu-ban-quyen: 13.5px;       /* .copy */
+  --co-chu-tieu-de-trang: clamp(30px, 4vw, 48px);  /* .phead h1 */
+  --co-chu-tieu-de-keu-goi: clamp(24px, 2.8vw, 34px); /* .cta h2 */
+  --co-chu-ten-phu: 17px;           /* .phead .en */
+
+  /* ===== Hình khối (mục 6) ===== */
+  --bo-nut: 10px;
+  --bo-the: 14px;
+  --bo-menu: 18px;                  /* thanh menu, bảng nổi */
+  --bo-menu-dien-thoai: 16px;       /* thẻ menu điện thoại */
+  --bo-nut-lien-he: 12px;           /* nav a.btn.blue, nút menu điện thoại */
+  --bo-muc-bang: 12px;              /* .ddm a.mm */
+  --bo-tam-logo: 4px;               /* .fplate */
+
+  --be-rong-noi-dung: 1144px;       /* .wrap 1200px trừ hai lề 28px ("khoảng 1140px") */
+  --le-noi-dung: 28px;
+  --be-rong-thanh-menu: 1180px;
+  --cao-thanh-menu: 68px;
+  --le-tren-thanh-menu: 12px;
+  --cao-logo-menu: 44px;
+  --cao-logo-chan-trang: 54px;
+
+  /* Thang khoảng cách (px đo từ v9) */
+  --k-1: 4px;
+  --k-2: 8px;
+  --k-3: 12px;
+  --k-4: 16px;
+  --k-5: 20px;
+  --k-6: 24px;
+  --k-7: 28px;
+  --k-8: 32px;
+  --k-10: 40px;
+  --k-12: 48px;
+  --k-14: 56px;
+  --k-16: 64px;
+  --k-18: 72px;
+  /* Bậc lẻ: số đo đúng của v9 (ghi lớp nguồn) — chỉ dùng khi cần khớp v9 từng px */
+  --k-0-5: 2px;      /* nav gap, .mm i margin */
+  --k-1-25: 5px;     /* .burger gap */
+  --k-1-5: 6px;      /* .lg padding, .ddm gap, .mm padding, .foot a padding */
+  --k-1-75: 7px;     /* mục menu ở 981–1100px (không có trong v9) */
+  --k-2-25: 9px;     /* .btn .arw margin */
+  --k-2-5: 10px;     /* nav a padding dọc, .cta p margin, .phead h1 margin */
+  --k-2-75: 11px;    /* nav a padding ngang điện thoại, nút Liên hệ, .foot h4 gap */
+  --k-3-25: 13px;    /* .foot h4 padding */
+  --k-3-5: 14px;     /* nav a padding ngang, .ddm padding, .btn padding */
+  --k-4-5: 18px;     /* nút Liên hệ padding ngang, .copy padding, cầu nối bảng */
+  --k-5-5: 22px;     /* .bar padding trái, .copy padding */
+  --k-6-5: 26px;     /* .btn padding ngang */
+  /* Số đo riêng của khối */
+  --dem-tren-dau-trang: 140px;      /* .phead padding-top (chừa chỗ thanh menu nổi) */
+  --dem-tren-dau-trang-hep: 124px;  /* .phead padding-top ≤ 980px */
+  --rong-bang-linh-vuc: 680px;      /* .ddm width */
+
+  /* ===== Chuyển động (mục 8, đo từ v9) ===== */
+  --duong-cong: cubic-bezier(.2, .7, .2, 1);
+  --tg-rat-nhanh: .08s;             /* .btn:active */
+  --tg-nhanh: .2s;                  /* màu, nền, nút */
+  --tg-bang: .22s;                  /* bảng lĩnh vực hiện ra */
+  --tg-vua: .25s;                   /* bóng menu, mũi tên, chevron */
+  --tg-gach: .28s;                  /* gạch chân mục menu */
+  --tg-tien-do: .1s;                /* vạch tiến độ cuộn */
+  --tg-anh-quet-nut-lien-he: 4.5s;  /* nav a.btn.blue::before */
+  --tg-anh-quet-nut-ho-phach: 5s;   /* .btn.amber::after */
+  --tg-quet-keu-goi: 7s;            /* .cta::after */
+}

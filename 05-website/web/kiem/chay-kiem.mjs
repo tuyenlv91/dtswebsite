@@ -1,0 +1,255 @@
+// BỘ KIỂM LỚP 1 (DAC-TA mục 12.1). Chạy: npm run kiem
+// Tự dựng bản tĩnh, mở máy chủ tĩnh, chạy từng mục, in bảng tóm tắt, ghi bao-cao/kiem/ket-qua.md,
+// trả mã khác 0 khi có mục không đạt.
+// Tùy chọn: --khong-dung  bỏ qua bước dựng (dùng bản .output/public đã có, để chạy nhanh khi sửa bộ kiểm).
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { spawnSync } from 'node:child_process'
+import { chromium } from 'playwright'
+import { THU_MUC_WEB, THU_MUC_KHO, THU_MUC_BAO_CAO, THU_MUC_BAN_DUNG, CONG } from './cau-hinh.mjs'
+import { moMayChu } from './may-chu-tinh.mjs'
+import { soatToken } from './soat-token.mjs'
+import {
+  kiemLienKet, kiemDichTrenTrang, kiemTuongPhan, kiemLogoTrenTrang, kiemGiamChuyenDong,
+  kiemBanPhim, kiemBeRong, kiemAnhChup, kiemTuongPhanDiemAnh, kiemKhungMenu, kiemDungKhiAn,
+} from './kiem-trang.mjs'
+import { kiemLighthouse } from './kiem-lighthouse.mjs'
+
+const thamSo = new Set(process.argv.slice(2))
+const ketQua = []
+
+function ghi(ten, kq) {
+  ketQua.push({ ten, ...kq })
+  const nhan = kq.boQua ? 'BỎ QUA' : kq.dat ? 'ĐẠT' : 'TRƯỢT'
+  console.log(`[${nhan}] ${ten}${kq.loi?.length ? ` — ${kq.loi.length} lỗi` : ''}`)
+}
+
+async function chayMuc(ten, ham) {
+  const batDau = Date.now()
+  try {
+    const kq = await ham()
+    ghi(ten, { ...kq, giay: (Date.now() - batDau) / 1000 })
+  } catch (e) {
+    ghi(ten, { dat: false, loi: [`lỗi khi chạy mục kiểm: ${e?.stack || e}`], ghiChu: [], giay: (Date.now() - batDau) / 1000 })
+  }
+}
+
+function chayLenh(lenh, thamSoLenh) {
+  const r = spawnSync(lenh, thamSoLenh, { cwd: THU_MUC_WEB, encoding: 'utf8', shell: process.platform === 'win32', env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1' } })
+  const ra = `${r.stdout || ''}\n${r.stderr || ''}`
+  return { ok: r.status === 0, ra }
+}
+
+// ===== Khóa dịch =====
+function phangKhoa(obj, tienTo = '') {
+  const kq = []
+  for (const [k, v] of Object.entries(obj)) {
+    if (k.startsWith('_')) continue
+    const khoa = tienTo ? `${tienTo}.${k}` : k
+    if (v && typeof v === 'object') kq.push(...phangKhoa(v, khoa))
+    else kq.push([khoa, v])
+  }
+  return kq
+}
+
+function kiemKhoaDich() {
+  const loi = []
+  const doc = (ma) => JSON.parse(fs.readFileSync(path.join(THU_MUC_WEB, 'i18n', 'locales', `${ma}.json`), 'utf8'))
+  const vi = new Map(phangKhoa(doc('vi')))
+  const en = new Map(phangKhoa(doc('en')))
+  for (const k of vi.keys()) if (!en.has(k)) loi.push(`en thiếu khóa ${k}`)
+  for (const k of en.keys()) if (!vi.has(k)) loi.push(`vi thiếu khóa ${k}`)
+  for (const [m, map] of [['vi', vi], ['en', en]]) {
+    for (const [k, v] of map) if (typeof v !== 'string' || !v.trim()) loi.push(`${m}: khóa ${k} rỗng`)
+  }
+  // Khóa dùng trong mã nguồn phải có trong cả hai file
+  const dung = new Set()
+  const duyet = (dir) => {
+    for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, f.name)
+      if (f.isDirectory()) duyet(p)
+      else if (/\.(vue|ts)$/.test(f.name)) {
+        for (const m of fs.readFileSync(p, 'utf8').matchAll(/\bt\(\s*['"]([a-zA-Z0-9_.-]+)['"]/g)) dung.add(m[1])
+      }
+    }
+  }
+  duyet(path.join(THU_MUC_WEB, 'app'))
+  for (const k of dung) {
+    if (!vi.has(k)) loi.push(`mã dùng khóa ${k} nhưng vi.json không có`)
+    if (!en.has(k)) loi.push(`mã dùng khóa ${k} nhưng en.json không có`)
+  }
+  // Ngoặc vuông: số chỗ chờ phải bằng nhau ở hai ngôn ngữ
+  const demNgoac = (map) => [...map.values()].join(' ').match(/\[[^\]]+\]/g)?.length || 0
+  if (demNgoac(vi) !== demNgoac(en)) loi.push(`số chỗ chờ [..] lệch: vi ${demNgoac(vi)}, en ${demNgoac(en)}`)
+  return { dat: loi.length === 0, loi, ghiChu: [`${vi.size} khóa vi, ${en.size} khóa en, ${dung.size} khóa tĩnh dùng trong mã`] }
+}
+
+// ===== Mã băm logo =====
+// Bỏ các khối caBX (bản kê nguồn gốc C2PA) khỏi file PNG; phần hình (IHDR, IDAT, ...) giữ nguyên.
+function boKhoiCaBX(buf) {
+  const ra = [buf.subarray(0, 8)]
+  let i = 8
+  while (i < buf.length) {
+    const dai = buf.readUInt32BE(i)
+    const loai = buf.subarray(i + 4, i + 8).toString('latin1')
+    if (loai !== 'caBX') ra.push(buf.subarray(i, i + 12 + dai))
+    i += 12 + dai
+  }
+  return Buffer.concat(ra)
+}
+
+function kiemMaBamLogo() {
+  const loi = []
+  const ghiChu = []
+  const bam = (b) => crypto.createHash('sha256').update(b).digest('hex')
+  const goc = fs.readFileSync(path.join(THU_MUC_KHO, '01-goc', 'Logo_DTS.png'))
+  const banSao = path.join(THU_MUC_WEB, 'public', 'logo-dts.png')
+  const banDung = path.join(THU_MUC_BAN_DUNG, 'logo-dts.png')
+  const dong = fs.readFileSync(path.join(THU_MUC_KHO, '01-goc', 'SHA256SUMS.txt'), 'utf8').split(/\r?\n/).find((d) => /Logo_DTS\.png\s*$/.test(d))
+  const ghiSan = dong?.split(/\s+/)[0]
+  if (!ghiSan) return { dat: false, loi: ['SHA256SUMS.txt không có dòng Logo_DTS.png'], ghiChu }
+
+  // 1. Logo trong 01-goc so với mã ghi sẵn
+  const hGoc = bam(goc)
+  const hGocBoCaBX = bam(boKhoiCaBX(goc))
+  if (hGoc === ghiSan) ghiChu.push('01-goc/Logo_DTS.png khớp SHA256SUMS.txt')
+  else if (hGocBoCaBX === ghiSan) ghiChu.push('CẢNH BÁO: 01-goc/Logo_DTS.png có thêm khối caBX (C2PA) so với lúc ghi SHA256SUMS.txt; bỏ khối đó thì khớp, phần hình không đổi')
+  else loi.push(`01-goc/Logo_DTS.png đã đổi phần hình: ${hGoc} ≠ ${ghiSan}`)
+
+  // 2. Bản trong public/ và bản dựng phải đúng byte của logo gốc đã ghi mã
+  const hSao = fs.existsSync(banSao) ? bam(fs.readFileSync(banSao)) : 'không có file'
+  if (hSao !== ghiSan) loi.push(`public/logo-dts.png: ${hSao} ≠ ${ghiSan} (SHA256SUMS.txt)`)
+  if (hSao !== hGoc && hSao !== hGocBoCaBX) loi.push('public/logo-dts.png không trùng 01-goc/Logo_DTS.png (kể cả khi bỏ khối caBX)')
+  if (fs.existsSync(banDung)) {
+    const hDung = bam(fs.readFileSync(banDung))
+    if (hDung !== ghiSan) loi.push(`.output/public/logo-dts.png: ${hDung} ≠ ${ghiSan}`)
+  }
+  ghiChu.push(`public/logo-dts.png SHA-256 ${hSao.slice(0, 16)}…`)
+  return { dat: loi.length === 0, loi, ghiChu }
+}
+
+// ===== Không gọi dịch vụ phông ngoài =====
+function kiemPhong() {
+  const loi = []
+  const duyet = (dir, kq = []) => {
+    for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, f.name)
+      if (f.isDirectory()) duyet(p, kq)
+      else if (/\.(html|css|js)$/.test(f.name)) kq.push(p)
+    }
+    return kq
+  }
+  const files = duyet(THU_MUC_BAN_DUNG)
+  for (const f of files) {
+    const s = fs.readFileSync(f, 'utf8')
+    if (/fonts\.(googleapis|gstatic)\.com|use\.typekit|fonts\.bunny/.test(s)) loi.push(`${path.relative(THU_MUC_BAN_DUNG, f)} gọi dịch vụ phông ngoài`)
+  }
+  const phong = fs.readdirSync(path.join(THU_MUC_BAN_DUNG, '_nuxt')).filter((f) => f.endsWith('.woff2'))
+  const mongDoi = ['400', '500', '600', '700'].flatMap((w) => ['vietnamese', 'latin'].map((s) => `be-vietnam-pro-${s}-${w}-normal`))
+  for (const m of mongDoi) if (!phong.some((f) => f.startsWith(m))) loi.push(`thiếu file phông ${m}.woff2`)
+  const thua = phong.filter((f) => !mongDoi.some((m) => f.startsWith(m)))
+  if (thua.length) loi.push(`có file phông ngoài bộ vietnamese/latin 400–700: ${thua.join(', ')}`)
+  return { dat: loi.length === 0, loi, ghiChu: [`${phong.length} file woff2 tự lưu`] }
+}
+
+function vietBaoCao() {
+  fs.mkdirSync(THU_MUC_BAO_CAO, { recursive: true })
+  const dong = ['# Kết quả bộ kiểm lớp 1', '', `Chạy lúc ${new Date().toLocaleString('vi-VN')}.`, '', '| Mục | Kết quả | Thời gian | Ghi chú |', '|---|---|---|---|']
+  for (const k of ketQua) {
+    const nhan = k.boQua ? 'BỎ QUA' : k.dat ? 'ĐẠT' : 'TRƯỢT'
+    const ghiChu = [...(k.ghiChu || []), ...(k.boQua ? [k.lyDo] : [])].join('; ').replace(/\|/g, '\\|')
+    dong.push(`| ${k.ten} | ${nhan} | ${k.giay != null ? k.giay.toFixed(1) + ' s' : ''} | ${ghiChu} |`)
+  }
+  const coLoi = ketQua.filter((k) => k.loi?.length)
+  if (coLoi.length) {
+    dong.push('', '## Lỗi', '')
+    for (const k of coLoi) {
+      dong.push(`### ${k.ten}`, '')
+      for (const l of k.loi.slice(0, 60)) dong.push(`- ${String(l).replace(/\n/g, ' ')}`)
+      if (k.loi.length > 60) dong.push(`- … và ${k.loi.length - 60} lỗi nữa`)
+      dong.push('')
+    }
+  }
+  fs.writeFileSync(path.join(THU_MUC_BAO_CAO, 'ket-qua.md'), dong.join('\n') + '\n')
+  fs.writeFileSync(path.join(THU_MUC_BAO_CAO, 'ket-qua.json'), JSON.stringify(ketQua, null, 2))
+}
+
+function inBang() {
+  const rong = Math.max(...ketQua.map((k) => k.ten.length)) + 2
+  console.log('\n' + '='.repeat(rong + 22))
+  console.log('BẢNG TÓM TẮT BỘ KIỂM')
+  console.log('='.repeat(rong + 22))
+  for (const k of ketQua) {
+    const nhan = k.boQua ? 'BỎ QUA' : k.dat ? 'ĐẠT' : 'TRƯỢT'
+    console.log(`${k.ten.padEnd(rong)}${nhan.padEnd(8)}${k.giay != null ? k.giay.toFixed(1).padStart(6) + ' s' : ''}`)
+    for (const g of k.ghiChu || []) console.log(`${''.padEnd(rong)}  · ${g}`)
+    if (k.boQua) console.log(`${''.padEnd(rong)}  · ${k.lyDo}`)
+    for (const l of (k.loi || []).slice(0, 8)) console.log(`${''.padEnd(rong)}  ✗ ${String(l).split('\n')[0]}`)
+    if ((k.loi || []).length > 8) console.log(`${''.padEnd(rong)}  ✗ … ${k.loi.length - 8} lỗi nữa (xem bao-cao/kiem/ket-qua.md)`)
+  }
+  const truot = ketQua.filter((k) => !k.dat && !k.boQua).length
+  console.log('-'.repeat(rong + 22))
+  console.log(truot ? `KHÔNG ĐẠT: ${truot} mục trượt` : 'TẤT CẢ ĐẠT')
+  return truot
+}
+
+async function main() {
+  fs.mkdirSync(THU_MUC_BAO_CAO, { recursive: true })
+  console.log('Bộ kiểm lớp 1 — website DTS\n')
+
+  await chayMuc('Kiểm kiểu (nuxi typecheck)', async () => {
+    const r = chayLenh('npx', ['nuxt', 'typecheck'])
+    return { dat: r.ok, loi: r.ok ? [] : r.ra.split('\n').filter((d) => /error|lỗi/i.test(d)).slice(0, 20), ghiChu: ['vue-tsc, strict'] }
+  })
+
+  let coBanDung = fs.existsSync(path.join(THU_MUC_BAN_DUNG, 'index.html'))
+  if (thamSo.has('--khong-dung')) {
+    ghi('Dựng bản tĩnh (nuxt generate)', { boQua: true, dat: true, lyDo: 'chạy với --khong-dung, dùng bản dựng có sẵn' })
+  } else {
+    await chayMuc('Dựng bản tĩnh (nuxt generate)', async () => {
+      const r = chayLenh('npx', ['nuxt', 'generate'])
+      coBanDung = r.ok
+      const soTrang = r.ra.match(/Prerendered (\d+) routes/)?.[1]
+      return { dat: r.ok, loi: r.ok ? [] : r.ra.split('\n').filter((d) => /error|ERROR|failed/i.test(d)).slice(0, 20), ghiChu: soTrang ? [`dựng sẵn ${soTrang} địa chỉ (trang + dữ liệu)`] : [] }
+    })
+  }
+
+  await chayMuc('Khóa dịch đủ vi và en', async () => kiemKhoaDich())
+  await chayMuc('Soát token (màu, phông, cỡ chữ, điểm gãy, màu tím)', async () => soatToken())
+  await chayMuc('Mã băm logo (SHA-256)', async () => kiemMaBamLogo())
+
+  if (!coBanDung) {
+    for (const ten of ['Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1440)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)']) {
+      ghi(ten, { boQua: true, dat: false, lyDo: 'không có bản dựng (bước dựng trượt)' })
+    }
+  } else {
+    await chayMuc('Phông tự lưu', async () => kiemPhong())
+    const mayChu = await moMayChu(CONG)
+    const trinhDuyet = await chromium.launch({ channel: 'chrome' })
+    try {
+      await chayMuc('Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', () => kiemLienKet(trinhDuyet))
+      await chayMuc('Bản dịch hiện trên trang', () => kiemDichTrenTrang(trinhDuyet))
+      await chayMuc('Logo trên trang', () => kiemLogoTrenTrang(trinhDuyet))
+      await chayMuc('Ảnh chụp so với v9 (390/768/1440)', () => kiemAnhChup(trinhDuyet))
+      await chayMuc('Khung menu so với v9 (±4px)', () => kiemKhungMenu(trinhDuyet))
+      await chayMuc('Bề rộng, tràn ngang', () => kiemBeRong(trinhDuyet))
+      await chayMuc('Bàn phím', () => kiemBanPhim(trinhDuyet))
+      await chayMuc('Tương phản và trợ năng (axe-core)', () => kiemTuongPhan(trinhDuyet))
+      await chayMuc('Tương phản đo bằng điểm ảnh (mọi chữ)', () => kiemTuongPhanDiemAnh(trinhDuyet))
+      await chayMuc('Giảm chuyển động', () => kiemGiamChuyenDong(trinhDuyet))
+      await chayMuc('Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', () => kiemDungKhiAn(trinhDuyet))
+    } finally {
+      await trinhDuyet.close()
+    }
+    await chayMuc('Lighthouse (điện thoại giả lập)', () => kiemLighthouse())
+    mayChu.close()
+  }
+
+  vietBaoCao()
+  const truot = inBang()
+  console.log(`\nChi tiết: ${path.relative(THU_MUC_WEB, path.join(THU_MUC_BAO_CAO, 'ket-qua.md'))}`)
+  process.exit(truot ? 1 : 0)
+}
+
+main().catch((e) => { console.error(e); process.exit(2) })
