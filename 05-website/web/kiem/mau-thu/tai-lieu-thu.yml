@@ -1,0 +1,17 @@
+# TÀI LIỆU GIẢ CỦA BỘ KIỂM (kiem/kiem-buoc-5.mjs): chép tạm vào content/tai-lieu/, file PDF chép tạm vào public/tai-lieu/.
+ma: zz-tai-lieu-thu-kiem
+thu_tu: 99
+ten:
+  vi: Tài liệu thử của bộ kiểm
+  en: Checker test document
+loai:
+  vi: Tài liệu thử
+  en: Test document
+dinh_dang: PDF
+so_trang: 1
+ngay_cap_nhat: "2099-12-31"
+tep: zz-tai-lieu-thu-kiem.pdf
+ngon_ngu:
+  - vi
+  - en
+en_da_duyet: false

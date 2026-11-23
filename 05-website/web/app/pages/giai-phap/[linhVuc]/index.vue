@@ -113,12 +113,4 @@ useSeoMeta({
 .klabel {
   margin-bottom: var(--k-1-5);
 }
-
-.banner {
-  background: var(--mau-nen-thong-bao);
-  border-left: 5px solid var(--mau-ho-phach);
-  padding: var(--k-3-5) var(--k-4-5);
-  margin-bottom: var(--k-7-5);
-  font-size: var(--co-chu-bang);
-}
 </style>

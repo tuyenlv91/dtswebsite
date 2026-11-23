@@ -63,7 +63,10 @@
       "tieuDe": "Liên hệ",
       "tenPhu": "Contact"
     },
-    "tam": "Trang đang dựng. Nội dung sẽ có ở các bước sau."
+    "chinhSach": {
+      "tieuDe": "Chính sách bảo mật",
+      "tenPhu": "Privacy Policy"
+    }
   },
   "loi": {
     "maLoi": "Lỗi {ma}",
@@ -82,5 +85,37 @@
   },
   "trangChu": {
     "linhVuc": "Bốn lĩnh vực hoạt động"
+  },
+  "duAn": {
+    "linhVuc": "Lĩnh vực",
+    "nam": "Năm"
+  },
+  "taiLieu": {
+    "taiVe": "Tải về"
+  },
+  "lienHe": {
+    "batBuocGhiChu": "Ô có dấu * là bắt buộc.",
+    "bay": "Để trống ô này",
+    "chinhSach": "Cách DTS xử lý thông tin Quý khách gửi qua biểu mẫu: xem {lienKet}.",
+    "dangGui": "Đang gửi yêu cầu…",
+    "daGui": "Đã gửi yêu cầu. DTS sẽ liên hệ lại với Quý khách theo số điện thoại đã cung cấp.",
+    "loi": {
+      "tomTat": "Chưa gửi được: có {so} ô cần sửa.",
+      "hoTenThieu": "Vui lòng nhập họ và tên.",
+      "dienThoaiThieu": "Vui lòng nhập số điện thoại.",
+      "dienThoaiSai": "Số điện thoại chưa đúng: dùng 8–15 chữ số, có thể có dấu +, dấu cách, dấu chấm, gạch ngang.",
+      "quaDai": "Tối đa {so} ký tự.",
+      "nhuCauSai": "Vui lòng chọn một nhu cầu trong danh sách.",
+      "duLieu": "Chưa gửi được: thông tin chưa hợp lệ, vui lòng sửa các ô được đánh dấu.",
+      "biChan": "Chưa gửi được: yêu cầu bị chặn vì có dấu hiệu thư rác. Nếu Quý khách gửi thật, vui lòng liên hệ DTS qua điện thoại hoặc email.",
+      "quaNhanh": "Chưa gửi được: biểu mẫu được gửi quá nhanh sau khi mở trang. Vui lòng kiểm tra thông tin rồi bấm gửi lại.",
+      "hetHan": "Chưa gửi được: phiên biểu mẫu đã hết hạn. Vui lòng bấm gửi lại; nếu vẫn lỗi, hãy tải lại trang.",
+      "quaNhieu": "Chưa gửi được: Quý khách đã gửi nhiều lần trong thời gian ngắn. Vui lòng thử lại sau {phut} phút.",
+      "chuaCauHinh": "Chưa gửi được: hộp thư nhận yêu cầu của website chưa được cấu hình. Quý khách vui lòng liên hệ DTS qua điện thoại hoặc email ở mục Thông tin liên hệ.",
+      "loiGui": "Chưa gửi được do lỗi khi chuyển thư. Quý khách vui lòng thử lại sau hoặc liên hệ DTS qua điện thoại, email.",
+      "khongCoMayChu": "Chưa gửi được: không kết nối được máy chủ của website. Quý khách vui lòng thử lại sau hoặc liên hệ DTS qua điện thoại, email.",
+      "kyTuSai": "Ô này có ký tự không hợp lệ (xuống dòng hoặc ký tự điều khiển).",
+      "quaLon": "Chưa gửi được: dữ liệu gửi lên quá lớn. Vui lòng rút ngắn nội dung rồi gửi lại."
+    }
   }
 }

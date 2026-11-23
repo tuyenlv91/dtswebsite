@@ -152,8 +152,10 @@ export const DONG_KHAC = {
   'lien-he-002': I('trang.lienHe.tieuDe', 'en'),
   'lien-he-007': G(['trang/lien-he.yml#bieu_mau.nhu_cau', 'trang/lien-he.yml#bieu_mau.lua_chon_nhu_cau'], 'nhãn "Nhu cầu" dính liền sáu lựa chọn của ô chọn: tách thành nhãn và danh sách lựa chọn'),
   'lien-he-012': G('cai-dat.yml#dia_chi', 'cùng câu với gioi-thieu-011 (địa chỉ trụ sở)'),
-  'lien-he-013': G('cai-dat.yml#dien_thoai', 'chỗ chờ số điện thoại, cùng trường với chung-chan-trang-002'),
-  'lien-he-015': G('cai-dat.yml#email', 'chỗ chờ email, cùng trường với chung-chan-trang-002'),
+  // Bước 5: trang chính sách bảo mật (DAC-TA mục 9). Dòng thêm vào CSV ở bước 5; văn bản do chủ dự án cung cấp.
+  'chinh-sach-001': DX(),
+  'chinh-sach-002': I('trang.chinhSach.tieuDe'),
+  'chinh-sach-003': I('trang.chinhSach.tieuDe', 'en'),
 }
 
 // ---------------------------------------------------------------- nội dung từng file
@@ -599,8 +601,18 @@ function sinhNoiDung() {
       dien_thoai: T('Điện thoại', 'Phone'),
       email: C('lien-he-014', 'Email'),
       ma_so_thue: C('lien-he-016', 'Tax code'),
+      // Soát bước 5, T7: chỗ chờ riêng của trang Liên hệ đúng câu v9/CSV; hiện khi cai-dat.yml còn chỗ chờ
+      cho_dien_thoai: C('lien-he-013', '[Phone number]'),
+      cho_email: C('lien-he-015', '[Email address]'),
     },
     ban_do: C('lien-he-017', 'Office location map'),
+  })))
+  // Bước 5: trang chính sách bảo mật — chỉ có chỗ chờ, văn bản pháp lý do chủ dự án cung cấp (không soạn).
+  ra.push(banGhi('trang/chinh-sach-bao-mat.yml', () => ({
+    ma: 'chinh-sach-bao-mat',
+    noi_dung: [
+      C('chinh-sach-004', '[Privacy policy to be provided by the company: personal data collected through the contact form, purposes of use, retention period, rights of the sender and how to get in touch.]'),
+    ],
   })))
 
   return ra

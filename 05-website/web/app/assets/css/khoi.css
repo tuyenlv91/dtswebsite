@@ -145,6 +145,39 @@ a.lien-ket-them:hover::after {
   outline-offset: 3px;
 }
 
+/* Bước 5: dải thông báo (.banner của v9; trước ở trang lĩnh vực, nay dùng chung: trang mẫu Dự án, Tin tức) */
+.banner {
+  background: var(--mau-nen-thong-bao);
+  border-left: 5px solid var(--mau-ho-phach);
+  padding: var(--k-3-5) var(--k-4-5);
+  margin-bottom: var(--k-7-5);
+  font-size: var(--co-chu-bang);
+}
+
+/* Bảng nhãn – giá trị (dl của v9: thẻ dự án, thông tin liên hệ) */
+.bang-dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--k-1-5) var(--k-3-5);
+  font-size: var(--co-chu-dl);
+}
+
+.bang-dl dt {
+  color: var(--mau-chu-ghi-chu);
+}
+
+.bang-dl dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Khung hẹp (.wrap.narrow của v9: trang Tài liệu) */
+.khung.hep {
+  max-width: var(--rong-hep);
+}
+
 @media (max-width: 980px) {
   .sec {
     padding: var(--k-15) 0;

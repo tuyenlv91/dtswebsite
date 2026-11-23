@@ -26,6 +26,10 @@ export const CAP_TRANG = [
   ['/tai-lieu', '/en/literature'],
   ['/tin-tuc', '/en/news'],
   ['/lien-he', '/en/contact'],
+  // Bước 5: trang chính sách bảo mật, một trang chi tiết dự án và một bài viết (mẫu) để mọi mục kiểm chung chạy trên khuôn chi tiết
+  ['/chinh-sach-bao-mat', '/en/privacy-policy'],
+  ['/du-an/mau-1', '/en/projects/mau-1'],
+  ['/tin-tuc/mau-1', '/en/news/mau-1'],
 ]
 export const MOI_TRANG = CAP_TRANG.flat()
 
@@ -38,10 +42,13 @@ export const TRANG_404 = [
   // Bước 3: hạng mục có thật nhưng co_trang_rieng: false → không có trang riêng
   { url: '/giai-phap/phan-mem/phat-trien-phan-mem-theo-yeu-cau', lang: 'vi' },
   { url: '/en/solutions/nang-luong/giam-sat-dien-nang', lang: 'en' },
+  // Bước 5: mã dự án, bài viết không có file nội dung
+  { url: '/du-an/khong-co-du-an', lang: 'vi' },
+  { url: '/en/news/no-such-article', lang: 'en' },
 ]
 
 // Trang dùng cho Lighthouse (tốn thời gian, chỉ chạy vài trang tiêu biểu).
-export const TRANG_LIGHTHOUSE = ['/', '/en/about', '/giai-phap/nang-luong'] // bước 3: thêm một trang lĩnh vực
+export const TRANG_LIGHTHOUSE = ['/', '/en/about', '/giai-phap/nang-luong', '/en/contact'] // bước 3: thêm một trang lĩnh vực; bước 5: trang Liên hệ (biểu mẫu)
 
 export const NGUONG = {
   lighthouseTroNang: 90,      // điểm trợ năng tối thiểu (mục 11)
@@ -55,8 +62,9 @@ export const NGUONG = {
 export const BE_RONG_ANH = [390, 768, 1440]
 
 // Bảng câu chữ (bước 2, DAC-TA mục 1): số dòng và số dòng chờ nội dung thật. Cập nhật khi CSV đổi có chủ ý.
-export const SO_DONG_CSV = 297
-export const SO_DONG_CHO = 49
+// Bước 5: thêm 4 dòng chinh-sach-001…004 (trang chính sách bảo mật, DAC-TA mục 9), trong đó 1 dòng chờ
+export const SO_DONG_CSV = 301
+export const SO_DONG_CHO = 50
 // true: content/ phải đúng bằng bản sinh từ CSV (scripts/nhap-csv.mjs). Đặt false khi chủ dự án chuyển sang sửa
 // nội dung bằng trang quản trị (khi đó CSV không còn là nguồn).
 export const NOI_DUNG_THEO_CSV = true

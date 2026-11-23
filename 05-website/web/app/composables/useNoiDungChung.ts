@@ -13,6 +13,7 @@ export function taiNoiDungChung() {
     useAsyncData(KHOA_LINH_VUC, () => queryCollection('linh_vuc').order('thu_tu', 'ASC').all()),
     useAsyncData(KHOA_CAI_DAT, () => queryCollection('cai_dat').first()),
     taiHangMucCoTrangRieng(),
+    taiMaChiTiet(),
   ])
 }
 
@@ -63,4 +64,36 @@ export function useHangMucCoTrangRieng() {
 /** Mọi hạng mục của một lĩnh vực, theo thu_tu. Thêm một file trong content/hang-muc/<lĩnh-vực>/ là hiện ở trang lĩnh vực. */
 export function taiHangMucCuaLinhVuc(ma: string) {
   return useAsyncData(`noi-dung:hang-muc:${ma}`, () => queryCollection('hang_muc').where('linh_vuc', '=', ma).order('thu_tu', 'ASC').all())
+}
+
+// ===== Dự án, bài viết (bước 5) =====
+const KHOA_MA_CHI_TIET = 'noi-dung:ma-chi-tiet'
+
+/** Mã mọi dự án và bài viết (mỗi file content/du-an/<ma>.md, content/tin-tuc/<ma>.md là một trang chi tiết):
+ *  tải cùng nội dung chung để biết địa chỉ chi tiết nào là "không tìm thấy" ngay khi dựng thanh menu (useLaTrang404). */
+export function taiMaChiTiet() {
+  return useAsyncData(KHOA_MA_CHI_TIET, async () => ({
+    duAn: (await queryCollection('du_an').select('ma').all()).map((x) => x.ma),
+    baiViet: (await queryCollection('bai_viet').select('ma').all()).map((x) => x.ma),
+  }))
+}
+
+export function useMaChiTiet() {
+  const { data } = useNuxtData<{ duAn: string[], baiViet: string[] }>(KHOA_MA_CHI_TIET)
+  return computed(() => data.value ?? { duAn: [], baiViet: [] })
+}
+
+/** Thứ tự bài viết: bài có ngày thật trước (mới → cũ), bài còn chờ ngày ([Ngày đăng]) sau, theo mã. */
+export function soSanhBaiViet(a: { ngay: unknown, ma: string }, b: { ngay: unknown, ma: string }) {
+  const na = typeof a.ngay === 'string' ? a.ngay : ''
+  const nb = typeof b.ngay === 'string' ? b.ngay : ''
+  if (na !== nb) return na && nb ? nb.localeCompare(na) : na ? -1 : 1
+  return a.ma.localeCompare(b.ma)
+}
+
+/** Thứ tự dự án: dự án thật (không phải bản mẫu) trước, năm mới trước, rồi theo mã. */
+export function soSanhDuAn(a: { ban_nhap: boolean, nam?: number, ma: string }, b: { ban_nhap: boolean, nam?: number, ma: string }) {
+  if (a.ban_nhap !== b.ban_nhap) return a.ban_nhap ? 1 : -1
+  if ((a.nam ?? 0) !== (b.nam ?? 0)) return (b.nam ?? 0) - (a.nam ?? 0)
+  return a.ma.localeCompare(b.ma)
 }

@@ -93,6 +93,75 @@ Script ghi lại toàn bộ phần dữ liệu của các file nó sinh (thân b
 
 Lưu ý: Studio ghi lại cả file khi lưu: xếp khóa theo thứ tự chữ cái và bỏ dòng chú thích đầu file. Nội dung không mất (đã thử: mã dòng CSV ẩn khỏi biểu mẫu vẫn được giữ).
 
+## Thêm dự án, bài viết, tài liệu (bước 5)
+
+Không cần sửa mã: thêm file (bằng tay hoặc bằng trang quản trị Studio, bộ sưu tập Du An, Tin Tuc, Tai Lieu), rồi dựng lại.
+
+- **Dự án:** `content/du-an/<mã>.md` (mã viết thường, không dấu, nối bằng gạch ngang). Trường: `ten`, `the` (nhóm giải pháp, tùy chọn), `linh_vuc` (tùy chọn: `phan-mem`, `he-thong-nhung`, `an-toan-thong-tin`, `nang-luong`), `khach_hang`, `bai_toan`, `pham_vi`, `ket_qua`, `nam` (tùy chọn), `ban_nhap`, `en_da_duyet`. Thân bài Markdown tiếng Việt dưới phần đầu file, bản tiếng Anh ở `<mã>.en.md`. Có ngay thẻ ở `/du-an` và trang `/du-an/<mã>`, `/en/projects/<mã>`. Dự án thật (`ban_nhap: false`) đứng trước, năm mới trước.
+- **Bài viết:** `content/tin-tuc/<mã>.md`: `tieu_de`, `ngay` (`"2026-12-01"`), `loai` (`tin-tuc`, `su-kien`, `kien-thuc`), `tom_tat`, `ban_nhap`, `en_da_duyet`; thân bài như trên. Có thẻ ở `/tin-tuc`, trang `/tin-tuc/<mã>`, và lên trang chủ nếu thuộc ba bài mới nhất.
+- **Dải "Trang mẫu"** ở trang Dự án / Tin tức hiện khi còn ít nhất một file `ban_nhap: true`. Khi có nội dung thật: xóa các file mẫu `mau-*.md` (và bỏ các dòng tương ứng trong CSV hoặc đặt `NOI_DUNG_THEO_CSV = false`, xem trên).
+- **Tài liệu tải về:** đặt file PDF vào `public/tai-lieu/` (tên file viết thường, không dấu, đuôi `.pdf`), rồi ghi tên file vào trường `tep` của `content/tai-lieu/<mã>.yml` (ví dụ `tep: ho-so-nang-luc.pdf`). Dòng tài liệu đổi từ "Sắp có" sang nút "Tải về". Bộ kiểm báo lỗi nếu `tep` trỏ tới file không có. Hiện chưa có file PDF thật nào: cả bốn dòng hiện "Sắp có" như v9.
+- **Chính sách bảo mật:** `content/trang/chinh-sach-bao-mat.yml`, trường `noi_dung` là danh sách đoạn văn (mỗi đoạn có `vi`, `en`). Hiện là một chỗ chờ trong ngoặc vuông (dòng CSV `chinh-sach-004`); văn bản do công ty cung cấp.
+
+## Biểu mẫu liên hệ (bước 5)
+
+Biểu mẫu ở `/lien-he`, `/en/contact` gửi tới đường xử lý phía máy chủ `POST /api/lien-he` (`server/api/lien-he/`), máy chủ gửi thư về hộp thư công ty qua SMTP. Chống thư rác: ô bẫy ẩn, phiếu biểu mẫu có ký (gửi sớm hơn 3 giây sau khi mở trang bị chặn), giới hạn số lần gửi theo IP (mặc định 5 lần / 10 phút). Dữ liệu được kiểm cả ở trình duyệt và máy chủ (cùng quy tắc, `shared/lien-he.ts`).
+
+**Biểu mẫu chỉ gửi được ở bản máy chủ Node** (`npm run build` → `npm run may-chu`), cùng chỗ với trang quản trị Studio — đúng cách chạy của DAC-TA mục 3 ("chỉ phần quản trị và biểu mẫu chạy động"). Bản tĩnh (`npm run generate`, `npm run preview`) không có máy chủ: bấm gửi thì biểu mẫu báo "Chưa gửi được: không kết nối được máy chủ" (không giả vờ đã gửi).
+
+### Điền cấu hình gửi thư (chủ dự án làm)
+
+1. Chọn hộp thư gửi. Nên dùng một tài khoản riêng cho website (ví dụ `website@<tên-miền>`) trên dịch vụ email công ty đang dùng. Lấy thông số SMTP của dịch vụ đó:
+   - Google Workspace: máy `smtp.gmail.com`, cổng 587; bật xác minh hai bước cho tài khoản rồi tạo **mật khẩu ứng dụng** (App password) để điền vào `NUXT_LIEN_HE_SMTP_PASS`.
+   - Microsoft 365: máy `smtp.office365.com`, cổng 587; quản trị viên phải bật "Authenticated SMTP" cho hộp thư đó.
+   - Dịch vụ khác (Zoho, máy chủ thư đi kèm tên miền/hosting, dịch vụ gửi thư giao dịch): xem trang hướng dẫn SMTP của nhà cung cấp (máy, cổng, tên đăng nhập).
+2. Trên máy chủ, trong `05-website/web/.env` (chép từ `.env.example`), điền:
+
+| Biến | Giá trị |
+|---|---|
+| `NUXT_LIEN_HE_SMTP_HOST` | máy SMTP, ví dụ `smtp.gmail.com` |
+| `NUXT_LIEN_HE_SMTP_PORT` | `587` (hoặc `465`) |
+| `NUXT_LIEN_HE_SMTP_SECURE` | `false` với cổng 587; `true` với cổng 465 |
+| `NUXT_LIEN_HE_SMTP_USER`, `NUXT_LIEN_HE_SMTP_PASS` | tài khoản và mật khẩu ứng dụng (để trống cả hai nếu máy SMTP không cần đăng nhập) |
+| `NUXT_LIEN_HE_GUI_TU` | địa chỉ gửi, ví dụ `Website DTS <website@ten-mien.vn>` (phải là địa chỉ tài khoản được phép gửi) |
+| `NUXT_LIEN_HE_GUI_DEN` | hộp thư nhận yêu cầu, nhiều địa chỉ cách nhau bằng dấu phẩy |
+| `NUXT_LIEN_HE_GIOI_HAN_SO_LAN`, `NUXT_LIEN_HE_GIOI_HAN_PHUT` | giới hạn gửi theo IP (mặc định 5 lần / 10 phút) |
+| `NUXT_LIEN_HE_TIN_PROXY` | `true` nếu máy chủ Node chạy sau nginx/Caddy (để lấy IP thật từ `X-Forwarded-For`); `false` nếu chạy trực tiếp |
+| `NUXT_LIEN_HE_SO_PROXY` | số proxy tin cậy đứng trước máy chủ Node (mặc định `1`). IP người gửi là địa chỉ thứ N tính từ **cuối** `X-Forwarded-For` (địa chỉ do proxy của mình nối vào); phần đầu header do người gửi tự đặt được nên không tin |
+| `NUXT_LIEN_HE_BI_MAT` | chuỗi ngẫu nhiên ≥ 32 ký tự (tạo bằng `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`); để trống thì tự tạo mỗi lần khởi động |
+
+3. Khởi động lại máy chủ (`npm run may-chu`; biến được đọc lúc chạy, không cần dựng lại). Mở `/lien-he`, gửi thử một yêu cầu: trang báo "Đã gửi yêu cầu…" và thư tới hộp thư nhận. Thư có tiêu đề "Yêu cầu từ website DTS: <họ tên>", gồm họ tên, đơn vị, điện thoại, nhu cầu, ngôn ngữ trang, thời điểm, nội dung.
+4. Nếu chưa gửi được: xem nhật ký máy chủ (dòng bắt đầu bằng `[lien-he]`). "CHƯA GỬI ĐƯỢC: chưa cấu hình gửi thư, thiếu biến …" là thiếu biến; "CHƯA GỬI ĐƯỢC: lỗi gửi thư qua …" kèm thông báo của máy SMTP là sai máy/cổng/mật khẩu hoặc dịch vụ chặn. Nhật ký không ghi thông tin cá nhân của người gửi.
+
+### Chạy sau nginx (bước 7)
+
+Đặt `NUXT_LIEN_HE_TIN_PROXY=true` (và `NUXT_LIEN_HE_SO_PROXY=1` nếu chỉ có một nginx đứng trước). Trong khối `location` chuyển tới Node:
+
+```
+location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_set_header Host $host;
+    # Cách 1 (nên dùng): ghi đè, chỉ để lại IP thật mà nginx thấy
+    proxy_set_header X-Forwarded-For $remote_addr;
+    # Cách 2: nối IP thật vào cuối header người gửi gửi lên ("<giả>, <thật>") — website lấy địa chỉ cuối nên vẫn đúng
+    # proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    client_max_body_size 64k;   # biểu mẫu tự chặn thân > 32 KB (413); nginx chặn sớm hơn càng tốt
+}
+```
+
+Có thêm một lớp proxy nữa (ví dụ Cloudflare đứng trước nginx) thì đặt `NUXT_LIEN_HE_SO_PROXY=2` và dùng cách 2. Không bật `TIN_PROXY` khi Node nhận yêu cầu trực tiếp từ Internet (người gửi tự đặt được `X-Forwarded-For`).
+
+### Nhật ký
+
+Mọi dòng của biểu mẫu bắt đầu bằng `[lien-he]`; lọc bằng `npm run may-chu 2>&1 | grep "\[lien-he\]"` hoặc trong systemd `journalctl -u <dịch vụ> | grep "\[lien-he\]"`. Dòng `[nitro-runtime] request: …` cho mọi yêu cầu (có ở bản máy chủ trước vòng sửa 1 bước 5) đã tắt bằng `nitro.debug: false` trong `nuxt.config.ts`.
+
+### Điện thoại, email: hai chỗ chờ
+
+Trang Liên hệ hiện chỗ chờ riêng của trang (`[Số điện thoại]`, `[Địa chỉ email]`, dòng CSV `lien-he-013`, `lien-he-015`, trong `content/trang/lien-he.yml`, `thong_tin.cho_dien_thoai`, `cho_email`) khi `content/cai-dat.yml` (`dien_thoai`, `email`, dòng CSV `chung-chan-trang-002`, dùng cho chân trang và trang Giới thiệu) còn chỗ chờ. Khi có số và email thật, chỉ cần điền `cai-dat.yml` (hoặc dòng `chung-chan-trang-002` của CSV); trang Liên hệ tự hiện giá trị thật (thành liên kết gọi / gửi thư). Nên điền `lien-he-013`, `lien-he-015` cùng giá trị cho CSV đồng nhất.
+
+Lưu ý: giới hạn theo IP đếm trong bộ nhớ của tiến trình máy chủ (khởi động lại thì đếm lại; IPv6 gom theo khối /64; bảng có trần 20 000 mục); đủ cho một máy chủ Node như DAC-TA mục 3. Mỗi phiếu biểu mẫu chỉ gửi được một lần; thân yêu cầu lớn hơn 32 KB bị chặn (413). Chưa có Turnstile/reCAPTCHA (không gọi dịch vụ ngoài); nếu thư rác vẫn lọt nhiều, có thể thêm sau.
+
 ## Nếu không dùng Nuxt Studio: phương án thay thế
 
 Studio chạy được (xem trên), nên đây chỉ là dự phòng để chủ dự án cân nhắc.

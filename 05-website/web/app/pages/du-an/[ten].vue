@@ -1,8 +1,127 @@
 <script setup lang="ts">
-// Địa chỉ chi tiết đã khai báo (DAC-TA mục 4) nhưng chưa có mục nội dung nào: mọi mã đều là "không tìm thấy".
-// Bước 2–5 nối với bộ sưu tập nội dung và dựng trang chi tiết.
+// TRANG CHI TIẾT DỰ ÁN (/du-an/<ma>, /en/projects/<ma>) — DAC-TA mục 4, 5. v9 chưa có trang này: dựng từ các thành phần
+// có sẵn của v9 (đầu trang con của trang Dự án, dải "Trang mẫu", khối hai cột ảnh – chữ, bảng nhãn – giá trị của thẻ dự án).
+// Mỗi file content/du-an/<ma>.md là một trang; thân bài Markdown (tiếng Việt) và <ma>.en.md (tiếng Anh) hiện dưới.
+// Mã không có file: trang "không tìm thấy" (404).
+const route = useRoute()
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
+const linhVuc = useLinhVuc()
+const caiDat = useCaiDat()
+const maChiTiet = useMaChiTiet()
+const { chu, chuKia, ngonNguKia } = useChu()
+
+const ma = String(route.params.ten)
+const coTrang = computed(() => maChiTiet.value.duAn.includes(ma))
+const { data: da } = await useAsyncData(`noi-dung:du-an:${ma}`, async () => (coTrang.value ? queryCollection('du_an').where('ma', '=', ma).first() : null))
+const { data: banEn } = await useAsyncData(`noi-dung:du-an-en:${ma}`, async () => (coTrang.value ? queryCollection('than_bai_en').path(`/du-an/${ma}.en`).first() : null))
+const { data: trang } = await useAsyncData('noi-dung:trang-du-an', () => queryCollection('du_an_trang').first())
+
+const lv = computed(() => linhVuc.value.find((x) => x.ma === da.value?.linh_vuc) ?? null)
+const thanBai = computed(() => (locale.value === 'en' ? banEn.value : da.value))
+const coThanBai = computed(() => !!(thanBai.value?.body as { value?: unknown[] } | undefined)?.value?.length)
+
+useSeoMeta({
+  title: () => (da.value ? chu(da.value.ten) : undefined),
+  description: () => (da.value ? chu(da.value.bai_toan) : undefined),
+  ogTitle: () => (da.value ? `${chu(da.value.ten)} – DTS` : undefined),
+  ogDescription: () => (da.value ? chu(da.value.bai_toan) : undefined),
+})
 </script>
 
 <template>
-  <KhongTimThay />
+  <KhongTimThay v-if="!da || !trang" />
+  <div v-else :data-trang-du-an-chi-tiet="da.ma">
+    <DauTrangCon
+      :tieu-de="chu(da.ten)"
+      :ten-phu="chuKia(da.ten)"
+      :ten-phu-lang="ngonNguKia"
+      hinh="dau-trang-du-an.svg"
+      :duong-dan="[{ ten: t('trang.duAn.tieuDe'), den: localePath('du-an') }]"
+    />
+    <section class="sec" :aria-label="chu(da.ten)" data-khoi="du-an">
+      <div class="khung">
+        <p v-if="da.ban_nhap" class="banner" role="note">{{ chu(trang.thong_bao_mau) }}</p>
+        <div class="split">
+          <div class="media">
+            <OChoAnh :nhan="chu(caiDat?.nhan.anh_du_an)" />
+          </div>
+          <div class="chu">
+            <span v-if="da.the" class="tag">{{ chu(da.the) }}</span>
+            <dl class="bang-dl">
+              <dt>{{ chu(trang.nhan.khach_hang) }}</dt>
+              <dd>{{ chu(da.khach_hang) }}</dd>
+              <template v-if="lv">
+                <dt>{{ t('duAn.linhVuc') }}</dt>
+                <dd><NuxtLink :to="localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: lv.ma } })">{{ chu(lv.ten) }}</NuxtLink></dd>
+              </template>
+              <template v-if="da.nam">
+                <dt>{{ t('duAn.nam') }}</dt>
+                <dd>{{ da.nam }}</dd>
+              </template>
+              <dt>{{ chu(trang.nhan.bai_toan) }}</dt>
+              <dd>{{ chu(da.bai_toan) }}</dd>
+              <dt>{{ chu(trang.nhan.pham_vi) }}</dt>
+              <dd>{{ chu(da.pham_vi) }}</dd>
+              <dt>{{ chu(trang.nhan.ket_qua) }}</dt>
+              <dd>{{ chu(da.ket_qua) }}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section v-if="coThanBai && thanBai" class="sec nhat" data-khoi="than-bai">
+      <div class="khung">
+        <ThanBai :noi-dung="thanBai" />
+      </div>
+    </section>
+  </div>
 </template>
+
+<style scoped>
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--k-12);
+  align-items: start;
+}
+
+.split > * {
+  min-width: 0;
+}
+
+.media {
+  border-radius: var(--bo-the);
+  overflow: hidden;
+  box-shadow: var(--bong-hinh);
+}
+
+.chu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--k-4);
+}
+
+.tag {
+  font-size: var(--co-chu-nhan-the-tin);
+  font-weight: var(--do-dam-dam-vua);
+  line-height: var(--gian-dong-gon);
+  color: var(--mau-xanh-chu-dao);
+  background: var(--chuyen-sac-the-tin);
+  padding: var(--k-1) var(--k-2-5);
+  border-radius: var(--bo-vien-thuoc);
+}
+
+.bang-dl {
+  align-self: stretch;
+  font-size: var(--co-chu-dl-lien-he);
+  gap: var(--k-2-5) var(--k-4-5);
+}
+
+@media (max-width: 980px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

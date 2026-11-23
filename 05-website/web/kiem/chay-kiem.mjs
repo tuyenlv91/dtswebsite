@@ -18,6 +18,7 @@ import { kiemLighthouse } from './kiem-lighthouse.mjs'
 import { kiemHopKieu, kiemDuHaiNgonNgu, kiemNhapCsv, kiemNgoacVuong } from './kiem-noi-dung.mjs'
 import { kiemStudio } from './kiem-studio.mjs'
 import { kiemKhungLinhVuc, kiemChuyenDongHinh, kiemCauHoi, kiemSeo, kiemMoRong, kiemKhongPhuChu } from './kiem-linh-vuc.mjs'
+import { kiemKhungBuoc5, kiemNoiDungBuoc5, kiemBieuMauTrinhDuyet, kiemBieuMauMayChu, kiemBieuMauChuaCauHinh, kiemBieuMauGuiThu, kiemMoRongBuoc5 } from './kiem-buoc-5.mjs'
 import { kiemKhungTrangChu, kiemNoiDungTrangChu, kiemHieuNangChuyenDong, kiemDungTrangChu, kiemLighthouseTrangChu, kiemConTroGiamChuyenDong } from './kiem-trang-chu.mjs'
 
 const thamSo = new Set(process.argv.slice(2))
@@ -38,6 +39,16 @@ const MUC_BUOC_4 = [
   'Lighthouse trang chủ (hiệu năng, LCP)',
   // vòng sửa 1 (soát S1)
   'Giảm chuyển động: chuyển động theo con trỏ đứng yên',
+]
+// Bước 5: các trang còn lại và biểu mẫu liên hệ
+const MUC_BUOC_5 = [
+  'Trang bước 5: ảnh chụp và khung so với v9 (390/768/1440)',
+  'Trang bước 5: nội dung đủ vi/en, đúng content/',
+  'Biểu mẫu liên hệ: trình duyệt chặn dữ liệu sai, bàn phím, trình đọc màn hình',
+  'Biểu mẫu liên hệ: máy chủ kiểm dữ liệu, bẫy thư rác, thời gian điền, giới hạn tần suất',
+  'Biểu mẫu liên hệ: chưa cấu hình / gửi lỗi — báo lỗi, ghi nhật ký, không giả vờ đã gửi',
+  'Biểu mẫu liên hệ: gửi tới máy SMTP giả cục bộ — đúng hộp thư, đúng nội dung',
+  'Quy tắc mở rộng bước 5: thêm dự án, bài tin, tài liệu bằng file',
 ]
 const ketQua = []
 
@@ -251,7 +262,7 @@ async function main() {
   await chayMuc('Mã băm logo (SHA-256)', async () => kiemMaBamLogo())
 
   if (!coBanDung) {
-    for (const ten of ['Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1440)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5], ...MUC_BUOC_4]) {
+    for (const ten of ['Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1440)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5], ...MUC_BUOC_4, ...MUC_BUOC_5.slice(0, 3)]) {
       ghi(ten, { boQua: true, dat: false, lyDo: 'không có bản dựng (bước dựng trượt)' })
     }
   } else {
@@ -282,6 +293,10 @@ async function main() {
       await chayMuc(MUC_BUOC_4[2], () => kiemHieuNangChuyenDong(trinhDuyet))
       await chayMuc(MUC_BUOC_4[3], () => kiemDungTrangChu(trinhDuyet))
       await chayMuc(MUC_BUOC_4[5], () => kiemConTroGiamChuyenDong(trinhDuyet))
+      // Bước 5: các trang còn lại, biểu mẫu ở trình duyệt (bản tĩnh)
+      await chayMuc(MUC_BUOC_5[0], () => kiemKhungBuoc5(trinhDuyet))
+      await chayMuc(MUC_BUOC_5[1], () => kiemNoiDungBuoc5(trinhDuyet))
+      await chayMuc(MUC_BUOC_5[2], () => kiemBieuMauTrinhDuyet(trinhDuyet))
     } finally {
       await trinhDuyet.close()
     }
@@ -295,6 +310,16 @@ async function main() {
     await chayMuc('Trang quản trị Nuxt Studio (bản máy chủ)', () => kiemStudio({ dungLai: true }))
   }
 
+  // Bước 5: biểu mẫu liên hệ trên bản máy chủ Node (.output-may-chu, do mục Studio dựng) với máy SMTP giả cục bộ
+  {
+    const trinhDuyet = await chromium.launch({ channel: 'chrome' })
+    try {
+      await chayMuc(MUC_BUOC_5[3], () => kiemBieuMauMayChu())
+      await chayMuc(MUC_BUOC_5[4], () => kiemBieuMauChuaCauHinh(trinhDuyet))
+      await chayMuc(MUC_BUOC_5[5], () => kiemBieuMauGuiThu(trinhDuyet))
+    } finally { await trinhDuyet.close() }
+  }
+
   // Bước 3: quy tắc mở rộng (thêm hạng mục con tạm thời, dựng lại 3 lần; cuối cùng bản dựng trở về như cũ)
   if (thamSo.has('--khong-dung') && !thamSo.has('--mo-rong')) {
     ghi(MUC_BUOC_3[4], { boQua: true, dat: true, lyDo: 'chạy với --khong-dung (mục này phải dựng lại 3 lần; thêm --mo-rong để chạy)' })
@@ -302,6 +327,14 @@ async function main() {
     ghi(MUC_BUOC_3[4], { boQua: true, dat: false, lyDo: 'không có bản dựng (bước dựng trượt)' })
   } else {
     await chayMuc(MUC_BUOC_3[4], () => kiemMoRong())
+  }
+  // Bước 5: quy tắc mở rộng (thêm dự án, bài tin, tài liệu tạm thời; dựng lại 2 lần)
+  if (thamSo.has('--khong-dung') && !thamSo.has('--mo-rong')) {
+    ghi(MUC_BUOC_5[6], { boQua: true, dat: true, lyDo: 'chạy với --khong-dung (mục này phải dựng lại 2 lần; thêm --mo-rong để chạy)' })
+  } else if (!coBanDung) {
+    ghi(MUC_BUOC_5[6], { boQua: true, dat: false, lyDo: 'không có bản dựng (bước dựng trượt)' })
+  } else {
+    await chayMuc(MUC_BUOC_5[6], () => kiemMoRongBuoc5())
   }
 
   vietBaoCao()

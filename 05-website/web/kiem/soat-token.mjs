@@ -81,6 +81,15 @@ const TEN_MAU_TIM = {
   darkslateblue: '#483d8b', mediumslateblue: '#7b68ee', thistle: '#d8bfd8', mediumvioletred: '#c71585',
 }
 
+// Màu trong token.css không có trong v9 hay bảng mục 6 của DAC-TA, kèm lý do (bước 5, soát vòng 1, T6).
+// Thêm màu mới vào token.css mà không ghi vào đây thì mục "Soát token" trượt.
+export const MAU_NGOAI_LE = {
+  '#B3261E': 'chữ báo lỗi biểu mẫu Liên hệ (bước 5): đỏ v9 #E0483A (đèn thiết bị trong SVG) làm đậm để đạt tương phản chữ 6,0:1 trên nền biểu mẫu; chờ chủ dự án duyệt, chưa vào QUYET-DINH/DAC-TA',
+  '#0F7A8C': 'nút Liên hệ trên menu, cuối dải (bước 1, soát K2): v9 #17A3B8 hạ sáng để chữ trắng ≥ 4,5:1',
+  '#1373C4': 'nút Liên hệ khi rê chuột, giữa dải (bước 1, soát K2): v9 #1FA7D8 hạ sáng để chữ trắng ≥ 4,5:1',
+  '#0D7A8F': 'nút Liên hệ khi rê chuột, cuối dải (bước 1, soát K2): v9 #2DD4BF hạ sáng để chữ trắng ≥ 4,5:1',
+}
+
 function laMauTimHsl([h, s, l]) {
   return h >= 250 && h <= 335 && s >= 0.2 && l >= 0.08 && l <= 0.92
 }
@@ -207,6 +216,30 @@ export function soatToken() {
     }
   }
   ghiChu.push(`${fileNguon.length} file nguồn, ${soMau} mã màu đã soát sắc độ`)
+
+  // Bước 5 (soát vòng 1, T6): nguồn của mọi màu trong token.css. Màu ở ngoài token.css đã bị cấm ở trên, nên mọi màu của
+  // CSS đều phải nằm trong token.css; ở đây mỗi màu (bỏ độ trong suốt) phải có trong v9 hoặc bảng mục 6 của DAC-TA,
+  // hoặc nằm trong danh sách ngoại lệ MAU_NGOAI_LE có ghi lý do.
+  {
+    const v9 = fs.readFileSync(path.join(THU_MUC_WEB, '..', 'demo', 'v9', 'index.html'), 'utf8')
+    const dacTa = fs.readFileSync(path.join(THU_MUC_WEB, '..', 'DAC-TA-WEBSITE.md'), 'utf8')
+    const khoa = (rgb) => rgb.map((x) => Math.round(x)).join(',')
+    const coSan = new Set([...timMau(v9), ...timMau(dacTa)].filter((m) => m.rgb).map((m) => khoa(m.rgb)))
+    const tk = boChuThich(fs.readFileSync(FILE_TOKEN, 'utf8'))
+    const laNgoaiLe = new Map(Object.entries(MAU_NGOAI_LE).map(([h, lyDo]) => [khoa(hexSangRgb(h)), lyDo]))
+    const daDung = new Set()
+    let soMauToken = 0
+    for (const m of timMau(tk)) {
+      if (!m.rgb) { loi.push(`token.css:${soDong(tk, m.viTri)} màu ${m.ma} viết bằng hsl (không đối chiếu được với v9)`); continue }
+      soMauToken++
+      const k = khoa(m.rgb)
+      if (coSan.has(k)) continue
+      if (laNgoaiLe.has(k)) { daDung.add(k); continue }
+      loi.push(`token.css:${soDong(tk, m.viTri)} màu ${m.ma} không có trong v9 hay DAC-TA mục 6, cũng không nằm trong danh sách ngoại lệ (kiem/soat-token.mjs, MAU_NGOAI_LE)`)
+    }
+    for (const [h] of Object.entries(MAU_NGOAI_LE)) if (!daDung.has(khoa(hexSangRgb(h)))) loi.push(`MAU_NGOAI_LE có ${h} nhưng token.css không dùng (bỏ khỏi danh sách)`)
+    ghiChu.push(`${soMauToken} màu trong token.css đối chiếu nguồn: có trong v9 / DAC-TA mục 6, ngoại lệ ${Object.keys(MAU_NGOAI_LE).length} màu (${Object.keys(MAU_NGOAI_LE).join(', ')})`)
+  }
   return { dat: loi.length === 0, loi, ghiChu }
 }
 

@@ -1,0 +1,7 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: chinh-sach-bao-mat
+noi_dung:
+  - vi: "[Nội dung chính sách bảo mật do công ty cung cấp: thông tin cá nhân thu qua biểu mẫu liên hệ, mục đích sử dụng, thời gian lưu giữ, quyền của người gửi và cách liên hệ.]"
+    en: "[Privacy policy to be provided by the company: personal data collected through the contact form, purposes of use, retention period, rights of the sender and how to get in touch.]"
+    ma: chinh-sach-004
+en_da_duyet: false

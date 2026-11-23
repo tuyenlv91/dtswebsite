@@ -361,4 +361,32 @@
   --tg-quang-con-tro: .2s;          /* .hglow */
   --nen-dai-linh-vuc: linear-gradient(var(--mau-trang-07), var(--mau-trang-07)), rgba(5, 13, 32, .45); /* .caps: kính mờ có lót tối (bước 4) */
   --bong-the-tin-re: 0 18px 42px rgba(22, 104, 214, .18); /* .ncard:hover */
+
+  /* ===== Bước 5: Giới thiệu (.abgrid .tagx .facts), Dự án (.pcard), Tài liệu (.drow), Liên hệ (.form .cinfo) — đo từ v9 ===== */
+  --mau-nen-the-so-2: #1668D6;         /* .ab:nth-child(even) .tagx (= xanh phụ) */
+  --mau-vien-o-nhap: #B4BDCF;          /* input, select, textarea */
+  --mau-chu-o-nhap: #1A1C3A;           /* input color */
+  --mau-vien-nut-tai: #C9D3EA;         /* .dl (nút "Sắp có") */
+  /* Đỏ v9 #E0483A (đèn thiết bị trong SVG; chỉ 3,8:1 trên nền biểu mẫu) làm đậm để đạt tương phản chữ: 6,5:1 trên nền trắng,
+     6,0:1 trên --mau-nen-phu. Chỉ cho chữ báo lỗi biểu mẫu. Chờ chủ dự án duyệt, chưa vào QUYET-DINH/DAC-TA (ngoại lệ ghi ở
+     kiem/soat-token.mjs, MAU_NGOAI_LE). */
+  --mau-loi: #B3261E;
+  --vien-o-nhap-focus: 0 0 0 4px var(--mau-quang-xanh-sang-28); /* input:focus box-shadow */
+
+  --co-chu-dl: 15px;                   /* dl (thẻ dự án) */
+  --co-chu-dl-lien-he: 16px;           /* .cinfo dl */
+  --co-chu-so-the: 20px;               /* .tagx span */
+  --co-chu-nhan-facts: 14px;           /* .facts b */
+  --co-chu-ten-tai-lieu: 18px;         /* .dn b */
+  --co-chu-nhan-tai-lieu: 13px;        /* .dic, .dl */
+  --co-chu-nhan-o: 15px;               /* label */
+
+  --rong-hep: 900px;                   /* .narrow */
+  --rong-o-tai-lieu: 54px;             /* .dic */
+  --cao-o-tai-lieu: 64px;
+  --bo-o-nhap: 4px;                    /* input, select, textarea */
+  --bo-nho: 3px;                       /* .dic, .dl */
+  --bo-anh-lien-he: 12px;              /* .cinfo .ph */
+  --vien-trai-facts: 6px;              /* .facts border-left */
+  --mui-the-so: 18px;                  /* .tagx clip-path: mũi nhọn */
 }

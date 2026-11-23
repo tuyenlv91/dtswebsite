@@ -64,7 +64,10 @@
       "tieuDe": "Contact",
       "tenPhu": "Liên hệ"
     },
-    "tam": "This page is under construction. Content will be added in later steps."
+    "chinhSach": {
+      "tieuDe": "Privacy Policy",
+      "tenPhu": "Chính sách bảo mật"
+    }
   },
   "loi": {
     "maLoi": "Error {ma}",
@@ -84,5 +87,37 @@
   },
   "trangChu": {
     "linhVuc": "Four areas of expertise"
+  },
+  "duAn": {
+    "linhVuc": "Field",
+    "nam": "Year"
+  },
+  "taiLieu": {
+    "taiVe": "Download"
+  },
+  "lienHe": {
+    "batBuocGhiChu": "Fields marked * are required.",
+    "bay": "Leave this field empty",
+    "chinhSach": "How DTS handles the information you submit through this form: see the {lienKet}.",
+    "dangGui": "Sending your request…",
+    "daGui": "Your request has been sent. DTS will contact you at the phone number provided.",
+    "loi": {
+      "tomTat": "Not sent: {so} field(s) need correcting.",
+      "hoTenThieu": "Please enter your full name.",
+      "dienThoaiThieu": "Please enter your phone number.",
+      "dienThoaiSai": "Invalid phone number: use 8–15 digits; +, spaces, dots and hyphens are allowed.",
+      "quaDai": "Maximum {so} characters.",
+      "nhuCauSai": "Please select an option from the list.",
+      "duLieu": "Not sent: some information is invalid. Please correct the highlighted fields.",
+      "biChan": "Not sent: the request was blocked as possible spam. If this is a genuine request, please contact DTS by phone or email.",
+      "quaNhanh": "Not sent: the form was submitted too quickly after the page opened. Please check your details and submit again.",
+      "hetHan": "Not sent: the form session has expired. Please submit again; if the problem persists, reload the page.",
+      "quaNhieu": "Not sent: too many submissions in a short time. Please try again in {phut} minute(s).",
+      "chuaCauHinh": "Not sent: the website's request mailbox has not been configured yet. Please contact DTS by phone or email (see Contact information).",
+      "loiGui": "Not sent: an error occurred while delivering the message. Please try again later or contact DTS by phone or email.",
+      "khongCoMayChu": "Not sent: the website server could not be reached. Please try again later or contact DTS by phone or email.",
+      "kyTuSai": "This field contains invalid characters (line breaks or control characters).",
+      "quaLon": "Not sent: the submitted data is too large. Please shorten your message and try again."
+    }
   }
 }

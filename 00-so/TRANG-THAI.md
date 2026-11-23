@@ -26,7 +26,7 @@ Chạy bằng Claude Code trên máy, mở tại `F:\DEV\DTS`, chế độ quy�
 
 Nếu lượt chạy đứt giữa chừng: mở lại Claude Code, gõ "tiếp tục"; phiên mới đọc dòng Tiến độ và làm tiếp từ bước dang dở.
 
-Tiến độ: bước 1 xong (khung Nuxt 4, menu, chân trang, song ngữ, bộ kiểm). Bước 2 xong (23/11, Nuxt Content 14 bộ sưu tập, nhập CSV, Nuxt Studio cần máy chủ Node; bộ kiểm 23 mục). Phiếu trong `05-website/web/bao-cao/`. Bước 3 xong (bốn trang lĩnh vực, trang Giải pháp, khuôn hạng mục con, component dùng lại; bộ kiểm 29 mục). Bước 4 xong (trang chủ vi/en khớp v9, chuyển động 60 khung/s, Lighthouse trang chủ 98; bộ kiểm 35 mục). Bước kế: 5.
+Tiến độ: bước 1 xong (khung Nuxt 4, menu, chân trang, song ngữ, bộ kiểm). Bước 2 xong (23/11, Nuxt Content 14 bộ sưu tập, nhập CSV, Nuxt Studio cần máy chủ Node; bộ kiểm 23 mục). Phiếu trong `05-website/web/bao-cao/`. Bước 3 xong (bốn trang lĩnh vực, trang Giải pháp, khuôn hạng mục con, component dùng lại; bộ kiểm 29 mục). Bước 4 xong (trang chủ vi/en khớp v9, chuyển động 60 khung/s, Lighthouse trang chủ 98; bộ kiểm 35 mục). Bước 5 xong (24/11, Giới thiệu, Dự án, Tài liệu, Tin tức, Liên hệ, Chính sách bảo mật; biểu mẫu gửi SMTP qua máy chủ Node, chống thư rác; bộ kiểm 42 mục). Bước kế: 6.
 
 ## Nhận xét của chủ dự án qua các bản demo web (để không lặp lỗi)
 

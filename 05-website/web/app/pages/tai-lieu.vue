@@ -1,13 +1,137 @@
 <script setup lang="ts">
-// Trang tạm của bước 1 (chỉ có tiêu đề). Nội dung dựng ở các bước sau (DAC-TA mục 12).
+// TRANG TÀI LIỆU (/tai-lieu, /en/literature) — DAC-TA mục 4, 5, 9, 12 bước 5; khớp v9 #tai-lieu: đầu trang con (chồng hồ sơ có
+// mũi tên tải về), khung hẹp, đầu khối "Thư viện / Tài liệu kỹ thuật", danh sách dòng tài liệu, dải kêu gọi (layout).
+// Mỗi file content/tai-lieu/<ma>.yml là một dòng, theo thu_tu. Tải về (mục 9): file PDF đặt trong kho của website,
+// public/tai-lieu/<tep>; trường `tep` có thì dòng có nút "Tải về", chưa có (chưa có file thật) thì hiện "Sắp có" như v9.
+import type { TaiLieuCollectionItem } from '@nuxt/content'
+
 const { t, locale } = useI18n()
-useSeoMeta({ title: () => t('trang.taiLieu.tieuDe') })
+const { chu, ngay, so } = useChu()
+const { data: trang } = await useAsyncData('noi-dung:trang-tai-lieu', () => queryCollection('tai_lieu_trang').first())
+const { data: taiLieu } = await useAsyncData('noi-dung:tai-lieu', () => queryCollection('tai_lieu').order('thu_tu', 'ASC').all())
+
+const moTaDong = (tl: TaiLieuCollectionItem) => [chu(tl.loai), so(tl.so_trang), ngay(tl.ngay_cap_nhat)].filter(Boolean).join(' · ')
+const duongTep = (tep: string) => `/tai-lieu/${tep}`
+
+const moTa = computed(() => chu(trang.value?.dau_muc.mo_ta))
+useSeoMeta({
+  title: () => t('trang.taiLieu.tieuDe'),
+  description: moTa,
+  ogTitle: () => `${t('trang.taiLieu.tieuDe')} – DTS`,
+  ogDescription: moTa,
+})
 </script>
 
 <template>
-  <DauTrangTam
-    :tieu-de="t('trang.taiLieu.tieuDe')"
-    :ten-phu="t('trang.taiLieu.tenPhu')"
-    :ten-phu-lang="locale === 'vi' ? 'en' : 'vi'"
-  />
+  <div v-if="trang" data-trang-tai-lieu>
+    <DauTrangCon
+      :tieu-de="t('trang.taiLieu.tieuDe')"
+      :ten-phu="t('trang.taiLieu.tenPhu')"
+      :ten-phu-lang="locale === 'vi' ? 'en' : 'vi'"
+      hinh="dau-trang-tai-lieu.svg"
+    />
+    <section class="sec" aria-labelledby="tai-lieu-tieu-de" data-khoi="tai-lieu">
+      <div class="khung hep">
+        <KhoiTieuDe
+          id-tieu-de="tai-lieu-tieu-de"
+          :nhan="chu(trang.dau_muc.nhan)"
+          :tieu-de="chu(trang.dau_muc.tieu_de)"
+          :mo-ta="chu(trang.dau_muc.mo_ta)"
+        />
+        <ul class="ds">
+          <li v-for="(tl, i) in taiLieu" :key="tl.ma" v-hien-dan="i" class="drow" :data-tai-lieu="tl.ma">
+            <div class="dic" aria-hidden="true">{{ tl.dinh_dang }}</div>
+            <div class="dn">
+              <b :id="`tai-lieu-${tl.ma}`">{{ chu(tl.ten) }}</b>
+              <span>{{ moTaDong(tl) }}</span>
+            </div>
+            <a
+              v-if="tl.tep"
+              class="dl tai-ve"
+              :href="duongTep(tl.tep)"
+              download
+              type="application/pdf"
+              :aria-describedby="`tai-lieu-${tl.ma}`"
+              data-tai-ve
+            >{{ t('taiLieu.taiVe') }}<span class="an-cho-trinh-doc"> ({{ tl.dinh_dang }})</span></a>
+            <span v-else class="dl" data-sap-co>{{ chu(trang.nhan.sap_co) }}</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
 </template>
+
+<style scoped>
+.ds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.drow {
+  display: flex;
+  align-items: center;
+  gap: var(--k-4-5);
+  padding: var(--k-4-5) 0;
+  border-bottom: 1px solid var(--mau-vien-bang);
+}
+
+.dic {
+  width: var(--rong-o-tai-lieu);
+  height: var(--cao-o-tai-lieu);
+  border-radius: var(--bo-nho);
+  background: var(--mau-xanh-chu-dao);
+  color: var(--mau-trang);
+  font-weight: var(--do-dam-dam);
+  font-size: var(--co-chu-nhan-tai-lieu);
+  line-height: var(--gian-dong-gon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.dn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dn b {
+  font-weight: var(--do-dam-dam-vua);
+  font-size: var(--co-chu-ten-tai-lieu);
+  line-height: var(--gian-dong-gon);
+  color: var(--mau-nen-dam);
+}
+
+.dn span {
+  font-size: var(--co-chu-ghi-chu);
+  color: var(--mau-chu-ghi-chu);
+}
+
+.dl {
+  flex: none;
+  font-weight: var(--do-dam-dam-vua);
+  font-size: var(--co-chu-nhan-tai-lieu);
+  line-height: var(--gian-dong-gon);
+  color: var(--mau-chu-ghi-chu);
+  border: 1.5px solid var(--mau-vien-nut-tai);
+  padding: var(--k-2) var(--k-3-5);
+  border-radius: var(--bo-nho);
+}
+
+/* Có file: nút tải về (v9 chỉ có trạng thái "Sắp có"; cùng khung, chữ xanh chủ đạo) */
+a.tai-ve {
+  color: var(--mau-xanh-chu-dao);
+  border-color: var(--mau-xanh-chu-dao);
+  text-decoration: none;
+  transition: background var(--tg-nhanh), color var(--tg-nhanh);
+}
+
+a.tai-ve:hover {
+  background: var(--mau-xanh-chu-dao);
+  color: var(--mau-trang);
+}
+</style>

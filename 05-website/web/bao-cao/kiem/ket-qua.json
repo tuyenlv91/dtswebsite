@@ -6,76 +6,77 @@
     "ghiChu": [
       "vue-tsc, strict"
     ],
-    "giay": 11.785
+    "giay": 11.861
   },
   {
     "ten": "Dựng bản tĩnh (nuxt generate)",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "dựng sẵn 66 địa chỉ (trang + dữ liệu)",
-      "Nuxt Content: 15 bộ sưu tập, 38 file"
+      "dựng sẵn 107 địa chỉ (trang + dữ liệu)",
+      "Nuxt Content: 16 bộ sưu tập, 39 file"
     ],
-    "giay": 17.845
+    "giay": 18.57
   },
   {
     "ten": "Khóa dịch đủ vi và en",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "53 khóa vi, 53 khóa en, 48 khóa tĩnh dùng trong mã"
+      "78 khóa vi, 78 khóa en, 64 khóa tĩnh dùng trong mã"
     ],
-    "giay": 0.013
+    "giay": 0.01
   },
   {
     "ten": "Nội dung hợp kiểu (mô hình mục 5)",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "38 file, 13 bộ sưu tập: cai_dat 1, du_an 3, hang_muc 13, linh_vuc 4, tai_lieu 4, bai_viet 6, du_an_trang 1, giai_phap_trang 1, gioi_thieu 1, lien_he_trang 1, tai_lieu_trang 1, tin_tuc_trang 1, trang_chu 1",
+      "39 file, 14 bộ sưu tập: cai_dat 1, du_an 3, hang_muc 13, linh_vuc 4, tai_lieu 4, bai_viet 6, chinh_sach_trang 1, du_an_trang 1, giai_phap_trang 1, gioi_thieu 1, lien_he_trang 1, tai_lieu_trang 1, tin_tuc_trang 1, trang_chu 1",
       "soát chặt (không cho khóa lạ) theo mo-hinh-noi-dung.mjs"
     ],
-    "giay": 0.131
+    "giay": 0.16
   },
   {
     "ten": "Nội dung đủ vi và en, cờ chờ duyệt",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "279 khối chữ đủ vi và en",
-      "38/38 file còn tiếng Anh nháp chờ duyệt (en_da_duyet: false)",
+      "282 khối chữ đủ vi và en",
+      "39/39 file còn tiếng Anh nháp chờ duyệt (en_da_duyet: false)",
       "i18n/locales/en.json: _enDaDuyet = false"
     ],
-    "giay": 0.044
+    "giay": 0.058
   },
   {
     "ten": "Bảng câu chữ CSV đã nhập đủ",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "CSV 297 dòng, 49 dòng chờ",
-      "xếp: 256 noi-dung, 1 bo, 16 i18n, 14 gop, 10 dan-xuat = 297",
-      "chạy lại scripts/nhap-csv.mjs ra đúng 38 file đang có"
+      "CSV 301 dòng, 50 dòng chờ",
+      "xếp: 259 noi-dung, 1 bo, 18 i18n, 12 gop, 11 dan-xuat = 301",
+      "chạy lại scripts/nhap-csv.mjs ra đúng 39 file đang có"
     ],
-    "giay": 0.096
+    "giay": 0.119
   },
   {
     "ten": "Ngoặc vuông chỉ ở dòng chờ",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "49/49 dòng chờ còn ngoặc vuông ở cả hai ngôn ngữ; không chỗ nào khác có ngoặc vuông"
+      "50/50 dòng chờ còn ngoặc vuông ở cả hai ngôn ngữ; không chỗ nào khác có ngoặc vuông"
     ],
-    "giay": 0.041
+    "giay": 0.052
   },
   {
     "ten": "Soát token (màu, phông, cỡ chữ, điểm gãy, màu tím)",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "50 file nguồn, 1894 mã màu đã soát sắc độ"
+      "54 file nguồn, 1905 mã màu đã soát sắc độ",
+      "107 màu trong token.css đối chiếu nguồn: có trong v9 / DAC-TA mục 6, ngoại lệ 4 màu (#B3261E, #0F7A8C, #1373C4, #0D7A8F)"
     ],
-    "giay": 0.062
+    "giay": 0.088
   },
   {
     "ten": "Mã băm logo (SHA-256)",
@@ -85,7 +86,7 @@
       "CẢNH BÁO: 01-goc/Logo_DTS.png có thêm khối caBX (C2PA) so với lúc ghi SHA256SUMS.txt; bỏ khối đó thì khớp, phần hình không đổi",
       "public/logo-dts.png SHA-256 920c5c19c9565e6a…"
     ],
-    "giay": 0.016
+    "giay": 0.028
   },
   {
     "ten": "Phông tự lưu",
@@ -94,7 +95,7 @@
     "ghiChu": [
       "8 file woff2 tự lưu"
     ],
-    "giay": 0.068
+    "giay": 0.1
   },
   {
     "ten": "Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404",
@@ -102,16 +103,16 @@
     "loi": [],
     "ghiChu": [
       "bắt cả lỗi console (mức error) trên mọi trang và trang 404",
-      "22 trang, 632 thẻ liên kết, 22 địa chỉ khác nhau, 6 địa chỉ 404"
+      "28 trang, 812 thẻ liên kết, 42 địa chỉ khác nhau, 8 địa chỉ 404"
     ],
-    "giay": 43.411
+    "giay": 56.4
   },
   {
     "ten": "Bản dịch hiện trên trang",
     "dat": true,
     "loi": [],
     "ghiChu": [],
-    "giay": 18.807
+    "giay": 24.589
   },
   {
     "ten": "Logo trên trang",
@@ -122,20 +123,20 @@
       "390px logo menu: chênh với logo gốc 0.0/255, phần tư lớn nhất 0.0",
       "2 trang × 2 bề rộng × 2 logo; so điểm ảnh với logo gốc (toàn vùng ≤ 4, mỗi phần tư ngang ≤ 6); lưới 36 điểm chống che; soát clip-path, mask, filter, opacity, overflow của ảnh và mọi tổ tiên"
     ],
-    "giay": 12.514
+    "giay": 12.426
   },
   {
     "ten": "Ảnh chụp so với v9 (390/768/1440)",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "390px: chênh điểm ảnh vùng logo 6.9/255",
+      "390px: chênh điểm ảnh vùng logo 6.1/255",
       "768px: chênh điểm ảnh vùng logo 6.9/255",
-      "1440px: chênh điểm ảnh vùng logo 6.1/255",
+      "1440px: chênh điểm ảnh vùng logo 6.9/255",
       "ảnh đặt cạnh nhau: bao-cao/kiem/anh/ (đầu trang, chân trang × 390, 768, 1440px; bảng lĩnh vực 1440; menu điện thoại 390)",
       "giới hạn: chỉ so khung và thành phần chung (menu, logo, chân trang); v9 ẩn dải \"Bản demo\"; v9 không có nút VI/EN nên vị trí các mục menu lệch sang trái"
     ],
-    "giay": 19.169
+    "giay": 19.474
   },
   {
     "ten": "Khung menu so với v9 (±4px)",
@@ -145,7 +146,7 @@
       "1440px (mới/v9): mục menu (cao) 39/39; mục Giải pháp (cao) 39/39; nút Liên hệ (cao) 45/45; bảng lĩnh vực (rộng) 680/680; bảng lĩnh vực (cao) 232/232; mục lĩnh vực (rộng) 322/322; mục lĩnh vực (cao) 72/72; \"Tất cả lĩnh vực\" (cao) 40/40",
       "390px (mới/v9): mục menu điện thoại (cao) 43/43; mục lĩnh vực điện thoại (rộng) 284/284; menu điện thoại (cao) 608/607"
     ],
-    "giay": 5.44
+    "giay": 5.471
   },
   {
     "ten": "Bề rộng, tràn ngang",
@@ -154,53 +155,53 @@
     "ghiChu": [
       "bề rộng 390, 768, 981, 1100, 1280, 1440, 1920"
     ],
-    "giay": 15.355
+    "giay": 15.327
   },
   {
     "ten": "Bàn phím",
     "dat": true,
     "loi": [],
     "ghiChu": [],
-    "giay": 3.486
+    "giay": 3.769
   },
   {
     "ten": "Tương phản và trợ năng (axe-core)",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "1884 lượt chữ đạt tương phản ≥ 4.5:1 (axe-core, WCAG 2.2 AA, cả trang; bước 4: thêm trang chủ vi/en khi chuyển động bình thường)",
-      "213 chỗ axe không tự đo được (nền chuyển sắc/ảnh): đo ở mục \"Tương phản đo bằng điểm ảnh\""
+      "2500 lượt chữ đạt tương phản ≥ 4.5:1 (axe-core, WCAG 2.2 AA, cả trang; bước 4: thêm trang chủ vi/en khi chuyển động bình thường)",
+      "236 chỗ axe không tự đo được (nền chuyển sắc/ảnh): đo ở mục \"Tương phản đo bằng điểm ảnh\""
     ],
-    "giay": 67.278
+    "giay": 82.31
   },
   {
     "ten": "Tương phản đo bằng điểm ảnh (mọi chữ)",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "3836 dòng chữ đo bằng điểm ảnh nền thật (22 trang × 2 bề rộng + bảng lĩnh vực, menu điện thoại, nút Liên hệ khi rê chuột; bước 4: đầu trang chủ khi chuyển động bình thường, quầng theo con trỏ dưới câu chủ đề / đoạn mô tả / dải lĩnh vực; chữ chuyển sắc đo từng màu của dải)",
-      "thấp nhất 4.75:1 — \"Trang đang dựng. Nội dung sẽ có ở các bư\" (390px /gioi-thieu)"
+      "4944 dòng chữ đo bằng điểm ảnh nền thật (22 trang × 2 bề rộng + bảng lĩnh vực, menu điện thoại, nút Liên hệ khi rê chuột; bước 4: đầu trang chủ khi chuyển động bình thường, quầng theo con trỏ dưới câu chủ đề / đoạn mô tả / dải lĩnh vực; chữ chuyển sắc đo từng màu của dải)",
+      "thấp nhất 4.87:1 — \"Bước 01\" (1440px /giai-phap)"
     ],
-    "giay": 89.587
+    "giay": 105.743
   },
   {
     "ten": "Giảm chuyển động",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "bình thường: 103 hoạt ảnh đang chạy, 162 phần tử có chuyển tiếp",
-      "giảm chuyển động (22 trang): 0 hoạt ảnh, 0 phần tử có chuyển tiếp"
+      "bình thường: 99 hoạt ảnh đang chạy, 162 phần tử có chuyển tiếp",
+      "giảm chuyển động (28 trang): 0 hoạt ảnh, 0 phần tử có chuyển tiếp"
     ],
-    "giay": 29.028
+    "giay": 36.187
   },
   {
     "ten": "Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "3 hoạt ảnh; dải kêu gọi dừng khi ngoài màn hình, chạy lại khi vào; mọi hoạt ảnh dừng khi thẻ ẩn, kể cả sau khi cuộn làm Vue vá lại class"
+      "23 hoạt ảnh; dải kêu gọi dừng khi ngoài màn hình, chạy lại khi vào; mọi hoạt ảnh dừng khi thẻ ẩn, kể cả sau khi cuộn làm Vue vá lại class"
     ],
-    "giay": 2.402
+    "giay": 2.331
   },
   {
     "ten": "Trang lĩnh vực: ảnh chụp và khung so với v9 (390/768/1440)",
@@ -217,18 +218,18 @@
       "so thêm (soát V3): nền từng khối, loại hình và bên đặt hình của khối sản phẩm",
       "chỗ khác v9 có chủ ý: trang Năng lượng thêm khối Quy trình triển khai (khung chung); Phần mềm: khối dịch vụ nền trắng (v9 xám, dính liền Quy trình xám)"
     ],
-    "giay": 58.369
+    "giay": 58.533
   },
   {
     "ten": "Chuyển động SVG, lưới hạt: không SMIL, tắt khi giảm, dừng khi ẩn",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "120 file trong bản dựng không có thẻ <animate>/<animateTransform>/<set>; app/assets/hinh khớp tai-san",
-      "giảm chuyển động: 22 trang không còn thẻ SMIL; 8 trang mới không gọi requestAnimationFrame lặp, không hoạt ảnh",
-      "bình thường (8 trang mới): lưới hạt chạy khi đầu trang hiện, dừng khi ra khỏi màn hình và khi thẻ ẩn; sơ đồ, quy trình chạy/dừng theo màn hình; không hoạt ảnh liên tục nào ngoài vùng [data-co-dung]"
+      "147 file trong bản dựng không có thẻ <animate>/<animateTransform>/<set>; app/assets/hinh khớp tai-san",
+      "giảm chuyển động: 28 trang không còn thẻ SMIL; 16 trang mới không gọi requestAnimationFrame lặp, không hoạt ảnh",
+      "bình thường (16 trang mới): lưới hạt chạy khi đầu trang hiện, dừng khi ra khỏi màn hình và khi thẻ ẩn; sơ đồ, quy trình chạy/dừng theo màn hình; không hoạt ảnh liên tục nào ngoài vùng [data-co-dung]"
     ],
-    "giay": 66.122
+    "giay": 107.799
   },
   {
     "ten": "Câu hỏi thường gặp: bàn phím, ARIA",
@@ -237,28 +238,27 @@
     "ghiChu": [
       "2 trang × 3 câu hỏi: nút trong tiêu đề, aria-expanded, aria-controls → role=\"region\" + aria-labelledby, hidden khi đóng; Tab tới, Enter mở, Space đóng, có viền focus"
     ],
-    "giay": 2.135
+    "giay": 2.15
   },
   {
     "ten": "SEO từng trang (tiêu đề, mô tả theo ngôn ngữ)",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "5 trang của bước 3 và trang chủ (bước 4) × 2 ngôn ngữ: <title>, mô tả, og:description lấy từ content/ đúng ngôn ngữ",
-      "chưa có mô tả (trang dựng ở bước 4–5): /gioi-thieu, /en/about, /du-an, /en/projects, /tai-lieu, /en/literature, /tin-tuc, /en/news, /lien-he, /en/contact"
+      "28 trang (bước 3, trang chủ bước 4, các trang bước 5 kể cả chi tiết dự án, bài viết, chính sách bảo mật): <title>, mô tả, og:description (bước 5 thêm og:title) lấy từ content/ đúng ngôn ngữ"
     ],
-    "giay": 0.077
+    "giay": 0.124
   },
   {
     "ten": "Không phủ màu, không nghiêng vùng chữ nền trắng khi rê chuột (mục 8.1)",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "1440px: 91 khối có chữ trên 6 trang, 466 lần rê chuột (từng dòng chữ), 3740 lần so nền dưới dòng chữ nền sáng",
-      "390px: 91 khối có chữ trên 6 trang, 491 lần rê chuột (từng dòng chữ), 4185 lần so nền dưới dòng chữ nền sáng",
-      "trang: /, /giai-phap, /giai-phap/phan-mem, /giai-phap/he-thong-nhung, /giai-phap/an-toan-thong-tin, /giai-phap/nang-luong; chuyển động bình thường; rê lên từng dòng chữ của mỗi khối, so nền mọi dòng chữ nền sáng trước/sau; kiểm không xoay/nghiêng/phối cảnh chữ"
+      "1440px: 125 khối có chữ trên 12 trang, 633 lần rê chuột (từng dòng chữ), 4996 lần so nền dưới dòng chữ nền sáng",
+      "390px: 125 khối có chữ trên 12 trang, 684 lần rê chuột (từng dòng chữ), 5724 lần so nền dưới dòng chữ nền sáng",
+      "trang: /, /giai-phap, /giai-phap/phan-mem, /giai-phap/he-thong-nhung, /giai-phap/an-toan-thong-tin, /giai-phap/nang-luong, /gioi-thieu, /du-an, /du-an/mau-1, /tai-lieu, /tin-tuc, /lien-he; chuyển động bình thường; rê lên từng dòng chữ của mỗi khối, so nền mọi dòng chữ nền sáng trước/sau; kiểm không xoay/nghiêng/phối cảnh chữ"
     ],
-    "giay": 439.592
+    "giay": 616.58
   },
   {
     "ten": "Trang chủ: ảnh chụp và khung so với v9 (390/768/1440)",
@@ -271,7 +271,7 @@
       "ảnh đặt cạnh v9 (cả trang): bao-cao/kiem/anh/trang-chu/ — 390, 768, 1440px",
       "so bằng số đo DOM: nền và hình từng khối, nhãn khối, câu chủ đề, cụm chuyển sắc, đầu trang (lưới hạt, quầng, vạch quét, ba tầng, hai nút, chiều cao ±24px), số thẻ/lợi ích/bước/thẻ tin/sơ đồ, số cột, tràn ngang; chiều cao từng khối ±12px; màu chữ, màu nền và dải màu của 5 nút/liên kết chính, nhãn đầu trang, cụm chuyển sắc (±4/255)"
     ],
-    "giay": 14.091
+    "giay": 14.097
   },
   {
     "ten": "Trang chủ: câu chủ đề và các khối đủ ở vi/en",
@@ -280,7 +280,7 @@
     "ghiChu": [
       "/ và /en: câu chủ đề (DEC-24) và cụm chuyển sắc, nhãn, mô tả năng lực chung (DEC-22), hai nút, dải bốn lĩnh vực (tên hai ngôn ngữ), bốn thẻ, \"Yêu cầu khác\", tiêu đề bốn khối, ba lợi ích, sơ đồ, năm bước, ba thẻ tin, \"Xem tất cả\", dải kêu gọi, <title>, mô tả, og — đúng câu trong content/ theo ngôn ngữ; /en không còn chữ tiếng Việt ngoài phần tử có lang=\"vi\" (tên phụ, nhãn tiếng Việt trong hình SVG); soát cả aria-label, alt, title không bị ẩn"
     ],
-    "giay": 2.05
+    "giay": 2.08
   },
   {
     "ten": "Trang chủ: chuyển động chỉ transform/opacity, không giật khung",
@@ -289,13 +289,13 @@
     "ghiChu": [
       "46 hoạt ảnh/chuyển tiếp (keyframe, hiện dần khi cuộn) khác nhau trên / và /en (cuộn hết trang; chuyển tiếp trạng thái khi rê chuột không tính): phần tử HTML chỉ transform/opacity; trong SVG thêm stroke-dashoffset/dasharray (.trc, .flow, .gz của v9)",
       "hoạt ảnh HTML (4 đang chạy, SVG dừng): 0 lần tính lại bố cục trong 2 giây",
-      "1440px, CPU bình thường: 301 khung/5 s, p95 16.8 ms, lớn nhất 19.7 ms, 0 long task, việc luồng chính 598 ms/5 s, tính bố cục 302 lần",
-      "1440px, CPU chậm 4 lần: 301 khung/5 s, p95 16.8 ms, lớn nhất 19.7 ms, 0 long task, việc luồng chính 2913 ms/5 s, tính bố cục 302 lần",
-      "390px, CPU chậm 4 lần: 301 khung/5 s, p95 16.8 ms, lớn nhất 18.1 ms, 0 long task, việc luồng chính 2704 ms/5 s, tính bố cục 301 lần",
-      "v9 cùng phép đo (1440px, CPU chậm 4 lần): 237 khung/5 s, p95 33.5 ms, việc luồng chính 5064 ms/5 s",
+      "1440px, CPU bình thường: 301 khung/5 s, p95 16.9 ms, lớn nhất 18.3 ms, 0 long task, việc luồng chính 599 ms/5 s, tính bố cục 302 lần",
+      "1440px, CPU chậm 4 lần: 301 khung/5 s, p95 16.8 ms, lớn nhất 19.0 ms, 0 long task, việc luồng chính 2921 ms/5 s, tính bố cục 302 lần",
+      "390px, CPU chậm 4 lần: 301 khung/5 s, p95 16.8 ms, lớn nhất 16.9 ms, 0 long task, việc luồng chính 2694 ms/5 s, tính bố cục 302 lần",
+      "v9 cùng phép đo (1440px, CPU chậm 4 lần): 236 khung/5 s, p95 33.5 ms, việc luồng chính 5073 ms/5 s",
       "ngưỡng: không long task; bình thường p95 ≤ 20 ms, không khung > 50 ms; CPU chậm 4 lần p95 ≤ 34 ms; HTML không tính lại bố cục (≤ 2 lần/2 s). Đo bằng Chrome không giao diện: chỉ để so, máy thật có GPU nhẹ hơn"
     ],
-    "giay": 43.092
+    "giay": 43.196
   },
   {
     "ten": "Trang chủ: dừng chuyển động khi ra khỏi màn hình / thẻ ẩn",
@@ -304,7 +304,7 @@
     "ghiChu": [
       "đầu trang chủ: 50 hoạt ảnh lặp (trong đó hình ba tầng); chạy khi hiện, dừng khi cuộn ra khỏi màn hình, chạy lại khi cuộn về, dừng khi thẻ ẩn; lưới hạt dừng requestAnimationFrame"
     ],
-    "giay": 3.952
+    "giay": 3.954
   },
   {
     "ten": "Giảm chuyển động: chuyển động theo con trỏ đứng yên",
@@ -313,41 +313,104 @@
     "ghiChu": [
       "giảm chuyển động, 1440 và 390px: 5 vùng (đầu trang chủ vi/en, đầu trang con, lưới thẻ lĩnh vực và \"Yêu cầu khác\"), 50 điểm rê chuột; so style viết thẳng và transform tính được của 2118 phần tử trước/sau: không đổi"
     ],
-    "giay": 16.491
+    "giay": 16.325
+  },
+  {
+    "ten": "Trang bước 5: ảnh chụp và khung so với v9 (390/768/1440)",
+    "dat": true,
+    "loi": [],
+    "ghiChu": [
+      "/gioi-thieu: 2 khối nền trắng/xám, cao 730/402 (v9 730/397), đầu trang 352/346px",
+      "/du-an: 1 khối nền trắng, cao 723 (v9 723), đầu trang 352/346px",
+      "/tai-lieu: 1 khối nền trắng, cao 693 (v9 687), đầu trang 352/346px",
+      "/tin-tuc: 1 khối nền trắng, cao 1044 (v9 1044), đầu trang 352/346px",
+      "/lien-he: 1 khối nền trắng, cao 1003 (v9 917), đầu trang 352/346px",
+      "ảnh đặt cạnh v9 (cả trang): bao-cao/kiem/anh/buoc-5/ — 5 trang × 390, 768, 1440px",
+      "so bằng số đo DOM: tiêu đề và cỡ chữ h1/h2, đầu trang (hình, lưới hạt, quầng, vạch quét, chiều cao ±12px), nhãn khối, nền và chiều cao từng khối (±16px; Liên hệ −16…+140px vì biểu mẫu thêm hai dòng có chủ ý), số mục (đoạn mở đầu, thông tin doanh nghiệp, giá trị, thẻ dự án, thẻ tin, dòng tài liệu, dải thông báo, ô nhập, ô chờ ảnh, thông tin liên hệ), nhãn ô nhập, nút gửi (chữ, màu ±4/255), số cột từng lưới, dải kêu gọi (không có ở Liên hệ, như v9), tràn ngang"
+    ],
+    "giay": 51.532
+  },
+  {
+    "ten": "Trang bước 5: nội dung đủ vi/en, đúng content/",
+    "dat": true,
+    "loi": [],
+    "ghiChu": [
+      "2 ngôn ngữ × 8 trang (Giới thiệu, Dự án, chi tiết dự án mau-1, Tin tức, bài viết mau-1, Tài liệu, Liên hệ, Chính sách bảo mật): h1, đoạn văn, nhãn, thẻ (thứ tự, liên kết chi tiết đúng ngôn ngữ), dải \"Trang mẫu\" khi còn bản mẫu, thông tin doanh nghiệp từ cai-dat.yml, ngày theo ngôn ngữ, nhãn ô nhập, lựa chọn, liên kết Chính sách bảo mật — đúng câu trong content/ và i18n; /en không còn chữ tiếng Việt ngoài phần tử lang=\"vi\" (soát cả aria-label, alt, title, placeholder)"
+    ],
+    "giay": 12.604
+  },
+  {
+    "ten": "Biểu mẫu liên hệ: trình duyệt chặn dữ liệu sai, bàn phím, trình đọc màn hình",
+    "dat": true,
+    "loi": [],
+    "ghiChu": [
+      "/lien-he, /en/contact (bản tĩnh): ô gắn nhãn, required, vùng role=\"status\"/\"alert\", ô bẫy ẩn (aria-hidden, tabindex −1, 1px); thứ tự Tab năm ô → liên kết Chính sách bảo mật → nút gửi; viền focus; để trống (bấm Enter) và điện thoại sai: không gửi lên máy chủ, báo dưới từng ô (aria-invalid, aria-describedby) và tóm tắt, con trỏ về ô sai đầu tiên; dữ liệu đúng trên bản tĩnh: báo \"không kết nối được máy chủ\", không báo đã gửi — câu báo đúng ngôn ngữ (i18n)"
+    ],
+    "giay": 5.077
   },
   {
     "ten": "Lighthouse (điện thoại giả lập)",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "/: hiệu năng 77, trợ năng 100, thực hành tốt 100, SEO 100; LCP 4.0 s; Total size was 2,352 KiB",
-      "/en/about: hiệu năng 99, trợ năng 100, thực hành tốt 100, SEO 92; LCP 0.9 s; Total size was 2,079 KiB",
-      "/giai-phap/nang-luong: hiệu năng 100, trợ năng 100, thực hành tốt 100, SEO 100; LCP 1.4 s; Total size was 2,267 KiB",
+      "/: hiệu năng 78, trợ năng 100, thực hành tốt 100, SEO 100; LCP 3.9 s; Total size was 2,375 KiB",
+      "/en/about: hiệu năng 100, trợ năng 100, thực hành tốt 100, SEO 100; LCP 1.1 s; Total size was 2,125 KiB",
+      "/giai-phap/nang-luong: hiệu năng 99, trợ năng 100, thực hành tốt 100, SEO 100; LCP 1.4 s; Total size was 2,278 KiB",
+      "/en/contact: hiệu năng 100, trợ năng 100, thực hành tốt 100, SEO 100; LCP 1.1 s; Total size was 2,123 KiB",
       "hiệu năng chưa đặt ngưỡng (DAC-TA mục 11); trợ năng ≥ 90"
     ],
-    "giay": 27.667
+    "giay": 36.171
   },
   {
     "ten": "Lighthouse trang chủ (hiệu năng, LCP)",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "/: hiệu năng 98, trợ năng 100; LCP 1.5 s (phần tử: section.hero > div.khung > div.chu > p), FCP 1.5 s, TBT 127 ms, CLS 0.000; Total size was 2,352 KiB",
-      "/en: hiệu năng 99, trợ năng 100; LCP 1.4 s (phần tử: section.hero > div.khung > div.chu > p), FCP 1.4 s, TBT 104 ms, CLS 0.028; Total size was 2,338 KiB",
+      "/: hiệu năng 99, trợ năng 100; LCP 1.5 s (phần tử: section.hero > div.khung > div.chu > p), FCP 1.5 s, TBT 125 ms, CLS 0.000; Total size was 2,375 KiB",
+      "/en: hiệu năng 94, trợ năng 100; LCP 1.4 s (phần tử: section.hero > div.khung > div.chu > p), FCP 1.4 s, TBT 283 ms, CLS 0.028; Total size was 2,361 KiB",
       "ngưỡng: hiệu năng ≥ 70, LCP ≤ 2.5 s, TBT ≤ 400 ms, CLS ≤ 0.1, trợ năng ≥ 90; một lượt khởi động bỏ kết quả"
     ],
-    "giay": 28.064
+    "giay": 27.926
   },
   {
     "ten": "Trang quản trị Nuxt Studio (bản máy chủ)",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "dựng bản máy chủ: 64 địa chỉ dựng sẵn",
+      "dựng bản máy chủ: 105 địa chỉ dựng sẵn",
       "không khóa: /_studio có, trả 404 \"chưa cấu hình đăng nhập\"",
       "có khóa thử: /_studio → GitHub OAuth (scope \"user:email repo\", callback /__nuxt_studio/auth/github)"
     ],
-    "giay": 40.053
+    "giay": 42.509
+  },
+  {
+    "ten": "Biểu mẫu liên hệ: máy chủ kiểm dữ liệu, bẫy thư rác, thời gian điền, giới hạn tần suất",
+    "dat": true,
+    "loi": [],
+    "ghiChu": [
+      "máy chủ (đã cấu hình SMTP giả): 17 yêu cầu sai/thư rác bị chặn đúng mã (422 từng ô, 400 bi-chan / qua-nhanh / het-han; gồm ô bẫy kiểu mảng/số, nhu cầu \"1abc\", CRLF trong họ tên/đơn vị), thân 1 MB → 413 (có và không có content-length), phiếu tự ký bằng 4 khóa đoán được và phiếu của lần khởi động khác → het-han, không lọt thư; đối chứng dữ liệu đúng ra 1 thư; dùng lại phiếu đó → het-han; nhật ký có dòng chặn, không ghi họ tên, số điện thoại",
+      "giới hạn tần suất: 3 lần/10 phút → lần 4 trả 429 qua-nhieu có Retry-After; đổi X-Forwarded-For không thoát khi chưa bật NUXT_LIEN_HE_TIN_PROXY; bật thì mỗi IP đếm riêng, IP lấy ở cuối header (header kiểu nginx \"<giả>, <thật>\" đổi phần giả vẫn bị 429), IPv6 gom theo /64"
+    ],
+    "giay": 6.658
+  },
+  {
+    "ten": "Biểu mẫu liên hệ: chưa cấu hình / gửi lỗi — báo lỗi, ghi nhật ký, không giả vờ đã gửi",
+    "dat": true,
+    "loi": [],
+    "ghiChu": [
+      "bản máy chủ không có biến NUXT_LIEN_HE_*: POST trả 503 chua-cau-hinh, nhật ký ghi \"CHƯA GỬI ĐƯỢC … thiếu biến môi trường …\"; giao diện vi/en báo đúng câu \"chưa gửi được\", không báo đã gửi, giữ dữ liệu đã nhập",
+      "đã cấu hình nhưng máy SMTP không trả lời: 502 loi-gui, nhật ký ghi lỗi gửi thư, giao diện báo \"chưa gửi được do lỗi khi chuyển thư\""
+    ],
+    "giay": 22.804
+  },
+  {
+    "ten": "Biểu mẫu liên hệ: gửi tới máy SMTP giả cục bộ — đúng hộp thư, đúng nội dung",
+    "dat": true,
+    "loi": [],
+    "ghiChu": [
+      "máy SMTP giả chạy cục bộ 127.0.0.1:2526 (smtp-server, không gửi ra mạng); bản máy chủ với NUXT_LIEN_HE_SMTP_HOST/PORT/GUI_TU/GUI_DEN; điền và gửi qua giao diện: /lien-he chỉ bằng bàn phím (gõ, Tab, mũi tên trong ô chọn, Enter trên nút), /en/contact bằng chuột; mỗi lần đúng 1 thư tới hop-thu-cong-ty@dts.test, người gửi, tiêu đề, đủ năm trường, nhu cầu theo tiếng Việt, ngôn ngữ trang; giao diện báo \"đã gửi\" đúng ngôn ngữ và xóa dữ liệu đã nhập"
+    ],
+    "giay": 11.413
   },
   {
     "ten": "Quy tắc mở rộng: thêm hạng mục con, bật trang riêng",
@@ -360,6 +423,17 @@
       "lượt 2: co_trang_rieng: true, dựng → trang riêng có sẵn trong bản dựng (khai báo từ content/, không nhờ bò liên kết), liên kết \"Xem chi tiết\", trang riêng hai ngôn ngữ có h1, bảng thông số, hình hoặc biểu tượng, thân bài Markdown, hreflang, đường dẫn",
       "dọn: xóa file, dựng lại, hạng mục thử biến mất, trang riêng 404, git status sạch"
     ],
-    "giay": 74.643
+    "giay": 77.881
+  },
+  {
+    "ten": "Quy tắc mở rộng bước 5: thêm dự án, bài tin, tài liệu bằng file",
+    "dat": true,
+    "loi": [],
+    "ghiChu": [
+      "chép tạm từ kiem/mau-thu/: một dự án (ban_nhap: false, có .en.md), một bài viết (ngày 2099-12-31, có .en.md), một tài liệu có tep + file PDF trong public/tai-lieu/; dựng lại",
+      "kiểm: trang chi tiết có sẵn trong bản dựng (khai báo từ content/), thẻ mới đứng đầu danh sách vi/en và trỏ đúng trang chi tiết, trang chi tiết có h1, thân bài Markdown đúng ngôn ngữ, hreflang, không có dải \"Trang mẫu\"; bài mới lên đầu ba thẻ trang chủ; dòng tài liệu có nút Tải về (download) và file PDF tải được (mã 200, đầu %PDF-); xóa PDF thì mục \"Nội dung hợp kiểu\" báo lỗi",
+      "dọn: xóa file, dựng lại, trang thử 404, git status sạch"
+    ],
+    "giay": 52.41
   }
 ]

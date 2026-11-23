@@ -151,7 +151,9 @@ export async function kiemChuyenDongHinh(trinhDuyet) {
   ghiChu.push(`${soFile} file trong bản dựng không có thẻ <animate>/<animateTransform>/<set>; app/assets/hinh khớp tai-san`)
 
   // Bước 4: thêm trang chủ hai ngôn ngữ (đầu trang chủ có lưới hạt, hình ba tầng, sơ đồ, quy trình)
-  const trangMoi = ['/', '/en', '/giai-phap', ...LINH_VUC.map((m) => `/giai-phap/${m}`), '/en/solutions/nang-luong']
+  const trangMoi = ['/', '/en', '/giai-phap', ...LINH_VUC.map((m) => `/giai-phap/${m}`), '/en/solutions/nang-luong',
+    // Bước 5: các trang còn lại (đầu trang con có lưới hạt)
+    '/gioi-thieu', '/du-an', '/du-an/mau-1', '/tai-lieu', '/tin-tuc', '/en/news/mau-1', '/lien-he', '/chinh-sach-bao-mat']
   // 2. Giảm chuyển động: không SMIL trong DOM, không hoạt ảnh, không requestAnimationFrame lặp
   {
     const ctx = await trinhDuyet.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
@@ -243,8 +245,10 @@ export async function kiemChuyenDongHinh(trinhDuyet) {
 //     vị trí tương đối;
 //  4. lúc rê, chữ và mọi tổ tiên của chữ không được xoay, nghiêng, phối cảnh (transform có thành phần b, c ≠ 0, matrix3d,
 //     thuộc tính rotate, perspective).
-const CHON_KHOI_CHU = ['.gcard', '.svc', '.ben > li', '.ncard', '.faq .muc', '.split > div:not(.media)', '.step', '.shead', '.ovl', '.banner', '.lien-ket-them']
-const TRANG_8_1 = ['/', '/giai-phap', ...LINH_VUC.map((m) => `/giai-phap/${m}`)]
+const CHON_KHOI_CHU = ['.gcard', '.svc', '.ben > li', '.ncard', '.faq .muc', '.split > div:not(.media)', '.step', '.shead', '.ovl', '.banner', '.lien-ket-them',
+  // Bước 5: đoạn mở đầu, thông tin doanh nghiệp (Giới thiệu), thẻ dự án, dòng tài liệu, ô biểu mẫu, thông tin liên hệ
+  '.ab', '.facts', '.pcard', '.drow', '.form .o', '.cinfo']
+const TRANG_8_1 = ['/', '/giai-phap', ...LINH_VUC.map((m) => `/giai-phap/${m}`), '/gioi-thieu', '/du-an', '/du-an/mau-1', '/tai-lieu', '/tin-tuc', '/lien-he']
 
 export async function kiemKhongPhuChu(trinhDuyet) {
   const loi = []
@@ -270,6 +274,9 @@ export async function kiemKhongPhuChu(trinhDuyet) {
         for (let i = 0; i < soLuong[k]; i++) {
           const loc = trang.locator(`main ${chon}`).nth(i)
           await loc.scrollIntoViewIfNeeded()
+          // Bước 5: khối nằm sát mép trên thì nằm dưới thanh menu nổi (bám đầu trang) — rê chuột lên dòng chữ khi đó
+          // là rê lên mục menu (nền mục menu đổi), không phải lên khối. Cuộn để khối bắt đầu dưới thanh menu.
+          await loc.evaluate((el) => { const r = el.getBoundingClientRect(); if (r.top < 110) window.scrollBy(0, r.top - 110) })
           await trang.mouse.move(xa.x, xa.y)
           await trang.waitForTimeout(350)
           const doDong = () => loc.evaluate((el) => {
@@ -409,6 +416,25 @@ export async function kiemSeo() {
   const tc = ban.find((b) => b.bst === 'trang_chu').du_lieu
   const i18n = Object.fromEntries(['vi', 'en'].map((m) => [m, JSON.parse(fs.readFileSync(path.join(THU_MUC_WEB, 'i18n', 'locales', `${m}.json`), 'utf8'))]))
   const giaiMa = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  const lay = (bst) => ban.find((b) => b.bst === bst)?.du_lieu
+  const cd = lay('cai_dat')
+  const tim = (bst, ma) => ban.find((b) => b.bst === bst && b.du_lieu.ma === ma)?.du_lieu
+  const TRANG_5 = {
+    '/gioi-thieu': (nn) => [i18n[nn].trang.gioiThieu.tieuDe, lay('gioi_thieu').mo_dau[0][nn]], '/about': (nn) => TRANG_5['/gioi-thieu'](nn),
+    '/du-an': (nn) => [i18n[nn].trang.duAn.tieuDe, lay('du_an_trang').thong_bao_mau[nn]], '/projects': (nn) => TRANG_5['/du-an'](nn),
+    '/tai-lieu': (nn) => [i18n[nn].trang.taiLieu.tieuDe, lay('tai_lieu_trang').dau_muc.mo_ta[nn]], '/literature': (nn) => TRANG_5['/tai-lieu'](nn),
+    '/tin-tuc': (nn) => [i18n[nn].trang.tinTuc.tieuDe, lay('tin_tuc_trang').thong_bao_mau[nn]], '/news': (nn) => TRANG_5['/tin-tuc'](nn),
+    '/lien-he': (nn) => [i18n[nn].trang.lienHe.tieuDe, `${cd.ten_cong_ty[nn]} · ${cd.dia_chi[nn]}`], '/contact': (nn) => TRANG_5['/lien-he'](nn),
+    '/chinh-sach-bao-mat': (nn) => [i18n[nn].trang.chinhSach.tieuDe, lay('chinh_sach_trang').noi_dung[0][nn]], '/privacy-policy': (nn) => TRANG_5['/chinh-sach-bao-mat'](nn),
+  }
+  for (const u of MOI_TRANG) {
+    const m = u.match(/^(?:\/en)?\/(du-an|projects|tin-tuc|news)\/([a-z0-9-]+)$/)
+    if (!m) continue
+    const key = u.replace(/^\/en/, '')
+    TRANG_5[key] = ['du-an', 'projects'].includes(m[1])
+      ? (nn) => { const d = tim('du_an', m[2]); return [d.ten[nn], d.bai_toan[nn]] }
+      : (nn) => { const d = tim('bai_viet', m[2]); return [d.tieu_de[nn], d.tom_tat[nn]] }
+  }
   const chuaCo = []
   for (const u of MOI_TRANG) {
     const html = await (await fetch(GOC_URL + u)).text()
@@ -422,16 +448,26 @@ export async function kiemSeo() {
     else if (/^\/(en\/solutions|giai-phap)$/.test(u)) mong = { tieuDe: `${i18n[nn].trang.giaiPhap.tieuDe} – DTS`, moTa: gp.linh_vuc.mo_ta[nn] }
     // Bước 4: trang chủ — "DTS – <câu chủ đề>", mô tả là đoạn năng lực chung của đầu trang
     else if (u === '/' || u === '/en') mong = { tieuDe: `DTS – ${tc.dau_trang.tieu_de[nn].replace(/\.$/, '')}`, moTa: tc.dau_trang.mo_ta[nn] }
+    // Bước 5: các trang còn lại — "<tiêu đề> – DTS", mô tả lấy từ content/ đúng ngôn ngữ, og:title
+    else if (TRANG_5[u.replace(/^\/en/, '') || '/']) {
+      const [tieuDeT, moTaT] = TRANG_5[u.replace(/^\/en/, '')](nn)
+      mong = { tieuDe: `${tieuDeT} – DTS`, moTa: moTaT, og: `${tieuDeT} – DTS` }
+    }
     if (mong) {
       if (mong.tieuDe && tieuDe !== mong.tieuDe) loi.push(`${u}: <title> "${tieuDe}" (mong đợi "${mong.tieuDe}")`)
       if (moTa !== mong.moTa) loi.push(`${u}: mô tả "${moTa}" (mong đợi "${mong.moTa}", content/, ${nn})`)
       const og = giaiMa(html.match(/<meta[^>]*property="og:description"[^>]*content="([^"]*)"/)?.[1] ?? '')
       if (og !== mong.moTa) loi.push(`${u}: og:description khác mô tả`)
+      if (mong.og) {
+        const ogT = giaiMa(html.match(/<meta[^>]*property="og:title"[^>]*content="([^"]*)"/)?.[1] ?? '')
+        if (ogT !== mong.og) loi.push(`${u}: og:title "${ogT}" (mong đợi "${mong.og}")`)
+      }
     } else if (!moTa) chuaCo.push(u)
     if (nn === 'en' && /[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i.test(tieuDe + moTa)) loi.push(`${u}: tiêu đề/mô tả tiếng Anh có chữ tiếng Việt`)
   }
-  ghiChu.push('5 trang của bước 3 và trang chủ (bước 4) × 2 ngôn ngữ: <title>, mô tả, og:description lấy từ content/ đúng ngôn ngữ')
-  if (chuaCo.length) ghiChu.push(`chưa có mô tả (trang dựng ở bước 4–5): ${chuaCo.join(', ')}`)
+  ghiChu.push(`${MOI_TRANG.length} trang (bước 3, trang chủ bước 4, các trang bước 5 kể cả chi tiết dự án, bài viết, chính sách bảo mật): <title>, mô tả, og:description (bước 5 thêm og:title) lấy từ content/ đúng ngôn ngữ`)
+  // Bước 5: mọi trang phải có mô tả (không còn trang "chưa có mô tả")
+  if (chuaCo.length) loi.push(`trang chưa có mô tả: ${chuaCo.join(', ')}`)
   return ketQua(loi, ghiChu)
 }
 

@@ -1,0 +1,67 @@
+CHỨNG MINH BỘ KIỂM BẮT LỖI — BƯỚC 5, VÒNG SỬA 1 — 02:10 24/11/2026
+Cách làm: script tạm (ngoài dự án) làm sai 13 chỗ cùng lúc (mỗi chỗ là một lỗi soát vòng 1 đã sửa: T1–T4, T6–T12, M1, M6), sao lưu ra ngoài dự án, dựng lại bản tĩnh (nuxt generate) và bản máy chủ (nuxt build → .output-may-chu), chạy riêng các mục liên quan, rồi hoàn lại từ sao lưu.
+
+Đã làm sai T1: IP sau proxy lấy địa chỉ ĐẦU của X-Forwarded-For (như h3) — server/utils/lien-he.ts
+Đã làm sai T2: bỏ giới hạn kích thước thân (ngưỡng 64 MB) — shared/lien-he.ts
+Đã làm sai T3: nút gửi khóa bằng disabled (như trước vòng sửa) — app/components/BieuMauLienHe.vue
+Đã làm sai T3: …và bỏ chuyển focus tới vùng "đã gửi" — app/components/BieuMauLienHe.vue
+Đã làm sai T3: …và bỏ chuyển focus tới vùng báo lỗi — app/components/BieuMauLienHe.vue
+Đã làm sai T4: phiếu dùng lại được nhiều lần — server/utils/lien-he.ts
+Đã làm sai M1: bỏ chặn ký tự điều khiển (CRLF) ở Họ và tên — shared/lien-he.ts
+Đã làm sai M1: …và ở Đơn vị — shared/lien-he.ts
+Đã làm sai M6: khóa ký phiếu mặc định cố định "dts" — server/utils/lien-he.ts
+Đã làm sai T6: thêm một màu lạ (#123456) vào token.css — app/assets/css/token.css
+Đã làm sai T7: Liên hệ hiện chỗ chờ chung "[Điện thoại]" thay câu v9 "[Số điện thoại]" — app/pages/lien-he.vue
+Đã làm sai T8: ô bẫy chỉ xét giá trị chuỗi — shared/lien-he.ts
+Đã làm sai T9: nhu cầu đọc bằng parseInt dễ dãi — shared/lien-he.ts
+Đã làm sai T10: bỏ bước chờ DOM giữa xóa và đặt lại câu báo lỗi — app/components/BieuMauLienHe.vue
+Đã làm sai T11: IPv6 đếm theo nguyên địa chỉ (không gom /64) — server/utils/lien-he.ts
+Đã làm sai T12: bật lại nitro.debug (dòng [nitro-runtime] mỗi yêu cầu) — nuxt.config.ts
+
+nuxt generate: mã 0
+nuxt build (bản máy chủ): mã 0
+
+== token: TRƯỢT (0 s)
+  ✗ token.css:374 màu #123456 không có trong v9 hay DAC-TA mục 6, cũng không nằm trong danh sách ngoại lệ (kiem/soat-token.mjs, MAU_NGOAI_LE)
+== noidung: TRƯỢT (13 s)
+  ✗ /lien-he: thông tin liên hệ hiện ["Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam","Phường Dương Nội, Hà Nội","[Điện thoại]","[Địa chỉ email]","0111191430"], mong đợi ["Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam","Phường Dương Nội, Hà Nội","[Số điện thoại]","[Địa chỉ email]","0111191430"]
+  ✗ /en/contact: thông tin liên hệ hiện ["Vietnam Industrial Services and Digital Transformation JSC","Duong Noi Ward, Hanoi","[Phone]","[Email address]","0111191430"], mong đợi ["Vietnam Industrial Services and Digital Transformation JSC","Duong Noi Ward, Hanoi","[Phone number]","[Email address]","0111191430"]
+== trinhduyet: TRƯỢT (5 s)
+  ✗ /lien-he: gửi lại với lỗi y hệt: vùng role="alert" không đổi DOM (trình đọc màn hình có thể không đọc lại)
+  ✗ /lien-he: sau khi gửi (không có máy chủ) con trỏ ở BODY, không ở vùng báo lỗi
+  ✗ /en/contact: gửi lại với lỗi y hệt: vùng role="alert" không đổi DOM (trình đọc màn hình có thể không đọc lại)
+  ✗ /en/contact: sau khi gửi (không có máy chủ) con trỏ ở BODY, không ở vùng báo lỗi
+== maychu: TRƯỢT (8 s)
+  ✗ máy chủ, ô bẫy là mảng: 200 {"ok":true} (mong đợi 400 bi-chan)
+  ✗ máy chủ, ô bẫy là mảng: trả ok
+  ✗ máy chủ, ô bẫy là số: 200 {"ok":true} (mong đợi 400 bi-chan)
+  ✗ máy chủ, ô bẫy là số: trả ok
+  ✗ máy chủ, nhu cầu "1abc": 200 {"ok":true} (mong đợi 422 du-lieu {"nhu_cau":"sai"})
+  ✗ máy chủ, nhu cầu "1abc": trả ok
+  ✗ máy chủ, họ tên có CRLF (chèn Bcc): 200 {"ok":true} (mong đợi 422 du-lieu {"ho_ten":"sai"})
+  ✗ máy chủ, họ tên có CRLF (chèn Bcc): trả ok
+  ✗ máy chủ, đơn vị có CRLF: 200 {"ok":true} (mong đợi 422 du-lieu {"don_vi":"sai"})
+  ✗ máy chủ, đơn vị có CRLF: trả ok
+  ✗ thân 1 MB (có content-length): 422 {"ok":false,"ma":"du-lieu","loi":{"noi_dung":"qua-dai"}} (mong đợi 413 qua-lon)
+  ✗ thân 1 MB không có content-length (chunked): 422 (mong đợi 413)
+  ✗ phiếu tự ký bằng khóa "dts": 200 {"ok":true} (mong đợi 400 het-han)
+  ✗ phiếu của máy chủ thứ nhất dùng ở máy chủ thứ hai (đều không đặt khóa): 200 {"ok":true} (mong đợi het-han: khóa phải ngẫu nhiên mỗi lần khởi động)
+  ✗ máy chủ để lọt 7 thư từ yêu cầu bị chặn/sai
+  ✗ đối chứng (dữ liệu đúng): 200 {"ok":true}, 8 thư (mong đợi 200 ok, 1 thư)
+  ✗ dùng lại phiếu đã gửi được: 200 {"ok":true}, 9 thư (mong đợi 400 het-han, vẫn 1 thư)
+  ✗ sau proxy, header kiểu nginx "<giả>, 203.0.113.50" đổi phần giả: [400,400,400] (mong đợi lần 3 bị 429: IP lấy ở cuối header)
+  ✗ IPv6: cùng /64 [400,400,400], /64 khác 400 (mong đợi lần 3 cùng /64 bị 429, /64 khác không)
+== chuacauhinh: TRƯỢT (23 s)
+  ✗ nhật ký máy chủ còn dòng gỡ lỗi "[nitro-runtime]" cho mỗi yêu cầu (nitro.debug)
+  ✗ chưa cấu hình, giao diện vi: sau khi gửi con trỏ ở BODY (mong đợi vùng báo lỗi, không về <body>)
+  ✗ chưa cấu hình, giao diện en: sau khi gửi con trỏ ở BODY (mong đợi vùng báo lỗi, không về <body>)
+== guithu: TRƯỢT (11 s)
+  ✗ vi (bàn phím): sau khi gửi con trỏ ở BODY (mong đợi vùng báo "đã gửi", không về <body>)
+  ✗ en: sau khi gửi con trỏ ở BODY (mong đợi vùng báo "đã gửi", không về <body>)
+
+Hoàn lại app/assets/css/token.css (từ bản sao lưu ngoài dự án)
+Hoàn lại app/components/BieuMauLienHe.vue (từ bản sao lưu ngoài dự án)
+Hoàn lại app/pages/lien-he.vue (từ bản sao lưu ngoài dự án)
+Hoàn lại nuxt.config.ts (từ bản sao lưu ngoài dự án)
+Hoàn lại server/utils/lien-he.ts (từ bản sao lưu ngoài dự án)
+Hoàn lại shared/lien-he.ts (từ bản sao lưu ngoài dự án)

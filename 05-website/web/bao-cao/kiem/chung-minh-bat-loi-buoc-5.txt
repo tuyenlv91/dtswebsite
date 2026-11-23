@@ -1,0 +1,66 @@
+CHỨNG MINH BỘ KIỂM BƯỚC 5 BẮT ĐƯỢC LỖI — 00:12 24/11/2026
+Cách làm: script tạm (ngoài dự án) làm sai 8 chỗ cùng lúc, sao lưu từng file ra ngoài dự án, dựng lại bản tĩnh (nuxt generate) và bản máy chủ (nuxt build → .output-may-chu), chạy riêng 6 mục mới của bước 5, rồi hoàn lại từ sao lưu.
+(Lần thử đầu để sao lưu .saoluu cạnh file trong server/utils/ nên Nitro đọc nhầm và dựng lỗi; đã chuyển sao lưu ra ngoài dự án và chạy lại — nhật ký dưới đây là lần chạy lại.)
+
+Đã làm sai: Biểu mẫu: bỏ kiểm dữ liệu ở trình duyệt (luôn gửi lên máy chủ) — app/components/BieuMauLienHe.vue
+Đã làm sai: Máy chủ: bỏ kiểm ô bẫy thư rác — server/api/lien-he/index.post.ts
+Đã làm sai: Máy chủ: tắt giới hạn số lần gửi theo IP — server/utils/lien-he.ts
+Đã làm sai: Máy chủ: chưa cấu hình mà giả vờ đã gửi (200 ok, chỉ ghi nhật ký) — server/api/lien-he/index.post.ts
+Đã làm sai: Máy chủ: gửi thư tới địa chỉ gửi (From) thay vì hộp thư nhận — server/api/lien-he/index.post.ts
+Đã làm sai: Giới thiệu: lưới ba giá trị cốt lõi thành 2 cột (khác v9) — app/pages/gioi-thieu.vue
+Đã làm sai: Tin tức: đảo thứ tự bài (cũ trước) — app/pages/tin-tuc/index.vue
+Đã làm sai: Biểu mẫu: liên kết Chính sách bảo mật trỏ sai trang — app/components/BieuMauLienHe.vue
+
+nuxt generate: mã 0
+nuxt build (bản máy chủ): mã 0
+
+== khung: TRƯỢT (52 s)
+  ✗ 1440px /gioi-thieu: cot bản mới [2,2,2,null,null,null], v9 [2,2,3,null,null,null]
+  ✗ 1440px /gioi-thieu: chiều cao khối 2 bản mới 542, v9 397 (lệch cho phép 16)
+== noidung: TRƯỢT (13 s)
+  ✗ /tin-tuc: tiêu đề các thẻ tin (mới trước) hiện ["[Tiêu đề bài viết 6]","[Tiêu đề bài viết 5]","[Tiêu đề bài viết 4]","[Tiêu đề bài viết 3]","[Tiêu đề bài viết 2]","[Tiêu đề bài viết 1]"], mong đợi ["[Tiêu đề bài viết 1]","[Tiêu đề bài viết 2]","[Tiêu đề bài viết 3]","[Tiêu đề bài viết 4]","[Tiêu đề bài viết 5]","[Tiêu đề bài viết 6]"]
+  ✗ /tin-tuc: liên kết thẻ tin hiện ["/tin-tuc/mau-6","/tin-tuc/mau-5","/tin-tuc/mau-4","/tin-tuc/mau-3","/tin-tuc/mau-2","/tin-tuc/mau-1"], mong đợi ["/tin-tuc/mau-1","/tin-tuc/mau-2","/tin-tuc/mau-3","/tin-tuc/mau-4","/tin-tuc/mau-5","/tin-tuc/mau-6"]
+  ✗ /lien-he: liên kết Chính sách bảo mật trên biểu mẫu hiện [["Chính sách bảo mật","/lien-he"]], mong đợi [["Chính sách bảo mật","/chinh-sach-bao-mat"]]
+  ✗ /en/news: tiêu đề các thẻ tin (mới trước) hiện ["[Article title 6]","[Article title 5]","[Article title 4]","[Article title 3]","[Article title 2]","[Article title 1]"], mong đợi ["[Article title 1]","[Article title 2]","[Article title 3]","[Article title 4]","[Article title 5]","[Article title 6]"]
+  ✗ /en/news: liên kết thẻ tin hiện ["/en/news/mau-6","/en/news/mau-5","/en/news/mau-4","/en/news/mau-3","/en/news/mau-2","/en/news/mau-1"], mong đợi ["/en/news/mau-1","/en/news/mau-2","/en/news/mau-3","/en/news/mau-4","/en/news/mau-5","/en/news/mau-6"]
+  ✗ /en/contact: liên kết Chính sách bảo mật trên biểu mẫu hiện [["Privacy Policy","/en/contact"]], mong đợi [["Privacy Policy","/en/privacy-policy"]]
+== trinhduyet: TRƯỢT (4 s)
+  ✗ /lien-he: thứ tự Tab ["lh-ho-ten","lh-don-vi","lh-dien-thoai","lh-nhu-cau","lh-noi-dung","/lien-he","nut-gui"], mong đợi ["lh-ho-ten","lh-don-vi","lh-dien-thoai","lh-nhu-cau","lh-noi-dung","/chinh-sach-bao-mat","nut-gui"]
+  ✗ /lien-he: để trống mà trình duyệt vẫn gửi lên máy chủ
+  ✗ /lien-he: để trống: vùng báo lỗi "Chưa gửi được: không kết nối được máy chủ của website. Quý khách vui lòng thử lại sau hoặc liên hệ DTS qua điện thoại, email." (mong đợi "Chưa gửi được: có 2 ô cần sửa.")
+  ✗ /lien-he: số điện thoại sai mà trình duyệt vẫn gửi lên máy chủ
+  ✗ /lien-he: điện thoại sai: con trỏ không về ô Điện thoại (BODY)
+  ✗ /en/contact: thứ tự Tab ["lh-ho-ten","lh-don-vi","lh-dien-thoai","lh-nhu-cau","lh-noi-dung","/en/contact","nut-gui"], mong đợi ["lh-ho-ten","lh-don-vi","lh-dien-thoai","lh-nhu-cau","lh-noi-dung","/en/privacy-policy","nut-gui"]
+  ✗ /en/contact: để trống mà trình duyệt vẫn gửi lên máy chủ
+  ✗ /en/contact: để trống: vùng báo lỗi "Not sent: the website server could not be reached. Please try again later or contact DTS by phone or email." (mong đợi "Not sent: 2 field(s) need correcting.")
+  ✗ /en/contact: số điện thoại sai mà trình duyệt vẫn gửi lên máy chủ
+  ✗ /en/contact: điện thoại sai: con trỏ không về ô Điện thoại (BODY)
+== maychu: TRƯỢT (6 s)
+  ✗ máy chủ, ô bẫy có chữ: 200 {"ok":true} (mong đợi 400 bi-chan)
+  ✗ máy chủ, ô bẫy có chữ: trả ok
+  ✗ máy chủ để lọt 1 thư từ yêu cầu bị chặn/sai
+  ✗ đối chứng (dữ liệu đúng): 200 {"ok":true}, 2 thư (mong đợi 200 ok, 1 thư)
+  ✗ nhật ký máy chủ thiếu dòng "chặn: ô bẫy"
+  ✗ giới hạn 3 lần: lần 4 trả 400 {"ok":false,"ma":"het-han"} Retry-After null (mong đợi 429 qua-nhieu)
+  ✗ giới hạn: đổi X-Forwarded-For mà thoát giới hạn (400) khi chưa bật NUXT_LIEN_HE_TIN_PROXY
+  ✗ nhật ký máy chủ thiếu dòng chặn do quá số lần
+  ✗ sau proxy: IP 1 [400,400,400], IP 2 400 (mong đợi IP 1 lần 3 bị chặn, IP 2 không)
+== chuacauhinh: TRƯỢT (22 s)
+  ✗ chưa cấu hình: POST trả 200 {"ok":true} (mong đợi 503 chua-cau-hinh)
+  ✗ chưa cấu hình, giao diện vi: báo "" (mong đợi "Chưa gửi được: hộp thư nhận yêu cầu của website chưa được cấu hình. Quý khách vui lòng liên hệ DTS qua điện thoại hoặc email ở mục Thông tin liên hệ.")
+  ✗ chưa cấu hình, giao diện vi: báo đã gửi
+  ✗ chưa cấu hình, giao diện vi: biểu mẫu bị xóa dữ liệu dù chưa gửi được
+  ✗ chưa cấu hình, giao diện en: báo "" (mong đợi "Not sent: the website's request mailbox has not been configured yet. Please contact DTS by phone or email (see Contact information).")
+  ✗ chưa cấu hình, giao diện en: báo đã gửi
+  ✗ chưa cấu hình, giao diện en: biểu mẫu bị xóa dữ liệu dù chưa gửi được
+== guithu: TRƯỢT (11 s)
+  ✗ vi: thư gửi tới ["website@dts.test"] (mong đợi hop-thu-cong-ty@dts.test)
+  ✗ vi: đầu thư To "Website DTS" <website@dts.test>
+  ✗ en: thư gửi tới ["website@dts.test"] (mong đợi hop-thu-cong-ty@dts.test)
+  ✗ en: đầu thư To "Website DTS" <website@dts.test>
+
+Hoàn lại app/components/BieuMauLienHe.vue (từ bản sao lưu ngoài dự án)
+Hoàn lại app/pages/gioi-thieu.vue (từ bản sao lưu ngoài dự án)
+Hoàn lại app/pages/tin-tuc/index.vue (từ bản sao lưu ngoài dự án)
+Hoàn lại server/api/lien-he/index.post.ts (từ bản sao lưu ngoài dự án)
+Hoàn lại server/utils/lien-he.ts (từ bản sao lưu ngoài dự án)

@@ -137,7 +137,9 @@ export const taiLieu = z.object({
   dinh_dang: z.string(),
   so_trang: z.union([z.number().int().positive(), choCho]),
   ngay_cap_nhat: ngay,
-  tep: z.string().optional().describe('đường dẫn file tải về trong public/tai-lieu/; chưa có thì hiện "Sắp có"'),
+  // Bước 5: tên file PDF đặt trong public/tai-lieu/ (DAC-TA mục 9: file đặt trong kho của website); bộ kiểm báo lỗi nếu file không có
+  tep: z.string().regex(/^[a-z0-9][a-z0-9._-]*\.pdf$/, 'tên file .pdf trong public/tai-lieu/ (chữ thường, không dấu)').optional()
+    .describe('tên file PDF trong public/tai-lieu/ (ví dụ ho-so-nang-luc.pdf); chưa có file thì để trống, trang hiện "Sắp có"'),
   ngon_ngu: z.array(z.enum(['vi', 'en'])),
   en_da_duyet: enDaDuyet,
 })
@@ -227,8 +229,17 @@ export const lienHeTrang = z.object({
   }).strict(),
   thong_tin: z.object({
     tieu_de: chu, cong_ty: chu, dia_chi: chu, dien_thoai: chu, email: chu, ma_so_thue: chu,
+    // chỗ chờ hiện ở bảng Thông tin liên hệ khi cai-dat.yml chưa có số điện thoại / email thật (câu v9: lien-he-013, -015)
+    cho_dien_thoai: chu, cho_email: chu,
   }).strict(),
   ban_do: chu.describe('chữ trên ô chờ bản đồ'),
+  en_da_duyet: enDaDuyet,
+})
+
+// Bước 5: trang chính sách bảo mật (DAC-TA mục 9). Văn bản do chủ dự án cung cấp; mỗi phần tử là một đoạn.
+export const chinhSachTrang = z.object({
+  ma: z.literal('chinh-sach-bao-mat'),
+  noi_dung: dsChu.min(1).describe('các đoạn văn của chính sách bảo mật'),
   en_da_duyet: enDaDuyet,
 })
 
@@ -257,4 +268,5 @@ export const BO_SUU_TAP = {
   tai_lieu_trang: { type: 'data', include: 'trang/tai-lieu.yml', schema: taiLieuTrang },
   tin_tuc_trang: { type: 'data', include: 'trang/tin-tuc.yml', schema: tinTucTrang },
   lien_he_trang: { type: 'data', include: 'trang/lien-he.yml', schema: lienHeTrang },
+  chinh_sach_trang: { type: 'data', include: 'trang/chinh-sach-bao-mat.yml', schema: chinhSachTrang },
 }

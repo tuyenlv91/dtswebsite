@@ -32,6 +32,22 @@ function trangHangMucRieng(): string[] {
   return ra
 }
 
+// Bước 5: trang chi tiết dự án và bài viết (DAC-TA mục 4, 5): mỗi file content/du-an/<ma>.md, content/tin-tuc/<ma>.md
+// có một trang ở cả hai ngôn ngữ. Khai báo thẳng cho bộ dựng sẵn (như trang hạng mục), không dựa vào bò liên kết.
+function trangChiTiet(): string[] {
+  const ra: string[] = []
+  for (const [thuMuc, vi, en] of [['du-an', '/du-an', '/en/projects'], ['tin-tuc', '/tin-tuc', '/en/news']] as const) {
+    const goc = join(THU_MUC_DU_AN, 'content', thuMuc)
+    if (!existsSync(goc)) continue
+    for (const f of readdirSync(goc)) {
+      if (!f.endsWith('.md') || f.endsWith('.en.md')) continue
+      const ma = f.slice(0, -3)
+      if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(ma)) ra.push(`${vi}/${ma}`, `${en}/${ma}`)
+    }
+  }
+  return ra
+}
+
 // Cấu hình Nuxt cho website DTS (bước 1: khung, giao diện chung, song ngữ; bước 2: nội dung, trang quản trị).
 // Xem 05-website/DAC-TA-WEBSITE.md mục 3, 4, 5; cách chạy trang quản trị: QUAN-TRI.md.
 
@@ -129,18 +145,23 @@ export default defineNuxtConfig({
       'tin-tuc': { vi: '/tin-tuc', en: '/news' },
       'tin-tuc-ten': { vi: '/tin-tuc/[ten]', en: '/news/[ten]' },
       'lien-he': { vi: '/lien-he', en: '/contact' },
+      // Bước 5: trang chính sách bảo mật (DAC-TA mục 9; mục 4 chưa ghi địa chỉ — chọn theo cách đặt tên của mục 4)
+      'chinh-sach-bao-mat': { vi: '/chinh-sach-bao-mat', en: '/privacy-policy' },
     },
   },
 
   // Trang công khai dựng sẵn (mục 3). Trình thu thập đi theo liên kết từ trang chủ hai ngôn ngữ.
   nitro: {
+    // Soát bước 5, T12: bản máy chủ ghi "[nitro-runtime] request: …" cho mọi yêu cầu (plugin debug của Nitro bật vì
+    // nuxt.options.debug); tắt để nhật ký chỉ còn dòng của website (ví dụ "[lien-he] CHƯA GỬI ĐƯỢC").
+    debug: false,
     ...(THU_MUC_RA ? { output: { dir: THU_MUC_RA } } : {}),
     prerender: {
       crawlLinks: true,
       // Trang không tìm thấy dựng sẵn có nội dung (hiện được cả khi không có JS — soát vòng 2, N2):
       // /khong-tim-thay và /en/khong-tim-thay đi qua trang bắt mọi địa chỉ; móc 'close' bên dưới chép chúng
       // thành 404.html và en/404.html. Máy chủ phục vụ en/404.html cho địa chỉ /en/... (kiem/may-chu-tinh.mjs; bước 7).
-      routes: ['/', '/en', '/khong-tim-thay', '/en/khong-tim-thay', ...trangHangMucRieng()],
+      routes: ['/', '/en', '/khong-tim-thay', '/en/khong-tim-thay', '/chinh-sach-bao-mat', '/en/privacy-policy', ...trangHangMucRieng(), ...trangChiTiet()],
       failOnError: true,
     },
   },
@@ -156,6 +177,30 @@ export default defineNuxtConfig({
           if (existsSync(f)) copyFileSync(f, join(thuMuc, dich))
         }
       })
+    },
+  },
+
+  // Bước 5: biểu mẫu liên hệ (DAC-TA mục 9). Chỉ có ở bản máy chủ Node; giá trị đặt bằng biến môi trường lúc chạy
+  // (NUXT_LIEN_HE_SMTP_HOST, ...; xem .env.example và QUAN-TRI.md). Không ghi khóa vào mã.
+  runtimeConfig: {
+    lienHe: {
+      smtpHost: '',
+      smtpPort: '',
+      smtpSecure: '',
+      smtpUser: '',
+      smtpPass: '',
+      // Địa chỉ gửi (From), ví dụ "Website DTS <website@ten-mien>"; hộp thư nhận yêu cầu (To), nhiều địa chỉ cách nhau bằng dấu phẩy
+      guiTu: '',
+      guiDen: '',
+      // Giới hạn số lần gửi của một IP: gioiHanSoLan lần trong gioiHanPhut phút (mặc định 5 lần / 10 phút)
+      gioiHanSoLan: '',
+      gioiHanPhut: '',
+      // true khi máy chủ Node chạy sau proxy (nginx...): lấy IP người gửi từ X-Forwarded-For
+      tinProxy: '',
+      // Số proxy tin cậy đứng trước máy chủ Node (mặc định 1): IP người gửi là địa chỉ thứ soProxy tính từ cuối X-Forwarded-For
+      soProxy: '',
+      // Khóa ký phiếu biểu mẫu; trống thì tự tạo mỗi lần khởi động
+      biMat: '',
     },
   },
 

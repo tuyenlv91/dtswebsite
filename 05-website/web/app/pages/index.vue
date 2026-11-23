@@ -8,21 +8,14 @@
 //  5. Cập nhật: ba thẻ tin mới nhất (nền xám) và "Xem tất cả →".
 //  6. Dải kêu gọi (trong layout).
 // Câu chữ: content/trang/trang-chu.yml, content/linh-vuc/*.yml, content/tin-tuc/*.md, content/cai-dat.yml.
-import type { BaiVietCollectionItem } from '@nuxt/content'
-
 const { t } = useI18n()
 const { chu } = useChu()
 const localePath = useLocalePath()
 const { data: trang } = await useAsyncData('noi-dung:trang-chu', () => queryCollection('trang_chu').first())
 
-// Ba bài mới nhất: bài có ngày thật xếp trước (mới → cũ), bài còn chờ ngày ([Ngày đăng]) xếp theo mã.
+// Ba bài mới nhất: bài có ngày thật xếp trước (mới → cũ), bài còn chờ ngày ([Ngày đăng]) xếp theo mã (soSanhBaiViet).
 const { data: baiViet } = await useAsyncData('noi-dung:tin-moi-trang-chu', () => queryCollection('bai_viet').all())
-const tinMoi = computed(() => [...(baiViet.value ?? [])].sort((a: BaiVietCollectionItem, b: BaiVietCollectionItem) => {
-  const na = typeof a.ngay === 'string' ? a.ngay : ''
-  const nb = typeof b.ngay === 'string' ? b.ngay : ''
-  if (na !== nb) return na && nb ? nb.localeCompare(na) : na ? -1 : 1
-  return a.ma.localeCompare(b.ma)
-}).slice(0, 3))
+const tinMoi = computed(() => [...(baiViet.value ?? [])].sort(soSanhBaiViet).slice(0, 3))
 
 // Tiêu đề trang: "DTS – <câu chủ đề>" (bỏ dấu chấm cuối); mô tả: đoạn năng lực chung của đầu trang.
 const tieuDe = computed(() => `${t('chung.tenNgan')} – ${chu(trang.value?.dau_trang.tieu_de).replace(/\.$/, '')}`)
@@ -58,7 +51,7 @@ useSeoMeta({
           </template>
         </KhoiTieuDe>
         <div class="ncards">
-          <TheTin v-for="(bv, i) in tinMoi" :key="bv.ma" v-hien-dan="i" :bai-viet="bv" :den="localePath('tin-tuc')" />
+          <TheTin v-for="(bv, i) in tinMoi" :key="bv.ma" v-hien-dan="i" :bai-viet="bv" :den="localePath({ name: 'tin-tuc-ten', params: { ten: bv.ma } })" />
         </div>
       </div>
     </section>

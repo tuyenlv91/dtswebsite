@@ -6,7 +6,7 @@ import type { BaiVietCollectionItem } from '@nuxt/content'
 
 const props = defineProps<{
   baiViet: BaiVietCollectionItem
-  /** địa chỉ thẻ trỏ tới (bài nháp chưa có trang riêng: trang Tin tức) */
+  /** địa chỉ thẻ trỏ tới: trang bài viết /tin-tuc/<ma> (bước 5) */
   den: string
 }>()
 const { chu, ngay } = useChu()

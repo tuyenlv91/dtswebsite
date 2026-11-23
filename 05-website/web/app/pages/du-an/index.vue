@@ -1,13 +1,61 @@
 <script setup lang="ts">
-// Trang tạm của bước 1 (chỉ có tiêu đề). Nội dung dựng ở các bước sau (DAC-TA mục 12).
+// TRANG DỰ ÁN (/du-an, /en/projects) — DAC-TA mục 4, 5, 12 bước 5; khớp v9 #du-an: đầu trang con (nhà xưởng có ghim vị trí),
+// dải "Trang mẫu" khi còn dự án mẫu, lưới thẻ dự án ba cột, dải kêu gọi (layout).
+// Mỗi file content/du-an/<ma>.md là một thẻ ở đây và một trang chi tiết /du-an/<ma> (thêm dự án = thêm file, không sửa mã).
+// Câu chữ: content/du-an/*.md, content/trang/du-an.yml.
 const { t, locale } = useI18n()
-useSeoMeta({ title: () => t('trang.duAn.tieuDe') })
+const { chu } = useChu()
+const localePath = useLocalePath()
+const { data: trang } = await useAsyncData('noi-dung:trang-du-an', () => queryCollection('du_an_trang').first())
+const { data: duAn } = await useAsyncData('noi-dung:du-an', () => queryCollection('du_an').all())
+const danhSach = computed(() => [...(duAn.value ?? [])].sort(soSanhDuAn))
+const coMau = computed(() => danhSach.value.some((d) => d.ban_nhap))
+
+const moTa = computed(() => chu(trang.value?.thong_bao_mau))
+useSeoMeta({
+  title: () => t('trang.duAn.tieuDe'),
+  description: moTa,
+  ogTitle: () => `${t('trang.duAn.tieuDe')} – DTS`,
+  ogDescription: moTa,
+})
 </script>
 
 <template>
-  <DauTrangTam
-    :tieu-de="t('trang.duAn.tieuDe')"
-    :ten-phu="t('trang.duAn.tenPhu')"
-    :ten-phu-lang="locale === 'vi' ? 'en' : 'vi'"
-  />
+  <div v-if="trang" data-trang-du-an>
+    <DauTrangCon
+      :tieu-de="t('trang.duAn.tieuDe')"
+      :ten-phu="t('trang.duAn.tenPhu')"
+      :ten-phu-lang="locale === 'vi' ? 'en' : 'vi'"
+      hinh="dau-trang-du-an.svg"
+    />
+    <section class="sec" :aria-label="t('trang.duAn.tieuDe')" data-khoi="du-an">
+      <div class="khung">
+        <p v-if="coMau" v-hien-dan class="banner" role="note">{{ chu(trang.thong_bao_mau) }}</p>
+        <div class="pcards">
+          <TheDuAn
+            v-for="(da, i) in danhSach"
+            :key="da.ma"
+            v-hien-dan="i"
+            :du-an="da"
+            :nhan="trang.nhan"
+            :den="localePath({ name: 'du-an-ten', params: { ten: da.ma } })"
+          />
+        </div>
+      </div>
+    </section>
+  </div>
 </template>
+
+<style scoped>
+.pcards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--k-6-5);
+}
+
+@media (max-width: 980px) {
+  .pcards {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

@@ -296,3 +296,7 @@ lien-he-014,lien-he,dt,Email,,,,
 lien-he-015,lien-he,dd,[Địa chỉ email],CẦN ĐIỀN,,,
 lien-he-016,lien-he,dt,Mã số thuế,,,,
 lien-he-017,lien-he,span,Bản đồ vị trí văn phòng,,,,
+chinh-sach-001,chinh-sach,div.crumb,/ Chính sách bảo mật,,,,Trang mới ở bước 5 (DAC-TA mục 9: thu thông tin cá nhân qua biểu mẫu liên hệ nên cần trang chính sách bảo mật)
+chinh-sach-002,chinh-sach,h1,Chính sách bảo mật,,,,
+chinh-sach-003,chinh-sach,div.en,Privacy Policy,,,,
+chinh-sach-004,chinh-sach,p,"[Nội dung chính sách bảo mật do công ty cung cấp: thông tin cá nhân thu qua biểu mẫu liên hệ, mục đích sử dụng, thời gian lưu giữ, quyền của người gửi và cách liên hệ.]",CẦN ĐIỀN,,,Văn bản pháp lý do chủ dự án cung cấp; Claude không soạn
