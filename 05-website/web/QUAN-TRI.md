@@ -69,7 +69,12 @@ Mở `https://<tên-miền>/_studio` → chuyển sang GitHub → cho phép → 
 ## Cách 3. Sửa file, hoặc sửa bảng CSV rồi nhập lại
 
 - Mô hình nội dung (các trường, kiểu, bắt buộc): `mo-hinh-noi-dung.mjs`. Bộ sưu tập: `content.config.ts`.
-- Thêm một hạng mục con: thêm file `content/hang-muc/<lĩnh-vực>/<mã>.md` theo mẫu file cùng thư mục; đặt `co_trang_rieng: false` khi chưa đủ nội dung.
+- Thêm một hạng mục con: thêm file `content/hang-muc/<lĩnh-vực>/<mã>.md` theo mẫu file cùng thư mục; đặt `co_trang_rieng: false` khi chưa đủ nội dung. Hạng mục hiện ngay ở trang lĩnh vực, theo `thu_tu` (bước 3):
+  - có `ket_qua_ban_giao` (không có `diem_chinh`): một dòng dịch vụ trong khối "Phạm vi cung cấp";
+  - có `thanh_phan`: khối giải pháp có sơ đồ (`hinh`), thẻ thành phần và câu hỏi thường gặp (`cau_hoi`);
+  - còn lại: khối sản phẩm/giải pháp (hình một bên, chữ một bên). Bên đặt hình xen kẽ tự động; muốn cố định thì ghi `hinh_ben: trai` hoặc `phai`.
+  - `co_trang_rieng: true`: có trang riêng `/giai-phap/<lĩnh-vực>/<mã>` (và `/en/solutions/...`) với hình, bảng thông số, thân bài Markdown; dòng ở trang lĩnh vực có thêm "Xem chi tiết →". Khi bật, viết thân bài tiếng Việt dưới phần đầu file và bản tiếng Anh ở `<mã>.en.md`.
+  - Hình (`hinh`): tên file trong `05-website/tai-san/hinh/`. Hình mới thì chép vào `tai-san/hinh/` rồi chạy `npm run chuyen-svg` (chuyển chuyển động SMIL sang CSS, đổi id) trước khi dựng.
 - Thân bài Markdown của file `.md` là tiếng Việt; bản tiếng Anh đặt ở file `<mã>.en.md` cạnh đó (bộ kiểm báo thiếu nếu có thân bài tiếng Việt mà không có bản tiếng Anh).
 - Mỗi file có `en_da_duyet`. Claude soạn nháp tiếng Anh nên hiện mọi file là `false`. Duyệt xong bản tiếng Anh của file nào thì đổi file đó thành `true`.
 - Chỗ chờ nội dung thật viết trong ngoặc vuông ở cả hai ngôn ngữ, ví dụ `vi: "[Điện thoại]"`, `en: "[Phone]"`. Điền nội dung thật thì bỏ ngoặc ở cả hai bản.

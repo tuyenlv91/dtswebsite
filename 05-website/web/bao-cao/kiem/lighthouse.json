@@ -2,23 +2,34 @@
   {
     "duongDan": "/",
     "diem": {
-      "performance": 95,
+      "performance": 100,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 92
     },
-    "lcp": "1.0 s",
-    "tongTai": "Total size was 2,022 KiB"
+    "lcp": "0.9 s",
+    "tongTai": "Total size was 2,030 KiB"
   },
   {
     "duongDan": "/en/about",
     "diem": {
-      "performance": 97,
+      "performance": 100,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 92
     },
-    "lcp": "1.0 s",
-    "tongTai": "Total size was 2,023 KiB"
+    "lcp": "0.9 s",
+    "tongTai": "Total size was 2,032 KiB"
+  },
+  {
+    "duongDan": "/giai-phap/nang-luong",
+    "diem": {
+      "performance": 80,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": "3.8 s",
+    "tongTai": "Total size was 2,240 KiB"
   }
 ]

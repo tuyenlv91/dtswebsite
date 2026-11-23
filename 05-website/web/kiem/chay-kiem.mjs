@@ -17,8 +17,17 @@ import {
 import { kiemLighthouse } from './kiem-lighthouse.mjs'
 import { kiemHopKieu, kiemDuHaiNgonNgu, kiemNhapCsv, kiemNgoacVuong } from './kiem-noi-dung.mjs'
 import { kiemStudio } from './kiem-studio.mjs'
+import { kiemKhungLinhVuc, kiemChuyenDongHinh, kiemCauHoi, kiemSeo, kiemMoRong, kiemKhongPhuChu } from './kiem-linh-vuc.mjs'
 
 const thamSo = new Set(process.argv.slice(2))
+const MUC_BUOC_3 = [
+  'Trang lĩnh vực: ảnh chụp và khung so với v9 (390/768/1440)',
+  'Chuyển động SVG, lưới hạt: không SMIL, tắt khi giảm, dừng khi ẩn',
+  'Câu hỏi thường gặp: bàn phím, ARIA',
+  'SEO từng trang (tiêu đề, mô tả theo ngôn ngữ)',
+  'Quy tắc mở rộng: thêm hạng mục con, bật trang riêng',
+  'Không phủ màu, không nghiêng vùng chữ nền trắng khi rê chuột (mục 8.1)',
+]
 const ketQua = []
 
 function ghi(ten, kq) {
@@ -231,7 +240,7 @@ async function main() {
   await chayMuc('Mã băm logo (SHA-256)', async () => kiemMaBamLogo())
 
   if (!coBanDung) {
-    for (const ten of ['Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1440)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)']) {
+    for (const ten of ['Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1440)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5]]) {
       ghi(ten, { boQua: true, dat: false, lyDo: 'không có bản dựng (bước dựng trượt)' })
     }
   } else {
@@ -250,6 +259,12 @@ async function main() {
       await chayMuc('Tương phản đo bằng điểm ảnh (mọi chữ)', () => kiemTuongPhanDiemAnh(trinhDuyet))
       await chayMuc('Giảm chuyển động', () => kiemGiamChuyenDong(trinhDuyet))
       await chayMuc('Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', () => kiemDungKhiAn(trinhDuyet))
+      // Bước 3: trang lĩnh vực, hạng mục con, thành phần dùng lại
+      await chayMuc(MUC_BUOC_3[0], () => kiemKhungLinhVuc(trinhDuyet))
+      await chayMuc(MUC_BUOC_3[1], () => kiemChuyenDongHinh(trinhDuyet))
+      await chayMuc(MUC_BUOC_3[2], () => kiemCauHoi(trinhDuyet))
+      await chayMuc(MUC_BUOC_3[3], () => kiemSeo())
+      await chayMuc(MUC_BUOC_3[5], () => kiemKhongPhuChu(trinhDuyet))
     } finally {
       await trinhDuyet.close()
     }
@@ -260,6 +275,15 @@ async function main() {
     await chayMuc('Trang quản trị Nuxt Studio (bản máy chủ)', () => kiemStudio({ dungLai: false }))
   } else {
     await chayMuc('Trang quản trị Nuxt Studio (bản máy chủ)', () => kiemStudio({ dungLai: true }))
+  }
+
+  // Bước 3: quy tắc mở rộng (thêm hạng mục con tạm thời, dựng lại 3 lần; cuối cùng bản dựng trở về như cũ)
+  if (thamSo.has('--khong-dung') && !thamSo.has('--mo-rong')) {
+    ghi(MUC_BUOC_3[4], { boQua: true, dat: true, lyDo: 'chạy với --khong-dung (mục này phải dựng lại 3 lần; thêm --mo-rong để chạy)' })
+  } else if (!coBanDung) {
+    ghi(MUC_BUOC_3[4], { boQua: true, dat: false, lyDo: 'không có bản dựng (bước dựng trượt)' })
+  } else {
+    await chayMuc(MUC_BUOC_3[4], () => kiemMoRong())
   }
 
   vietBaoCao()

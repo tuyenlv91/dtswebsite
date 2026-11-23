@@ -35,10 +35,13 @@ export const TRANG_404 = [
   { url: '/en/no-such-page', lang: 'en' },
   { url: '/giai-phap/khong-co-linh-vuc', lang: 'vi' },
   { url: '/en/solutions/phan-mem/khong-co-hang-muc', lang: 'en' },
+  // Bước 3: hạng mục có thật nhưng co_trang_rieng: false → không có trang riêng
+  { url: '/giai-phap/phan-mem/phat-trien-phan-mem-theo-yeu-cau', lang: 'vi' },
+  { url: '/en/solutions/nang-luong/giam-sat-dien-nang', lang: 'en' },
 ]
 
 // Trang dùng cho Lighthouse (tốn thời gian, chỉ chạy vài trang tiêu biểu).
-export const TRANG_LIGHTHOUSE = ['/', '/en/about']
+export const TRANG_LIGHTHOUSE = ['/', '/en/about', '/giai-phap/nang-luong'] // bước 3: thêm một trang lĩnh vực
 
 export const NGUONG = {
   lighthouseTroNang: 90,      // điểm trợ năng tối thiểu (mục 11)

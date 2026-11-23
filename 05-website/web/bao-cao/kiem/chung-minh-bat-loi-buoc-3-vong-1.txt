@@ -1,0 +1,26 @@
+# Chứng minh mục 'Không phủ màu, không nghiêng vùng chữ nền trắng' (soát bước 3, N2) — 23/11/2026
+
+Lỗi cố ý 1 (đúng thao tác của người soát): TheLinhVuc.vue chuyển quầng theo con trỏ từ .gart::after (phần hình nền tối) sang .gtxt::after (vùng chữ nền trắng).
+Lỗi cố ý 2: DongDichVu.vue thêm .svc:hover h3 { transform: skewX(-6deg) }.
+Chạy mục kiểm sau nuxt generate: TRƯỢT, 35 lỗi. Trích:
+
+kiemKhongPhuChu TRƯỢT [
+  '/giai-phap .gcard[0] "Software and Digital Transform": nền dưới chữ đổi khi rê chuột (chênh trung bình 6.9/255, p95 10): có lớp phủ/quầng trên vùng chữ nền trắng',
+  '/giai-phap .gcard[0] "Software and Digital Transform": nền dưới chữ đổi khi rê chuột (chênh trung bình 8.6/255, p95 13): có lớp phủ/quầng trên vùng chữ nền trắng',
+  '/giai-phap .gcard[0] "Sản phẩm phần mềm do DTS phát ": nền dưới chữ đổi khi rê chuột (chênh trung bình 12.2/255, p95 18): có lớp phủ/quầng trên vùng chữ nền trắng',
+  '/giai-phap .gcard[0] "Sản phẩm phần mềm do DTS phát ": nền dưới chữ đổi khi rê chuột (chênh trung bình 12.2/255, p95 18): có lớp phủ/quầng trên vùng chữ nền trắng',
+  '/giai-phap .gcard[0] "Sản phẩm phần mềm do DTS phát ": nền dưới chữ đổi khi rê chuột (chênh trung bình 9.7/255, p95 15): có lớp phủ/quầng trên vùng chữ nền trắng',
+  '/giai-phap .gcard[0] "Sản phẩm phần mềm do DTS phát ": nền dưới chữ đổi khi rê chuột (chênh trung bình 7.6/255, p95 11): có lớp phủ/quầng trên vùng chữ nền trắng',
+  '/giai-phap .gcard[0] "Sản phẩm phần mềm do DTS phát ": nền dưới chữ đổi khi rê chuột (chênh trung bình 3.2/255, p95 7): có lớp phủ/quầng trên vùng chữ nền trắng',
+  '/giai-phap .gcard[1] "Embedded Systems and Automatio": nền dưới chữ đổi khi rê chuột (chênh trung bình 7.0/255, p95 10): có lớp phủ/quầng trên vùng chữ nền trắng',
+  '/giai-phap .gcard[1] "Embedded Systems and Automatio": nền dưới chữ đổi khi rê chuột (chênh trung bình 7.4/255, p95 12): có lớp phủ/quầng trên vùng chữ nền trắng',
+  '/giai-phap .gcard[1] "Thiết kế thiết bị, lập trình p": nền dưới chữ đổi khi rê chuột (chênh trung bình 12.0/255, p95 18): có lớp phủ/quầng trên vùng chữ nền trắng',
+  '/giai-phap .gcard[1] "Thiết kế thiết bị, lập trình p": nền dưới chữ đổi khi rê chuột (chênh trung bình 12.7/255, p95 18): có lớp phủ/quầng trên vùng chữ nền trắng',
+  '/giai-phap .gcard[1] "Thiết kế thiết bị, lập trình p": nền dưới chữ đổi khi rê chuột (chênh trung bình 10.1/255, p95 15): có lớp phủ/quầng trên vùng chữ nền trắng',
+  '/giai-phap .gcard[1] "Thiết kế thiết bị, lập trình p": nền dưới chữ đổi khi rê chuột (chênh trung bình 7.5/255, p95 11): có lớp phủ/quầng trên vùng chữ nền trắng',
+  '/giai-phap .gcard[2] "Information Security": nền dưới chữ đổi khi rê chuột (chênh trung bình 3.6/255, p95 6): có lớp phủ/quầng trên vùng chữ nền trắng',
+  '/giai-phap .gcard[2] "Dịch vụ bảo vệ an toàn thông t": nền dưới chữ đổi khi rê chuột (chênh trung bình 7.7/255, p95 12): có lớp phủ/quầng trên vùng chữ nền trắng'
+  … (lỗi nghiêng:)
+  /giai-phap/phan-mem .svc[0] khi rê chuột: chữ bị xoay/nghiêng/phối cảnh: <h3> matrix(1, 0, -0.105104, 1, 0, 0)
+
+Hoàn lại hai file (so bằng diff với bản sao lưu), mục kiểm đạt lại.

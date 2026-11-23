@@ -12,6 +12,7 @@ export function taiNoiDungChung() {
   return Promise.all([
     useAsyncData(KHOA_LINH_VUC, () => queryCollection('linh_vuc').order('thu_tu', 'ASC').all()),
     useAsyncData(KHOA_CAI_DAT, () => queryCollection('cai_dat').first()),
+    taiHangMucCoTrangRieng(),
   ])
 }
 
@@ -43,4 +44,23 @@ export function useChu() {
   /** Trường số (số trang) hoặc chỗ chờ hai ngôn ngữ, định dạng số theo ngôn ngữ. */
   const so = (gt?: number | KhoiChu | null) => (gt == null ? '' : typeof gt === 'number' ? gt.toLocaleString(ma.value === 'vi' ? 'vi-VN' : 'en-GB') : chu(gt))
   return { chu, chuKia, ngonNguKia, ngay, so }
+}
+
+// ===== Hạng mục con (bước 3) =====
+const KHOA_TRANG_RIENG = 'noi-dung:hang-muc-co-trang-rieng'
+
+/** Danh sách hạng mục có trang riêng (co_trang_rieng: true), chỉ mã và lĩnh vực: tải cùng nội dung chung để
+ *  nhận biết trang "không tìm thấy" ngay khi dựng thanh menu (useLaTrang404). */
+export function taiHangMucCoTrangRieng() {
+  return useAsyncData(KHOA_TRANG_RIENG, () => queryCollection('hang_muc').where('co_trang_rieng', '=', true).select('ma', 'linh_vuc').all())
+}
+
+export function useHangMucCoTrangRieng() {
+  const { data } = useNuxtData<Array<{ ma: string, linh_vuc: string }>>(KHOA_TRANG_RIENG)
+  return computed(() => data.value ?? [])
+}
+
+/** Mọi hạng mục của một lĩnh vực, theo thu_tu. Thêm một file trong content/hang-muc/<lĩnh-vực>/ là hiện ở trang lĩnh vực. */
+export function taiHangMucCuaLinhVuc(ma: string) {
+  return useAsyncData(`noi-dung:hang-muc:${ma}`, () => queryCollection('hang_muc').where('linh_vuc', '=', ma).order('thu_tu', 'ASC').all())
 }

@@ -24,6 +24,8 @@ export function useDungKhiAn(phanTu: Ref<HTMLElement | null>) {
       })
       quanSat.observe(phanTu.value)
     }
+    // Đánh dấu vùng có cơ chế dừng: bộ kiểm coi mọi hoạt ảnh chạy liên tục nằm ngoài các vùng này là lỗi (bước 3).
+    phanTu.value?.setAttribute('data-co-dung', '')
     gan(dangDung.value)
   })
 

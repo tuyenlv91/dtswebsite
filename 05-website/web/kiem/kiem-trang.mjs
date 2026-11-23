@@ -164,7 +164,10 @@ export async function kiemDichTrenTrang(trinhDuyet) {
     const cd = CAI_DAT_ND
     for (const t of [cd.ten_cong_ty[nn], cd.dia_chi[nn], cd.dien_thoai[nn], cd.email[nn], cd.ma_so_thue]) if (!chan.includes(t)) loi.push(`${duongDan}: chân trang thiếu "${t}" (cai-dat.yml, ${nn})`)
     const keuGoi = (await trang.$('[data-keu-goi]')) ? ((await trang.textContent('[data-keu-goi]')) || '') : null
-    if (keuGoi !== null) for (const t of [cd.keu_goi.tieu_de[nn], cd.keu_goi.mo_ta[nn], cd.keu_goi.nut[nn]]) if (!keuGoi.includes(t)) loi.push(`${duongDan}: dải kêu gọi thiếu "${t}" (cai-dat.yml, ${nn})`)
+    // Bước 3: trang lĩnh vực (và hạng mục của nó) có thể có tiêu đề kêu gọi riêng (keu_goi_tieu_de)
+    const lvTrang = LINH_VUC_ND.find((lv) => new RegExp(`/(giai-phap|solutions)/${lv.ma}(/|$)`).test(duongDan))
+    const tieuDeKg = lvTrang?.keu_goi_tieu_de?.[nn] ?? cd.keu_goi.tieu_de[nn]
+    if (keuGoi !== null) for (const t of [tieuDeKg, cd.keu_goi.mo_ta[nn], cd.keu_goi.nut[nn]]) if (!keuGoi.includes(t)) loi.push(`${duongDan}: dải kêu gọi thiếu "${t}" (cai-dat.yml, ${nn})`)
     if (duongDan.startsWith('/en')) {
       if (/Công ty Cổ phần|Phường/.test(chan) || !/Tax code/.test(chan)) loi.push(`${duongDan}: chân trang tiếng Anh hiện thông tin công ty tiếng Việt hoặc thiếu (cai-dat.yml)`)
     } else {
@@ -587,6 +590,9 @@ async function doTuongPhanTrang(trinhDuyet, trang, boLoc = null) {
       const el = n.parentElement
       // Chữ aria-hidden vẫn nhìn thấy thì vẫn đo (soát vòng 2, N3); chỉ bỏ chữ dành riêng trình đọc màn hình
       if (!el || el.closest('script,style,noscript,.an-cho-trinh-doc')) continue
+      // Bước 3: chữ nằm trong hình SVG minh họa (nhãn sơ đồ, màn hình phần mềm minh họa) là một phần của hình
+      // (WCAG 1.4.3: chữ thuộc ảnh có nội dung hình đáng kể được miễn); màu chữ SVG là fill, cách đo này không áp được.
+      if (el.closest('svg')) continue
       const st = getComputedStyle(el)
       if (st.visibility !== 'visible') continue
       let mo = 1
@@ -752,7 +758,8 @@ export async function kiemDungKhiAn(trinhDuyet) {
   // Chỉ xét hoạt ảnh chạy liên tục (CSSAnimation); chuyển tiếp (transition) một lần khi cuộn thì bỏ qua
   const trangThai = () => trang.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation).map((a) => {
     const el = a.effect?.target
-    const vung = el?.closest?.('[data-keu-goi]') ? 'kêu gọi' : el?.closest?.('[data-thanh-menu]') ? 'menu' : 'khác'
+    // Bước 3: mọi vùng có cơ chế dừng (useDungKhiAn) mang data-co-dung; hoạt ảnh ngoài các vùng đó là 'khác' (lỗi)
+    const vung = el?.closest?.('[data-keu-goi]') ? 'kêu gọi' : el?.closest?.('[data-thanh-menu]') ? 'menu' : el?.closest?.('[data-co-dung]') ? 'vùng có dừng' : 'khác'
     return { vung, ten: a.animationName, trangThai: a.playState }
   }))
   await trang.waitForTimeout(300)

@@ -1,5 +1,24 @@
-import { copyFileSync, existsSync } from 'node:fs'
+import { copyFileSync, existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { parse as docYaml } from 'yaml'
+
+// Trang hạng mục con có co_trang_rieng: true (DAC-TA mục 4, 5): khai báo thẳng cho bộ dựng sẵn từ content/,
+// không dựa vào việc bò theo liên kết (soát bước 3, N1). Cả hai ngôn ngữ.
+function trangHangMucRieng(): string[] {
+  const goc = join(process.cwd(), 'content', 'hang-muc')
+  if (!existsSync(goc)) return []
+  const ra: string[] = []
+  for (const lv of readdirSync(goc, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+    for (const tep of readdirSync(join(goc, lv.name)).filter((t) => t.endsWith('.md') && !t.endsWith('.en.md'))) {
+      const dau = readFileSync(join(goc, lv.name, tep), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)
+      try {
+        const d = dau ? docYaml(dau[1]!) : null
+        if (d?.co_trang_rieng === true && typeof d.ma === 'string') ra.push(`/giai-phap/${lv.name}/${d.ma}`, `/en/solutions/${lv.name}/${d.ma}`)
+      } catch { /* file lỗi YAML: bộ kiểm nội dung báo */ }
+    }
+  }
+  return ra
+}
 
 // Cấu hình Nuxt cho website DTS (bước 1: khung, giao diện chung, song ngữ; bước 2: nội dung, trang quản trị).
 // Xem 05-website/DAC-TA-WEBSITE.md mục 3, 4, 5; cách chạy trang quản trị: QUAN-TRI.md.
@@ -58,6 +77,9 @@ export default defineNuxtConfig({
     '~/assets/css/phong-chu.css',
     '~/assets/css/goc.css',
     '~/assets/css/nut.css',
+    // Bước 3: lớp chuyển động trong hình SVG (fl, pl, gz, trc, flow) và hiện dần khi cuộn
+    '~/assets/css/chuyen-dong-hinh.css',
+    '~/assets/css/khoi.css',
   ],
 
   app: {
@@ -106,7 +128,7 @@ export default defineNuxtConfig({
       // Trang không tìm thấy dựng sẵn có nội dung (hiện được cả khi không có JS — soát vòng 2, N2):
       // /khong-tim-thay và /en/khong-tim-thay đi qua trang bắt mọi địa chỉ; móc 'close' bên dưới chép chúng
       // thành 404.html và en/404.html. Máy chủ phục vụ en/404.html cho địa chỉ /en/... (kiem/may-chu-tinh.mjs; bước 7).
-      routes: ['/', '/en', '/khong-tim-thay', '/en/khong-tim-thay'],
+      routes: ['/', '/en', '/khong-tim-thay', '/en/khong-tim-thay', ...trangHangMucRieng()],
       failOnError: true,
     },
   },

@@ -6,7 +6,8 @@
     "veTrangChu": "DTS, về trang chủ",
     "boQuaMenu": "Bỏ qua menu, đến nội dung chính",
     "duongDan": "Đường dẫn",
-    "trangChuNgan": "Trang chủ"
+    "trangChuNgan": "Trang chủ",
+    "thongSo": "Thông số kỹ thuật: {ten}"
   },
   "menu": {
     "nhan": "Menu chính",
@@ -70,5 +71,9 @@
     "khongTimThayMoTa": "Địa chỉ này không có hoặc đã được chuyển. Quý khách vui lòng quay về trang chủ hoặc chọn mục trên menu.",
     "loiKhac": "Đã có lỗi xảy ra",
     "veTrangChu": "Về trang chủ"
+  },
+  "hinh": {
+    "minhHoa": "Hình minh họa: {ten}",
+    "soDoGiamSat": "Sơ đồ hệ thống giám sát điện năng: công tơ điện, gateway thu thập dữ liệu, máy chủ web, người dùng trên web và điện thoại"
   }
 }

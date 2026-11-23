@@ -38,6 +38,7 @@ nut:
   ma: phan-mem-010
 bieu_tuong: luc-giac-soft.svg
 hinh: man-hinh-phan-mem.svg
+hinh_ben: phai
 tieu_bieu: false
 co_trang_rieng: false
 en_da_duyet: false

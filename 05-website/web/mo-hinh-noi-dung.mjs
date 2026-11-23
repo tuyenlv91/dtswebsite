@@ -82,6 +82,7 @@ export const hangMuc = z.object({
   nut: chu.optional().describe('nhãn nút dẫn sang Liên hệ, nếu khác nút chung'),
   bieu_tuong: tepSvg,
   hinh: tepSvg.optional(),
+  hinh_ben: z.enum(['trai', 'phai']).optional().describe('bên đặt hình ở khối sản phẩm; không ghi thì xen kẽ theo thứ tự khối trên trang'),
   chu_thich_hinh: chu.optional().describe('chữ trên ô ảnh chờ ảnh thật'),
   tieu_bieu: z.boolean().describe('hiện trên trang chủ'),
   co_trang_rieng: z.boolean().describe('bật trang chi tiết khi đủ nội dung'),
@@ -241,7 +242,10 @@ export const BO_SUU_TAP = {
   hang_muc: { type: 'page', include: 'hang-muc/**/*.md', exclude: ['**/*.en.md'], schema: hangMuc },
   du_an: { type: 'page', include: 'du-an/*.md', exclude: ['**/*.en.md'], schema: duAn },
   bai_viet: { type: 'page', include: 'tin-tuc/*.md', exclude: ['**/*.en.md'], schema: baiViet },
-  than_bai_en: { type: 'page', include: '{hang-muc,du-an,tin-tuc}/**/*.en.md', schema: thanBaiEn },
+  // Bước 3: mẫu cũ '{hang-muc,du-an,tin-tuc}/**/*.en.md' làm Nuxt Content 3.17 tính sai thư mục gốc và bỏ file
+  // ("…/{hang-muc,du-an,tin-tuc}/-muc-thu-kiem.en.md is ignored"), nên thân bài tiếng Anh không bao giờ được đọc.
+  // Chỉ có hang-muc, du-an, tin-tuc là bộ sưu tập Markdown nên '**/*.en.md' cùng phạm vi.
+  than_bai_en: { type: 'page', include: '**/*.en.md', schema: thanBaiEn },
   tai_lieu: { type: 'data', include: 'tai-lieu/*.yml', schema: taiLieu },
   cai_dat: { type: 'data', include: 'cai-dat.yml', schema: caiDat },
   trang_chu: { type: 'data', include: 'trang/trang-chu.yml', schema: trangChu },

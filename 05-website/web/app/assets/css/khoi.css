@@ -1,0 +1,150 @@
+/* Khối nội dung dùng chung của các trang (bước 3; lớp .sec, .kick, .shead, .ticks, .lead, .note, .en của v9).
+   Chỉ dùng biến trong token.css. */
+
+/* Khối (section) nền trắng / nền xám nhạt */
+.sec {
+  padding: var(--k-21) 0;
+}
+
+.sec.nhat {
+  background: var(--mau-nen-phu);
+}
+
+/* Khối Tổng quan: sát khối sau (.sec.ov, .sec.ov + .sec) */
+.sec.tong-quan {
+  padding-bottom: 0;
+}
+
+.sec.tong-quan + .sec {
+  padding-top: var(--k-12);
+}
+
+/* Nhãn nhỏ trên tiêu đề khối, có vạch chuyển sắc phía trước (.kick) */
+.nhan-khoi {
+  font-weight: var(--do-dam-dam-vua);
+  font-size: var(--co-chu-nhan-khoi);
+  line-height: var(--gian-dong-noi-dung);
+  letter-spacing: 0;
+  color: var(--mau-xanh-chu-dao);
+  display: flex;
+  align-items: center;
+  gap: var(--k-2-5);
+  margin-bottom: var(--k-2-5);
+}
+
+.nhan-khoi::before {
+  content: '';
+  flex: none;
+  width: 28px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--chuyen-sac);
+}
+
+.tieu-de-khoi {
+  font-weight: var(--do-dam-dam);
+  font-size: var(--co-chu-tieu-de-khoi);
+  color: var(--mau-nen-dam);
+}
+
+/* Câu dẫn (.lead) */
+.cau-dan {
+  font-size: var(--co-chu-dan);
+  color: var(--mau-chu-dan);
+  margin: var(--k-3-5) 0 var(--k-4);
+}
+
+/* Danh sách có dấu tích tròn (.ticks) */
+.dau-tich {
+  list-style: none;
+  margin: 0 0 var(--k-4-5);
+  padding: 0;
+}
+
+.dau-tich li {
+  position: relative;
+  padding-left: var(--k-7-5);
+  margin-bottom: var(--k-2-25);
+}
+
+.dau-tich li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--k-1-25);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--mau-xanh-chu-dao);
+}
+
+.dau-tich li::after {
+  content: '';
+  position: absolute;
+  left: var(--k-1-5);
+  top: var(--k-2-25);
+  width: 5px;
+  height: 8px;
+  border: solid var(--mau-trang);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Ghi chú nhỏ (.note) */
+.ghi-chu {
+  font-size: var(--co-chu-ghi-chu);
+  color: var(--mau-chu-ghi-chu);
+}
+
+/* Tên ở ngôn ngữ kia, nhỏ, nghiêng (.en ngoài đầu trang) */
+.ten-phu-nho {
+  font-style: italic;
+  font-weight: var(--do-dam-vua);
+  font-size: var(--co-chu-ghi-chu);
+  line-height: var(--gian-dong-noi-dung);
+  color: var(--mau-chu-mo-ta-menu);
+}
+
+/* Liên kết "Xem chi tiết →" có gạch chân chạy ra (.more, v9) */
+.lien-ket-them {
+  position: relative;
+  display: inline-block;
+  font-weight: var(--do-dam-dam-vua);
+  font-size: var(--co-chu-lien-ket-them);
+  color: var(--mau-xanh-chu-dao);
+  text-decoration: none;
+  transition: transform var(--tg-vua), color var(--tg-nhanh);
+}
+
+.lien-ket-them::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--tg-gach) var(--duong-cong);
+}
+
+a.lien-ket-them:hover {
+  transform: translateX(5px);
+}
+
+a.lien-ket-them:hover::after {
+  transform: scaleX(1);
+}
+
+.lien-ket-them:focus-visible {
+  outline: 3px solid var(--mau-xanh-phu);
+  outline-offset: 3px;
+}
+
+@media (max-width: 980px) {
+  .sec {
+    padding: var(--k-15) 0;
+  }
+}

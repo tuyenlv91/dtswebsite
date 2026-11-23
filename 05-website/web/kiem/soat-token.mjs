@@ -164,12 +164,37 @@ export function soatToken() {
     for (const m of ngoaiStyle.matchAll(/font-family|fontFamily/g)) loi.push(`${ten}:${soDong(noiDung, m.index)} khai báo phông ngoài token.css`)
   }
 
+  // Bước 3: biến CSS dùng mà không khai báo ở đâu (var(--x) không có giá trị dự phòng) — trình duyệt bỏ qua cả dòng
+  // một cách lặng lẽ (lỗi đã gặp khi dựng bước 3: --qt-*, --lech-quang-* dùng trước khi thêm vào token.css).
+  {
+    const daKhaiBao = new Set()
+    const cacFile = [FILE_TOKEN, ...fileNguon]
+    for (const file of cacFile) {
+      const nd = fs.readFileSync(file, 'utf8')
+      for (const m of nd.matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)) daKhaiBao.add(m[1])
+      for (const m of nd.matchAll(/setProperty\(\s*['"`](--[a-zA-Z0-9-]+)/g)) daKhaiBao.add(m[1])
+      for (const m of nd.matchAll(/['"](--[a-zA-Z0-9-]+)['"]\s*:/g)) daKhaiBao.add(m[1])
+    }
+    for (const file of cacFile) {
+      const nd = fs.readFileSync(file, 'utf8')
+      const ten = path.relative(THU_MUC_WEB, file).replace(/\\/g, '/')
+      for (const m of nd.matchAll(/var\(\s*(--[a-zA-Z0-9-]+)\s*\)/g)) {
+        if (!daKhaiBao.has(m[1])) loi.push(`${ten}:${soDong(nd, m.index)} dùng biến ${m[1]} chưa khai báo trong token.css`)
+      }
+    }
+  }
+
   // Màu ngả tím: token.css, CSS đã dựng, SVG trong public/
   const nguonMau = [FILE_TOKEN]
   const thuMucCss = path.join(THU_MUC_BAN_DUNG, '_nuxt')
   if (fs.existsSync(thuMucCss)) nguonMau.push(...lietKe(thuMucCss, ['.css']))
   else ghiChu.push('chưa có CSS đã dựng để soát màu tím')
   nguonMau.push(...lietKe(path.join(THU_MUC_WEB, 'public'), ['.svg']))
+  // Bước 3: hình nhúng vào trang (app/assets/hinh, hinh-v9)
+  for (const d of ['hinh', 'hinh-v9']) {
+    const p = path.join(THU_MUC_WEB, 'app', 'assets', d)
+    if (fs.existsSync(p)) nguonMau.push(...lietKe(p, ['.svg']))
+  }
   let soMau = 0
   for (const file of nguonMau) {
     const noiDung = fs.readFileSync(file, 'utf8').replace(/<metadata>[\s\S]*?<\/metadata>/g, '')

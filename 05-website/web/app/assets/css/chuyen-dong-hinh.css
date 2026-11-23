@@ -1,0 +1,91 @@
+/* Chuyển động gắn sẵn trong hình SVG đã xuất (DAC-TA mục 8.4): các lớp fl, pl, gz, trc, flow.
+   Định nghĩa lấy từ CSS của v9 (.fl, .pl, .gz, .trc, .flow và @keyframes cùng tên).
+   Tắt khi giảm chuyển động: quy tắc chung trong goc.css. Dừng khi ra khỏi màn hình: [data-dang-dung] trong goc.css.
+   Chuyển động viết bằng SMIL trong tai-san đã được scripts/chuyen-svg.mjs đổi sang CSS đặt trong <style> của từng hình. */
+.fl {
+  animation: fl var(--tg-noi-hinh) ease-in-out infinite;
+}
+
+.f2 {
+  animation-delay: -2.3s;
+}
+
+.f3 {
+  animation-delay: -4.6s;
+}
+
+.flow {
+  animation: flow var(--tg-dong-chay) linear infinite;
+}
+
+.gz {
+  animation: gz var(--tg-vong-do) ease-in-out infinite alternate;
+}
+
+.pl {
+  animation: pl var(--tg-hinh-nhay) ease-in-out infinite;
+}
+
+.trc {
+  animation: trc var(--tg-duong-mach) linear infinite;
+}
+
+@keyframes fl {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@keyframes gz {
+  from {
+    stroke-dasharray: 20 100;
+  }
+
+  to {
+    stroke-dasharray: 80 100;
+  }
+}
+
+@keyframes pl {
+  0%,
+  100% {
+    opacity: .35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes trc {
+  to {
+    stroke-dashoffset: -64;
+  }
+}
+
+/* Hiện dần khi cuộn (lớp .rv, .in của v9; directive v-hien-dan gắn thuộc tính data-hien="an" / "hien"). Chỉ gắn khi không giảm chuyển động
+   và phần tử còn nằm dưới màn hình lúc trang mở, nên không có JS hay giảm chuyển động thì nội dung luôn hiện. */
+[data-hien] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity var(--tg-hien-dan) var(--duong-cong),
+    transform var(--tg-hien-dan) var(--duong-cong);
+  transition-delay: var(--d, 0ms);
+}
+
+[data-hien='hien'] {
+  opacity: 1;
+  transform: none;
+}

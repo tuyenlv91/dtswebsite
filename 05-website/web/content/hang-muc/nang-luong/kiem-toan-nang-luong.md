@@ -31,6 +31,7 @@ ghi_chu:
   en: "[Legal basis and scope of application to be provided by DTS.]"
   ma: nang-luong-023
 bieu_tuong: luc-giac-survey.svg
+hinh: linh-vuc-nang-luong.svg
 tieu_bieu: false
 co_trang_rieng: false
 en_da_duyet: false

@@ -287,7 +287,7 @@ function sinhNoiDung() {
     ],
     ghi_chu: C('phan-mem-011', 'The features listed above are sample content, pending official product information.'),
     nut: C('phan-mem-010', 'Request a product demonstration'),
-    bieu_tuong: 'luc-giac-soft.svg', hinh: 'man-hinh-phan-mem.svg',
+    bieu_tuong: 'luc-giac-soft.svg', hinh: 'man-hinh-phan-mem.svg', hinh_ben: 'phai',
     tieu_bieu: false, co_trang_rieng: false,
   }))
   HM('phan-mem', 'phat-trien-phan-mem-theo-yeu-cau', () => ({
@@ -429,7 +429,8 @@ function sinhNoiDung() {
       C('nang-luong-022', 'Report with a list of saving measures and estimated benefits'),
     ],
     ghi_chu: C('nang-luong-023', '[Legal basis and scope of application to be provided by DTS.]'),
-    bieu_tuong: 'luc-giac-survey.svg', tieu_bieu: false, co_trang_rieng: false,
+    // v9 dùng hình thẻ lĩnh vực Năng lượng cho khối này (tai-san không có hình riêng — bước 2, lỗi còn lại 6)
+    bieu_tuong: 'luc-giac-survey.svg', hinh: 'linh-vuc-nang-luong.svg', tieu_bieu: false, co_trang_rieng: false,
   }))
   HM('nang-luong', 'do-kiem-giai-phap-tiet-kiem', () => ({
     thu_tu: 3, loai: 'giai-phap',

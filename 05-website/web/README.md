@@ -45,10 +45,11 @@ npm run may-chu      # node .output/server/index.mjs, cổng 3000
 
 ```
 npm run kiem                 # dựng lại rồi kiểm toàn bộ
-npm run kiem -- --khong-dung # dùng bản dựng có sẵn (nhanh hơn, khi chỉ sửa bộ kiểm)
+npm run kiem -- --khong-dung # dùng bản dựng có sẵn (nhanh hơn, khi chỉ sửa bộ kiểm); bỏ qua mục quy tắc mở rộng
+npm run kiem -- --khong-dung --mo-rong # như trên nhưng vẫn chạy mục quy tắc mở rộng (dựng lại 3 lần)
 ```
 
-Lệnh in bảng tóm tắt, ghi `bao-cao/kiem/ket-qua.md`, ảnh đặt cạnh v9 trong `bao-cao/kiem/anh/`, và trả mã khác 0 khi có mục trượt. Danh sách mục kiểm và ngưỡng: `kiem/cau-hinh.mjs`, chi tiết trong phiếu `bao-cao/buoc-1.md`, `bao-cao/buoc-2.md`. Từ bước 2 bộ kiểm dựng thêm bản máy chủ vào `.output-may-chu/` để thử `/_studio` (thêm khoảng 1 phút).
+Lệnh in bảng tóm tắt, ghi `bao-cao/kiem/ket-qua.md`, ảnh đặt cạnh v9 trong `bao-cao/kiem/anh/`, và trả mã khác 0 khi có mục trượt. Danh sách mục kiểm và ngưỡng: `kiem/cau-hinh.mjs`, chi tiết trong phiếu `bao-cao/buoc-1.md`, `bao-cao/buoc-2.md`. Từ bước 2 bộ kiểm dựng thêm bản máy chủ vào `.output-may-chu/` để thử `/_studio` (thêm khoảng 1 phút). Từ bước 3 có mục "Quy tắc mở rộng": chép tạm hạng mục giả `kiem/mau-thu/` vào `content/`, dựng, kiểm, xóa, dựng lại (thêm khoảng 2 phút). Nếu bộ kiểm bị ngắt giữa chừng, xóa tay `content/hang-muc/phan-mem/zz-hang-muc-thu-kiem*.md` nếu còn.
 
 ## Sắp xếp thư mục
 
@@ -56,13 +57,15 @@ Lệnh in bảng tóm tắt, ghi `bao-cao/kiem/ket-qua.md`, ảnh đặt cạnh 
 |---|---|
 | `app/assets/css/token.css` | Bảng thông số giao diện: file duy nhất được chứa mã màu, phông, cỡ chữ |
 | `app/assets/css/phong-chu.css` | Phông Be Vietnam Pro tự lưu (vietnamese + latin, 400–700) |
-| `app/components/` | Thanh menu, chân trang, dải kêu gọi, nút đổi ngôn ngữ, logo, đầu trang tạm |
+| `app/components/` | Thanh menu, chân trang, dải kêu gọi, nút đổi ngôn ngữ, logo, đầu trang tạm; bước 3: đầu trang con (`DauTrangCon`), khối sản phẩm, dòng dịch vụ, quy trình triển khai, sơ đồ giám sát điện năng, câu hỏi thường gặp, thẻ lĩnh vực + dải "Yêu cầu khác" (`LuoiTheLinhVuc`), hình SVG nhúng (`HinhSvg`) |
+| `app/assets/hinh/` | Hình SVG sinh từ `05-website/tai-san/hinh/` bằng `npm run chuyen-svg` (SMIL → CSS, đổi id); `hinh-v9/`: hai hình nền lấy từ v9 |
+| `app/assets/css/khoi.css`, `chuyen-dong-hinh.css` | Kiểu khối nội dung dùng chung; lớp chuyển động trong hình (fl, pl, gz, trc, flow) và hiện dần khi cuộn |
 | `app/pages/` | Trang theo địa chỉ tiếng Việt; địa chỉ tiếng Anh khai báo trong `nuxt.config.ts` |
 | `i18n/locales/` | Chuỗi giao diện `vi.json`, `en.json`: nhãn menu, tiêu đề trang, nhãn nút, trang lỗi (tiếng Anh là bản nháp chờ duyệt) |
 | `content/` | Nội dung: lĩnh vực, hạng mục con, dự án, bài viết, tài liệu, trang đơn, thông tin chung (`cai-dat.yml`) |
 | `mo-hinh-noi-dung.mjs`, `content.config.ts` | Mô hình nội dung (DAC-TA mục 5) và bộ sưu tập Nuxt Content |
 | `scripts/nhap-csv.mjs` | Nhập bảng câu chữ CSV vào `content/`; chứa bảng xếp từng dòng CSV và bản nháp tiếng Anh |
 | `QUAN-TRI.md`, `.env.example` | Hướng dẫn trang quản trị, biến môi trường |
-| `public/` | Logo gốc, biểu tượng lục giác |
-| `kiem/` | Bộ kiểm lớp 1 |
+| `public/` | Logo gốc, 11 biểu tượng lục giác (chép nguyên từ tai-san) |
+| `kiem/` | Bộ kiểm lớp 1; `kiem/mau-thu/`: hạng mục giả cho mục kiểm quy tắc mở rộng (không chép vào content/) |
 | `bao-cao/` | Phiếu từng bước và kết quả bộ kiểm |

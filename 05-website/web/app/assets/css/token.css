@@ -180,4 +180,122 @@
   --tg-anh-quet-nut-lien-he: 4.5s;  /* nav a.btn.blue::before */
   --tg-anh-quet-nut-ho-phach: 5s;   /* .btn.amber::after */
   --tg-quet-keu-goi: 7s;            /* .cta::after */
+
+  /* ===================================================================
+   * BƯỚC 3: trang lĩnh vực, hạng mục con và các thành phần dùng lại
+   * (số đo từ CSS cuối cùng của v9 — lớp ghi trong ngoặc; lớp v9 bị ghi đè nhiều lần thì lấy giá trị sau cùng)
+   * =================================================================== */
+  /* Màu */
+  --mau-chu-dan: #2B3154;              /* .lead */
+  --mau-chu-ghi-chu: #5B5F7A;          /* .note */
+  --mau-vien-bang: #DCE3F2;            /* .spec th/td, .svc border-bottom */
+  --mau-nen-thong-bao: #FFF6D9;        /* .banner */
+  --mau-mui-ten-quy-trinh: #17A3B8;    /* .step::after (mũi tên, không phải chữ) */
+  --mau-chu-the-toi: #CFE0FF;          /* .gask p */
+  --mau-nhan-the-toi: #BDEBFF;         /* .gask .kick */
+  --mau-vien-so-do: #1D3A7A;           /* .arch */
+  --mau-nen-so-do-1: #060F24;          /* .arch */
+  --mau-nen-so-do-3: #11307A;          /* .arch, .phead, .gask */
+  --mau-luoi-hat-duong: #78D7FF;       /* .pnet: đường nối, rgba(120,215,255,…) */
+  --mau-luoi-hat-diem: rgba(170, 240, 255, .8); /* .pnet: hạt */
+  --do-mo-luoi-hat-duong: .3;          /* .pnet: độ mờ đường nối khi hai hạt sát nhau */
+  --mau-quang-xanh-sang-36: rgba(53, 194, 240, .36); /* .pblob.b1 */
+  --mau-quang-xanh-ngoc-26: rgba(45, 212, 191, .26); /* .pblob.b2 */
+  --mau-quang-xanh-sang-22: rgba(53, 194, 240, .22); /* .gart::after, .arch */
+  --mau-quang-xanh-sang-18: rgba(53, 194, 240, .18); /* .gask::after */
+  --mau-quang-xanh-sang-50: rgba(53, 194, 240, .5);  /* .snode::before */
+  --mau-the-so-nen: rgba(11, 27, 63, .55);           /* .gno */
+  --mau-trang-30: rgba(255, 255, 255, .3);           /* .gno viền */
+  --mau-chu-anh-cho: #3A4356;          /* .ph span (ô chờ ảnh thật) */
+  --mau-vien-anh-cho: #8C99B3;
+  --mau-nen-chu-anh-cho: rgba(255, 255, 255, .85);
+  --mau-nen-anh-cho: #E6EBF3;          /* .ph */
+
+  /* Nền, dải chuyển sắc */
+  --nen-dau-trang-con:
+    radial-gradient(520px 260px at 80% 20%, rgba(53, 194, 240, .28), transparent 70%),
+    linear-gradient(118deg, var(--mau-nen-toi-nhat), var(--mau-nen-dam) 55%, var(--mau-nen-so-do-3)); /* .phead (v3) */
+  --chuyen-sac-vach-quet: linear-gradient(90deg, transparent, var(--mau-xanh-sang), var(--mau-xanh-ngoc), transparent); /* .scanl */
+  --nen-so-do:
+    radial-gradient(600px 240px at 50% 0%, var(--mau-quang-xanh-sang-22), transparent 70%),
+    linear-gradient(120deg, var(--mau-nen-so-do-1), var(--mau-nen-dam) 50%, var(--mau-nen-so-do-3)); /* .arch */
+  --nen-the-yeu-cau-khac:
+    radial-gradient(360px 240px at 80% 10%, rgba(53, 194, 240, .32), transparent 70%),
+    linear-gradient(135deg, var(--mau-nen-toi-nhat), var(--mau-nen-dam) 55%, var(--mau-nen-so-do-3)); /* .gask */
+  --chuyen-sac-gach-ngang: linear-gradient(90deg, var(--mau-xanh-phu), var(--mau-xanh-ngoc));  /* .gtxt li::before */
+  --vach-quy-trinh-ngang: repeating-linear-gradient(90deg, var(--mau-xanh-phu) 0 10px, transparent 10px 18px);  /* .step::before */
+  --vach-quy-trinh-doc: repeating-linear-gradient(180deg, var(--mau-xanh-phu) 0 10px, transparent 10px 18px);
+  --quang-nut-quy-trinh: radial-gradient(circle, var(--mau-quang-xanh-sang-50), transparent 66%); /* .snode::before */
+
+  /* Bóng */
+  --bong-hinh: 0 20px 50px rgba(11, 27, 63, .2);                   /* .media */
+  --bong-so-do: 0 24px 60px rgba(11, 27, 63, .25);                 /* .arch */
+  --bong-cau-hoi-re: 0 8px 22px rgba(22, 104, 214, .12);           /* details:hover */
+  --bong-the-linh-vuc-re: 0 0 0 2px var(--mau-xanh-sang), 0 30px 64px rgba(22, 104, 214, .34); /* .gcard:hover (v8) */
+  --loc-hinh-the-mo: saturate(.5) brightness(.78);                  /* .gcards:hover .gcard:not(:hover) .gart */
+  --bong-bieu-tuong-sang: drop-shadow(0 0 10px rgba(53, 194, 240, .9));
+
+  /* Chữ */
+  --co-chu-nhan-khoi: 15px;         /* .kick */
+  --co-chu-tieu-de-khoi: clamp(26px, 3vw, 38px); /* .shead h2, .split h2 */
+  --co-chu-tong-quan: 21px;         /* .ovl */
+  --gian-dong-tong-quan: 1.55;
+  --co-chu-dan: 19px;               /* .lead */
+  --co-chu-bang: 15.5px;            /* .spec, .banner, .gtxt li */
+  --co-chu-ghi-chu: 14px;           /* .note, .en (tên phụ nhỏ), .ph span */
+  --co-chu-tieu-de-dich-vu: 22px;   /* .svc h3, .faqh, .gask h3 */
+  --co-chu-cau-hoi: 17px;           /* summary */
+  --co-chu-tieu-de-loi-ich: 19px;   /* .ben h3 */
+  --co-chu-lien-ket-them: 15px;     /* .more, .outs b, .gno */
+  --co-chu-buoc-ten: 18px;          /* .step b */
+  --co-chu-buoc-mo-ta: 14.5px;      /* .step span */
+  --gian-dong-buoc-mo-ta: 1.45;
+  --co-chu-buoc-so: 13px;           /* .sn */
+  --gian-dong-buoc-so: 1.4;
+  --co-chu-tieu-de-the: 21px;       /* .gtxt h3 */
+  --gian-dong-the-muc: 1.3;
+
+  /* Khoảng cách (thêm vào thang --k-*) */
+  --k-7-5: 30px;     /* .svc padding, .gask .gtxt */
+  --k-8-5: 34px;     /* .ben margin-top, .step padding-bottom (điện thoại) */
+  --k-9: 36px;       /* .gask .gtxt gap */
+  --k-11: 44px;      /* .faqh margin-top */
+  --k-15: 60px;      /* .sec ≤ 980px */
+  --k-21: 84px;      /* .sec */
+
+  /* Hình khối */
+  --bo-so-do: 16px;                 /* .arch */
+
+  /* Vị trí quầng sáng đầu trang (.pblob) */
+  --lech-quang-1: -90px;            /* .pblob.b1 top */
+  --lech-quang-2: -150px;           /* .pblob.b2 bottom */
+
+  /* Hình học của sơ đồ quy trình (nút 72px; .snode, .step::before/::after của v8) */
+  --qt-quang: -8px;
+  --qt-noi-trai: 44px;
+  --qt-noi-tren: 34px;
+  --qt-mui-tren: 27px;
+  --qt-mui-trai: 47px;
+  --qt-doc-tren: 80px;
+  --bo-cau-hoi: 4px;                /* details */
+  --cao-the-hinh: 300 / 215;        /* .gart aspect-ratio */
+
+  /* Chuyển động (mục 8) */
+  --tg-vach-quet: 5.5s;             /* .scanl */
+  --tg-troi-1: 14s;                 /* .pblob.b1 */
+  --tg-troi-2: 19s;                 /* .pblob.b2 */
+  --tg-noi-hinh: 7s;                /* .part svg (pfl), .fl */
+  --tg-hien-tieu-de: .7s;           /* .phead h1, .en (rise) */
+  --tg-hien-duong-dan: .6s;         /* .crumb (rise) */
+  --tg-hien-hinh: 1s;               /* .part (pop) */
+  --tg-vach-tieu-de: .9s;           /* .phead h1::after (grow) */
+  --tg-hien-dan: .7s;               /* .rv (hiện dần khi cuộn) */
+  --tg-hinh-nhay: 2.4s;             /* .pl */
+  --tg-duong-mach: 2.6s;            /* .trc */
+  --tg-vong-do: 4.2s;               /* .gz */
+  --tg-dong-chay: 1.6s;             /* .flow */
+  --tg-nhip-quy-trinh: 5s;          /* .snode::before */
+  --tg-vach-quy-trinh: .9s;         /* .step::before (sdash) */
+  --tg-the: .28s;                   /* .gcard (v8) */
+  --tg-thi-sai: .35s;               /* .part: dịch theo con trỏ */
 }

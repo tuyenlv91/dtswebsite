@@ -1,0 +1,109 @@
+# Chứng minh bộ kiểm bước 3 bắt được lỗi (23/11/2026)
+
+Lỗi cố ý (cùng một lần chạy npm run kiem): (1) chèn một thẻ <animate> vào app/assets/hinh/dau-trang-phan-mem.svg; (2) bỏ useDungKhiAn ở SoDoGiamSat.vue; (3) trang lĩnh vực bỏ hạng mục cuối (.slice(0, -1)); (4) CauHoiThuongGap.vue bỏ aria-controls, đổi hidden thành v-show; (5) trang lĩnh vực bỏ description.
+
+[ĐẠT] Kiểm kiểu (nuxi typecheck)
+[ĐẠT] Dựng bản tĩnh (nuxt generate)
+[ĐẠT] Khóa dịch đủ vi và en
+[ĐẠT] Nội dung hợp kiểu (mô hình mục 5)
+[ĐẠT] Nội dung đủ vi và en, cờ chờ duyệt
+[ĐẠT] Bảng câu chữ CSV đã nhập đủ
+[ĐẠT] Ngoặc vuông chỉ ở dòng chờ
+[ĐẠT] Soát token (màu, phông, cỡ chữ, điểm gãy, màu tím)
+[ĐẠT] Mã băm logo (SHA-256)
+[ĐẠT] Phông tự lưu
+[ĐẠT] Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404
+[ĐẠT] Bản dịch hiện trên trang
+[ĐẠT] Logo trên trang
+[ĐẠT] Ảnh chụp so với v9 (390/768/1440)
+[ĐẠT] Khung menu so với v9 (±4px)
+[ĐẠT] Bề rộng, tràn ngang
+[ĐẠT] Bàn phím
+[ĐẠT] Tương phản và trợ năng (axe-core)
+[ĐẠT] Tương phản đo bằng điểm ảnh (mọi chữ)
+[ĐẠT] Giảm chuyển động
+[ĐẠT] Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn
+[TRƯỢT] Trang lĩnh vực: ảnh chụp và khung so với v9 (390/768/1440) — 27 lỗi
+[TRƯỢT] Chuyển động SVG, lưới hạt: không SMIL, tắt khi giảm, dừng khi ẩn — 13 lỗi
+[TRƯỢT] Câu hỏi thường gặp: bàn phím, ARIA — 4 lỗi
+[TRƯỢT] SEO từng trang (tiêu đề, mô tả theo ngôn ngữ) — 8 lỗi
+[ĐẠT] Lighthouse (điện thoại giả lập)
+[ĐẠT] Trang quản trị Nuxt Studio (bản máy chủ)
+[TRƯỢT] Quy tắc mở rộng: thêm hạng mục con, bật trang riêng — 6 lỗi
+KHÔNG ĐẠT: 5 mục trượt
+
+## Lỗi
+
+### Trang lĩnh vực: ảnh chụp và khung so với v9 (390/768/1440)
+
+- 390px /giai-phap/phan-mem: số dòng dịch vụ bản mới 2, v9 3
+- 390px /giai-phap/phan-mem: số dòng có dấu tích bản mới 10, v9 13
+- 390px /giai-phap/he-thong-nhung: số dòng dịch vụ bản mới 2, v9 3
+- 390px /giai-phap/he-thong-nhung: số dòng có dấu tích bản mới 9, v9 12
+- 390px /giai-phap/an-toan-thong-tin: số dòng dịch vụ bản mới 1, v9 2
+- 390px /giai-phap/an-toan-thong-tin: số dòng có dấu tích bản mới 1, v9 2
+- 390px /giai-phap/nang-luong: dãy nhãn khối (khung trang) bản mới ["Giải pháp 01","Giải pháp 02","Quy trình"], v9 ["Giải pháp 01","Giải pháp 02","Giải pháp 03","Quy trình"]
+- 390px /giai-phap/nang-luong: số khối sản phẩm bản mới 1, v9 2
+- 390px /giai-phap/nang-luong: số dòng có dấu tích bản mới 3, v9 6
+- 768px /giai-phap/phan-mem: số dòng dịch vụ bản mới 2, v9 3
+- 768px /giai-phap/phan-mem: số dòng có dấu tích bản mới 10, v9 13
+- 768px /giai-phap/he-thong-nhung: số dòng dịch vụ bản mới 2, v9 3
+- 768px /giai-phap/he-thong-nhung: số dòng có dấu tích bản mới 9, v9 12
+- 768px /giai-phap/an-toan-thong-tin: số dòng dịch vụ bản mới 1, v9 2
+- 768px /giai-phap/an-toan-thong-tin: số dòng có dấu tích bản mới 1, v9 2
+- 768px /giai-phap/nang-luong: dãy nhãn khối (khung trang) bản mới ["Giải pháp 01","Giải pháp 02","Quy trình"], v9 ["Giải pháp 01","Giải pháp 02","Giải pháp 03","Quy trình"]
+- 768px /giai-phap/nang-luong: số khối sản phẩm bản mới 1, v9 2
+- 768px /giai-phap/nang-luong: số dòng có dấu tích bản mới 3, v9 6
+- 1440px /giai-phap/phan-mem: số dòng dịch vụ bản mới 2, v9 3
+- 1440px /giai-phap/phan-mem: số dòng có dấu tích bản mới 10, v9 13
+- 1440px /giai-phap/he-thong-nhung: số dòng dịch vụ bản mới 2, v9 3
+- 1440px /giai-phap/he-thong-nhung: số dòng có dấu tích bản mới 9, v9 12
+- 1440px /giai-phap/an-toan-thong-tin: số dòng dịch vụ bản mới 1, v9 2
+- 1440px /giai-phap/an-toan-thong-tin: số dòng có dấu tích bản mới 1, v9 2
+- 1440px /giai-phap/nang-luong: dãy nhãn khối (khung trang) bản mới ["Giải pháp 01","Giải pháp 02","Quy trình"], v9 ["Giải pháp 01","Giải pháp 02","Giải pháp 03","Quy trình"]
+- 1440px /giai-phap/nang-luong: số khối sản phẩm bản mới 1, v9 2
+- 1440px /giai-phap/nang-luong: số dòng có dấu tích bản mới 3, v9 6
+
+### Chuyển động SVG, lưới hạt: không SMIL, tắt khi giảm, dừng khi ẩn
+
+- bản dựng còn thẻ SMIL: en\solutions\phan-mem\index.html
+- bản dựng còn thẻ SMIL: giai-phap\phan-mem\index.html
+- bản dựng còn thẻ SMIL: _nuxt\PCBmeSY1.js
+- app\assets\hinh\dau-trang-phan-mem.svg khác bản sinh từ tai-san (chạy npm run chuyen-svg)
+- giảm chuyển động /giai-phap/phan-mem: còn 1 thẻ SMIL trong trang
+- giảm chuyển động /en/solutions/phan-mem: còn 1 thẻ SMIL trong trang
+- /giai-phap/phan-mem: còn 1 thẻ SMIL
+- /giai-phap/nang-luong: hoạt ảnh chạy liên tục nằm ngoài vùng có cơ chế dừng: flow, cd-so-do-giam-sat-dien-nang-1-b, cd-so-do-giam-sat-dien-nang-2-b, cd-so-do-giam-sat-dien-nang-3-b, pl
+- /giai-phap/nang-luong: [data-so-do] ra khỏi màn hình mà hoạt ảnh vẫn chạy
+- /giai-phap/nang-luong: 9 hoạt ảnh vẫn chạy khi thẻ bị ẩn
+- /en/solutions/nang-luong: hoạt ảnh chạy liên tục nằm ngoài vùng có cơ chế dừng: flow, cd-so-do-giam-sat-dien-nang-1-b, cd-so-do-giam-sat-dien-nang-2-b, cd-so-do-giam-sat-dien-nang-3-b, pl
+- /en/solutions/nang-luong: [data-so-do] ra khỏi màn hình mà hoạt ảnh vẫn chạy
+- /en/solutions/nang-luong: 9 hoạt ảnh vẫn chạy khi thẻ bị ẩn
+
+### Câu hỏi thường gặp: bàn phím, ARIA
+
+- /giai-phap/nang-luong: có 0 câu hỏi (mong đợi 3)
+- /giai-phap/nang-luong: Enter không mở câu trả lời {"exp":"true","hien":false}
+- /en/solutions/nang-luong: có 0 câu hỏi (mong đợi 3)
+- /en/solutions/nang-luong: Enter không mở câu trả lời {"exp":"true","hien":false}
+
+### SEO từng trang (tiêu đề, mô tả theo ngôn ngữ)
+
+- /giai-phap/phan-mem: mô tả "" (mong đợi "Sản phẩm phần mềm do DTS phát triển và dịch vụ phần mềm theo yêu cầu sử dụng riêng của từng khách hàng.", content/, vi)
+- /en/solutions/phan-mem: mô tả "" (mong đợi "Software products developed by DTS and software services tailored to the specific requirements of each client.", content/, en)
+- /giai-phap/he-thong-nhung: mô tả "" (mong đợi "Thiết kế thiết bị, lập trình phần mềm nhúng và hệ thống điều khiển phục vụ đo lường, giám sát, tự động hóa.", content/, vi)
+- /en/solutions/he-thong-nhung: mô tả "" (mong đợi "Device design, embedded software and control systems for measurement, monitoring and automation.", content/, en)
+- /giai-phap/an-toan-thong-tin: mô tả "" (mong đợi "Dịch vụ bảo vệ an toàn thông tin và khắc phục sự cố, thực hiện theo quy định của pháp luật về công nghệ thông tin.", content/, vi)
+- /en/solutions/an-toan-thong-tin: mô tả "" (mong đợi "Information security protection and incident response services, delivered in accordance with Vietnamese information technology regulations.", content/, en)
+- /giai-phap/nang-luong: mô tả "" (mong đợi "Giải pháp tổng thể từ đo kiểm, giám sát đến thực hiện tiết kiệm năng lượng, đánh giá bằng số liệu đo.", content/, vi)
+- /en/solutions/nang-luong: mô tả "" (mong đợi "End-to-end solutions from measurement and monitoring to the implementation of energy savings, verified with measured data.", content/, en)
+
+### Quy tắc mở rộng: thêm hạng mục con, bật trang riêng
+
+- lượt 1 /giai-phap/phan-mem: thêm file mà trang lĩnh vực không có dòng hạng mục mới
+- lượt 1 /en/solutions/phan-mem: thêm file mà trang lĩnh vực không có dòng hạng mục mới
+- lượt 2 /giai-phap/phan-mem: liên kết "Xem chi tiết" null (mong đợi /giai-phap/phan-mem/zz-hang-muc-thu-kiem)
+- lượt 2 /en/solutions/phan-mem: liên kết "Xem chi tiết" null (mong đợi /en/solutions/phan-mem/zz-hang-muc-thu-kiem)
+- lượt 2 /giai-phap/phan-mem/zz-hang-muc-thu-kiem: co_trang_rieng true mà trang riêng trả mã 404
+- lượt 2 /en/solutions/phan-mem/zz-hang-muc-thu-kiem: co_trang_rieng true mà trang riêng trả mã 404
+

@@ -7,7 +7,8 @@
     "veTrangChu": "DTS, go to home page",
     "boQuaMenu": "Skip to main content",
     "duongDan": "Breadcrumb",
-    "trangChuNgan": "Home"
+    "trangChuNgan": "Home",
+    "thongSo": "Technical specifications: {ten}"
   },
   "menu": {
     "nhan": "Main menu",
@@ -72,5 +73,9 @@
     "loiKhac": "Something went wrong",
     "veTrangChu": "Back to home page"
   },
-  "_enDaDuyet": false
+  "_enDaDuyet": false,
+  "hinh": {
+    "minhHoa": "Illustration: {ten}",
+    "soDoGiamSat": "Power monitoring system diagram: electricity meters, data-collection gateway, web server, web and mobile users"
+  }
 }
