@@ -2,9 +2,11 @@
 // Chân trang (DAC-TA mục 7), theo v9 (lớp .foot, .fgrid, .fplate, .copy):
 // vạch chuyển sắc trên đỉnh; hai tiêu đề có hình thoi phát sáng và vạch chuyển sắc;
 // mục con thụt vào có mũi tên nhỏ, trượt nhẹ khi rê chuột.
-import { DANH_SACH_LINH_VUC } from '~/utils/linh-vuc'
-
+// Tên công ty, mã số thuế, địa chỉ, điện thoại, email, tên lĩnh vực: content/ (bước 2); tiêu đề cột: i18n.
 const { t } = useI18n()
+const linhVuc = useLinhVuc()
+const caiDat = useCaiDat()
+const { chu } = useChu()
 const localePath = useLocalePath()
 
 const cacMucCongTy = computed(() => [
@@ -23,16 +25,16 @@ const cacMucCongTy = computed(() => [
         <div class="fplate">
           <LogoDts noi="chan-trang" />
         </div>
-        <p>{{ t('chung.tenCongTy') }}</p>
-        <p>{{ t('chanTrang.thongTin') }}</p>
-        <p>{{ t('chanTrang.lienLac') }}</p>
+        <p>{{ chu(caiDat?.ten_cong_ty) }}</p>
+        <p>{{ t('chanTrang.nhanMst') }} {{ caiDat?.ma_so_thue }} · {{ chu(caiDat?.dia_chi) }}</p>
+        <p>{{ chu(caiDat?.dien_thoai) }} · {{ chu(caiDat?.email) }}</p>
       </div>
       <div>
         <h2 class="tieu-de">{{ t('chanTrang.tieuDeGiaiPhap') }}</h2>
         <ul>
-          <li v-for="lv in DANH_SACH_LINH_VUC" :key="lv.ma">
+          <li v-for="lv in linhVuc" :key="lv.ma">
             <NuxtLink :to="localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: lv.ma } })">
-              {{ t(`linhVuc.${lv.ma}.ten`) }}
+              {{ chu(lv.ten) }}
             </NuxtLink>
           </li>
         </ul>

@@ -2,6 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
+import { docNoiDung } from './kiem-noi-dung.mjs'
 import {
   GOC_URL, V9_URL, MOI_TRANG, CAP_TRANG, TRANG_404, NGUONG, BE_RONG_ANH, THU_MUC_ANH,
 } from './cau-hinh.mjs'
@@ -131,6 +132,10 @@ export async function kiemLienKet(trinhDuyet) {
 
 // ===== Khóa dịch hiện ra trên trang (không có khóa thô, không còn chữ của ngôn ngữ kia trong menu) =====
 export async function kiemDichTrenTrang(trinhDuyet) {
+  // Nội dung mong đợi đọc thẳng từ content/ (bước 2; soát vòng 1, N3: so cả bốn lĩnh vực, thông tin chung, dải kêu gọi)
+  const { ban } = docNoiDung()
+  const LINH_VUC_ND = ban.filter((b) => b.bst === 'linh_vuc').map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu)
+  const CAI_DAT_ND = ban.find((b) => b.bst === 'cai_dat').du_lieu
   const loi = []
   const ctx = await trinhDuyet.newContext()
   const trang = await ctx.newPage()
@@ -145,6 +150,26 @@ export async function kiemDichTrenTrang(trinhDuyet) {
     if (duongDan.startsWith('/en')) {
       if (/Giới thiệu|Dự án|Liên hệ/.test(menu || '')) loi.push(`${duongDan}: menu tiếng Anh còn chữ tiếng Việt`)
     } else if (/\bAbout\b|\bProjects\b|\bContact\b/.test(menu || '')) loi.push(`${duongDan}: menu tiếng Việt còn chữ tiếng Anh`)
+    // Nội dung từ content/ (bước 2) hiện đúng ngôn ngữ: chân trang (cai-dat.yml), bảng lĩnh vực (linh-vuc/*.yml)
+    const chan = (await trang.textContent('[data-chan-trang]')) || ''
+    const bangLv = await trang.$$eval('[data-bang-linh-vuc] .mm b', (ds) => ds.map((x) => x.textContent?.trim()))
+    const bangLvPhu = await trang.$$eval('[data-bang-linh-vuc] .mm i', (ds) => ds.map((x) => x.textContent?.trim()))
+    const nn = duongDan.startsWith('/en') ? 'en' : 'vi'
+    const mongDoi = LINH_VUC_ND.map((lv) => lv.ten[nn])
+    const mongDoiPhu = LINH_VUC_ND.map((lv) => lv.ten[nn === 'vi' ? 'en' : 'vi'])
+    if (JSON.stringify(bangLv) !== JSON.stringify(mongDoi)) loi.push(`${duongDan}: bảng lĩnh vực hiện ${JSON.stringify(bangLv)}, mong đợi ${JSON.stringify(mongDoi)} (content/linh-vuc, ${nn})`)
+    if (JSON.stringify(bangLvPhu) !== JSON.stringify(mongDoiPhu)) loi.push(`${duongDan}: tên phụ bảng lĩnh vực ${JSON.stringify(bangLvPhu)}, mong đợi ${JSON.stringify(mongDoiPhu)}`)
+    const chanLv = await trang.$$eval('[data-chan-trang] li a', (ds) => ds.map((x) => x.textContent?.trim()))
+    for (const t of mongDoi) if (!chanLv.includes(t)) loi.push(`${duongDan}: chân trang thiếu lĩnh vực "${t}"`)
+    const cd = CAI_DAT_ND
+    for (const t of [cd.ten_cong_ty[nn], cd.dia_chi[nn], cd.dien_thoai[nn], cd.email[nn], cd.ma_so_thue]) if (!chan.includes(t)) loi.push(`${duongDan}: chân trang thiếu "${t}" (cai-dat.yml, ${nn})`)
+    const keuGoi = (await trang.$('[data-keu-goi]')) ? ((await trang.textContent('[data-keu-goi]')) || '') : null
+    if (keuGoi !== null) for (const t of [cd.keu_goi.tieu_de[nn], cd.keu_goi.mo_ta[nn], cd.keu_goi.nut[nn]]) if (!keuGoi.includes(t)) loi.push(`${duongDan}: dải kêu gọi thiếu "${t}" (cai-dat.yml, ${nn})`)
+    if (duongDan.startsWith('/en')) {
+      if (/Công ty Cổ phần|Phường/.test(chan) || !/Tax code/.test(chan)) loi.push(`${duongDan}: chân trang tiếng Anh hiện thông tin công ty tiếng Việt hoặc thiếu (cai-dat.yml)`)
+    } else {
+      if (!/Công ty Cổ phần/.test(chan) || !/MST 0111191430/.test(chan)) loi.push(`${duongDan}: chân trang thiếu thông tin công ty tiếng Việt (cai-dat.yml)`)
+    }
   }
   if (canhBao.length) loi.push(...[...new Set(canhBao)].slice(0, 10).map((c) => `cảnh báo i18n: ${c}`))
   await ctx.close()

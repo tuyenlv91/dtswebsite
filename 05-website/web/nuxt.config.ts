@@ -1,13 +1,20 @@
 import { copyFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 
-// Cấu hình Nuxt cho website DTS (bước 1: khung, giao diện chung, song ngữ).
-// Xem 05-website/DAC-TA-WEBSITE.md mục 3, 4.
+// Cấu hình Nuxt cho website DTS (bước 1: khung, giao diện chung, song ngữ; bước 2: nội dung, trang quản trị).
+// Xem 05-website/DAC-TA-WEBSITE.md mục 3, 4, 5; cách chạy trang quản trị: QUAN-TRI.md.
 
 // Địa chỉ gốc dùng cho thẻ hreflang và canonical. Chưa có tên miền (DEC-31):
 // tạm dùng địa chỉ của máy chủ kiểm trên máy; khi có tên miền, đặt biến môi trường
 // SITE_URL=https://<ten-mien> trước lệnh `npm run generate`.
 const SITE_URL = process.env.SITE_URL || 'http://localhost:4173'
+
+// Hai cách dựng (QUAN-TRI.md):
+// - `nuxt generate`: bản tĩnh thuần (xem thử, bộ kiểm). Không có máy chủ nên không có trang quản trị: bỏ Nuxt Studio.
+// - `nuxt build`: máy chủ Node; trang công khai vẫn dựng sẵn (prerender), /_studio và đường đăng nhập chạy động.
+const DUNG_TINH = process.argv.includes('generate')
+// Thư mục ra của bản máy chủ; bộ kiểm đặt riêng để không đè bản tĩnh trong .output
+const THU_MUC_RA = process.env.DTS_THU_MUC_RA
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
@@ -15,9 +22,35 @@ export default defineNuxtConfig({
 
   modules: [
     '@nuxtjs/i18n',
-    // Bước 2 thêm: '@nuxt/content' (mô hình nội dung, mục 5) và Nuxt Studio (trang quản trị).
+    // Nội dung (DAC-TA mục 5): content.config.ts, mô hình trong mo-hinh-noi-dung.mjs.
+    '@nuxt/content',
+    // Trang quản trị (mục 3, 4): Nuxt Studio tự đặt, địa chỉ /_studio. Cần chạy bằng máy chủ Node (npm run build), xem QUAN-TRI.md.
+    ...(DUNG_TINH ? [] : ['nuxt-studio']),
     // Thêm '@nuxt/image' khi có ảnh chụp thật (mục 3).
   ],
+
+  content: {
+    // Dùng SQLite có sẵn trong Node 22 (node:sqlite), không cần gói biên dịch riêng (better-sqlite3) trên máy chủ.
+    experimental: { sqliteConnector: 'native' },
+  },
+
+  // Nuxt Studio. Khóa đăng nhập GitHub và tên kho đặt bằng biến môi trường lúc chạy máy chủ (.env.example, QUAN-TRI.md);
+  // không ghi khóa vào mã.
+  studio: {
+    route: '/_studio',
+    repository: {
+      provider: 'github',
+      owner: process.env.STUDIO_REPO_OWNER || '',
+      repo: process.env.STUDIO_REPO_NAME || '',
+      branch: process.env.STUDIO_REPO_BRANCH || 'main',
+      // Dự án Nuxt nằm trong thư mục con của kho DTS
+      rootDir: '05-website/web',
+      private: true,
+    },
+    // Giao diện Studio chưa có tiếng Việt (25 ngôn ngữ, không có vi): dùng tiếng Anh.
+    i18n: { defaultLocale: 'en' },
+    git: { commit: { messagePrefix: 'Nội dung:' } },
+  },
 
   // Thứ tự quan trọng: token trước, phông, rồi kiểu gốc và kiểu thành phần dùng chung.
   css: [
@@ -67,6 +100,7 @@ export default defineNuxtConfig({
 
   // Trang công khai dựng sẵn (mục 3). Trình thu thập đi theo liên kết từ trang chủ hai ngôn ngữ.
   nitro: {
+    ...(THU_MUC_RA ? { output: { dir: THU_MUC_RA } } : {}),
     prerender: {
       crawlLinks: true,
       // Trang không tìm thấy dựng sẵn có nội dung (hiện được cả khi không có JS — soát vòng 2, N2):

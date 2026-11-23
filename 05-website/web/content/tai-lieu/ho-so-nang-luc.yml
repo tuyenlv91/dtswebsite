@@ -1,0 +1,21 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: ho-so-nang-luc
+thu_tu: 1
+ten:
+  vi: Hồ sơ năng lực DTS
+  en: DTS company profile
+  ma: tai-lieu-007
+loai:
+  vi: Company profile
+  en: Company profile
+dinh_dang: PDF
+so_trang:
+  vi: "[Số trang]"
+  en: "[Number of pages]"
+ngay_cap_nhat:
+  vi: "[Ngày cập nhật]"
+  en: "[Last updated]"
+ngon_ngu:
+  - vi
+  - en
+en_da_duyet: false

@@ -1,0 +1,20 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: mau-bao-cao-kiem-toan
+thu_tu: 4
+ten:
+  vi: Mẫu báo cáo kiểm toán năng lượng
+  en: Sample energy audit report
+  ma: tai-lieu-014
+loai:
+  vi: Sample report
+  en: Sample report
+dinh_dang: PDF
+so_trang:
+  vi: "[Số trang]"
+  en: "[Number of pages]"
+ngay_cap_nhat:
+  vi: "[Ngày cập nhật]"
+  en: "[Last updated]"
+ngon_ngu:
+  - vi
+en_da_duyet: false

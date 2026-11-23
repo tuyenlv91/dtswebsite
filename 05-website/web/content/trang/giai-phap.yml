@@ -1,0 +1,12 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: giai-phap
+linh_vuc:
+  tieu_de:
+    vi: Lĩnh vực hoạt động
+    en: Areas of expertise
+    ma: giai-phap-003
+  mo_ta:
+    vi: Quý khách hàng vui lòng chọn lĩnh vực quan tâm để xem phạm vi cung cấp và kết quả bàn giao.
+    en: Please select a field of interest to view the scope of supply and deliverables.
+    ma: giai-phap-004
+en_da_duyet: false

@@ -1,0 +1,21 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: giai-phap-giam-sat-dien-nang
+thu_tu: 2
+ten:
+  vi: Tài liệu giải pháp giám sát điện năng
+  en: Power monitoring solution brief
+  ma: tai-lieu-010
+loai:
+  vi: Solution brief
+  en: Solution brief
+dinh_dang: PDF
+so_trang:
+  vi: "[Số trang]"
+  en: "[Number of pages]"
+ngay_cap_nhat:
+  vi: "[Ngày cập nhật]"
+  en: "[Last updated]"
+ngon_ngu:
+  - vi
+  - en
+en_da_duyet: false

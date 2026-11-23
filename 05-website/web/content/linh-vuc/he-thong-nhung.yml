@@ -1,0 +1,38 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: he-thong-nhung
+thu_tu: 2
+ten:
+  vi: Hệ thống nhúng và tự động hóa
+  en: Embedded Systems and Automation
+  ma: chung-lap-lai-006
+  ma_en: chung-lap-lai-007
+tom_tat:
+  vi: Thiết kế thiết bị, lập trình phần mềm nhúng và hệ thống điều khiển phục vụ đo lường, giám sát, tự động hóa.
+  en: Device design, embedded software and control systems for measurement, monitoring and automation.
+  ma: home-010
+  ma_trung:
+    - giai-phap-009
+tong_quan:
+  vi: DTS thiết kế thiết bị, lập trình phần mềm nhúng và hệ thống điều khiển phục vụ đo lường, giám sát và tự động hóa trong công nghiệp.
+  en: DTS designs devices, develops embedded software and builds control systems for measurement, monitoring and automation in industry.
+  ma: he-thong-nhung-002
+bieu_tuong: luc-giac-chip.svg
+hinh_the: linh-vuc-he-thong-nhung.svg
+hinh_dau_trang: dau-trang-he-thong-nhung.svg
+noi_bat:
+  - vi: Lập trình phần mềm nhúng (firmware)
+    en: Embedded software (firmware) development
+    ma: home-011
+    ma_trung:
+      - giai-phap-010
+  - vi: Thiết kế, gia công thiết bị, gateway
+    en: Device and gateway design and manufacturing
+    ma: home-012
+    ma_trung:
+      - giai-phap-011
+  - vi: "Tự động hóa điện: PLC, HMI, SCADA"
+    en: "Electrical automation: PLC, HMI, SCADA"
+    ma: home-013
+    ma_trung:
+      - giai-phap-012
+en_da_duyet: false

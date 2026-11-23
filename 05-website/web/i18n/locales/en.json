@@ -1,8 +1,7 @@
 {
-  "_ghiChu": "BẢN NHÁP TIẾNG ANH DO CLAUDE SOẠN NGÀY 23/11/2026, CHỜ CHỦ DỰ ÁN DUYỆT. Tên tiếng Anh của công ty là giả định chờ xác nhận (TRANG-THAI, mục Giả định chờ xác nhận). Tên lĩnh vực tiếng Anh lấy từ CSV (dòng chung-lap-lai-005, 007, 009, 011).",
+  "_ghiChu": "BẢN NHÁP TIẾNG ANH DO CLAUDE SOẠN NGÀY 23/11/2026, CHỜ CHỦ DỰ ÁN DUYỆT. Tiêu đề trang tiếng Anh (trang.*.tieuDe) lấy từ CSV (dòng div.en). Chuỗi chờ duyệt của nội dung nằm trong content/ với cờ en_da_duyet: false.",
   "_nguon": "Cùng cấu trúc khóa với vi.json. Bộ kiểm báo lỗi nếu thiếu khóa ở một trong hai file.",
   "chung": {
-    "tenCongTy": "Vietnam Industrial Services and Digital Transformation JSC",
     "tenNgan": "DTS",
     "logoAlt": "DTS Industrial Digital",
     "veTrangChu": "DTS, go to home page",
@@ -19,8 +18,8 @@
     "taiLieu": "Literature",
     "tinTuc": "News and Events",
     "lienHe": "Contact",
-    "tatCaLinhVuc": "All fields",
-    "moBangLinhVuc": "Open the list of fields",
+    "tatCaLinhVuc": "All areas of expertise",
+    "moBangLinhVuc": "Open the list of areas of expertise",
     "moMenu": "Open menu",
     "dongMenu": "Close menu"
   },
@@ -29,32 +28,41 @@
     "vi": "Tiếng Việt",
     "en": "English"
   },
-  "linhVuc": {
-    "phan-mem": { "ten": "Software and Digital Transformation", "tenPhu": "Phần mềm và chuyển đổi số" },
-    "he-thong-nhung": { "ten": "Embedded Systems and Automation", "tenPhu": "Hệ thống nhúng và tự động hóa" },
-    "an-toan-thong-tin": { "ten": "Information Security", "tenPhu": "An toàn thông tin" },
-    "nang-luong": { "ten": "Energy Solutions", "tenPhu": "Giải pháp năng lượng" }
-  },
-  "keuGoi": {
-    "tieuDe": "Discuss your technical requirements with DTS",
-    "moTa": "DTS engineers review your requirements, survey the existing site and propose a suitable technical solution.",
-    "nut": "Contact DTS"
-  },
   "chanTrang": {
-    "thongTin": "Tax code 0111191430 · Duong Noi Ward, Hanoi",
-    "lienLac": "[Phone] · [Email]",
+    "nhanMst": "Tax code",
     "tieuDeGiaiPhap": "Solutions and Products",
     "tieuDeCongTy": "Company",
     "banQuyen": "© 2026 DTS."
   },
   "trang": {
-    "trangChu": { "tieuDe": "Home", "tenPhu": "Trang chủ" },
-    "gioiThieu": { "tieuDe": "About DTS", "tenPhu": "Giới thiệu" },
-    "giaiPhap": { "tieuDe": "Solutions and Products", "tenPhu": "Giải pháp và sản phẩm" },
-    "duAn": { "tieuDe": "Projects", "tenPhu": "Dự án" },
-    "taiLieu": { "tieuDe": "Literature", "tenPhu": "Tài liệu" },
-    "tinTuc": { "tieuDe": "News and Events", "tenPhu": "Tin tức và sự kiện" },
-    "lienHe": { "tieuDe": "Contact", "tenPhu": "Liên hệ" },
+    "trangChu": {
+      "tieuDe": "Home",
+      "tenPhu": "Trang chủ"
+    },
+    "gioiThieu": {
+      "tieuDe": "About DTS",
+      "tenPhu": "Giới thiệu"
+    },
+    "giaiPhap": {
+      "tieuDe": "Solutions and Products",
+      "tenPhu": "Giải pháp và sản phẩm"
+    },
+    "duAn": {
+      "tieuDe": "Projects",
+      "tenPhu": "Dự án"
+    },
+    "taiLieu": {
+      "tieuDe": "Literature",
+      "tenPhu": "Tài liệu"
+    },
+    "tinTuc": {
+      "tieuDe": "News and Events",
+      "tenPhu": "Tin tức và sự kiện"
+    },
+    "lienHe": {
+      "tieuDe": "Contact",
+      "tenPhu": "Liên hệ"
+    },
     "tam": "This page is under construction. Content will be added in later steps."
   },
   "loi": {
@@ -63,5 +71,6 @@
     "khongTimThayMoTa": "This address does not exist or has been moved. Please return to the home page or choose an item from the menu.",
     "loiKhac": "Something went wrong",
     "veTrangChu": "Back to home page"
-  }
+  },
+  "_enDaDuyet": false
 }

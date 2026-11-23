@@ -1,0 +1,191 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ten_cong_ty:
+  vi: Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam
+  en: Vietnam Industrial Services and Digital Transformation JSC
+  ma: chung-lap-lai-042
+ten_ngan: DTS
+ma_so_thue: "0111191430"
+ngay_thanh_lap: "2025-08-22"
+dia_chi:
+  vi: Phường Dương Nội, Hà Nội
+  en: Duong Noi Ward, Hanoi
+  ma: gioi-thieu-011
+dien_thoai:
+  vi: "[Điện thoại]"
+  en: "[Phone]"
+email:
+  vi: "[Email]"
+  en: "[Email]"
+quy_trinh:
+  nhan:
+    vi: Quy trình
+    en: Process
+    ma: chung-lap-lai-022
+  tieu_de:
+    vi: Quy trình triển khai
+    en: Implementation process
+    ma: chung-lap-lai-023
+  mo_ta:
+    vi: Mỗi giai đoạn có kết quả bàn giao xác định, được thống nhất với Quý khách hàng trước khi thực hiện.
+    en: Each phase has defined deliverables, agreed with the client before work begins.
+    ma: chung-lap-lai-024
+  buoc:
+    - so:
+        vi: Bước 01
+        en: Step 01
+        ma: chung-lap-lai-025
+      ten:
+        vi: Khảo sát
+        en: Survey
+        ma: chung-lap-lai-026
+      ket_qua:
+        vi: Biên bản hiện trạng, danh mục thiết bị và yêu cầu kỹ thuật
+        en: Site assessment report, equipment inventory and technical requirements
+        ma: chung-lap-lai-027
+    - so:
+        vi: Bước 02
+        en: Step 02
+        ma: chung-lap-lai-028
+      ten:
+        vi: Thiết kế
+        en: Design
+        ma: chung-lap-lai-029
+      ket_qua:
+        vi: Hồ sơ thiết kế, phương án triển khai và dự toán
+        en: Design documentation, implementation plan and cost estimate
+        ma: chung-lap-lai-030
+    - so:
+        vi: Bước 03
+        en: Step 03
+        ma: chung-lap-lai-031
+      ten:
+        vi: Triển khai
+        en: Implementation
+        ma: chung-lap-lai-032
+      ket_qua:
+        vi: Xây dựng, lắp đặt, cấu hình và đưa hệ thống vào vận hành
+        en: Development, installation, configuration and commissioning of the system
+        ma: chung-lap-lai-033
+    - so:
+        vi: Bước 04
+        en: Step 04
+        ma: chung-lap-lai-034
+      ten:
+        vi: Nghiệm thu
+        en: Acceptance
+        ma: chung-lap-lai-035
+      ket_qua:
+        vi: Biên bản thử nghiệm và tài liệu hướng dẫn sử dụng
+        en: Test reports and user documentation
+        ma: chung-lap-lai-036
+    - so:
+        vi: Bước 05
+        en: Step 05
+        ma: chung-lap-lai-037
+      ten:
+        vi: Hỗ trợ vận hành
+        en: Operational support
+        ma: chung-lap-lai-038
+      ket_qua:
+        vi: Bảo hành, cập nhật và hỗ trợ kỹ thuật
+        en: Warranty, updates and technical support
+        ma: chung-lap-lai-039
+keu_goi:
+  tieu_de:
+    vi: Trao đổi yêu cầu kỹ thuật với DTS
+    en: Discuss your technical requirements with DTS
+    ma: chung-lap-lai-040
+  mo_ta:
+    vi: Đội ngũ kỹ sư DTS tiếp nhận yêu cầu, khảo sát hiện trạng và đề xuất phương án kỹ thuật phù hợp.
+    en: DTS engineers review your requirements, survey the existing site and propose a suitable technical solution.
+    ma: chung-lap-lai-041
+  nut:
+    vi: Liên hệ DTS
+    en: Contact DTS
+    ma: chung-lap-lai-016
+yeu_cau_khac:
+  nhan:
+    vi: Yêu cầu khác
+    en: Other requirements
+    ma: home-017
+    ma_trung:
+      - giai-phap-016
+  tieu_de:
+    vi: Bài toán kỹ thuật chưa thuộc các lĩnh vực trên
+    en: Engineering challenges beyond the fields above
+    ma: home-018
+    ma_trung:
+      - giai-phap-017
+  mo_ta:
+    vi: Đội ngũ kỹ sư DTS tiếp nhận yêu cầu, đánh giá tính khả thi và phản hồi phương án thực hiện.
+    en: DTS engineers review your request, assess its feasibility and respond with a proposed approach.
+    ma: home-019
+    ma_trung:
+      - giai-phap-018
+  lien_ket:
+    vi: Liên hệ DTS →
+    en: Contact DTS →
+    ma: home-020
+    ma_trung:
+      - giai-phap-019
+nhan:
+  tong_quan:
+    vi: Tổng quan
+    en: Overview
+    ma: chung-lap-lai-043
+  ket_qua_ban_giao:
+    vi: Kết quả bàn giao
+    en: Deliverables
+    ma: chung-lap-lai-044
+  san_pham_dts:
+    vi: Sản phẩm DTS
+    en: DTS products
+    ma: phan-mem-003
+    ma_trung:
+      - he-thong-nhung-003
+  pham_vi_cung_cap:
+    vi: Phạm vi cung cấp
+    en: Scope of supply
+    ma: he-thong-nhung-020
+    ma_trung:
+      - an-toan-thong-tin-004
+  xem_chi_tiet:
+    vi: Xem chi tiết →
+    en: View details →
+    ma: home-009
+    ma_trung:
+      - giai-phap-008
+  cau_hoi_thuong_gap:
+    vi: Câu hỏi thường gặp
+    en: Frequently asked questions
+    ma: nang-luong-011
+  anh_bai_viet:
+    vi: Ảnh bài viết
+    en: Article image
+    ma: home-032
+    ma_trung:
+      - tin-tuc-004
+  anh_du_an:
+    vi: Ảnh dự án
+    en: Project image
+    ma: du-an-004
+loai_bai_viet:
+  tin-tuc:
+    vi: Tin tức
+    en: News
+    ma: home-033
+    ma_trung:
+      - tin-tuc-005
+  su-kien:
+    vi: Sự kiện
+    en: Events
+    ma: home-037
+    ma_trung:
+      - tin-tuc-009
+  kien-thuc:
+    vi: Kiến thức
+    en: Insights
+    ma: home-039
+    ma_trung:
+      - tin-tuc-011
+en_da_duyet: false

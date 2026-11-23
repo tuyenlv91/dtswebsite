@@ -4,9 +4,11 @@
 // - "Giải pháp và sản phẩm" mở bảng bốn lĩnh vực có biểu tượng lục giác: rê chuột, hoặc bàn phím
 //   (Tab vào mục là mở, mũi tên xuống đi vào bảng, Esc đóng và trả focus về mục).
 // - Điện thoại (≤ 980px): nút ba gạch mở menu thành thẻ nổi; Esc đóng.
-import { DANH_SACH_LINH_VUC } from '~/utils/linh-vuc'
+import { duongDanBieuTuong } from '~/utils/linh-vuc'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const linhVuc = useLinhVuc()
+const { chu, chuKia, ngonNguKia } = useChu()
 const localePath = useLocalePath()
 const route = useRoute()
 const { mucDangChon, linhVucDangXem } = useMucDangChon()
@@ -182,15 +184,15 @@ onBeforeUnmount(() => {
           </NuxtLink>
           <div id="bang-linh-vuc" ref="bang" class="ddm" data-bang-linh-vuc @keydown="phimTrongBang">
             <NuxtLink
-              v-for="lv in DANH_SACH_LINH_VUC"
+              v-for="lv in linhVuc"
               :key="lv.ma"
               class="mm"
               :class="{ act: linhVucDangXem === lv.ma }"
               :aria-current="linhVucDangXem === lv.ma ? 'page' : undefined"
               :to="localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: lv.ma } })"
             >
-              <img class="hx" :src="lv.bieuTuong" width="48" height="48" alt="">
-              <span><b>{{ t(`linhVuc.${lv.ma}.ten`) }}</b><i :lang="locale === 'vi' ? 'en' : 'vi'">{{ t(`linhVuc.${lv.ma}.tenPhu`) }}</i></span>
+              <img class="hx" :src="duongDanBieuTuong(lv.bieu_tuong)" width="48" height="48" alt="">
+              <span><b>{{ chu(lv.ten) }}</b><i :lang="ngonNguKia">{{ chuKia(lv.ten) }}</i></span>
             </NuxtLink>
             <NuxtLink class="mmall" :to="localePath('giai-phap')">
               {{ t('menu.tatCaLinhVuc') }}<MuiTen />

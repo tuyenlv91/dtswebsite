@@ -1,0 +1,24 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: du-an
+thong_bao_mau:
+  vi: Trang mẫu. Mỗi dự án thật sẽ được trình bày theo đúng khuôn dưới đây, kèm ảnh hiện trường.
+  en: Sample page. Each actual project will be presented in the format below, with site photographs.
+  ma: du-an-003
+nhan:
+  khach_hang:
+    vi: Khách hàng
+    en: Client
+    ma: du-an-007
+  bai_toan:
+    vi: Bài toán
+    en: Challenge
+    ma: du-an-009
+  pham_vi:
+    vi: DTS thực hiện
+    en: DTS scope
+    ma: du-an-011
+  ket_qua:
+    vi: Kết quả
+    en: Results
+    ma: du-an-013
+en_da_duyet: false

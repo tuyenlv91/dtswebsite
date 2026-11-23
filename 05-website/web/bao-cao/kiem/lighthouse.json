@@ -2,23 +2,23 @@
   {
     "duongDan": "/",
     "diem": {
-      "performance": 100,
+      "performance": 95,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 92
     },
-    "lcp": "0.9 s",
-    "tongTai": "Total size was 1,958 KiB"
+    "lcp": "1.0 s",
+    "tongTai": "Total size was 2,022 KiB"
   },
   {
     "duongDan": "/en/about",
     "diem": {
-      "performance": 98,
+      "performance": 97,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 92
     },
-    "lcp": "0.9 s",
-    "tongTai": "Total size was 1,947 KiB"
+    "lcp": "1.0 s",
+    "tongTai": "Total size was 2,023 KiB"
   }
 ]

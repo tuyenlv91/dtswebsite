@@ -1,0 +1,31 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: an-toan-thong-tin
+thu_tu: 3
+ten:
+  vi: An toàn thông tin
+  en: Information Security
+  ma: chung-lap-lai-008
+  ma_en: chung-lap-lai-009
+tom_tat:
+  vi: Dịch vụ bảo vệ an toàn thông tin và khắc phục sự cố, thực hiện theo quy định của pháp luật về công nghệ thông tin.
+  en: Information security protection and incident response services, delivered in accordance with Vietnamese information technology regulations.
+  ma: home-014
+  ma_trung:
+    - giai-phap-013
+tong_quan:
+  vi: DTS cung cấp dịch vụ bảo vệ an toàn thông tin và khắc phục sự cố an toàn thông tin, thực hiện theo quy định của pháp luật về công nghệ thông tin.
+  en: DTS provides information security protection and information security incident response services, delivered in accordance with Vietnamese information technology regulations.
+  ma: an-toan-thong-tin-002
+bieu_tuong: luc-giac-shield.svg
+hinh_the: linh-vuc-an-toan-thong-tin.svg
+hinh_dau_trang: dau-trang-an-toan-thong-tin.svg
+noi_bat:
+  - vi: Bảo vệ an toàn thông tin
+    en: Information security protection
+  - vi: Khắc phục sự cố an toàn thông tin
+    en: Information security incident response
+thong_bao:
+  vi: Nội dung trang này chờ DTS xác nhận phạm vi và điều kiện cung cấp dịch vụ.
+  en: The content of this page is pending DTS confirmation of the scope and terms of service.
+  ma: an-toan-thong-tin-003
+en_da_duyet: false

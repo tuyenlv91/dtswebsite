@@ -1,0 +1,39 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: phan-mem
+thu_tu: 1
+ten:
+  vi: Phần mềm và chuyển đổi số
+  en: Software and Digital Transformation
+  ma: chung-lap-lai-004
+  ma_en: chung-lap-lai-005
+tom_tat:
+  vi: Sản phẩm phần mềm do DTS phát triển và dịch vụ phần mềm theo yêu cầu sử dụng riêng của từng khách hàng.
+  en: Software products developed by DTS and software services tailored to the specific requirements of each client.
+  ma: home-006
+  ma_trung:
+    - giai-phap-005
+tong_quan:
+  vi: DTS phát triển sản phẩm phần mềm của riêng mình và cung cấp dịch vụ viết, sửa đổi, thử nghiệm, trợ giúp phần mềm theo yêu cầu sử dụng riêng của từng khách hàng.
+  en: DTS develops its own software products and provides software development, modification, testing and support services tailored to the specific requirements of each client.
+  ma: phan-mem-002
+bieu_tuong: luc-giac-soft.svg
+hinh_the: linh-vuc-phan-mem.svg
+hinh_dau_trang: dau-trang-phan-mem.svg
+noi_bat:
+  - vi: Nền tảng quản lý dữ liệu điện năng
+    en: Energy data management platform
+    ma: home-007
+    ma_trung:
+      - giai-phap-006
+  - vi: Phát triển phần mềm theo yêu cầu
+    en: Custom software development
+  - vi: Hiệu chỉnh, kiểm thử, hỗ trợ kỹ thuật
+    en: Software modification, testing and technical support
+    ma: home-008
+    ma_trung:
+      - giai-phap-007
+nhan_pham_vi:
+  vi: Dịch vụ phần mềm theo yêu cầu
+  en: Custom software services
+  ma: phan-mem-012
+en_da_duyet: false

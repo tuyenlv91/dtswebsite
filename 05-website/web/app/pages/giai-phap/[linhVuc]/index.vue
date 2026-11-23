@@ -1,24 +1,23 @@
 <script setup lang="ts">
-// Trang lĩnh vực tạm của bước 1. Khuôn trang lĩnh vực dựng ở bước 3.
-import { laMaLinhVuc } from '~/utils/linh-vuc'
-
+// Trang lĩnh vực tạm: đọc tên lĩnh vực từ content/linh-vuc/<ma>.yml (bước 2). Khuôn trang lĩnh vực dựng ở bước 3.
 const route = useRoute()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const localePath = useLocalePath()
+const linhVuc = useLinhVuc()
+const { chu, chuKia, ngonNguKia } = useChu()
 
-const ma = route.params.linhVuc
-const coLinhVuc = laMaLinhVuc(ma)
+const lv = computed(() => linhVuc.value.find((x) => x.ma === route.params.linhVuc) ?? null)
 
-if (coLinhVuc) useSeoMeta({ title: () => t(`linhVuc.${ma}.ten`) })
+useSeoMeta({ title: () => (lv.value ? chu(lv.value.ten) : undefined) })
 </script>
 
 <template>
-  <KhongTimThay v-if="!coLinhVuc" />
+  <KhongTimThay v-if="!lv" />
   <DauTrangTam
     v-else
-    :tieu-de="t(`linhVuc.${ma}.ten`)"
-    :ten-phu="t(`linhVuc.${ma}.tenPhu`)"
-    :ten-phu-lang="locale === 'vi' ? 'en' : 'vi'"
+    :tieu-de="chu(lv.ten)"
+    :ten-phu="chuKia(lv.ten)"
+    :ten-phu-lang="ngonNguKia"
     :duong-dan="[{ ten: t('menu.giaiPhap'), den: localePath('giai-phap') }]"
   />
 </template>

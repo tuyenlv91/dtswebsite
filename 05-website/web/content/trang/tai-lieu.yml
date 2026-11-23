@@ -1,0 +1,21 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: tai-lieu
+dau_muc:
+  nhan:
+    vi: Thư viện
+    en: Library
+    ma: tai-lieu-003
+  tieu_de:
+    vi: Tài liệu kỹ thuật
+    en: Technical literature
+    ma: tai-lieu-004
+  mo_ta:
+    vi: Hồ sơ năng lực, tài liệu giải pháp và bảng thông số sản phẩm.
+    en: Company profile, solution briefs and product datasheets.
+    ma: tai-lieu-005
+nhan:
+  sap_co:
+    vi: Sắp có
+    en: Coming soon
+    ma: tai-lieu-009
+en_da_duyet: false

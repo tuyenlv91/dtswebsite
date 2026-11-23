@@ -50,3 +50,10 @@ export const NGUONG = {
 }
 
 export const BE_RONG_ANH = [390, 768, 1440]
+
+// Bảng câu chữ (bước 2, DAC-TA mục 1): số dòng và số dòng chờ nội dung thật. Cập nhật khi CSV đổi có chủ ý.
+export const SO_DONG_CSV = 297
+export const SO_DONG_CHO = 49
+// true: content/ phải đúng bằng bản sinh từ CSV (scripts/nhap-csv.mjs). Đặt false khi chủ dự án chuyển sang sửa
+// nội dung bằng trang quản trị (khi đó CSV không còn là nguồn).
+export const NOI_DUNG_THEO_CSV = true

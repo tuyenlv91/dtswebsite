@@ -1,0 +1,32 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: nang-luong
+thu_tu: 4
+ten:
+  vi: Giải pháp năng lượng
+  en: Energy Solutions
+  ma: chung-lap-lai-010
+  ma_en: chung-lap-lai-011
+tom_tat:
+  vi: Giải pháp tổng thể từ đo kiểm, giám sát đến thực hiện tiết kiệm năng lượng, đánh giá bằng số liệu đo.
+  en: End-to-end solutions from measurement and monitoring to the implementation of energy savings, verified with measured data.
+  ma: home-015
+  ma_trung:
+    - giai-phap-014
+bieu_tuong: luc-giac-bolt.svg
+hinh_the: linh-vuc-nang-luong.svg
+hinh_dau_trang: dau-trang-nang-luong.svg
+noi_bat:
+  - vi: Hệ thống giám sát điện năng
+    en: Power monitoring system
+  - vi: Kiểm toán năng lượng
+    en: Energy audit
+  - vi: Đo kiểm, phân tích, giải pháp tiết kiệm
+    en: Measurement, analysis and energy-saving solutions
+    ma: home-016
+    ma_trung:
+      - giai-phap-015
+keu_goi_tieu_de:
+  vi: Yêu cầu khảo sát hiện trạng sử dụng năng lượng
+  en: Request a survey of your current energy use
+  ma: nang-luong-031
+en_da_duyet: false

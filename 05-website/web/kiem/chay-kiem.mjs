@@ -15,6 +15,8 @@ import {
   kiemBanPhim, kiemBeRong, kiemAnhChup, kiemTuongPhanDiemAnh, kiemKhungMenu, kiemDungKhiAn,
 } from './kiem-trang.mjs'
 import { kiemLighthouse } from './kiem-lighthouse.mjs'
+import { kiemHopKieu, kiemDuHaiNgonNgu, kiemNhapCsv, kiemNgoacVuong } from './kiem-noi-dung.mjs'
+import { kiemStudio } from './kiem-studio.mjs'
 
 const thamSo = new Set(process.argv.slice(2))
 const ketQua = []
@@ -211,11 +213,20 @@ async function main() {
       const r = chayLenh('npx', ['nuxt', 'generate'])
       coBanDung = r.ok
       const soTrang = r.ra.match(/Prerendered (\d+) routes/)?.[1]
-      return { dat: r.ok, loi: r.ok ? [] : r.ra.split('\n').filter((d) => /error|ERROR|failed/i.test(d)).slice(0, 20), ghiChu: soTrang ? [`dựng sẵn ${soTrang} địa chỉ (trang + dữ liệu)`] : [] }
+      // Nuxt Content không dừng khi một file nội dung đọc lỗi, chỉ cảnh báo rồi bỏ file: coi là trượt (bước 2)
+      const boFile = r.ra.split('\n').filter((d) => /is ignored because parsing is failed/.test(d))
+      const noiDung = r.ra.match(/Processed (\d+) collections and (\d+) files/)
+      const loi = r.ok ? boFile.map((d) => `Nuxt Content bỏ file: ${d.trim()}`) : r.ra.split('\n').filter((d) => /error|ERROR|failed/i.test(d)).slice(0, 20)
+      return { dat: r.ok && !boFile.length, loi, ghiChu: [...(soTrang ? [`dựng sẵn ${soTrang} địa chỉ (trang + dữ liệu)`] : []), ...(noiDung ? [`Nuxt Content: ${noiDung[1]} bộ sưu tập, ${noiDung[2]} file`] : [])] }
     })
   }
 
   await chayMuc('Khóa dịch đủ vi và en', async () => kiemKhoaDich())
+  // Bước 2: nội dung (DAC-TA mục 5) và bảng câu chữ CSV
+  await chayMuc('Nội dung hợp kiểu (mô hình mục 5)', async () => kiemHopKieu())
+  await chayMuc('Nội dung đủ vi và en, cờ chờ duyệt', async () => kiemDuHaiNgonNgu())
+  await chayMuc('Bảng câu chữ CSV đã nhập đủ', async () => kiemNhapCsv())
+  await chayMuc('Ngoặc vuông chỉ ở dòng chờ', async () => kiemNgoacVuong())
   await chayMuc('Soát token (màu, phông, cỡ chữ, điểm gãy, màu tím)', async () => soatToken())
   await chayMuc('Mã băm logo (SHA-256)', async () => kiemMaBamLogo())
 
@@ -244,6 +255,11 @@ async function main() {
     }
     await chayMuc('Lighthouse (điện thoại giả lập)', () => kiemLighthouse())
     mayChu.close()
+  }
+  if (thamSo.has('--khong-dung')) {
+    await chayMuc('Trang quản trị Nuxt Studio (bản máy chủ)', () => kiemStudio({ dungLai: false }))
+  } else {
+    await chayMuc('Trang quản trị Nuxt Studio (bản máy chủ)', () => kiemStudio({ dungLai: true }))
   }
 
   vietBaoCao()

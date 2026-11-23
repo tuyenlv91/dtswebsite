@@ -1,0 +1,84 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: trang-chu
+dau_trang:
+  nhan:
+    vi: Industrial Digital
+    en: Industrial Digital
+    ma: home-001
+  tieu_de:
+    vi: Kiến tạo giải pháp số, tối ưu năng lượng cho công nghiệp Việt Nam.
+    en: Building digital solutions and optimising energy for Vietnamese industry.
+    ma: home-002
+  mo_ta:
+    vi: DTS cung cấp sản phẩm và dịch vụ phần mềm, hệ thống nhúng, an toàn thông tin và giải pháp năng lượng cho nhà máy, doanh nghiệp công nghiệp. Phạm vi thực hiện theo từng hạng mục hoặc trọn gói.
+    en: DTS delivers software products and services, embedded systems, information security and energy solutions for plants and industrial enterprises, either as individual work packages or as turnkey projects.
+    ma: home-003
+  nut_linh_vuc:
+    vi: Lĩnh vực hoạt động
+    en: Areas of expertise
+    ma: home-004
+linh_vuc:
+  nhan:
+    vi: Giải pháp và sản phẩm
+    en: Solutions and Products
+  tieu_de:
+    vi: Lĩnh vực hoạt động
+    en: Areas of expertise
+  mo_ta:
+    vi: Bốn lĩnh vực chuyên môn do cùng một đội ngũ kỹ sư thực hiện. Quý khách hàng có thể lựa chọn từng hạng mục riêng lẻ hoặc giải pháp tích hợp.
+    en: Four areas of expertise delivered by a single engineering team. Clients may select individual work packages or an integrated solution.
+    ma: home-005
+giai_phap_tieu_bieu:
+  nhan:
+    vi: Giải pháp tiêu biểu
+    en: Featured solution
+    ma: home-021
+  tieu_de:
+    vi: Hệ thống giám sát điện năng
+    en: Power monitoring system
+  mo_ta:
+    vi: Gateway do DTS thiết kế thu thập dữ liệu từ công tơ đo đếm và truyền về máy chủ. Số liệu điện năng của từng khu vực được hiển thị, lưu trữ và lập báo cáo trên nền web.
+    en: A DTS-designed gateway acquires data from energy meters and transmits it to the server. Energy data for each area is displayed, stored and reported on a web platform.
+    ma: home-022
+  loi_ich:
+    - tieu_de:
+        vi: Phân tách điện năng tiêu thụ
+        en: Breakdown of energy consumption
+        ma: home-023
+      mo_ta:
+        vi: Số liệu được phân tách theo khu vực, dây chuyền và ca làm việc, thay cho một chỉ số tổng cuối tháng.
+        en: Data is broken down by area, production line and shift, instead of a single total reading at the end of the month.
+        ma: home-024
+      bieu_tuong: loi-ich-phan-tach.svg
+    - tieu_de:
+        vi: Cảnh báo vượt ngưỡng
+        en: Threshold alerts
+        ma: home-025
+      mo_ta:
+        vi: Hệ thống tự động cảnh báo khi công suất hoặc điện năng vượt ngưỡng đã thiết lập.
+        en: The system raises automatic alerts when power or energy exceeds the configured thresholds.
+        ma: home-026
+      bieu_tuong: loi-ich-canh-bao.svg
+    - tieu_de:
+        vi: Báo cáo định kỳ
+        en: Periodic reports
+        ma: home-027
+      mo_ta:
+        vi: Số liệu theo ca, ngày, tháng phục vụ công tác quản lý và kiểm toán năng lượng.
+        en: Data by shift, day and month to support management and energy auditing.
+        ma: home-028
+      bieu_tuong: loi-ich-bao-cao.svg
+  nut:
+    vi: Xem giải pháp giám sát điện năng
+    en: View the power monitoring solution
+    ma: home-029
+cap_nhat:
+  nhan:
+    vi: Cập nhật
+    en: Updates
+    ma: home-030
+  lien_ket:
+    vi: Xem tất cả →
+    en: View all →
+    ma: home-031
+en_da_duyet: false

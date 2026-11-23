@@ -1,0 +1,99 @@
+# Quản trị nội dung website DTS
+
+Viết ngày 23/11/2026 (bước 2). Nội dung website là các file trong `content/`, lưu trong git (DAC-TA mục 3, 5). Có ba cách sửa, từ đơn giản đến đầy đủ.
+
+| Cách | Cần gì | Dùng khi |
+|---|---|---|
+| 1. Sửa bằng trang quản trị trên máy (Nuxt Studio, chế độ phát triển) | Node 22, mã nguồn trên máy | Ngay bây giờ, chưa có máy chủ |
+| 2. Sửa bằng trang quản trị trên website thật (`/_studio`) | Máy chủ chạy Node, OAuth App của GitHub, kho GitHub | Sau khi đưa website lên (bước 7) |
+| 3. Sửa thẳng file, hoặc sửa bảng CSV rồi nhập lại | Trình soạn thảo, git | Sửa hàng loạt; trước khi bắt đầu dùng trang quản trị |
+
+## Đã kiểm thật được gì (23/11/2026, nuxt-studio 1.8.2, @nuxt/content 3.17.0)
+
+- **Chế độ phát triển:** `npm run dev`, mở http://localhost:3000, góc dưới bên trái có nút Studio. Bấm vào thì hiện danh sách bộ sưu tập (Du an, Hang Muc, Linh Vuc, Tai Lieu, Tin Tuc, Trang, Cai Dat) và biểu mẫu sinh từ mô hình nội dung: mỗi trường chữ có hai ô Vi và En. Sửa một ô thì file trong `content/` đổi ngay ("Using local filesystem"), trang bên phải cập nhật. Không cần đăng nhập. Ảnh: `bao-cao/anh-buoc-2/`.
+- **Bản máy chủ:** `npm run build` dựng trang công khai sẵn (prerender) và giữ phần máy chủ cho `/_studio`. Bộ kiểm (mục "Trang quản trị Nuxt Studio") chạy máy chủ và thử: chưa có khóa thì `/_studio` trả 404 "No authentication provider found"; có khóa (khóa giả để thử) thì `/_studio` chuyển sang GitHub OAuth với đúng `client_id` và địa chỉ gọi lại `/__nuxt_studio/auth/github`.
+- **Chưa thử:** đăng nhập GitHub thật và ghi commit lên kho (cần OAuth App và kho thật; Claude không tạo tài khoản, không điền khóa).
+- **Bản tĩnh** (`npm run generate`, dùng cho xem thử và bộ kiểm): không có máy chủ nên không có trang quản trị. Studio cần chế độ máy chủ; không chạy được trên bản tĩnh thuần.
+
+## Cách 1. Trang quản trị trên máy
+
+```
+cd 05-website/web
+npm ci
+npm run dev
+```
+
+Mở http://localhost:3000, bấm nút nhỏ ở góc dưới bên trái. Chọn bộ sưu tập, chọn file, sửa ô Vi/En. Sửa xong: kiểm bằng `npm run kiem` (xem lưu ý về CSV bên dưới), rồi commit bằng git như thường.
+
+## Cách 2. Trang quản trị trên website thật
+
+Studio chạy cùng website trên máy chủ Node. Người sửa đăng nhập bằng tài khoản GitHub có quyền ghi vào kho; sửa xong, Studio tạo commit lên kho. Website thật chỉ đổi sau khi máy chủ dựng lại từ kho (cần một bước tự động kéo mã, `npm run build`, khởi động lại — làm ở bước 7).
+
+### Bước 2.1. Tạo OAuth App trên GitHub (chủ dự án làm)
+
+1. Đăng nhập GitHub bằng tài khoản sở hữu kho (hoặc tổ chức sở hữu kho).
+2. Vào **Settings → Developer settings → OAuth Apps → New OAuth App** (với tổ chức: trang tổ chức → Settings → Developer settings → OAuth Apps).
+3. Điền:
+   - Application name: `DTS website – quản trị`
+   - Homepage URL: `https://<tên-miền>`
+   - Authorization callback URL: `https://<tên-miền>/__nuxt_studio/auth/github`
+4. Bấm Register, ghi lại **Client ID**; bấm **Generate a new client secret**, ghi lại **Client secret** (chỉ hiện một lần).
+5. Muốn thử trên máy trước: tạo thêm một OAuth App thứ hai với callback `http://localhost:3000/__nuxt_studio/auth/github` (mỗi OAuth App chỉ có một địa chỉ gọi lại).
+
+Quyền Studio xin khi đăng nhập: `user:email` và `repo` (đọc ghi mọi kho riêng tư người đăng nhập được phép). Nếu kho công khai, đổi `private: false` trong `nuxt.config.ts` để chỉ xin `public_repo`.
+
+### Bước 2.2. Điền biến môi trường
+
+Chép `.env.example` thành `.env` (trong `05-website/web/` trên máy chủ), điền:
+
+| Biến | Lúc nào đọc | Giá trị |
+|---|---|---|
+| `SITE_URL` | dựng | `https://<tên-miền>` |
+| `STUDIO_REPO_OWNER`, `STUDIO_REPO_NAME`, `STUDIO_REPO_BRANCH` | dựng | chủ kho, tên kho, nhánh website chạy (mặc định `main`). Thư mục con `05-website/web` đặt sẵn trong `nuxt.config.ts` |
+| `STUDIO_GITHUB_CLIENT_ID`, `STUDIO_GITHUB_CLIENT_SECRET` | chạy | Client ID, Client secret ở bước 2.1 |
+| `STUDIO_GITHUB_MODERATORS` | chạy | email GitHub được phép vào quản trị, cách nhau bằng dấu phẩy **không có dấu cách** (`a@dts.vn,b@dts.vn`; Studio 1.8.2 tách bằng dấu phẩy mà không cắt khoảng trắng, nên `a@dts.vn, b@dts.vn` làm người thứ hai bị từ chối). Phải là email chính của tài khoản GitHub. Để trống thì ai đăng nhập GitHub được cũng mở được trang quản trị (nhưng chỉ ghi được nếu có quyền ghi kho) |
+| `NUXT_STUDIO_AUTH_SESSION_SECRET` | chạy | chuỗi ngẫu nhiên ≥ 32 ký tự. Để trống thì Studio tự suy ra từ khóa OAuth |
+
+Tên biến lấy từ mã nguồn của `nuxt-studio` 1.8.2 (`dist/module/runtime/server/middleware/studio-env.js`); cách viết tương đương theo chuẩn Nuxt: `NUXT_STUDIO_AUTH_GITHUB_CLIENT_ID`, `NUXT_STUDIO_AUTH_GITHUB_CLIENT_SECRET`, và tên kho lúc chạy `NUXT_PUBLIC_STUDIO_REPOSITORY_OWNER`, `..._REPO`, `..._BRANCH`. Trang tài liệu nuxt.studio báo lỗi 500 ngày 23/11/2026 nên chưa đối chiếu được với tài liệu trực tuyến.
+
+### Bước 2.3. Dựng và chạy
+
+```
+npm ci
+npm run build        # đọc .env lúc dựng; ra .output/ (server + public)
+npm run may-chu      # node --env-file-if-exists=.env .output/server/index.mjs, cổng PORT (3000)
+```
+
+Mở `https://<tên-miền>/_studio` → chuyển sang GitHub → cho phép → quay lại website ở chế độ sửa. Trên máy Mac còn có phím tắt Cmd + `.` ở trang bất kỳ để mở trang đăng nhập (mã Studio chỉ bắt phím Cmd/Windows, không bắt Ctrl).
+
+## Cách 3. Sửa file, hoặc sửa bảng CSV rồi nhập lại
+
+- Mô hình nội dung (các trường, kiểu, bắt buộc): `mo-hinh-noi-dung.mjs`. Bộ sưu tập: `content.config.ts`.
+- Thêm một hạng mục con: thêm file `content/hang-muc/<lĩnh-vực>/<mã>.md` theo mẫu file cùng thư mục; đặt `co_trang_rieng: false` khi chưa đủ nội dung.
+- Thân bài Markdown của file `.md` là tiếng Việt; bản tiếng Anh đặt ở file `<mã>.en.md` cạnh đó (bộ kiểm báo thiếu nếu có thân bài tiếng Việt mà không có bản tiếng Anh).
+- Mỗi file có `en_da_duyet`. Claude soạn nháp tiếng Anh nên hiện mọi file là `false`. Duyệt xong bản tiếng Anh của file nào thì đổi file đó thành `true`.
+- Chỗ chờ nội dung thật viết trong ngoặc vuông ở cả hai ngôn ngữ, ví dụ `vi: "[Điện thoại]"`, `en: "[Phone]"`. Điền nội dung thật thì bỏ ngoặc ở cả hai bản.
+
+### Nhập lại từ bảng CSV
+
+Bảng `05-website/noi-dung/noi-dung-website.csv` là nguồn ban đầu. Sửa cột `sua_thanh` (câu tiếng Việt mới) hoặc `tieng_anh` (câu tiếng Anh đã duyệt), rồi:
+
+```
+npm run nhap-csv -- --thu   # xem file nào sẽ đổi, không ghi
+npm run nhap-csv            # ghi
+```
+
+Script ghi lại toàn bộ phần dữ liệu của các file nó sinh (thân bài Markdown được giữ). **Khi đã bắt đầu sửa bằng trang quản trị thì không chạy lại lệnh ghi**, vì sẽ đè lên chỗ đã sửa. Lúc đó đặt `NOI_DUNG_THEO_CSV = false` trong `kiem/cau-hinh.mjs` để bộ kiểm không đòi nội dung khớp CSV nữa (các mục kiểm khác vẫn chạy: hợp kiểu, đủ hai ngôn ngữ, ngoặc vuông, đủ dòng CSV theo mã).
+
+Lưu ý: Studio ghi lại cả file khi lưu: xếp khóa theo thứ tự chữ cái và bỏ dòng chú thích đầu file. Nội dung không mất (đã thử: mã dòng CSV ẩn khỏi biểu mẫu vẫn được giữ).
+
+## Nếu không dùng Nuxt Studio: phương án thay thế
+
+Studio chạy được (xem trên), nên đây chỉ là dự phòng để chủ dự án cân nhắc.
+
+| Phương án | Nơi lưu nội dung | Ưu | Nhược |
+|---|---|---|---|
+| **Nuxt Studio** (đang dùng) | file trong git | Cùng mã nguồn, biểu mẫu sinh từ mô hình, xem trước ngay trên trang thật, sửa trên máy không cần đăng nhập | Cần máy chủ Node; trang quản trị tiếng Anh (chưa có tiếng Việt); mới ra (bản mã nguồn mở từ cuối 2025), thay đổi nhanh |
+| **Sveltia CMS / Decap CMS** | file trong git | Một trang `/admin` tĩnh, chạy được cả trên bản tĩnh thuần; có sẵn chế độ đa ngôn ngữ | Phải khai báo lại mô hình trong `config.yml` (hai nơi định nghĩa); đăng nhập GitHub cần một dịch vụ trung gian OAuth (tự đặt hoặc Cloudflare Worker); không xem trước đúng giao diện Nuxt |
+| **Directus** | cơ sở dữ liệu (PostgreSQL/SQLite) | Trang quản trị đầy đủ, phân quyền, tiếng Việt, kho ảnh | Thêm một máy chủ và cơ sở dữ liệu phải sao lưu; nội dung ra khỏi git; website phải gọi API khi dựng; mục 5 giữ nguyên nhưng phải viết lại lớp đọc dữ liệu |
+| **Strapi** | cơ sở dữ liệu | Như Directus, cộng đồng lớn | Nặng hơn, nâng cấp phiên bản lớn hay vỡ; cùng nhược điểm về máy chủ và sao lưu |

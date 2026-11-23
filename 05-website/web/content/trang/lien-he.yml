@@ -1,0 +1,68 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: lien-he
+bieu_mau:
+  tieu_de:
+    vi: Gửi yêu cầu
+    en: Send a request
+    ma: lien-he-003
+  ho_ten:
+    vi: Họ và tên
+    en: Full name
+    ma: lien-he-004
+  don_vi:
+    vi: Đơn vị
+    en: Organisation
+    ma: lien-he-005
+  dien_thoai:
+    vi: Điện thoại
+    en: Phone
+    ma: lien-he-006
+  nhu_cau:
+    vi: Nhu cầu
+    en: Area of interest
+  lua_chon_nhu_cau:
+    - vi: Xem thử giải pháp giám sát điện năng
+      en: Power monitoring solution demonstration
+    - vi: Phần mềm và chuyển đổi số
+      en: Software and Digital Transformation
+    - vi: Hệ thống nhúng và tự động hóa
+      en: Embedded Systems and Automation
+    - vi: An toàn thông tin
+      en: Information Security
+    - vi: Kiểm toán năng lượng
+      en: Energy audit
+    - vi: Hợp tác
+      en: Partnership
+  noi_dung:
+    vi: Nội dung
+    en: Message
+    ma: lien-he-008
+thong_tin:
+  tieu_de:
+    vi: Thông tin liên hệ
+    en: Contact information
+    ma: lien-he-009
+  cong_ty:
+    vi: Công ty
+    en: Company
+    ma: lien-he-010
+  dia_chi:
+    vi: Địa chỉ
+    en: Address
+    ma: lien-he-011
+  dien_thoai:
+    vi: Điện thoại
+    en: Phone
+  email:
+    vi: Email
+    en: Email
+    ma: lien-he-014
+  ma_so_thue:
+    vi: Mã số thuế
+    en: Tax code
+    ma: lien-he-016
+ban_do:
+  vi: Bản đồ vị trí văn phòng
+  en: Office location map
+  ma: lien-he-017
+en_da_duyet: false

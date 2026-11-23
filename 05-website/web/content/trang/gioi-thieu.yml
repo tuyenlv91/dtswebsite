@@ -1,0 +1,69 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: gioi-thieu
+mo_dau:
+  - vi: "Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam (DTS) được thành lập ngày 22/08/2025 tại Hà Nội. Ngành nghề kinh doanh chính: lập trình máy vi tính."
+    en: "Vietnam Industrial Services and Digital Transformation JSC (DTS) was established on 22 August 2025 in Hanoi. Principal business line: computer programming."
+    ma: gioi-thieu-003
+  - vi: Với định hướng “Industrial Digital”, DTS lấy phần mềm và lập trình nhúng làm nền tảng, kết nối dữ liệu từ thiết bị hiện trường đến hệ thống quản lý của doanh nghiệp.
+    en: Guided by its "Industrial Digital" orientation, DTS builds on software and embedded programming to connect data from field devices to enterprise management systems.
+    ma: gioi-thieu-004
+  - vi: DTS cam kết mang đến giải pháp đo đếm được hiệu quả, sản phẩm vận hành ổn định với tài liệu đầy đủ, cùng dịch vụ hỗ trợ kỹ thuật tận tâm sau bàn giao.
+    en: DTS is committed to delivering solutions with measurable results, products that operate reliably with complete documentation, and dedicated technical support after handover.
+    ma: gioi-thieu-005
+  - vi: DTS hướng tới trở thành đối tác công nghệ tin cậy, đồng hành cùng nhà máy và doanh nghiệp trên hành trình số hóa và sử dụng năng lượng hiệu quả.
+    en: DTS aims to become a trusted technology partner, supporting plants and enterprises on their journey towards digitalisation and efficient energy use.
+    ma: gioi-thieu-006
+thong_tin_nhan:
+  ten_doanh_nghiep:
+    vi: Tên doanh nghiệp
+    en: Company name
+    ma: gioi-thieu-007
+  ma_so_thue:
+    vi: Mã số thuế
+    en: Tax code
+    ma: gioi-thieu-008
+  ngay_thanh_lap:
+    vi: Ngày thành lập
+    en: Date of establishment
+    ma: gioi-thieu-009
+  tru_so:
+    vi: Trụ sở
+    en: Head office
+    ma: gioi-thieu-010
+van_hoa:
+  nhan:
+    vi: Văn hóa doanh nghiệp
+    en: Corporate culture
+    ma: gioi-thieu-013
+  tieu_de:
+    vi: Giá trị cốt lõi
+    en: Core values
+    ma: gioi-thieu-014
+  mo_ta:
+    vi: "[Nội dung về văn hóa, giá trị và con người DTS do công ty cung cấp.]"
+    en: "[Content on the culture, values and people of DTS, to be provided by the company.]"
+    ma: gioi-thieu-015
+  gia_tri:
+    - ten:
+        vi: "[Giá trị 1]"
+        en: "[Value 1]"
+        ma: gioi-thieu-016
+      mo_ta:
+        vi: "[Mô tả ngắn.]"
+        en: "[Short description.]"
+        ma: gioi-thieu-017
+    - ten:
+        vi: "[Giá trị 2]"
+        en: "[Value 2]"
+        ma: gioi-thieu-018
+      mo_ta:
+        vi: "[Mô tả ngắn.]"
+        en: "[Short description.]"
+    - ten:
+        vi: "[Giá trị 3]"
+        en: "[Value 3]"
+        ma: gioi-thieu-019
+      mo_ta:
+        vi: "[Mô tả ngắn.]"
+        en: "[Short description.]"
+en_da_duyet: false
