@@ -1,0 +1,12 @@
+Kích thước: 2064844 byte
+SHA-256: 5404190be5bee473b0c01ca4de465b39674420e7f75a3d289c095aa6a5ca6751
+Số chuỗi EF BF BD (ký tự thay thế U+FFFD của UTF-8): 453707
+
+Trang: Rect(0.0, 0.0, 1190.550048828125, 841.8900146484375) | hình vẽ đọc được: 0 | ảnh nhúng: 0
+  luồng 18: dữ liệu riêng Illustrator (ZStandard) 117298 byte; 26461 chuỗi EF BF BD
+  luồng 34: FlateDecode 513 byte — giải nén lỗi; 121 chuỗi EF BF BD
+  luồng 44: FlateDecode 38739 byte — giải nén lỗi; 8964 chuỗi EF BF BD
+  luồng 45: FlateDecode 36886 byte — giải nén lỗi; 8608 chuỗi EF BF BD
+  luồng 46: FlateDecode 706685 byte — giải nén lỗi; 162192 chuỗi EF BF BD
+Luồng FlateDecode giải nén được: 0 | hỏng: 4
+Kết luận: dữ liệu nhị phân đã bị chuyển qua văn bản UTF-8 (mỗi byte không hợp lệ thành EF BF BD), mất không khôi phục được.
