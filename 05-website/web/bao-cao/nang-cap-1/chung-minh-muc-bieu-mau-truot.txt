@@ -1,0 +1,185 @@
+Bộ kiểm lớp 1 — website DTS
+
+[BỎ QUA] Kiểm kiểu (nuxi typecheck)
+[BỎ QUA] Dựng bản tĩnh (nuxt generate)
+[BỎ QUA] Khóa dịch đủ vi và en
+[BỎ QUA] Nội dung hợp kiểu (mô hình mục 5)
+[BỎ QUA] Nội dung đủ vi và en, cờ chờ duyệt
+[BỎ QUA] Bảng câu chữ CSV đã nhập đủ
+[BỎ QUA] Ngoặc vuông chỉ ở dòng chờ
+[BỎ QUA] Soát token (màu, phông, cỡ chữ, điểm gãy, màu tím)
+[BỎ QUA] Mã băm logo (SHA-256)
+[BỎ QUA] Phông tự lưu
+[BỎ QUA] Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404
+[BỎ QUA] Bản dịch hiện trên trang
+[BỎ QUA] Logo trên trang
+[BỎ QUA] Ảnh chụp so với v9 (390/768/1280/1440/1920)
+[BỎ QUA] Khung menu so với v9 (±4px)
+[BỎ QUA] Bề rộng, tràn ngang
+[BỎ QUA] Bàn phím
+[BỎ QUA] Tương phản và trợ năng (axe-core)
+[BỎ QUA] Tương phản đo bằng điểm ảnh (mọi chữ)
+[BỎ QUA] Giảm chuyển động
+[BỎ QUA] Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn
+[BỎ QUA] Trang lĩnh vực: ảnh chụp và khung so với v9 (390/768/1280/1440/1920)
+[BỎ QUA] Chuyển động SVG, lưới hạt: không SMIL, tắt khi giảm, dừng khi ẩn
+[BỎ QUA] Câu hỏi thường gặp: bàn phím, ARIA
+[BỎ QUA] SEO từng trang (tiêu đề, mô tả theo ngôn ngữ)
+[BỎ QUA] Không phủ màu, không nghiêng vùng chữ nền trắng khi rê chuột (mục 8.1)
+[BỎ QUA] Trang chủ: ảnh chụp và khung so với v9 (390/768/1280/1440/1920)
+[BỎ QUA] Trang chủ: câu chủ đề và các khối đủ ở vi/en
+[BỎ QUA] Trang chủ: chuyển động chỉ transform/opacity, không giật khung
+[BỎ QUA] Trang chủ: dừng chuyển động khi ra khỏi màn hình / thẻ ẩn
+[BỎ QUA] Giảm chuyển động: chuyển động theo con trỏ đứng yên
+[BỎ QUA] Trang bước 5: ảnh chụp và khung so với v9 (390/768/1280/1440/1920)
+[BỎ QUA] Trang bước 5: nội dung đủ vi/en, đúng content/
+[BỎ QUA] Biểu mẫu liên hệ: trình duyệt chặn dữ liệu sai, bàn phím, trình đọc màn hình
+[BỎ QUA] Logo bản nhẹ: so điểm ảnh với logo gốc (1x/2x/3x), không tải file gốc
+[BỎ QUA] Biểu tượng trang (favicon tạm, thu nhỏ từ logo gốc)
+[BỎ QUA] Phông: chỉ nạp kiểu cần dùng, không nghiêng / đậm giả
+[BỎ QUA] Bàn phím mọi trang: bỏ qua menu, thứ tự Tab, viền focus, không bị che, bẫy focus menu điện thoại
+[BỎ QUA] Cấu trúc trang: landmark, một h1, thứ tự tiêu đề, ảnh có mô tả, ngôn ngữ
+[BỎ QUA] Phóng to 200% / 400% (reflow 320px)
+[BỎ QUA] Tăng tương phản (prefers-contrast: more)
+[BỎ QUA] Chế độ màu cưỡng bức (forced-colors)
+[BỎ QUA] Firefox và WebKit — Firefox: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang
+[BỎ QUA] Firefox và WebKit — WebKit: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang
+[BỎ QUA] Firefox và WebKit — Edge: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang
+[BỎ QUA] Lighthouse (điện thoại giả lập)
+[BỎ QUA] Lighthouse trang chủ (hiệu năng, LCP)
+[BỎ QUA] Lighthouse mọi trang vi/en (ngưỡng đặt sau lần đo đầu)
+[BỎ QUA] Trang quản trị Nuxt Studio (bản máy chủ)
+[BỎ QUA] Biểu mẫu liên hệ: máy chủ kiểm dữ liệu, bẫy thư rác, thời gian điền, giới hạn tần suất
+[BỎ QUA] Biểu mẫu liên hệ: chưa cấu hình / gửi lỗi — báo lỗi, ghi nhật ký, không giả vờ đã gửi
+[BỎ QUA] Biểu mẫu liên hệ: gửi tới máy SMTP giả cục bộ — đúng hộp thư, đúng nội dung
+[TRƯỢT] Biểu mẫu liên hệ: giới hạn tần suất, phiếu đã dùng còn sau khởi động lại; phiếu không mất khi chưa gửi được — 7 lỗi
+[BỎ QUA] Quy tắc mở rộng: thêm hạng mục con, bật trang riêng
+[BỎ QUA] Quy tắc mở rộng bước 5: thêm dự án, bài tin, tài liệu bằng file
+[BỎ QUA] Console sạch trên 28 trang bản tĩnh (không log, cảnh báo, lỗi)
+
+===================================================================================================================================
+BẢNG TÓM TẮT BỘ KIỂM
+===================================================================================================================================
+Kiểm kiểu (nuxi typecheck)                                                                                   BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Dựng bản tĩnh (nuxt generate)                                                                                BỎ QUA  
+                                                                                                               · chạy với --khong-dung, dùng bản dựng có sẵn
+Khóa dịch đủ vi và en                                                                                        BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Nội dung hợp kiểu (mô hình mục 5)                                                                            BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Nội dung đủ vi và en, cờ chờ duyệt                                                                           BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Bảng câu chữ CSV đã nhập đủ                                                                                  BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Ngoặc vuông chỉ ở dòng chờ                                                                                   BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Soát token (màu, phông, cỡ chữ, điểm gãy, màu tím)                                                           BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Mã băm logo (SHA-256)                                                                                        BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Phông tự lưu                                                                                                 BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404                                                                 BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Bản dịch hiện trên trang                                                                                     BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Logo trên trang                                                                                              BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Ảnh chụp so với v9 (390/768/1280/1440/1920)                                                                  BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Khung menu so với v9 (±4px)                                                                                  BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Bề rộng, tràn ngang                                                                                          BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Bàn phím                                                                                                     BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Tương phản và trợ năng (axe-core)                                                                            BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Tương phản đo bằng điểm ảnh (mọi chữ)                                                                        BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Giảm chuyển động                                                                                             BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn                                                               BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Trang lĩnh vực: ảnh chụp và khung so với v9 (390/768/1280/1440/1920)                                         BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Chuyển động SVG, lưới hạt: không SMIL, tắt khi giảm, dừng khi ẩn                                             BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Câu hỏi thường gặp: bàn phím, ARIA                                                                           BỎ QUA  
+                                                                                                               · không chọn (--chi)
+SEO từng trang (tiêu đề, mô tả theo ngôn ngữ)                                                                BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Không phủ màu, không nghiêng vùng chữ nền trắng khi rê chuột (mục 8.1)                                       BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Trang chủ: ảnh chụp và khung so với v9 (390/768/1280/1440/1920)                                              BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Trang chủ: câu chủ đề và các khối đủ ở vi/en                                                                 BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Trang chủ: chuyển động chỉ transform/opacity, không giật khung                                               BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Trang chủ: dừng chuyển động khi ra khỏi màn hình / thẻ ẩn                                                    BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Giảm chuyển động: chuyển động theo con trỏ đứng yên                                                          BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Trang bước 5: ảnh chụp và khung so với v9 (390/768/1280/1440/1920)                                           BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Trang bước 5: nội dung đủ vi/en, đúng content/                                                               BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Biểu mẫu liên hệ: trình duyệt chặn dữ liệu sai, bàn phím, trình đọc màn hình                                 BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Logo bản nhẹ: so điểm ảnh với logo gốc (1x/2x/3x), không tải file gốc                                        BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Biểu tượng trang (favicon tạm, thu nhỏ từ logo gốc)                                                          BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Phông: chỉ nạp kiểu cần dùng, không nghiêng / đậm giả                                                        BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Bàn phím mọi trang: bỏ qua menu, thứ tự Tab, viền focus, không bị che, bẫy focus menu điện thoại             BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Cấu trúc trang: landmark, một h1, thứ tự tiêu đề, ảnh có mô tả, ngôn ngữ                                     BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Phóng to 200% / 400% (reflow 320px)                                                                          BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Tăng tương phản (prefers-contrast: more)                                                                     BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Chế độ màu cưỡng bức (forced-colors)                                                                         BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Firefox và WebKit — Firefox: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang                BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Firefox và WebKit — WebKit: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang                 BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Firefox và WebKit — Edge: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang                   BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Lighthouse (điện thoại giả lập)                                                                              BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Lighthouse trang chủ (hiệu năng, LCP)                                                                        BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Lighthouse mọi trang vi/en (ngưỡng đặt sau lần đo đầu)                                                       BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Trang quản trị Nuxt Studio (bản máy chủ)                                                                     BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Biểu mẫu liên hệ: máy chủ kiểm dữ liệu, bẫy thư rác, thời gian điền, giới hạn tần suất                       BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Biểu mẫu liên hệ: chưa cấu hình / gửi lỗi — báo lỗi, ghi nhật ký, không giả vờ đã gửi                        BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Biểu mẫu liên hệ: gửi tới máy SMTP giả cục bộ — đúng hộp thư, đúng nội dung                                  BỎ QUA  
+                                                                                                               · không chọn (--chi)
+Biểu mẫu liên hệ: giới hạn tần suất, phiếu đã dùng còn sau khởi động lại; phiếu không mất khi chưa gửi được  TRƯỢT     11.2 s
+                                                                                                               · bản máy chủ, NUXT_LIEN_HE_TEP_LUU (SQLite) + khóa ký cố định, giới hạn 2 lần/10 phút, IP giả qua X-Forwarded-For: SMTP không trả lời → 502 hai lần cùng phiếu (không het-han), lần 3 → 429; khởi động lại cùng file → IP đó vẫn 429, phiếu đó gửi được (1 thư); khởi động lại lần nữa → phiếu đã gửi được bị het-han (0 thư); file khác → không bị chặn, chưa cấu hình → 503 hai lần cùng phiếu, sau đó phiếu đó gửi được
+                                                                                                               ✗ A, gửi lại cùng phiếu sau lỗi gửi thư: 400 {"ok":false,"ma":"het-han"} (mong đợi 502 loi-gui: phiếu không bị tiêu khi thư chưa gửi được)
+                                                                                                               ✗ không thấy file trạng thái C:\Users\ADMIN\AppData\Local\Temp\dts-kiem-lien-he-27764-1795499353297-1.sqlite sau khi máy chủ nhận yêu cầu
+                                                                                                               ✗ D, gửi lại cùng phiếu khi chưa cấu hình: 400 {"ok":false,"ma":"het-han"} (mong đợi 503 chua-cau-hinh: phiếu không bị tiêu)
+                                                                                                               ✗ B (khởi động lại, cùng file), IP 1: 200 {"ok":true} (mong đợi 429 qua-nhieu: giới hạn tần suất phải còn sau khởi động lại)
+                                                                                                               ✗ B, IP 2 gửi phiếu P (đã gửi lỗi ở A): 400 {"ok":false,"ma":"het-han"}, 0 thư (mong đợi 200 ok, 1 thư)
+                                                                                                               ✗ C (khởi động lại), dùng lại phiếu P đã gửi được ở B: 200 {"ok":true}, 1 thư (mong đợi 400 het-han, 0 thư: danh sách phiếu đã dùng phải còn sau khởi động lại)
+                                                                                                               ✗ C, phiếu Q (chỉ gặp 503 ở D): 200 {"ok":true}, 2 thư (mong đợi 200 ok, 1 thư)
+Quy tắc mở rộng: thêm hạng mục con, bật trang riêng                                                          BỎ QUA  
+                                                                                                               · chạy với --khong-dung (mục này phải dựng lại 3 lần; thêm --mo-rong để chạy)
+Quy tắc mở rộng bước 5: thêm dự án, bài tin, tài liệu bằng file                                              BỎ QUA  
+                                                                                                               · chạy với --khong-dung (mục này phải dựng lại 2 lần; thêm --mo-rong để chạy)
+Console sạch trên 28 trang bản tĩnh (không log, cảnh báo, lỗi)                                               BỎ QUA  
+                                                                                                               · không chọn (--chi)
+-----------------------------------------------------------------------------------------------------------------------------------
+KHÔNG ĐẠT: 1 mục trượt
+
+Chi tiết: bao-cao\kiem\ket-qua.md

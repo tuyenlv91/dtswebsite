@@ -2,6 +2,7 @@
 // Chính sách bảo mật) và biểu mẫu liên hệ (DAC-TA mục 4, 5, 7, 9, 11, 12.1).
 import fs from 'node:fs'
 import crypto from 'node:crypto'
+import os from 'node:os'
 import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
 import { chromium } from 'playwright'
@@ -332,9 +333,14 @@ export async function kiemBieuMauTrinhDuyet(trinhDuyet) {
 // ===================================================================== máy chủ Node (bản máy chủ của mục Studio) và SMTP giả
 const ENV_TRONG = Object.fromEntries(['SMTP_HOST', 'SMTP_PORT', 'SMTP_SECURE', 'SMTP_USER', 'SMTP_PASS', 'GUI_TU', 'GUI_DEN', 'GIOI_HAN_SO_LAN', 'GIOI_HAN_PHUT', 'TIN_PROXY', 'SO_PROXY', 'BI_MAT'].map((k) => [`NUXT_LIEN_HE_${k}`, '']))
 
-function chayMayChu(cong, envThem = {}) {
+// Nâng cấp 1, mục 4: giới hạn tần suất và phiếu đã dùng lưu ra đĩa (NUXT_LIEN_HE_TEP_LUU). Mỗi lần khởi động trong bộ kiểm
+// dùng một file mới (trừ khi mục kiểm tự chỉ file) để trạng thái của lần chạy trước / máy chủ khác không lẫn vào.
+let soTepLuu = 0
+export const tepLuuMoi = () => path.join(os.tmpdir(), `dts-kiem-lien-he-${process.pid}-${Date.now()}-${++soTepLuu}.sqlite`)
+
+export function chayMayChu(cong, envThem = {}) {
   return new Promise((resolve, reject) => {
-    const env = { ...process.env, PORT: String(cong), HOST: '127.0.0.1', NITRO_PORT: String(cong), NITRO_HOST: '127.0.0.1', ...ENV_TRONG, ...envThem }
+    const env = { ...process.env, PORT: String(cong), HOST: '127.0.0.1', NITRO_PORT: String(cong), NITRO_HOST: '127.0.0.1', ...ENV_TRONG, NUXT_LIEN_HE_TEP_LUU: tepLuuMoi(), ...envThem }
     const p = spawn(process.execPath, [path.join(THU_MUC_MAY_CHU, 'server', 'index.mjs')], { cwd: THU_MUC_WEB, env, stdio: ['ignore', 'pipe', 'pipe'] })
     let ra = ''
     const xong = setTimeout(() => reject(new Error(`máy chủ không lên sau 30 s: ${ra}`)), 30000)
@@ -346,7 +352,7 @@ function chayMayChu(cong, envThem = {}) {
   })
 }
 
-function moSmtpGia(cong) {
+export function moSmtpGia(cong) {
   const thu = []
   const s = new SMTPServer({
     disabledCommands: ['STARTTLS', 'AUTH'], authOptional: true, logger: false, banner: 'SMTP gia cua bo kiem DTS',
@@ -357,18 +363,18 @@ function moSmtpGia(cong) {
   return new Promise((resolve, reject) => { s.once('error', reject); s.listen(cong, '127.0.0.1', () => resolve({ thu, dong: () => new Promise((r) => s.close(r)) })) })
 }
 
-const coBanMayChu = () => fs.existsSync(path.join(THU_MUC_MAY_CHU, 'server', 'index.mjs'))
-const BAN_MAY_CHU_THIEU = { dat: false, loi: ['không có bản máy chủ .output-may-chu (mục "Trang quản trị Nuxt Studio" dựng bản này; chạy npm run kiem đầy đủ)'], ghiChu: [] }
-const SMTP_GIA = { cong: 2526, tu: 'Website DTS <website@dts.test>', den: 'hop-thu-cong-ty@dts.test' }
+export const coBanMayChu = () => fs.existsSync(path.join(THU_MUC_MAY_CHU, 'server', 'index.mjs'))
+export const BAN_MAY_CHU_THIEU = { dat: false, loi: ['không có bản máy chủ .output-may-chu (mục "Trang quản trị Nuxt Studio" dựng bản này; chạy npm run kiem đầy đủ)'], ghiChu: [] }
+export const SMTP_GIA = { cong: 2526, tu: 'Website DTS <website@dts.test>', den: 'hop-thu-cong-ty@dts.test' }
 
-async function guiThang(url, than, dau = {}) {
+export async function guiThang(url, than, dau = {}) {
   const r = await fetch(`${url}/api/lien-he`, { method: 'POST', headers: { 'content-type': 'application/json', ...dau }, body: JSON.stringify(than) })
   let d = null
   try { d = await r.json() } catch { /* không phải JSON */ }
   return { ma: r.status, d, retry: r.headers.get('retry-after') }
 }
-const layPhieu = async (url) => (await (await fetch(`${url}/api/lien-he/phieu`)).json()).phieu
-const DU_LIEU_DUNG = { ho_ten: 'Người Gửi Thử', don_vi: 'Đơn vị thử', dien_thoai: '+84 912 345 678', nhu_cau: 4, noi_dung: 'Nội dung thử của bộ kiểm.\nDòng thứ hai.' }
+export const layPhieu = async (url) => (await (await fetch(`${url}/api/lien-he/phieu`)).json()).phieu
+export const DU_LIEU_DUNG = { ho_ten: 'Người Gửi Thử', don_vi: 'Đơn vị thử', dien_thoai: '+84 912 345 678', nhu_cau: 4, noi_dung: 'Nội dung thử của bộ kiểm.\nDòng thứ hai.' }
 
 // ===================================================================== 4. Máy chủ kiểm dữ liệu, chống thư rác, giới hạn tần suất
 export async function kiemBieuMauMayChu() {

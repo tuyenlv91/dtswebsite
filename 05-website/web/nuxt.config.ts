@@ -211,6 +211,8 @@ export default defineNuxtConfig({
       soProxy: '',
       // Khóa ký phiếu biểu mẫu; trống thì tự tạo mỗi lần khởi động
       biMat: '',
+      // Nâng cấp 1: file SQLite lưu giới hạn số lần gửi và phiếu đã dùng (không mất khi khởi động lại); trống thì .data/lien-he.sqlite
+      tepLuu: '',
     },
   },
 

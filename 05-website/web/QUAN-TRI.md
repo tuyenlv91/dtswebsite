@@ -128,12 +128,15 @@ Biểu mẫu ở `/lien-he`, `/en/contact` gửi tới đường xử lý phía 
 | `NUXT_LIEN_HE_GIOI_HAN_SO_LAN`, `NUXT_LIEN_HE_GIOI_HAN_PHUT` | giới hạn gửi theo IP (mặc định 5 lần / 10 phút) |
 | `NUXT_LIEN_HE_TIN_PROXY` | `true` nếu máy chủ Node chạy sau nginx/Caddy (để lấy IP thật từ `X-Forwarded-For`); `false` nếu chạy trực tiếp |
 | `NUXT_LIEN_HE_SO_PROXY` | số proxy tin cậy đứng trước máy chủ Node (mặc định `1`). IP người gửi là địa chỉ thứ N tính từ **cuối** `X-Forwarded-For` (địa chỉ do proxy của mình nối vào); phần đầu header do người gửi tự đặt được nên không tin |
-| `NUXT_LIEN_HE_BI_MAT` | chuỗi ngẫu nhiên ≥ 32 ký tự (tạo bằng `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`); để trống thì tự tạo mỗi lần khởi động |
+| `NUXT_LIEN_HE_BI_MAT` | chuỗi ngẫu nhiên ≥ 32 ký tự (tạo bằng `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`); để trống thì tự tạo mỗi lần khởi động (phiếu của người đang điền dở mất hiệu lực khi máy chủ khởi động lại — trên máy chủ thật nên đặt) |
+| `NUXT_LIEN_HE_TEP_LUU` | file SQLite lưu giới hạn số lần gửi và phiếu đã dùng (nâng cấp 1), để không mất khi khởi động lại. Để trống: `.data/lien-he.sqlite` tính từ thư mục chạy máy chủ. Máy chủ thật: `/var/lib/dts-web/lien-he.sqlite` (TRIEN-KHAI.md) |
 
 3. Khởi động lại máy chủ (`npm run may-chu`; biến được đọc lúc chạy, không cần dựng lại). Mở `/lien-he`, gửi thử một yêu cầu: trang báo "Đã gửi yêu cầu…" và thư tới hộp thư nhận. Thư có tiêu đề "Yêu cầu từ website DTS: <họ tên>", gồm họ tên, đơn vị, điện thoại, nhu cầu, ngôn ngữ trang, thời điểm, nội dung.
 4. Nếu chưa gửi được: xem nhật ký máy chủ (dòng bắt đầu bằng `[lien-he]`). "CHƯA GỬI ĐƯỢC: chưa cấu hình gửi thư, thiếu biến …" là thiếu biến; "CHƯA GỬI ĐƯỢC: lỗi gửi thư qua …" kèm thông báo của máy SMTP là sai máy/cổng/mật khẩu hoặc dịch vụ chặn. Nhật ký không ghi thông tin cá nhân của người gửi.
 
 ### Chạy sau nginx (bước 7)
+
+Cấu hình đầy đủ cho máy chủ thật (systemd/pm2, nginx, HTTPS, cập nhật sau khi sửa bằng Studio, SPF/DKIM): `TRIEN-KHAI.md`.
 
 Đặt `NUXT_LIEN_HE_TIN_PROXY=true` (và `NUXT_LIEN_HE_SO_PROXY=1` nếu chỉ có một nginx đứng trước). Trong khối `location` chuyển tới Node:
 
@@ -160,7 +163,7 @@ Mọi dòng của biểu mẫu bắt đầu bằng `[lien-he]`; lọc bằng `np
 
 Trang Liên hệ hiện chỗ chờ riêng của trang (`[Số điện thoại]`, `[Địa chỉ email]`, dòng CSV `lien-he-013`, `lien-he-015`, trong `content/trang/lien-he.yml`, `thong_tin.cho_dien_thoai`, `cho_email`) khi `content/cai-dat.yml` (`dien_thoai`, `email`, dòng CSV `chung-chan-trang-002`, dùng cho chân trang và trang Giới thiệu) còn chỗ chờ. Khi có số và email thật, chỉ cần điền `cai-dat.yml` (hoặc dòng `chung-chan-trang-002` của CSV); trang Liên hệ tự hiện giá trị thật (thành liên kết gọi / gửi thư). Nên điền `lien-he-013`, `lien-he-015` cùng giá trị cho CSV đồng nhất.
 
-Lưu ý: giới hạn theo IP đếm trong bộ nhớ của tiến trình máy chủ (khởi động lại thì đếm lại; IPv6 gom theo khối /64; bảng có trần 20 000 mục); đủ cho một máy chủ Node như DAC-TA mục 3. Mỗi phiếu biểu mẫu chỉ gửi được một lần; thân yêu cầu lớn hơn 32 KB bị chặn (413). Chưa có Turnstile/reCAPTCHA (không gọi dịch vụ ngoài); nếu thư rác vẫn lọt nhiều, có thể thêm sau.
+Lưu ý: giới hạn theo IP và danh sách phiếu đã dùng lưu trong file SQLite `NUXT_LIEN_HE_TEP_LUU` (nâng cấp 1; trước đó đếm trong bộ nhớ, khởi động lại thì mất). IPv6 gom theo khối /64; bảng có trần (100 000 lần gửi, 20 000 phiếu). Chạy một tiến trình Node như DAC-TA mục 3. Không mở được file (thư mục không ghi được) thì nhật ký ghi `LỖI LƯU TRẠNG THÁI` và tạm giữ trong bộ nhớ. Mỗi phiếu biểu mẫu chỉ gửi được một lần; thư chưa gửi được (chưa cấu hình, lỗi SMTP) thì phiếu không bị tiêu, người gửi bấm gửi lại được; thân yêu cầu lớn hơn 32 KB bị chặn (413). Chưa có Turnstile/reCAPTCHA (không gọi dịch vụ ngoài); nếu thư rác vẫn lọt nhiều, có thể thêm sau.
 
 ## Nếu không dùng Nuxt Studio: phương án thay thế
 

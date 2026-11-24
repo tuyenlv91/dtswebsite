@@ -13,42 +13,42 @@
       "cham": 1,
       "khung": 301,
       "p95": 16.900000000000546,
-      "lonNhat": 17,
+      "lonNhat": 17.399999999999636,
       "tren50": 0,
       "longTask": 0,
       "layout": 301,
-      "viecMs": 635
+      "viecMs": 612
     },
     {
       "be": 1440,
       "cham": 4,
       "khung": 302,
       "p95": 16.800000000000182,
-      "lonNhat": 18.399999999999636,
+      "lonNhat": 16.899999999999636,
       "tren50": 0,
       "longTask": 0,
-      "layout": 302,
-      "viecMs": 3142
+      "layout": 304,
+      "viecMs": 3404
     },
     {
       "be": 390,
       "cham": 4,
-      "khung": 302,
-      "p95": 16.800000000000182,
-      "lonNhat": 16.90000000000009,
+      "khung": 301,
+      "p95": 16.799999999999272,
+      "lonNhat": 18.299999999999727,
       "tren50": 0,
       "longTask": 0,
       "layout": 302,
-      "viecMs": 2926
+      "viecMs": 3135
     }
   ],
   "v9": {
-    "khung": 211,
+    "khung": 192,
     "p95": 33.400000000000546,
-    "lonNhat": 50,
-    "tren50": 0,
+    "lonNhat": 50.099999999999454,
+    "tren50": 2,
     "longTask": 0,
-    "layout": 426,
-    "viecMs": 5091
+    "layout": 388,
+    "viecMs": 5089
   }
 }

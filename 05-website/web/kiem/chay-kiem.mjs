@@ -20,7 +20,7 @@ import { kiemStudio } from './kiem-studio.mjs'
 import { kiemKhungLinhVuc, kiemChuyenDongHinh, kiemCauHoi, kiemSeo, kiemMoRong, kiemKhongPhuChu } from './kiem-linh-vuc.mjs'
 import { kiemKhungBuoc5, kiemNoiDungBuoc5, kiemBieuMauTrinhDuyet, kiemBieuMauMayChu, kiemBieuMauChuaCauHinh, kiemBieuMauGuiThu, kiemMoRongBuoc5 } from './kiem-buoc-5.mjs'
 import { kiemLogoNhe, kiemBieuTuongTrang, kiemPhongCanDung, kiemBanPhimMoiTrang, kiemCauTruc, kiemPhongTo, kiemTangTuongPhan, kiemMauCuongBuc, kiemFirefoxWebkit, kiemLighthouseMoiTrang } from './kiem-buoc-6.mjs'
-import { kiemConsoleSach } from './kiem-nang-cap-1.mjs'
+import { kiemConsoleSach, kiemLuuTrangThaiBieuMau } from './kiem-nang-cap-1.mjs'
 import { kiemKhungTrangChu, kiemNoiDungTrangChu, kiemHieuNangChuyenDong, kiemDungTrangChu, kiemLighthouseTrangChu, kiemConTroGiamChuyenDong } from './kiem-trang-chu.mjs'
 
 const thamSo = new Set(process.argv.slice(2))
@@ -74,6 +74,7 @@ const MUC_BUOC_6 = [
 // Lượt nâng cấp 1 (bao-cao/nang-cap-1.md)
 const MUC_NANG_CAP_1 = [
   'Console sạch trên 28 trang bản tĩnh (không log, cảnh báo, lỗi)',
+  'Biểu mẫu liên hệ: giới hạn tần suất, phiếu đã dùng còn sau khởi động lại; phiếu không mất khi chưa gửi được',
 ]
 const ketQua = []
 
@@ -370,6 +371,7 @@ async function main() {
       await chayMuc(MUC_BUOC_5[3], () => kiemBieuMauMayChu())
       await chayMuc(MUC_BUOC_5[4], () => kiemBieuMauChuaCauHinh(trinhDuyet))
       await chayMuc(MUC_BUOC_5[5], () => kiemBieuMauGuiThu(trinhDuyet))
+      await chayMuc(MUC_NANG_CAP_1[1], () => kiemLuuTrangThaiBieuMau())
     } finally { await trinhDuyet.close() }
   }
 

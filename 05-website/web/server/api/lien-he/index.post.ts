@@ -1,6 +1,6 @@
 // POST /api/lien-he — nhận biểu mẫu Liên hệ và gửi về email công ty (DAC-TA mục 9).
 // Thứ tự: giới hạn số lần theo IP → ô bẫy → phiếu (thời gian điền) → kiểm dữ liệu (cùng quy tắc với trình duyệt,
-// shared/lien-he.ts) → cấu hình gửi thư → gửi qua SMTP (nodemailer).
+// shared/lien-he.ts) → cấu hình gửi thư → giữ phiếu → gửi qua SMTP (nodemailer); gửi lỗi thì trả phiếu lại.
 // Không giả vờ đã gửi: chưa cấu hình hay gửi lỗi đều trả mã lỗi và ghi nhật ký phía máy chủ.
 // Nhật ký không ghi thông tin cá nhân của người gửi (chỉ mã kết quả, IP rút gọn).
 import nodemailer from 'nodemailer'
@@ -103,17 +103,19 @@ export default defineEventHandler(async (event) => {
     return tuChoi(event, 422, 'du-lieu', { loi })
   }
 
-  // 4b. Mỗi phiếu chỉ qua bước gửi một lần (soát vòng 1, T4); dữ liệu sai không tiêu phiếu (người gửi sửa rồi gửi lại được)
-  if (!dungPhieu(String(vao.phieu), moLuc + THOI_GIAN_TOI_DA)) {
-    nhatKy('warn', `chặn: phiếu biểu mẫu đã dùng (${anIp(ip)})`)
-    return tuChoi(event, 400, 'het-han')
-  }
-
-  // 5. Cấu hình gửi thư
+  // 5. Cấu hình gửi thư (trước khi giữ phiếu: chưa cấu hình thì phiếu vẫn còn để gửi lại — nâng cấp 1)
   const thieu = bienConThieu(c)
   if (thieu.length) {
     nhatKy('error', `CHƯA GỬI ĐƯỢC: chưa cấu hình gửi thư, thiếu biến môi trường ${thieu.join(', ')} (xem QUAN-TRI.md, mục Biểu mẫu liên hệ)`)
     return tuChoi(event, 503, 'chua-cau-hinh')
+  }
+
+  // 5b. Mỗi phiếu chỉ qua bước gửi một lần (soát vòng 1, T4); dữ liệu sai không tiêu phiếu (người gửi sửa rồi gửi lại được).
+  // Giữ phiếu ngay trước khi gửi (hai yêu cầu cùng phiếu đến cùng lúc: chỉ một cái gửi); thư chưa gửi được thì trả phiếu lại.
+  const phieu = String(vao.phieu)
+  if (!dungPhieu(c, phieu, moLuc + THOI_GIAN_TOI_DA)) {
+    nhatKy('warn', `chặn: phiếu biểu mẫu đã dùng (${anIp(ip)})`)
+    return tuChoi(event, 400, 'het-han')
   }
 
   // 6. Gửi
@@ -151,6 +153,8 @@ export default defineEventHandler(async (event) => {
       text: noiDungThu,
     })
   } catch (e) {
+    // Nâng cấp 1: thư chưa đi thì phiếu chưa bị tiêu — người gửi bấm gửi lại được, không bị báo "hết hạn"
+    traPhieu(c, phieu)
     nhatKy('error', `CHƯA GỬI ĐƯỢC: lỗi gửi thư qua ${c.smtpHost}:${c.smtpPort}: ${(e as Error)?.message ?? e}`)
     return tuChoi(event, 502, 'loi-gui')
   }
