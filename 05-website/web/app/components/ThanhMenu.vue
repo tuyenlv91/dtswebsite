@@ -109,8 +109,28 @@ watch(moMenuDienThoai, (mo) => {
   if (mo) nextTick(() => document.querySelector<HTMLElement>('#menu-chinh a')?.focus())
 })
 
+// Bước 6: menu điện thoại mở là một thẻ nổi che gần hết màn hình → giữ focus trong thanh menu (bẫy focus):
+// Tab ở phần tử cuối (nút menu) quay về phần tử đầu (logo), Shift+Tab ở phần tử đầu sang phần tử cuối.
+// Esc đóng menu và trả focus về nút menu (như trước).
+function cacPhanTuFocus(): HTMLElement[] {
+  const goc = thanhMenu.value
+  if (!goc) return []
+  return Array.from(goc.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+    .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')
+}
+
 function phimToanTrang(e: KeyboardEvent) {
   if (e.key === 'Escape' && moMenuDienThoai.value) dongMenuDienThoai(true)
+  if (e.key === 'Tab' && moMenuDienThoai.value && !laMayTinh.value) {
+    const ds = cacPhanTuFocus()
+    if (!ds.length) return
+    const dau = ds[0]!
+    const cuoi = ds[ds.length - 1]!
+    const dangO = document.activeElement as HTMLElement | null
+    const trong = !!dangO && ds.includes(dangO)
+    if (e.shiftKey && (dangO === dau || !trong)) { e.preventDefault(); cuoi.focus() }
+    else if (!e.shiftKey && (dangO === cuoi || !trong)) { e.preventDefault(); dau.focus() }
+  }
 }
 
 watch(() => route.fullPath, () => {

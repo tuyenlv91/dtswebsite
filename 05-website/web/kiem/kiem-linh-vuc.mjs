@@ -248,22 +248,28 @@ export async function kiemChuyenDongHinh(trinhDuyet) {
 const CHON_KHOI_CHU = ['.gcard', '.svc', '.ben > li', '.ncard', '.faq .muc', '.split > div:not(.media)', '.step', '.shead', '.ovl', '.banner', '.lien-ket-them',
   // Bước 5: đoạn mở đầu, thông tin doanh nghiệp (Giới thiệu), thẻ dự án, dòng tài liệu, ô biểu mẫu, thông tin liên hệ
   '.ab', '.facts', '.pcard', '.drow', '.form .o', '.cinfo']
+const SONG_SONG_8_1 = Number(process.env.KIEM_SONG_SONG || 4)
 const TRANG_8_1 = ['/', '/giai-phap', ...LINH_VUC.map((m) => `/giai-phap/${m}`), '/gioi-thieu', '/du-an', '/du-an/mau-1', '/tai-lieu', '/tin-tuc', '/lien-he']
 
 export async function kiemKhongPhuChu(trinhDuyet) {
   const loi = []
   const ghiChu = []
   const anChu = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}[data-chu-chuyen-sac],[data-chu-chuyen-sac]::after{background:none!important}'
-  const ctxSo = await trinhDuyet.newContext()
-  const trangSo = await ctxSo.newPage()
-  for (const be of [1440, 390]) {
-    let soKhoi = 0
-    let soLanRe = 0
-    let soSo = 0
+  // Bước 6: chạy song song SONG_SONG_8_1 luồng (mỗi luồng một ngữ cảnh trình duyệt riêng, chuột riêng), mỗi việc là một
+  // (bề rộng, trang); cách đo từng khối giữ nguyên. Trước bước 6 chạy tuần tự (~10 phút).
+  const thongKe = { 1440: { soKhoi: 0, soLanRe: 0, soSo: 0 }, 390: { soKhoi: 0, soLanRe: 0, soSo: 0 } }
+  const viec = [1440, 390].flatMap((be) => TRANG_8_1.map((u) => ({ be, u })))
+  let iViec = 0
+  await Promise.all(Array.from({ length: SONG_SONG_8_1 }, async () => {
+    const ctxSo = await trinhDuyet.newContext()
+    const trangSo = await ctxSo.newPage()
+    while (iViec < viec.length) {
+    const { be, u } = viec[iViec++]
+    const tk = thongKe[be]
     const ctx = await trinhDuyet.newContext({ viewport: { width: be, height: 900 } })
     const trang = await ctx.newPage()
     const xa = { x: 2, y: 899 }
-    for (const u of TRANG_8_1) {
+    {
       await trang.goto(GOC_URL + u, { waitUntil: 'networkidle' })
       // cuộn hết trang để mọi khối đã hiện (hiện dần khi cuộn)
       const cao = await trang.evaluate(() => document.documentElement.scrollHeight)
@@ -294,7 +300,7 @@ export async function kiemKhongPhuChu(trinhDuyet) {
           if (!truoc.dong.length || truoc.hop.w < 4) continue
           // chỉ rê được dòng nằm trong màn hình (khối cao hơn màn hình)
           const dongRe = truoc.dong.filter((d) => truoc.hop.y + d.y + d.h / 2 > 0 && truoc.hop.y + d.y + d.h / 2 < 900)
-          soKhoi++
+          tk.soKhoi++
           const clip = (h) => ({ x: Math.max(0, h.x), y: Math.max(0, h.y), width: Math.min(be - Math.max(0, h.x), h.w), height: Math.min(900 - Math.max(0, h.y), h.h) })
           const the = await trang.addStyleTag({ content: anChu })
           const anhTruoc = await trang.screenshot({ clip: clip(truoc.hop) })
@@ -303,7 +309,7 @@ export async function kiemKhongPhuChu(trinhDuyet) {
           for (const [j, d] of dongRe.entries()) {
             await trang.mouse.move(truoc.hop.x + d.x + d.w / 2, truoc.hop.y + d.y + d.h / 2)
             await trang.waitForTimeout(j === 0 ? 450 : 160)
-            soLanRe++
+            tk.soLanRe++
             if (j === 0 || j === dongRe.length - 1) {
               // Nghiêng / xoay / phối cảnh của chữ và tổ tiên khi đang rê
               const nghieng = await loc.evaluate((el) => {
@@ -329,7 +335,7 @@ export async function kiemKhongPhuChu(trinhDuyet) {
             const ss = await soNenDuoiChu(trangSo, anhTruoc, anhSau, truoc.dong)
             for (const s of ss) {
               if (!s.sang) continue
-              soSo++
+              tk.soSo++
               if (s.tb > 3 || s.p95 > 16) baoLoi.add(`${be}px ${u} ${chon}[${i}] "${s.chu}" (chuột ở dòng "${d.chu}"): nền dưới chữ đổi khi rê chuột (chênh trung bình ${s.tb.toFixed(1)}/255, p95 ${s.p95.toFixed(0)}): có lớp phủ/quầng trên vùng chữ nền trắng`)
             }
           }
@@ -339,10 +345,12 @@ export async function kiemKhongPhuChu(trinhDuyet) {
       }
     }
     await ctx.close()
-    ghiChu.push(`${be}px: ${soKhoi} khối có chữ trên ${TRANG_8_1.length} trang, ${soLanRe} lần rê chuột (từng dòng chữ), ${soSo} lần so nền dưới dòng chữ nền sáng`)
-  }
-  await ctxSo.close()
-  ghiChu.push(`trang: ${TRANG_8_1.join(', ')}; chuyển động bình thường; rê lên từng dòng chữ của mỗi khối, so nền mọi dòng chữ nền sáng trước/sau; kiểm không xoay/nghiêng/phối cảnh chữ`)
+    }
+    await ctxSo.close()
+  }))
+  for (const be of [1440, 390]) ghiChu.push(`${be}px: ${thongKe[be].soKhoi} khối có chữ trên ${TRANG_8_1.length} trang, ${thongKe[be].soLanRe} lần rê chuột (từng dòng chữ), ${thongKe[be].soSo} lần so nền dưới dòng chữ nền sáng`)
+  loi.sort()
+  ghiChu.push(`trang: ${TRANG_8_1.join(', ')}; chuyển động bình thường; rê lên từng dòng chữ của mỗi khối, so nền mọi dòng chữ nền sáng trước/sau; kiểm không xoay/nghiêng/phối cảnh chữ; ${SONG_SONG_8_1} luồng song song (bước 6)`)
   return ketQua(loi, ghiChu)
 }
 

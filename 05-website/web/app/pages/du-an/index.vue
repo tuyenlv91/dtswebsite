@@ -37,6 +37,7 @@ useSeoMeta({
             :key="da.ma"
             v-hien-dan="i"
             :du-an="da"
+            :cap-tieu-de="2"
             :nhan="trang.nhan"
             :den="localePath({ name: 'du-an-ten', params: { ten: da.ma } })"
           />

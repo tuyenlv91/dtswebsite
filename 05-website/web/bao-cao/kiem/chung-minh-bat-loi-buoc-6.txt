@@ -1,0 +1,64 @@
+CHỨNG MINH BỘ KIỂM BẮT LỖI — BƯỚC 6 (24/11/2026)
+================================================
+
+Cách làm: script tạm ngoài dự án (scratchpad, lam-sai.mjs) sao lưu 10 file ra ngoài dự án, làm sai 13 chỗ cùng lúc,
+dựng lại bản tĩnh (npx nuxt generate), chạy riêng các mục mới và mục mở rộng của bước 6:
+  node kiem/chay-kiem.mjs --khong-dung "--chi=Logo,Biểu tượng,Phông,Bàn phím mọi,Cấu trúc,Phóng to,Tăng tương phản,cưỡng bức,WebKit — WebKit,Lighthouse mọi,Trang bước 5: ảnh,mục 8.1"
+rồi chép lại 10 file từ sao lưu, so `git status --short` trước/sau: giống nhau. Dựng lại bản tĩnh trước lần chạy đầy đủ.
+
+Chỗ làm sai (cùng lúc):
+  S1  public/logo/logo-dts-224.webp thay bằng logo bị cắt mất 1/4 bên phải (giữ cỡ file 224×109)
+  S2  LogoDts.vue: logo chân trang dùng lại file gốc 1,47 MB (bỏ <source> WebP, srcset trỏ /logo-dts.png)
+  S3  public/favicon.ico thay bằng ô vuông xanh 32 px vẽ mới
+  S4  phong-chu.css bỏ hai @font-face nghiêng 500 (chữ nghiêng 500 thành nghiêng giả); goc.css bỏ font-synthesis: none
+  S5  ThanhMenu.vue bỏ bẫy focus của menu điện thoại
+  S6  goc.css: .ncard:focus-visible { outline: none } (thẻ tin mất viền focus)
+  S7  du-an/index.vue bỏ :cap-tieu-de="2" (tên dự án về h3: nhảy bậc h1 → h3)
+  S8  goc.css: main .khung { min-width: 360px } (tràn ngang khi phóng to 400%, khung 320px)
+  S9  token.css bỏ khối @media (prefers-contrast: more)
+  S10 goc.css bỏ khối @media (forced-colors: active)
+  S11 ThanhMenu.vue: Esc không đóng menu điện thoại
+  S12 goc.css: @media (min-width: 1101px) { .pcards { 2 cột } } — chỉ lộ ở 1280/1440/1920 (bề rộng mới của bước 6)
+  S13 goc.css: .ab:hover phủ lớp màu lên đoạn chữ nền trắng (mục 8.1 chạy song song 4 luồng phải vẫn bắt)
+
+Kết quả: 15/15 mục được chạy đều TRƯỢT, mỗi chỗ sai bị bắt đúng chỗ:
+  [TRƯỢT] Phông tự lưu — 2 lỗi
+  [TRƯỢT] Logo trên trang — 8 lỗi
+  [TRƯỢT] Không phủ màu, không nghiêng vùng chữ nền trắng khi rê chuột (mục 8.1) — 16 lỗi
+  [TRƯỢT] Trang bước 5: ảnh chụp và khung so với v9 (390/768/1280/1440/1920) — 6 lỗi
+  [TRƯỢT] Logo bản nhẹ: so điểm ảnh với logo gốc (1x/2x/3x), không tải file gốc — 22 lỗi
+  [TRƯỢT] Biểu tượng trang (favicon tạm, thu nhỏ từ logo gốc) — 3 lỗi
+  [TRƯỢT] Phông: chỉ nạp kiểu cần dùng, không nghiêng / đậm giả — 396 lỗi
+  [TRƯỢT] Bàn phím mọi trang: bỏ qua menu, thứ tự Tab, viền focus, không bị che, bẫy focus menu điện thoại — 26 lỗi
+  [TRƯỢT] Cấu trúc trang: landmark, một h1, thứ tự tiêu đề, ảnh có mô tả, ngôn ngữ — 2 lỗi
+  [TRƯỢT] Phóng to 200% / 400% (reflow 320px) — 84 lỗi
+  [TRƯỢT] Tăng tương phản (prefers-contrast: more) — 302 lỗi
+  [TRƯỢT] Chế độ màu cưỡng bức (forced-colors) — 104 lỗi
+  [TRƯỢT] Firefox và WebKit — WebKit: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang — 1 lỗi
+  [TRƯỢT] Lighthouse mọi trang vi/en (ngưỡng đặt sau lần đo đầu) — 32 lỗi
+
+Đối chiếu từng chỗ sai → mục bắt được (trích lỗi):
+  S1  Logo bản nhẹ: "public/logo/logo-dts-224.webp: khác logo gốc thu cùng cỡ 45.37/255, dải dọc lớn nhất 62.97 …";
+      Logo trên trang: "logo menu: bị méo tỉ lệ"
+  S2  Logo bản nhẹ: "logo chân trang: Chrome dùng …/logo-dts.png", "trang tải file gốc 1,47 MB";
+      Logo trên trang: "logo chân trang: dùng …/logo-dts.png (phải là bản nhẹ …)";
+      Lighthouse mọi trang: "/: tổng tải 1866 KiB > 600 KiB" (28 trang)
+  S3  Biểu tượng trang: "/favicon.ico có các cỡ 32 (mong đợi 16, 32, 48)", "khác logo gốc thu nhỏ 155.14/255", "góc không phải nền trắng đục"
+  S4  Phông tự lưu: "thiếu file phông be-vietnam-pro-…-500-italic.woff2";
+      Phông cần dùng: "chữ dùng kiểu không có file phông → trình duyệt tự tạo italic 500 (nghiêng giả)", "body thiếu font-synthesis: none"
+  S5  Bàn phím mọi trang: "390px /gioi-thieu: menu điện thoại mở mà Tab đưa focus ra ngoài menu (15/30 lần)", "Shift+Tab … không vòng về nút menu"
+  S6  Bàn phím mọi trang: "/: <a class="ncard"> … đang focus không có viền rõ"
+  S7  Cấu trúc trang: "/du-an: tiêu đề nhảy bậc h1 → h3", "/en/projects: …"
+  S8  Phóng to: "400% (320px) /: cuộn ngang 40px", "chữ tràn ra ngoài khung nhìn …" (84 lỗi)
+  S9  Tăng tương phản: "1440px /en: "Phần mềm và chuyển đổi số" 6.29:1 < 7:1", nút Liên hệ 5.27:1 (302 lỗi)
+  S10 Màu cưỡng bức: "tấm nền logo rgb(0, 0, 0), forced-color-adjust auto", "hình minh họa .part forced-color-adjust auto" (104 lỗi)
+  S11 WebKit: không đóng được menu bằng Esc nên không bấm được mục "Dự án" phía dưới (page.click hết giờ) → mục TRƯỢT;
+      (Chrome: mục "Bàn phím" cũ cũng bắt, không chạy trong lượt này)
+  S12 Trang bước 5 so với v9: "1280px /du-an: cot bản mới […2…], v9 […3…]", "1920px /du-an: chiều cao khối 1 bản mới 1414, v9 723"
+  S13 8.1 (song song): "1440px /gioi-thieu .ab[0] … nền dưới chữ đổi khi rê chuột (chênh trung bình 13.3/255)"
+
+Firefox: mục "Firefox và WebKit — Firefox" không chứng minh được vì Firefox của Playwright (159.0, bản 1572) không khởi động
+trên máy này: "browserType.launch: spawn UNKNOWN"; chạy tay firefox.exe báo lỗi side-by-side "Dependent Assembly mozglue …
+could not be found" (Windows 11 bản 26300). Cài lại (--force) không đổi. Mục ghi BỎ QUA kèm lý do, không ghi ĐẠT.
+
+Mục Lighthouse mọi trang: ngoài S2, hiệu năng / LCP không làm sai riêng (số đo dao động); ngưỡng tổng tải 600 KiB bắt được logo gốc.

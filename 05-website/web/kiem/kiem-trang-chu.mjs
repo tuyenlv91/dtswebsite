@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import lighthouse from 'lighthouse'
 import * as chromeLauncher from 'chrome-launcher'
+import { doTrungVi, NGUONG_LCP } from './lighthouse-do.mjs'
 import { docNoiDung } from './kiem-noi-dung.mjs'
 import { GOC_URL, V9_URL, BE_RONG_ANH, THU_MUC_ANH, THU_MUC_BAO_CAO, THU_MUC_WEB, CHROME, NGUONG } from './cau-hinh.mjs'
 
@@ -345,32 +346,23 @@ export async function kiemLighthouseTrangChu() {
   const loi = []
   const ghiChu = []
   const N = NGUONG_LIGHTHOUSE_CHU
-  const chrome = await chromeLauncher.launch({ chromePath: CHROME, chromeFlags: ['--headless=new', '--no-first-run', '--disable-extensions'] })
   const tomTat = []
-  try {
-    await lighthouse(GOC_URL + '/', { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['performance'] })
-    for (const u of ['/', '/en']) {
-      const { lhr } = await lighthouse(GOC_URL + u, { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['performance', 'accessibility'] })
-      const a = lhr.audits
-      const diem = Math.round((lhr.categories.performance.score ?? 0) * 100)
-      const troNang = Math.round((lhr.categories.accessibility.score ?? 0) * 100)
-      const lcp = a['largest-contentful-paint'].numericValue
-      const tbt = a['total-blocking-time'].numericValue
-      const cls = a['cumulative-layout-shift'].numericValue
-      const phanTu = a['lcp-breakdown-insight']?.details?.items?.find((x) => x.type === 'node')?.selector ?? '?'
-      tomTat.push({ u, diem, troNang, lcp, tbt, cls, phanTu, fcp: a['first-contentful-paint'].numericValue, tongTai: a['total-byte-weight'].displayValue })
-      ghiChu.push(`${u}: hiệu năng ${diem}, trợ năng ${troNang}; LCP ${(lcp / 1000).toFixed(1)} s (phần tử: ${phanTu}), FCP ${(a['first-contentful-paint'].numericValue / 1000).toFixed(1)} s, TBT ${Math.round(tbt)} ms, CLS ${cls.toFixed(3)}; ${a['total-byte-weight'].displayValue}`)
-      if (diem < N.hieuNang) loi.push(`${u}: hiệu năng ${diem} < ${N.hieuNang}`)
-      if (lcp > N.lcpMs) loi.push(`${u}: LCP ${(lcp / 1000).toFixed(1)} s > ${N.lcpMs / 1000} s (phần tử: ${phanTu})`)
-      if (tbt > N.tbtMs) loi.push(`${u}: TBT ${Math.round(tbt)} ms > ${N.tbtMs}`)
-      if (cls > N.cls) loi.push(`${u}: CLS ${cls.toFixed(3)} > ${N.cls}`)
-      if (troNang < NGUONG.lighthouseTroNang) loi.push(`${u}: trợ năng ${troNang} < ${NGUONG.lighthouseTroNang}`)
-    }
-  } finally {
-    await chrome.kill()
+  // Vòng sửa 1 bước 6 (soát U1): mỗi trang đo 3 lần, mỗi lần một phiên Chrome mới (có lượt khởi động), lấy trung vị.
+  // Ngưỡng LCP theo phần tử LCP, thống nhất với mục "Lighthouse mọi trang" (kiem/lighthouse-do.mjs): chữ ≤ 2,5 s, ảnh logo ≤ 3,5 s.
+  // Trang chủ: phần tử LCP là đoạn chữ đầu trang nên ngưỡng vẫn 2,5 s như bước 4.
+  for (const u of ['/', '/en']) {
+    const m = await doTrungVi(u, ['performance', 'accessibility'])
+    const lcpToiDa = m.laLogo ? NGUONG_LCP.logoMs : N.lcpMs
+    tomTat.push({ u, diem: m.performance, troNang: m.accessibility, lcp: m.lcp, tbt: m.tbt, cls: m.cls, phanTu: m.phanTu, fcp: m.fcp, tongTai: `${m.kb} KiB`, cacLan: m.cacLan })
+    ghiChu.push(`${u}: hiệu năng ${m.performance}, trợ năng ${m.accessibility}; LCP ${(m.lcp / 1000).toFixed(1)} s (phần tử: ${m.phanTu}), FCP ${(m.fcp / 1000).toFixed(1)} s, TBT ${m.tbt} ms, CLS ${m.cls.toFixed(3)}; ${m.kb} KiB; 3 phiên Chrome mới (LCP ms / hiệu năng): ${m.cacLan}`)
+    if (m.performance < N.hieuNang) loi.push(`${u}: hiệu năng ${m.performance} < ${N.hieuNang}`)
+    if (m.lcp > lcpToiDa) loi.push(`${u}: LCP ${(m.lcp / 1000).toFixed(1)} s > ${lcpToiDa / 1000} s (phần tử: ${m.phanTu}; trung vị 3 lần: ${m.cacLan})`)
+    if (m.tbt > N.tbtMs) loi.push(`${u}: TBT ${m.tbt} ms > ${N.tbtMs}`)
+    if (m.cls > N.cls) loi.push(`${u}: CLS ${m.cls.toFixed(3)} > ${N.cls}`)
+    if (m.accessibility < NGUONG.lighthouseTroNang) loi.push(`${u}: trợ năng ${m.accessibility} < ${NGUONG.lighthouseTroNang}`)
   }
   fs.writeFileSync(path.join(THU_MUC_BAO_CAO, 'lighthouse-trang-chu.json'), JSON.stringify(tomTat, null, 2))
-  ghiChu.push(`ngưỡng: hiệu năng ≥ ${N.hieuNang}, LCP ≤ ${N.lcpMs / 1000} s, TBT ≤ ${N.tbtMs} ms, CLS ≤ ${N.cls}, trợ năng ≥ ${NGUONG.lighthouseTroNang}; một lượt khởi động bỏ kết quả`)
+  ghiChu.push(`ngưỡng: hiệu năng ≥ ${N.hieuNang}, LCP ≤ ${N.lcpMs / 1000} s (phần tử chữ; ảnh logo ≤ ${NGUONG_LCP.logoMs / 1000} s), TBT ≤ ${N.tbtMs} ms, CLS ≤ ${N.cls}, trợ năng ≥ ${NGUONG.lighthouseTroNang}; trung vị 3 lần đo, mỗi lần một phiên Chrome mới có lượt khởi động (vòng sửa 1 bước 6)`)
   return ketQua(loi, ghiChu)
 }
 

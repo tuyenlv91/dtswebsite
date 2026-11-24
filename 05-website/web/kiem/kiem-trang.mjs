@@ -281,10 +281,14 @@ export async function kiemLogoTrenTrang(trinhDuyet) {
             }
           }
           const cha = el.closest('.bar, .fplate')
-          return { r: { x: r.left, y: r.top, w: r.width, h: r.height }, vung, loiKieu, biChe, tong, nen: cha ? getComputedStyle(cha).backgroundColor : '', src: el.getAttribute('src'), nw: el.naturalWidth, nh: el.naturalHeight }
+          return { r: { x: r.left, y: r.top, w: r.width, h: r.height }, vung, loiKieu, biChe, tong, nen: cha ? getComputedStyle(cha).backgroundColor : '', src: el.currentSrc, nw: el.naturalWidth, nh: el.naturalHeight }
         }, PHAN_HINH)
-        if (tt.src !== '/logo-dts.png') loi.push(`${ten}: dùng ${tt.src}`)
-        if (tt.nw !== 4201 || tt.nh !== 2045) loi.push(`${ten}: kích thước gốc ${tt.nw}×${tt.nh}`)
+        // Bước 6: trang dùng bản hiển thị nhẹ public/logo/logo-dts-<rộng>.{webp,png} (thu nhỏ cả file gốc, xem mục "Logo bản nhẹ");
+        // vẫn phải đúng tỉ lệ cả file gốc 4201×2045 (kể cả lề trong suốt). Phần so điểm ảnh dưới đây so với CHÍNH FILE ĐANG DÙNG (bản nhẹ),
+        // không so với file gốc 1,47 MB (độ giống file gốc do mục "Logo bản nhẹ" kiểm, soát bước 6 U9).
+        if (!/^\/logo\/logo-dts-(113|224|337|448)\.(webp|png)$/.test(new URL(tt.src, GOC_URL).pathname)) loi.push(`${ten}: dùng ${tt.src} (phải là bản nhẹ public/logo/logo-dts-<rộng>.webp|png)`)
+        // naturalWidth/Height của ảnh chọn từ srcset đã chia cho mật độ (làm tròn): so tỉ lệ với sai số 1px
+        if (!tt.nw || Math.abs(tt.nh - tt.nw * 2045 / 4201) > 1) loi.push(`${ten}: kích thước file ${tt.nw}×${tt.nh} không đúng tỉ lệ file gốc 4201×2045`)
         if (Math.abs(tt.r.w / tt.r.h - 4201 / 2045) > 0.01) loi.push(`${ten}: bị méo tỉ lệ`)
         if (tt.nen !== 'rgb(255, 255, 255)') loi.push(`${ten}: nền ${tt.nen} (phải trắng)`)
         loi.push(...tt.loiKieu.map((x) => `${ten}: ${x}`))
@@ -295,7 +299,9 @@ export async function kiemLogoTrenTrang(trinhDuyet) {
         // (cách nhau 400ms) và lấy lần chênh ít nhất, để tránh trượt do thời điểm vẽ (lỗi cắt/che vẫn chênh mọi lần).
         const ctxGoc = await trinhDuyet.newContext({ viewport: { width: be, height: 900 } })
         const trangGoc = await ctxGoc.newPage()
-        await trangGoc.setContent(`<html><body style="margin:0;background:white"><img id="g" src="${GOC_URL}/logo-dts.png" style="position:absolute;left:${tt.r.x}px;top:${tt.r.y}px;width:${tt.r.w}px;height:${tt.r.h}px"></body></html>`)
+        // Bước 6: so với chính file logo trang đang dùng (bản nhẹ) vẽ trên nền trắng — mục này bắt cắt / che / phủ màu trên trang;
+        // độ giống của bản nhẹ so với file gốc 4201 px do mục "Logo bản nhẹ" kiểm (Chrome thu nhỏ hai file khác nhau 3–6/255).
+        await trangGoc.setContent(`<html><body style="margin:0;background:white"><img id="g" src="${tt.src}" style="position:absolute;left:${tt.r.x}px;top:${tt.r.y}px;width:${tt.r.w}px;height:${tt.r.h}px"></body></html>`)
         await trangGoc.evaluate(() => document.getElementById('g').decode())
         let d = { tong: 999, lonNhat: 999 }
         for (let lan = 0; lan < 4 && (d.tong > NGUONG.logoTong || d.lonNhat > NGUONG.logoDai); lan++) {
@@ -306,13 +312,13 @@ export async function kiemLogoTrenTrang(trinhDuyet) {
           if (lanNay.tong < d.tong) d = lanNay
         }
         await ctxGoc.close()
-        if (i === 0 && duongDan === '/gioi-thieu') ghiChu.push(`${be}px logo menu: chênh với logo gốc ${d.tong.toFixed(1)}/255, phần tư lớn nhất ${d.lonNhat.toFixed(1)}`)
-        if (d.tong > NGUONG.logoTong || d.lonNhat > NGUONG.logoDai) loi.push(`${ten}: khác logo gốc ${d.tong.toFixed(1)}/255, phần tư lớn nhất ${d.lonNhat.toFixed(1)} (ngưỡng ${NGUONG.logoTong}/${NGUONG.logoDai}): bị cắt, che hay phủ màu?`)
+        if (i === 0 && duongDan === '/gioi-thieu') ghiChu.push(`${be}px logo menu: chênh với file logo đang dùng (bản nhẹ) ${d.tong.toFixed(1)}/255, phần tư lớn nhất ${d.lonNhat.toFixed(1)}`)
+        if (d.tong > NGUONG.logoTong || d.lonNhat > NGUONG.logoDai) loi.push(`${ten}: khác file logo đang dùng (bản nhẹ) vẽ cùng chỗ trên nền trắng ${d.tong.toFixed(1)}/255, phần tư lớn nhất ${d.lonNhat.toFixed(1)} (ngưỡng ${NGUONG.logoTong}/${NGUONG.logoDai}): bị cắt, che hay phủ màu?`)
       }
       await ctx.close()
     }
   }
-  ghiChu.push(`2 trang × 2 bề rộng × 2 logo; so điểm ảnh với logo gốc (toàn vùng ≤ ${NGUONG.logoTong}, mỗi phần tư ngang ≤ ${NGUONG.logoDai}); lưới 36 điểm chống che; soát clip-path, mask, filter, opacity, overflow của ảnh và mọi tổ tiên`)
+  ghiChu.push(`2 trang × 2 bề rộng × 2 logo; so điểm ảnh với file logo đang dùng — bản nhẹ — vẽ trên nền trắng (toàn vùng ≤ ${NGUONG.logoTong}, mỗi phần tư ngang ≤ ${NGUONG.logoDai}); lưới 36 điểm chống che; soát clip-path, mask, filter, opacity, overflow của ảnh và mọi tổ tiên`)
   return ketQua(loi, ghiChu)
 }
 
@@ -597,7 +603,7 @@ export async function kiemAnhChup(trinhDuyet) {
 // Cách đo: lấy khung của từng dòng chữ (Range.getClientRects) và màu chữ; làm mọi chữ trong suốt; chụp trang;
 // lấy mẫu điểm ảnh nền dưới từng dòng chữ (lưới 2px), tính tương phản với màu chữ ở từng điểm,
 // lấy giá trị thấp ở bách phân vị 3 (bỏ nhiễu răng cưa của viền phần tử khác). Ngưỡng 4,5:1; chữ lớn 3:1.
-async function doTuongPhanTrang(trinhDuyet, trang, boLoc = null) {
+export async function doTuongPhanTrang(trinhDuyet, trang, boLoc = null) {
   const dong = await trang.evaluate((boLoc) => {
     const kq = []
     const goc = boLoc ? document.querySelector(boLoc) : document.body

@@ -8,6 +8,8 @@ const props = defineProps<{
   baiViet: BaiVietCollectionItem
   /** địa chỉ thẻ trỏ tới: trang bài viết /tin-tuc/<ma> (bước 5) */
   den: string
+  /** bậc tiêu đề bài (bước 6): trang Tin tức đặt thẻ ngay dưới h1 nên dùng 2; trang chủ dưới h2 của khối nên 3 */
+  capTieuDe?: 2 | 3
 }>()
 const { chu, ngay } = useChu()
 const caiDat = useCaiDat()
@@ -23,7 +25,7 @@ const bv = computed(() => props.baiViet)
     <div class="nt">
       <span class="tag">{{ chu(caiDat?.loai_bai_viet[bv.loai]) }}</span>
       <span class="date">{{ ngay(bv.ngay) }}</span>
-      <h3>{{ chu(bv.tieu_de) }}</h3>
+      <component :is="`h${capTieuDe ?? 3}`" class="ten-the">{{ chu(bv.tieu_de) }}</component>
       <p>{{ chu(bv.tom_tat) }}</p>
     </div>
   </NuxtLink>
@@ -102,7 +104,7 @@ const bv = computed(() => props.baiViet)
   color: var(--mau-chu-ngay);
 }
 
-h3 {
+.ten-the {
   font-weight: var(--do-dam-dam-vua);
   font-size: var(--co-chu-tieu-de-the-tin);
   color: var(--mau-nen-dam);

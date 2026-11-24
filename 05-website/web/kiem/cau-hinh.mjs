@@ -59,7 +59,8 @@ export const NGUONG = {
   logoDai: 6,                 // chênh lớn nhất của một phần tư (theo chiều ngang) vùng có hình
 }
 
-export const BE_RONG_ANH = [390, 768, 1440]
+// Bước 6: đủ năm bề rộng của DAC-TA mục 11 (trước đó 390/768/1440)
+export const BE_RONG_ANH = [390, 768, 1280, 1440, 1920]
 
 // Bảng câu chữ (bước 2, DAC-TA mục 1): số dòng và số dòng chờ nội dung thật. Cập nhật khi CSV đổi có chủ ý.
 // Bước 5: thêm 4 dòng chinh-sach-001…004 (trang chính sách bảo mật, DAC-TA mục 9), trong đó 1 dòng chờ

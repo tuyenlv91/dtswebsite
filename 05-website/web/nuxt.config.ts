@@ -113,8 +113,13 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'vi' },
-      // Biểu tượng trang tạm để trình duyệt không gọi /favicon.ico (chưa có favicon, DAC-TA mục 10).
-      link: [{ rel: 'icon', href: 'data:,' }],
+      // Bước 6: biểu tượng trang TẠM, chờ chủ dự án duyệt (DAC-TA mục 10 ghi "chưa có favicon"): thu nhỏ phần có hình
+      // của logo gốc lên ô vuông nền trắng, không vẽ mới (scripts/tao-logo-nhe.mjs, npm run tao-logo).
+      link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+        { rel: 'icon', type: 'image/png', href: '/favicon-32.png', sizes: '32x32' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' },
+      ],
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'format-detection', content: 'telephone=no' },
@@ -155,6 +160,9 @@ export default defineNuxtConfig({
     // Soát bước 5, T12: bản máy chủ ghi "[nitro-runtime] request: …" cho mọi yêu cầu (plugin debug của Nitro bật vì
     // nuxt.options.debug); tắt để nhật ký chỉ còn dòng của website (ví dụ "[lien-he] CHƯA GỬI ĐƯỢC").
     debug: false,
+    // Vòng sửa 1 bước 6 (soát U5): bản máy chủ Node tự trả file nén dựng sẵn (.br, .gz) khi trình duyệt nhận nén,
+    // không phụ thuộc cấu hình nén của nginx đặt phía trước (bước 7). Bộ kiểm "Trang quản trị Nuxt Studio" kiểm header.
+    compressPublicAssets: { gzip: true, brotli: true },
     ...(THU_MUC_RA ? { output: { dir: THU_MUC_RA } } : {}),
     prerender: {
       crawlLinks: true,

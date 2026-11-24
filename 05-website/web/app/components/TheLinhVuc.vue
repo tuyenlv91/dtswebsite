@@ -63,6 +63,13 @@ function khiDiChuot(e: PointerEvent) {
   color: var(--mau-chu);
 }
 
+/* Bước 6: bàn phím có thêm viền focus như mọi phần tử khác (nhấc thẻ và vạch đáy không đủ rõ, mất ở chế độ màu cưỡng bức);
+   rê chuột không có viền (như v9). */
+.gcard:focus-visible {
+  outline: 3px solid var(--mau-xanh-phu);
+  outline-offset: 2px;
+}
+
 .gcard:active {
   transform: translateY(-5px) scale(.99);
 }

@@ -1,0 +1,48 @@
+CHỨNG MINH BỘ KIỂM BẮT LỖI — BƯỚC 6, VÒNG SỬA 1 (24/11/2026)
+=============================================================
+
+Theo phiếu soát bao-cao/buoc-6-soat-vong-1.md (U1–U6). Script tạm ngoài dự án (scratchpad, lam-sai-v1.mjs) sao lưu
+11 file ra ngoài dự án, làm sai 6 chỗ cùng lúc, chạy (dựng lại bản tĩnh và bản máy chủ):
+  node kiem/chay-kiem.mjs "--chi=Dựng bản tĩnh,Logo bản nhẹ,Phông: chỉ,Bàn phím mọi,Studio,Edge,Lighthouse trang chủ"
+rồi chép lại từ sao lưu; sha256sum -c của 8 file logo: 8/8 OK; git status --short giống trước.
+
+Chỗ làm sai (lượt 1, cùng lúc):
+  V1 (U2) kênh đỏ +14 ở mọi điểm có hình (alpha > 0) của 8 file public/logo/logo-dts-*.{png,webp} (logo ngả tím)
+  V2 (U3) ThanhMenu.vue: bẫy focus chỉ khi window.innerWidth < 600 (mất ở 768 và 980px)
+  V3 (U4) goc.css: .hart svg text { font-synthesis: weight style } và chữ nghiêng trong SVG ba tầng thành đậm 700 (italic 700 không có file phông)
+  V4 (U5) nuxt.config.ts: compressPublicAssets: false (bản máy chủ Node không nén)
+  V5 (U6) ThanhMenu.vue: Esc không đóng menu điện thoại (để Edge phải bắt)
+  V6 (U1) goc.css: đoạn mô tả đầu trang chủ ẩn 3 s — KHÔNG làm trượt: Lighthouse lấy h1 làm phần tử LCP (LCP 2,2–2,4 s).
+          Thay bằng lượt 2 dưới.
+
+Kết quả lượt 1:
+  [ĐẠT] Dựng bản tĩnh (nuxt generate)
+  [TRƯỢT] Logo bản nhẹ: so điểm ảnh với logo gốc (1x/2x/3x), không tải file gốc — 20 lỗi
+  [TRƯỢT] Phông: chỉ nạp kiểu cần dùng, không nghiêng / đậm giả — 36 lỗi
+  [TRƯỢT] Bàn phím mọi trang: bỏ qua menu, thứ tự Tab, viền focus, không bị che, bẫy focus menu điện thoại — 20 lỗi
+  [TRƯỢT] Firefox và WebKit — Edge: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang — 1 lỗi
+  [ĐẠT] Lighthouse trang chủ (hiệu năng, LCP)
+  [TRƯỢT] Trang quản trị Nuxt Studio (bản máy chủ) — 10 lỗi
+
+Trích lỗi:
+  V1 Logo bản nhẹ: "public/logo/logo-dts-113.png: trên vùng có hình (2999 điểm) khác gốc thu cùng cỡ: chênh trung bình kênh
+     lớn nhất 13.88/255, phân vị 99 14, lệch màu trung bình 14.00 (màu 64.4,47.1,121.6 so với gốc …)" — cả 8 file; trước vòng sửa
+     cùng phép làm sai này lọt (0,92/255 chia trên cả ảnh, phiếu soát U2).
+     trang: 1x 1440px logo menu: trên vùng có hình (2290 điểm) bản nhẹ lệch màu trung bình 8.01/255, chênh trung bình kênh lớn nhất 13.03 so với file gốc (màu 165.8,157.6,192.6 so với 157.8,156.2,191.3; ngưỡng 2.5/16): đổi m�
+     trang: 1x 1440px logo chân trang: trên vùng có hình (3091 điểm) bản nhẹ lệch màu trung bình 9.47/255, chênh trung bình kênh lớn nhất 14.79 so với file gốc (màu 155.4,146.3,185.5 so với 145.9,144.2,183.5; ngưỡng 2.5/16): đ
+  V2 Bàn phím mọi trang: "768px /gioi-thieu: menu điện thoại mở mà Tab đưa focus ra ngoài menu (15/30 lần)", cũng ở 980px
+     (trước vòng sửa chỉ thử 390px nên lọt).
+  V3 Phông: "chữ dùng kiểu không có file phông → trình duyệt tự tạo italic 700 (nghiêng giả): <text> (trong SVG) "Solutions"",
+     "font-synthesis "weight style" … (trong SVG)".
+  V4 Studio: "bản máy chủ: / (Accept-Encoding: br, gzip) trả 200, Content-Encoding không có (phải nén)" (10 lỗi: 5 địa chỉ × 2).
+  V5 Edge: không đóng được menu điện thoại bằng Esc nên không bấm được mục "Dự án" phía dưới (page.click hết giờ) → TRƯỢT.
+
+Lượt 2 (U1): goc.css ẩn cả khối chữ đầu trang chủ [data-dau-trang-chu] .chu 4 s, dựng lại, chạy
+  "--chi=Dựng bản tĩnh,Lighthouse trang chủ" (đo trung vị 3 phiên Chrome mới mỗi trang), rồi chép lại goc.css; git status giống trước.
+  Kết quả: [TRƯỢT] Lighthouse trang chủ — 3 lỗi:
+    - /: LCP 4.5 s > 3.5 s (phần tử: div.bar > a.router-link-active > picture.khung-logo > img.logo-menu; trung vị 3 lần: 4542/70, 4631/67, 4120/83)
+    - /: TBT 421 ms > 400
+    - /en: LCP 4.2 s > 3.5 s (phần tử: div.bar > a.router-link-active > picture.khung-logo > img.logo-menu; trung vị 3 lần: 4163/83, 4159/83, 4160/83)
+  (Khi khối chữ bị ẩn, phần tử LCP thành logo trên menu: 4,1–4,6 s > 3,5 s.)
+
+Ghi chú: U1 đổi cách đo (3 phiên Chrome mới, trung vị) không làm yếu phép kiểm: lỗi thật làm cả ba lần trượt (lượt 2).

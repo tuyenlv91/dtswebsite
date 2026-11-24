@@ -1,0 +1,484 @@
+[
+  {
+    "d": "/",
+    "performance": 96,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1527.6111384423984,
+    "fcp": 1527.6111384423984,
+    "tbt": 207,
+    "cls": 0.00003267934905061912,
+    "kb": 2384,
+    "truot": [
+      "mainthread-work-breakdown",
+      "forced-reflow-insight",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/en",
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1440.4805626920586,
+    "fcp": 1440.4805626920586,
+    "tbt": 133.50000000000045,
+    "cls": 0.02761582628235319,
+    "kb": 2370,
+    "truot": [
+      "mainthread-work-breakdown",
+      "forced-reflow-insight",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/gioi-thieu",
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1055.3762,
+    "fcp": 1055.3762,
+    "tbt": 132.31189999999992,
+    "cls": 0.007923934045521353,
+    "kb": 2147,
+    "truot": [
+      "mainthread-work-breakdown",
+      "forced-reflow-insight",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/en/about",
+    "performance": 97,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1057.0431415513606,
+    "fcp": 1057.0431415513606,
+    "tbt": 203.9784292243196,
+    "cls": 0.0057905272112388,
+    "kb": 2134,
+    "truot": [
+      "mainthread-work-breakdown",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/giai-phap",
+    "performance": 98,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1248.7701812960759,
+    "fcp": 1248.7701812960759,
+    "tbt": 172.50000000000045,
+    "cls": 0,
+    "kb": 2295,
+    "truot": [
+      "mainthread-work-breakdown",
+      "forced-reflow-insight",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/en/solutions",
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1221.2733107486563,
+    "fcp": 1221.2733107486563,
+    "tbt": 99.50000000000045,
+    "cls": 0,
+    "kb": 2282,
+    "truot": [
+      "mainthread-work-breakdown",
+      "forced-reflow-insight",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/giai-phap/phan-mem",
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1356.18498087235,
+    "fcp": 1356.18498087235,
+    "tbt": 100.99999999999955,
+    "cls": 0.009370100239322396,
+    "kb": 2261,
+    "truot": [
+      "mainthread-work-breakdown",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "d": "/en/solutions/phan-mem",
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1357.1018088621468,
+    "fcp": 1357.1018088621468,
+    "tbt": 46.5,
+    "cls": 0.009370100239322396,
+    "kb": 2247,
+    "truot": [
+      "mainthread-work-breakdown",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "d": "/giai-phap/he-thong-nhung",
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1355.79977746433,
+    "fcp": 1355.79977746433,
+    "tbt": 56.000000000000455,
+    "cls": 0,
+    "kb": 2269,
+    "truot": [
+      "mainthread-work-breakdown",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "d": "/en/solutions/he-thong-nhung",
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1356.1631192865266,
+    "fcp": 1356.1631192865266,
+    "tbt": 46.499999999999545,
+    "cls": 0,
+    "kb": 2255,
+    "truot": [
+      "mainthread-work-breakdown",
+      "forced-reflow-insight",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "d": "/giai-phap/an-toan-thong-tin",
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1355.5428928202346,
+    "fcp": 1355.5428928202346,
+    "tbt": 36,
+    "cls": 0.05122829834602183,
+    "kb": 2231,
+    "truot": [
+      "mainthread-work-breakdown",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "d": "/en/solutions/an-toan-thong-tin",
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1356.3362555695576,
+    "fcp": 1356.3362555695576,
+    "tbt": 34,
+    "cls": 0.05122829834602183,
+    "kb": 2218,
+    "truot": [
+      "mainthread-work-breakdown",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "d": "/giai-phap/nang-luong",
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1356.0943270918815,
+    "fcp": 1356.0943270918815,
+    "tbt": 72.9528364540588,
+    "cls": 0.01443793100388738,
+    "kb": 2287,
+    "truot": [
+      "mainthread-work-breakdown",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "d": "/en/solutions/nang-luong",
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1356.12,
+    "fcp": 1356.12,
+    "tbt": 52.500000000000455,
+    "cls": 0,
+    "kb": 2262,
+    "truot": [
+      "mainthread-work-breakdown",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "d": "/du-an",
+    "performance": 99,
+    "accessibility": 99,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1055.4223034427982,
+    "fcp": 1055.4223034427982,
+    "tbt": 93.99999999999909,
+    "cls": 0.00006593429209596513,
+    "kb": 2204,
+    "truot": [
+      "mainthread-work-breakdown",
+      "heading-order",
+      "forced-reflow-insight",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/en/projects",
+    "performance": 100,
+    "accessibility": 99,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 906.3705,
+    "fcp": 906.3705,
+    "tbt": 59.999999999999545,
+    "cls": 0.0002333206652187368,
+    "kb": 2179,
+    "truot": [
+      "mainthread-work-breakdown",
+      "heading-order",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/tai-lieu",
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 906.3978999999999,
+    "fcp": 906.3978999999999,
+    "tbt": 110.30105000000003,
+    "cls": 0.0004192997882122277,
+    "kb": 2133,
+    "truot": [
+      "mainthread-work-breakdown",
+      "forced-reflow-insight",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/en/literature",
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 906.0834,
+    "fcp": 906.0834,
+    "tbt": 70,
+    "cls": 0.001198827351178824,
+    "kb": 2121,
+    "truot": [
+      "mainthread-work-breakdown",
+      "forced-reflow-insight",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/tin-tuc",
+    "performance": 100,
+    "accessibility": 98,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1055.5833895848937,
+    "fcp": 1055.5833895848937,
+    "tbt": 79.20830520755317,
+    "cls": 0.00005090848925190691,
+    "kb": 2208,
+    "truot": [
+      "mainthread-work-breakdown",
+      "heading-order",
+      "forced-reflow-insight",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/en/news",
+    "performance": 99,
+    "accessibility": 98,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1055.3580000000002,
+    "fcp": 1055.3580000000002,
+    "tbt": 130.50000000000045,
+    "cls": 0.00007477873055968685,
+    "kb": 2183,
+    "truot": [
+      "mainthread-work-breakdown",
+      "heading-order",
+      "forced-reflow-insight",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/lien-he",
+    "performance": 75,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 12015.049189557882,
+    "fcp": 1056.0196758231523,
+    "tbt": 69,
+    "cls": 0.0001678219880331778,
+    "kb": 2157,
+    "truot": [
+      "largest-contentful-paint",
+      "mainthread-work-breakdown",
+      "unused-javascript",
+      "image-delivery-insight",
+      "lcp-discovery-insight",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/en/contact",
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1055.4933,
+    "fcp": 1055.4933,
+    "tbt": 34.5,
+    "cls": 0.0002065723979456886,
+    "kb": 2132,
+    "truot": [
+      "mainthread-work-breakdown",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/chinh-sach-bao-mat",
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 905.9237,
+    "fcp": 905.9237,
+    "tbt": 138.0381500000001,
+    "cls": 0.000008878593360295989,
+    "kb": 2137,
+    "truot": [
+      "mainthread-work-breakdown",
+      "forced-reflow-insight",
+      "network-dependency-tree-insight"
+    ]
+  },
+  {
+    "d": "/en/privacy-policy",
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 905.5963999999999,
+    "fcp": 905.5963999999999,
+    "tbt": 70.70180000000005,
+    "cls": 0.01147003062765658,
+    "kb": 2125,
+    "truot": [
+      "mainthread-work-breakdown",
+      "forced-reflow-insight",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "d": "/du-an/mau-1",
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1205.8806,
+    "fcp": 1205.8806,
+    "tbt": 41,
+    "cls": 0.00003676433067253445,
+    "kb": 2200,
+    "truot": [
+      "mainthread-work-breakdown",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "d": "/en/projects/mau-1",
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1205.4931249424758,
+    "fcp": 1205.4931249424758,
+    "tbt": 44.500000000000455,
+    "cls": 0.0002065788929752011,
+    "kb": 2175,
+    "truot": [
+      "mainthread-work-breakdown",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "d": "/tin-tuc/mau-1",
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1206.401,
+    "fcp": 1206.401,
+    "tbt": 46.499999999999545,
+    "cls": 0.009995534066979854,
+    "kb": 2199,
+    "truot": [
+      "mainthread-work-breakdown",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "d": "/en/news/mau-1",
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "lcp": 1205.4985,
+    "fcp": 1205.4985,
+    "tbt": 87,
+    "cls": 0.00006736364652178107,
+    "kb": 2174,
+    "truot": [
+      "mainthread-work-breakdown",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  }
+]

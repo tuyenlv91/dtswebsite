@@ -4,6 +4,7 @@
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
+import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.output', 'public')
@@ -19,6 +20,7 @@ const KIEU = {
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
   '.ico': 'image/x-icon',
+  '.webp': 'image/webp', // bước 6: logo bản nhẹ
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
 }
@@ -41,11 +43,19 @@ export function taoMayChu() {
   return http.createServer((req, res) => {
     const file = timFile(req.url || '/')
     const traVe = (f, ma) => {
+      const kieu = KIEU[path.extname(f)] || 'application/octet-stream'
+      // Bước 6: nén gzip chữ (HTML, JS, CSS, JSON, SVG) như bản máy chủ Node (nitro.compressPublicAssets, bật ở vòng sửa 1 bước 6;
+      // nginx đặt trước phải bật gzip_types cho JS/CSS/JSON/SVG ở bước 7) — Lighthouse đo tải trên mạng chậm,
+      // không nén thì số đo nặng hơn khi đưa lên thật
+      const nen = /text|javascript|json|svg|xml/.test(kieu) && /\bgzip\b/.test(req.headers['accept-encoding'] || '')
       res.writeHead(ma, {
-        'Content-Type': KIEU[path.extname(f)] || 'application/octet-stream',
+        'Content-Type': kieu,
         'Cache-Control': 'no-cache',
+        ...(nen ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } : {}),
       })
-      fs.createReadStream(f).pipe(res)
+      const luong = fs.createReadStream(f)
+      if (nen) luong.pipe(zlib.createGzip()).pipe(res)
+      else luong.pipe(res)
     }
     if (file) return traVe(file, 200)
     // Địa chỉ /en/... dùng trang 404 tiếng Anh dựng sẵn

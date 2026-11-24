@@ -12,6 +12,10 @@ export async function kiemLighthouse() {
   const chrome = await chromeLauncher.launch({ chromePath: CHROME, chromeFlags: ['--headless=new', '--no-first-run', '--disable-extensions'] })
   const tomTat = []
   try {
+    // Vòng sửa 1 bước 6 (soát U1): một lượt khởi động không tính — trang đầu ở Chrome vừa mở bị đo chậm hơn thật
+    // (lý do điểm 67–78 của / ở mục này các lần trước). Mục này chỉ đặt ngưỡng trợ năng; hiệu năng có ngưỡng ở mục
+    // "Lighthouse mọi trang" (đo lại 3 phiên Chrome mới, trung vị).
+    await lighthouse(GOC_URL + '/gioi-thieu', { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['performance'] })
     for (const duongDan of TRANG_LIGHTHOUSE) {
       const kq = await lighthouse(GOC_URL + duongDan, {
         port: chrome.port, output: 'json', logLevel: 'error',

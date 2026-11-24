@@ -9,6 +9,8 @@ const props = defineProps<{
   duAn: DuAnCollectionItem
   nhan: DuAnTrangCollectionItem['nhan']
   den: string
+  /** bậc tiêu đề tên dự án (bước 6): trang Dự án đặt thẻ ngay dưới h1 nên dùng 2, không nhảy bậc */
+  capTieuDe?: 2 | 3
 }>()
 const { chu } = useChu()
 const caiDat = useCaiDat()
@@ -20,7 +22,7 @@ const da = computed(() => props.duAn)
     <OChoAnh :nhan="chu(caiDat?.nhan.anh_du_an)" />
     <div class="pt">
       <span v-if="da.the" class="tag">{{ chu(da.the) }}</span>
-      <h3>{{ chu(da.ten) }}</h3>
+      <component :is="`h${capTieuDe ?? 3}`" class="ten-the">{{ chu(da.ten) }}</component>
       <dl class="bang-dl">
         <dt>{{ chu(nhan.khach_hang) }}</dt>
         <dd>{{ chu(da.khach_hang) }}</dd>
@@ -73,7 +75,7 @@ const da = computed(() => props.duAn)
   border-radius: var(--bo-vien-thuoc);
 }
 
-h3 {
+.ten-the {
   font-weight: var(--do-dam-dam-vua);
   font-size: var(--co-chu-tieu-de-the-tin);
   color: var(--mau-nen-dam);

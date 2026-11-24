@@ -390,3 +390,37 @@
   --vien-trai-facts: 6px;              /* .facts border-left */
   --mui-the-so: 18px;                  /* .tagx clip-path: mũi nhọn */
 }
+
+/* ===== Bước 6: người dùng đặt "tăng tương phản" (prefers-contrast: more) =====
+   Không thêm màu mới: chữ phụ, chữ ghi chú, chữ ngày trên nền sáng dùng màu chữ chính; chữ nhạt trên nền tối dùng trắng;
+   chữ xanh phụ (liên kết, nhãn) dùng xanh chủ đạo; viền nhạt đậm lên. Bộ kiểm "Tăng tương phản" đo bằng điểm ảnh: mọi chữ
+   đạt 7:1 (WCAG 1.4.6, mức AAA; chữ lớn 4,5:1). */
+@media (prefers-contrast: more) {
+  :root {
+    --mau-chu-phu: var(--mau-chu);
+    --mau-chu-mo-ta-menu: var(--mau-chu);
+    --mau-chu-ghi-chu: var(--mau-chu);
+    --mau-chu-ngay: var(--mau-chu);
+    --mau-chu-dan: var(--mau-chu);
+    --mau-chu-anh-cho: var(--mau-chu);
+    --mau-chu-chan-trang: var(--mau-trang);
+    --mau-chu-muc-chan-trang: var(--mau-trang);
+    --mau-chu-ban-quyen: var(--mau-trang);
+    --mau-chu-duong-dan: var(--mau-trang);
+    --mau-chu-keu-goi: var(--mau-trang);
+    --mau-chu-the-toi: var(--mau-trang);
+    --mau-nhan-the-toi: var(--mau-trang);
+    --mau-chu-ten-phu-dai: var(--mau-trang);
+    --mau-vien: var(--mau-vien-anh-cho);
+    --mau-vien-o-nhap: var(--mau-chu-phu);
+    /* chữ và nút xanh: xanh phụ, các điểm dải nút Liên hệ về xanh chủ đạo (chữ trắng trên nút 9,6:1, chữ xanh trên nền sáng ≥ 8:1) */
+    --mau-xanh-phu: var(--mau-xanh-chu-dao);
+    --mau-xanh-nut-cuoi: var(--mau-xanh-chu-dao);
+    --mau-xanh-nut-re: var(--mau-xanh-chu-dao);
+    --mau-ngoc-nut-re: var(--mau-xanh-chu-dao);
+    /* hổ phách sáng hơn (màu rê chuột của v9): chữ hổ phách trên nền tối, chữ tối trên nút hổ phách đều tăng tương phản */
+    --mau-ho-phach: var(--mau-ho-phach-sang);
+    /* chữ báo lỗi, dấu * bắt buộc: màu chữ chính (lỗi vẫn báo bằng chữ, aria-invalid, vùng role="alert") */
+    --mau-loi: var(--mau-chu);
+  }
+}

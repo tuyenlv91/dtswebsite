@@ -19,11 +19,15 @@ import { kiemHopKieu, kiemDuHaiNgonNgu, kiemNhapCsv, kiemNgoacVuong } from './ki
 import { kiemStudio } from './kiem-studio.mjs'
 import { kiemKhungLinhVuc, kiemChuyenDongHinh, kiemCauHoi, kiemSeo, kiemMoRong, kiemKhongPhuChu } from './kiem-linh-vuc.mjs'
 import { kiemKhungBuoc5, kiemNoiDungBuoc5, kiemBieuMauTrinhDuyet, kiemBieuMauMayChu, kiemBieuMauChuaCauHinh, kiemBieuMauGuiThu, kiemMoRongBuoc5 } from './kiem-buoc-5.mjs'
+import { kiemLogoNhe, kiemBieuTuongTrang, kiemPhongCanDung, kiemBanPhimMoiTrang, kiemCauTruc, kiemPhongTo, kiemTangTuongPhan, kiemMauCuongBuc, kiemFirefoxWebkit, kiemLighthouseMoiTrang } from './kiem-buoc-6.mjs'
 import { kiemKhungTrangChu, kiemNoiDungTrangChu, kiemHieuNangChuyenDong, kiemDungTrangChu, kiemLighthouseTrangChu, kiemConTroGiamChuyenDong } from './kiem-trang-chu.mjs'
 
 const thamSo = new Set(process.argv.slice(2))
+// Bước 6: --chi=<chuỗi>[,<chuỗi>…] chỉ chạy các mục có tên chứa chuỗi đó (để sửa / chứng minh bắt lỗi nhanh);
+// mục khác ghi BỎ QUA. Lệnh đầy đủ npm run kiem không dùng tùy chọn này.
+const CHI = (process.argv.find((x) => x.startsWith('--chi=')) || '').slice(6).split(',').map((x) => x.trim()).filter(Boolean)
 const MUC_BUOC_3 = [
-  'Trang lĩnh vực: ảnh chụp và khung so với v9 (390/768/1440)',
+  'Trang lĩnh vực: ảnh chụp và khung so với v9 (390/768/1280/1440/1920)',
   'Chuyển động SVG, lưới hạt: không SMIL, tắt khi giảm, dừng khi ẩn',
   'Câu hỏi thường gặp: bàn phím, ARIA',
   'SEO từng trang (tiêu đề, mô tả theo ngôn ngữ)',
@@ -32,7 +36,7 @@ const MUC_BUOC_3 = [
 ]
 // Bước 4: trang chủ với hình ba tầng và chuyển động
 const MUC_BUOC_4 = [
-  'Trang chủ: ảnh chụp và khung so với v9 (390/768/1440)',
+  'Trang chủ: ảnh chụp và khung so với v9 (390/768/1280/1440/1920)',
   'Trang chủ: câu chủ đề và các khối đủ ở vi/en',
   'Trang chủ: chuyển động chỉ transform/opacity, không giật khung',
   'Trang chủ: dừng chuyển động khi ra khỏi màn hình / thẻ ẩn',
@@ -42,13 +46,29 @@ const MUC_BUOC_4 = [
 ]
 // Bước 5: các trang còn lại và biểu mẫu liên hệ
 const MUC_BUOC_5 = [
-  'Trang bước 5: ảnh chụp và khung so với v9 (390/768/1440)',
+  'Trang bước 5: ảnh chụp và khung so với v9 (390/768/1280/1440/1920)',
   'Trang bước 5: nội dung đủ vi/en, đúng content/',
   'Biểu mẫu liên hệ: trình duyệt chặn dữ liệu sai, bàn phím, trình đọc màn hình',
   'Biểu mẫu liên hệ: máy chủ kiểm dữ liệu, bẫy thư rác, thời gian điền, giới hạn tần suất',
   'Biểu mẫu liên hệ: chưa cấu hình / gửi lỗi — báo lỗi, ghi nhật ký, không giả vờ đã gửi',
   'Biểu mẫu liên hệ: gửi tới máy SMTP giả cục bộ — đúng hộp thư, đúng nội dung',
   'Quy tắc mở rộng bước 5: thêm dự án, bài tin, tài liệu bằng file',
+]
+// Bước 6: tốc độ, trợ năng, trình duyệt
+const MUC_BUOC_6 = [
+  'Logo bản nhẹ: so điểm ảnh với logo gốc (1x/2x/3x), không tải file gốc',
+  'Biểu tượng trang (favicon tạm, thu nhỏ từ logo gốc)',
+  'Phông: chỉ nạp kiểu cần dùng, không nghiêng / đậm giả',
+  'Bàn phím mọi trang: bỏ qua menu, thứ tự Tab, viền focus, không bị che, bẫy focus menu điện thoại',
+  'Cấu trúc trang: landmark, một h1, thứ tự tiêu đề, ảnh có mô tả, ngôn ngữ',
+  'Phóng to 200% / 400% (reflow 320px)',
+  'Tăng tương phản (prefers-contrast: more)',
+  'Chế độ màu cưỡng bức (forced-colors)',
+  'Firefox và WebKit — WebKit: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang',
+  'Lighthouse mọi trang vi/en (ngưỡng đặt sau lần đo đầu)',
+  'Firefox và WebKit — Firefox: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang',
+  // vòng sửa 1 (soát U6): Edge cài trên máy (kênh msedge của Playwright), cùng các phép kiểm như WebKit
+  'Firefox và WebKit — Edge: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang',
 ]
 const ketQua = []
 
@@ -59,6 +79,7 @@ function ghi(ten, kq) {
 }
 
 async function chayMuc(ten, ham) {
+  if (CHI.length && !CHI.some((c) => ten.includes(c))) return ghi(ten, { boQua: true, dat: true, lyDo: 'không chọn (--chi)' })
   const batDau = Date.now()
   try {
     const kq = await ham()
@@ -180,9 +201,11 @@ function kiemPhong() {
   }
   const phong = fs.readdirSync(path.join(THU_MUC_BAN_DUNG, '_nuxt')).filter((f) => f.endsWith('.woff2'))
   const mongDoi = ['400', '500', '600', '700'].flatMap((w) => ['vietnamese', 'latin'].map((s) => `be-vietnam-pro-${s}-${w}-normal`))
+  // Bước 6: thêm kiểu nghiêng thật 400 và 500 (như v9), thay nghiêng giả; mục "Phông: chỉ nạp kiểu cần dùng" soát việc dùng
+  mongDoi.push(...['400', '500'].flatMap((w) => ['vietnamese', 'latin'].map((s) => `be-vietnam-pro-${s}-${w}-italic`)))
   for (const m of mongDoi) if (!phong.some((f) => f.startsWith(m))) loi.push(`thiếu file phông ${m}.woff2`)
   const thua = phong.filter((f) => !mongDoi.some((m) => f.startsWith(m)))
-  if (thua.length) loi.push(`có file phông ngoài bộ vietnamese/latin 400–700: ${thua.join(', ')}`)
+  if (thua.length) loi.push(`có file phông ngoài bộ vietnamese/latin 400–700 đứng, 400–500 nghiêng: ${thua.join(', ')}`)
   return { dat: loi.length === 0, loi, ghiChu: [`${phong.length} file woff2 tự lưu`] }
 }
 
@@ -262,7 +285,7 @@ async function main() {
   await chayMuc('Mã băm logo (SHA-256)', async () => kiemMaBamLogo())
 
   if (!coBanDung) {
-    for (const ten of ['Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1440)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5], ...MUC_BUOC_4, ...MUC_BUOC_5.slice(0, 3)]) {
+    for (const ten of ['Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1280/1440/1920)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5], ...MUC_BUOC_4, ...MUC_BUOC_5.slice(0, 3), ...MUC_BUOC_6]) {
       ghi(ten, { boQua: true, dat: false, lyDo: 'không có bản dựng (bước dựng trượt)' })
     }
   } else {
@@ -273,7 +296,7 @@ async function main() {
       await chayMuc('Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', () => kiemLienKet(trinhDuyet))
       await chayMuc('Bản dịch hiện trên trang', () => kiemDichTrenTrang(trinhDuyet))
       await chayMuc('Logo trên trang', () => kiemLogoTrenTrang(trinhDuyet))
-      await chayMuc('Ảnh chụp so với v9 (390/768/1440)', () => kiemAnhChup(trinhDuyet))
+      await chayMuc('Ảnh chụp so với v9 (390/768/1280/1440/1920)', () => kiemAnhChup(trinhDuyet))
       await chayMuc('Khung menu so với v9 (±4px)', () => kiemKhungMenu(trinhDuyet))
       await chayMuc('Bề rộng, tràn ngang', () => kiemBeRong(trinhDuyet))
       await chayMuc('Bàn phím', () => kiemBanPhim(trinhDuyet))
@@ -297,11 +320,24 @@ async function main() {
       await chayMuc(MUC_BUOC_5[0], () => kiemKhungBuoc5(trinhDuyet))
       await chayMuc(MUC_BUOC_5[1], () => kiemNoiDungBuoc5(trinhDuyet))
       await chayMuc(MUC_BUOC_5[2], () => kiemBieuMauTrinhDuyet(trinhDuyet))
+      // Bước 6: tốc độ, trợ năng (Chrome), rồi Firefox và WebKit
+      await chayMuc(MUC_BUOC_6[0], () => kiemLogoNhe(trinhDuyet))
+      await chayMuc(MUC_BUOC_6[1], () => kiemBieuTuongTrang())
+      await chayMuc(MUC_BUOC_6[2], () => kiemPhongCanDung(trinhDuyet))
+      await chayMuc(MUC_BUOC_6[3], () => kiemBanPhimMoiTrang(trinhDuyet))
+      await chayMuc(MUC_BUOC_6[4], () => kiemCauTruc(trinhDuyet))
+      await chayMuc(MUC_BUOC_6[5], () => kiemPhongTo(trinhDuyet))
+      await chayMuc(MUC_BUOC_6[6], () => kiemTangTuongPhan(trinhDuyet))
+      await chayMuc(MUC_BUOC_6[7], () => kiemMauCuongBuc(trinhDuyet))
+      await chayMuc(MUC_BUOC_6[10], () => kiemFirefoxWebkit('Firefox'))
+      await chayMuc(MUC_BUOC_6[8], () => kiemFirefoxWebkit('WebKit'))
+      await chayMuc(MUC_BUOC_6[11], () => kiemFirefoxWebkit('Edge'))
     } finally {
       await trinhDuyet.close()
     }
     await chayMuc('Lighthouse (điện thoại giả lập)', () => kiemLighthouse())
     await chayMuc(MUC_BUOC_4[4], () => kiemLighthouseTrangChu())
+    await chayMuc(MUC_BUOC_6[9], () => kiemLighthouseMoiTrang())
     mayChu.close()
   }
   if (thamSo.has('--khong-dung')) {

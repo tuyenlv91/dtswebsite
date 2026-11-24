@@ -67,6 +67,23 @@ export async function kiemStudio({ dungLai = true } = {}) {
       if (t.status !== 200 || !h.includes(chu)) loi.push(`bản máy chủ: ${u} trả ${t.status} hoặc thiếu "${chu}"`)
     }
     if (!fs.existsSync(path.join(THU_MUC_MAY_CHU, 'public', 'giai-phap', 'phan-mem', 'index.html'))) loi.push('bản máy chủ không dựng sẵn trang /giai-phap/phan-mem')
+    // Vòng sửa 1 bước 6 (soát U5): bản máy chủ Node trả HTML, JS, CSS có nén (nitro.compressPublicAssets: file .br/.gz dựng sẵn)
+    {
+      const html = await (await goi(`http://127.0.0.1:${cong1}/gioi-thieu`)).text()
+      const js = html.match(/\/_nuxt\/[\w.-]+\.js/)?.[0]
+      const css = html.match(/\/_nuxt\/[\w.-]+\.css/)?.[0]
+      const nen = []
+      for (const u of ['/', '/gioi-thieu', '/en/contact', js, css].filter(Boolean)) {
+        for (const ae of ['br, gzip', 'gzip']) {
+          const r = await fetch(`http://127.0.0.1:${cong1}${u}`, { headers: { 'accept-encoding': ae } })
+          await r.arrayBuffer()
+          const ce = r.headers.get('content-encoding')
+          if (r.status !== 200 || !ce || !ae.includes(ce)) loi.push(`bản máy chủ: ${u} (Accept-Encoding: ${ae}) trả ${r.status}, Content-Encoding ${ce ?? 'không có'} (phải nén)`)
+          else nen.push(`${u.split('/').pop() || '/'}:${ce}`)
+        }
+      }
+      ghiChu.push(`bản máy chủ trả có nén: ${nen.join(', ')}`)
+    }
   } finally { mc.dung() }
 
   // 2. Có khóa thử

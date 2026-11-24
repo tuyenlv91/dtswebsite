@@ -37,6 +37,7 @@ useSeoMeta({
             :key="bv.ma"
             v-hien-dan="i"
             :bai-viet="bv"
+            :cap-tieu-de="2"
             :den="localePath({ name: 'tin-tuc-ten', params: { ten: bv.ma } })"
           />
         </div>

@@ -13,6 +13,8 @@ html {
 body {
   margin: 0;
   font-family: var(--phong-chu);
+  /* bước 6: không cho trình duyệt tự xô nghiêng / tô đậm khi thiếu file phông (đã nạp đủ kiểu cần dùng) */
+  font-synthesis: none;
   font-size: var(--co-chu-noi-dung);
   line-height: var(--gian-dong-noi-dung);
   color: var(--mau-chu);
@@ -120,4 +122,31 @@ button {
 [data-dang-dung] *::before,
 [data-dang-dung] *::after {
   animation-play-state: paused !important;
+}
+
+/* ===== Bước 6: chế độ màu cưỡng bức (Windows "Tương phản cao", forced-colors) =====
+   Trình duyệt thay màu chữ, nền, viền bằng màu hệ thống và bỏ ảnh nền chuyển sắc. Giữ nguyên ba thứ:
+   1. Logo luôn trên nền trắng (DEC-01): tấm nền logo ở menu và chân trang giữ màu trắng, kể cả khi bảng màu hệ thống nền đen.
+   2. Hình minh họa vẽ cho nền tối (ba tầng, hình đầu trang, sơ đồ, hình thẻ lĩnh vực): giữ màu gốc trên nền tối của chính nó,
+      nếu không nhãn chữ sáng trong hình mất trên nền hệ thống.
+   3. Viền focus dùng màu hệ thống Highlight (rõ ở mọi bảng màu). */
+@media (forced-colors: active) {
+  [data-logo],
+  .fplate {
+    forced-color-adjust: none;
+    background-color: var(--mau-trang);
+  }
+
+  .hart,
+  .part,
+  .arch,
+  .gart {
+    forced-color-adjust: none;
+    background-color: var(--mau-nen-dam);
+  }
+
+  :focus-visible,
+  .nen-toi :focus-visible {
+    outline-color: Highlight;
+  }
 }

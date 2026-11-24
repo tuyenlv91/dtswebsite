@@ -12,7 +12,9 @@
     "postinstall": "nuxt prepare",
     "kiem": "node kiem/chay-kiem.mjs",
     "nhap-csv": "node scripts/nhap-csv.mjs",
-    "chuyen-svg": "node scripts/chuyen-svg.mjs"
+    "chuyen-svg": "node scripts/chuyen-svg.mjs",
+    "tao-logo": "node scripts/tao-logo-nhe.mjs",
+    "anh-doi-chieu": "node kiem/tao-anh-doi-chieu.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "5.3.0",
@@ -34,6 +36,7 @@
     "mailparser": "3.15.0",
     "minimatch": "11.0.9",
     "playwright": "1.65.1",
+    "sharp": "0.34.5",
     "smtp-server": "3.21.7",
     "typescript": "6.0.3",
     "vue-tsc": "3.3.14"

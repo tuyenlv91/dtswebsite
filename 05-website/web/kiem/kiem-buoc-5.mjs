@@ -46,8 +46,9 @@ async function doTrang(trinhDuyet, url, laV9, be, idV9) {
       h1: h1 ? t(h1) : null, coH1: h1 ? getComputedStyle(h1).fontSize : null,
       coHinhDau: !!goc.querySelector(S.hinhDau), coLuoiHat: !!goc.querySelector(S.luoiHat), soQuang: q(S.quang).length, coQuet: !!goc.querySelector(S.quet),
       nhan: q(S.nhan).map(t),
-      h2: q('h2').filter((h) => !h.closest('.cta')).map(t),
-      coH2: q('h2').filter((h) => !h.closest('.cta')).map((h) => getComputedStyle(h).fontSize),
+      // bước 6: tên thẻ dự án / thẻ tin ở trang danh sách là h2 (v9 h3) để không nhảy bậc tiêu đề — khác có chủ ý, không tính
+      h2: q('h2').filter((h) => !h.closest('.cta, .pcard, .ncard')).map(t),
+      coH2: q('h2').filter((h) => !h.closest('.cta, .pcard, .ncard')).map((h) => getComputedStyle(h).fontSize),
       nen: q(S.sec).map((e) => { const c = getComputedStyle(e).backgroundColor; return c === 'rgba(0, 0, 0, 0)' || c === 'rgb(255, 255, 255)' ? 'trắng' : c === 'rgb(244, 246, 249)' ? 'xám' : c }),
       caoKhoi: q(S.sec).map((e) => Math.round(e.getBoundingClientRect().height)),
       soAb: q('.abgrid .ab').length, soFacts: q('.facts > div').length, soBen: q(S.ben).length,
@@ -153,8 +154,8 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
       return {
         lang: nnTrang, h1: ts('h1'), chu: t(goc), chuNgonNgu: `${ban.textContent} ${thuocTinh.join(' ')}`,
         h2: ts('h2'), h3: ts('h3'), ab: ts('.ab p'), factsDt: ts('.facts dt'), factsDd: ts('.facts dd'), ben: ts('.ben h3'),
-        theDa: ts('.pcard h3'), theDaHref: [...goc.querySelectorAll('a.pcard')].map((a) => a.getAttribute('href')),
-        theTin: ts('.ncard h3'), theTinHref: [...goc.querySelectorAll('a.ncard')].map((a) => a.getAttribute('href')),
+        theDa: ts('.pcard .ten-the'), theDaHref: [...goc.querySelectorAll('a.pcard')].map((a) => a.getAttribute('href')),
+        theTin: ts('.ncard .ten-the'), theTinHref: [...goc.querySelectorAll('a.ncard')].map((a) => a.getAttribute('href')),
         drow: ts('.drow .dn b'), drowMo: ts('.drow .dn span'), dt: ts('dl.bang-dl dt'), dd: ts('dl.bang-dl dd'), banner: ts('.banner'),
         nhanO: ts('[data-bieu-mau-lien-he] .o label').map((x) => x.replace('*', '').trim()), luaChon: ts('#lh-nhu-cau option'),
         chinhSach: [...goc.querySelectorAll('[data-lien-ket-chinh-sach] a')].map((a) => [t(a), a.getAttribute('href')]),
@@ -630,7 +631,7 @@ export async function kiemMoRongBuoc5() {
     const ph = await p.goto(GOC_URL + u, { waitUntil: 'networkidle' })
     const kq = await p.evaluate(() => ({
       h1: document.querySelector('h1')?.textContent.trim(), loi404: !!document.querySelector('[data-trang-loi]'),
-      the: [...document.querySelectorAll('main :is(.pcard, .ncard)')].map((a) => [a.querySelector('h3')?.textContent.trim(), a.getAttribute('href')]),
+      the: [...document.querySelectorAll('main :is(.pcard, .ncard)')].map((a) => [a.querySelector('.ten-the')?.textContent.trim(), a.getAttribute('href')]),
       dong: [...document.querySelectorAll('.drow')].map((r) => [r.querySelector('.dn b')?.textContent.trim(), r.querySelector('a[data-tai-ve]')?.getAttribute('href') ?? null, r.querySelector('a[data-tai-ve]')?.hasAttribute('download') ?? false]),
       than: document.querySelector('[data-than-bai]')?.textContent ?? '', banner: document.querySelectorAll('main .banner').length,
       hreflang: [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => [l.hreflang, new URL(l.href).pathname]),
