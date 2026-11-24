@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 22/11/2026 (17 giờ 45).
+Cập nhật 24/11/2026 (nâng cấp 1 website).
 
 ## Đang ở đâu
 
@@ -26,7 +26,7 @@ Chạy bằng Claude Code trên máy, mở tại `F:\DEV\DTS`, chế độ quy�
 
 Nếu lượt chạy đứt giữa chừng: mở lại Claude Code, gõ "tiếp tục"; phiên mới đọc dòng Tiến độ và làm tiếp từ bước dang dở.
 
-Tiến độ: bước 1 xong (khung Nuxt 4, menu, chân trang, song ngữ, bộ kiểm). Bước 2 xong (23/11, Nuxt Content 14 bộ sưu tập, nhập CSV, Nuxt Studio cần máy chủ Node; bộ kiểm 23 mục). Phiếu trong `05-website/web/bao-cao/`. Bước 3 xong (bốn trang lĩnh vực, trang Giải pháp, khuôn hạng mục con, component dùng lại; bộ kiểm 29 mục). Bước 4 xong (trang chủ vi/en khớp v9, chuyển động 60 khung/s, Lighthouse trang chủ 98; bộ kiểm 35 mục). Bước 5 xong (24/11, Giới thiệu, Dự án, Tài liệu, Tin tức, Liên hệ, Chính sách bảo mật; biểu mẫu gửi SMTP qua máy chủ Node, chống thư rác; bộ kiểm 42 mục). Bước 6 xong (24/11, logo bản nhẹ, mỗi trang 346–471 KiB, Lighthouse 91–100, trợ năng, WebKit/Edge, đối chiếu v9 năm bề rộng; bộ kiểm 54 mục). Lượt chạy tự động xong; báo cáo `05-website/web/bao-cao/BAO-CAO-TONG.md`. Bước kế: 7, chờ chủ dự án (kiểm tay, duyệt mục chờ, Cổng 3).
+Tiến độ: bước 1 xong (khung Nuxt 4, menu, chân trang, song ngữ, bộ kiểm). Bước 2 xong (23/11, Nuxt Content 14 bộ sưu tập, nhập CSV, Nuxt Studio cần máy chủ Node; bộ kiểm 23 mục). Phiếu trong `05-website/web/bao-cao/`. Bước 3 xong (bốn trang lĩnh vực, trang Giải pháp, khuôn hạng mục con, component dùng lại; bộ kiểm 29 mục). Bước 4 xong (trang chủ vi/en khớp v9, chuyển động 60 khung/s, Lighthouse trang chủ 98; bộ kiểm 35 mục). Bước 5 xong (24/11, Giới thiệu, Dự án, Tài liệu, Tin tức, Liên hệ, Chính sách bảo mật; biểu mẫu gửi SMTP qua máy chủ Node, chống thư rác; bộ kiểm 42 mục). Bước 6 xong (24/11, logo bản nhẹ, mỗi trang 346–471 KiB, Lighthouse 91–100, trợ năng, WebKit/Edge, đối chiếu v9 năm bề rộng; bộ kiểm 54 mục). Lượt chạy tự động xong; báo cáo `05-website/web/bao-cao/BAO-CAO-TONG.md`. Nâng cấp 1 xong (24/11, phiếu `05-website/web/bao-cao/nang-cap-1.md`): mục kiểm console sạch 28 trang (cờ debug bị bật do Lighthouse trong bộ kiểm ghi biến DEBUG, đã sửa); logo vector **không làm được** vì `01-goc/Logo_DTS.ai` hỏng dữ liệu nhị phân, cần xin lại file gốc; biểu mẫu lưu giới hạn tần suất và phiếu vào SQLite, không tiêu phiếu khi chưa gửi được; soạn sẵn `05-website/web/TRIEN-KHAI.md` cho bước 7; bộ kiểm 56 mục, 55 đạt, Firefox bỏ qua. Bước kế: 7, chờ chủ dự án (kiểm tay, duyệt mục chờ, Cổng 3).
 
 ## Nhận xét của chủ dự án qua các bản demo web (để không lặp lỗi)
 

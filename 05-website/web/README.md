@@ -37,6 +37,10 @@ npm run may-chu      # node .output/server/index.mjs, cổng 3000 (trả HTML/JS
 
 Biểu mẫu Liên hệ (bước 5) gửi thư về email công ty qua SMTP ở bản máy chủ; điền các biến `NUXT_LIEN_HE_*` trong `.env` (xem `.env.example` và `QUAN-TRI.md`, mục "Biểu mẫu liên hệ"). Chưa điền thì biểu mẫu báo "chưa gửi được" và máy chủ ghi nhật ký `[lien-he] CHƯA GỬI ĐƯỢC …`.
 
+## Đưa lên máy chủ
+
+Cách đưa lên máy chủ thật (Node chạy bằng systemd hoặc pm2, nginx, HTTPS, cập nhật sau khi sửa bằng Studio, SPF/DKIM cho thư): `TRIEN-KHAI.md` (bước 7, soạn sẵn, chưa chạy).
+
 ## Nội dung và trang quản trị
 
 - Nội dung: file YAML/Markdown trong `content/`, mô hình (trường, kiểu) ở `mo-hinh-noi-dung.mjs`, bộ sưu tập ở `content.config.ts`. Mọi trường chữ có `vi` và `en`; cờ `en_da_duyet` cho biết bản tiếng Anh đã được duyệt chưa.
