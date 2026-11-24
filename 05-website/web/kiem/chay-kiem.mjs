@@ -20,6 +20,7 @@ import { kiemStudio } from './kiem-studio.mjs'
 import { kiemKhungLinhVuc, kiemChuyenDongHinh, kiemCauHoi, kiemSeo, kiemMoRong, kiemKhongPhuChu } from './kiem-linh-vuc.mjs'
 import { kiemKhungBuoc5, kiemNoiDungBuoc5, kiemBieuMauTrinhDuyet, kiemBieuMauMayChu, kiemBieuMauChuaCauHinh, kiemBieuMauGuiThu, kiemMoRongBuoc5 } from './kiem-buoc-5.mjs'
 import { kiemLogoNhe, kiemBieuTuongTrang, kiemPhongCanDung, kiemBanPhimMoiTrang, kiemCauTruc, kiemPhongTo, kiemTangTuongPhan, kiemMauCuongBuc, kiemFirefoxWebkit, kiemLighthouseMoiTrang } from './kiem-buoc-6.mjs'
+import { kiemConsoleSach } from './kiem-nang-cap-1.mjs'
 import { kiemKhungTrangChu, kiemNoiDungTrangChu, kiemHieuNangChuyenDong, kiemDungTrangChu, kiemLighthouseTrangChu, kiemConTroGiamChuyenDong } from './kiem-trang-chu.mjs'
 
 const thamSo = new Set(process.argv.slice(2))
@@ -70,12 +71,26 @@ const MUC_BUOC_6 = [
   // vòng sửa 1 (soát U6): Edge cài trên máy (kênh msedge của Playwright), cùng các phép kiểm như WebKit
   'Firefox và WebKit — Edge: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang',
 ]
+// Lượt nâng cấp 1 (bao-cao/nang-cap-1.md)
+const MUC_NANG_CAP_1 = [
+  'Console sạch trên 28 trang bản tĩnh (không log, cảnh báo, lỗi)',
+]
 const ketQua = []
 
 function ghi(ten, kq) {
   ketQua.push({ ten, ...kq })
   const nhan = kq.boQua ? 'BỎ QUA' : kq.dat ? 'ĐẠT' : 'TRƯỢT'
   console.log(`[${nhan}] ${ten}${kq.loi?.length ? ` — ${kq.loi.length} lỗi` : ''}`)
+}
+
+// Nâng cấp 1, mục 2: Lighthouse chạy trong tiến trình này gọi lighthouse-logger.setLevel() → debug.enable('…LH:*…'), và gói
+// `debug` ghi chuỗi đó vào process.env.DEBUG. Các lần dựng con sau đó (npx nuxt generate / build) thừa hưởng DEBUG khác
+// rỗng → std-env isDebug → nuxt.options.debug = true (log "[nuxt-app] link:prefetch" ở trình duyệt). Trả DEBUG về giá trị
+// lúc khởi động sau mỗi mục để mục này không làm bẩn môi trường của mục sau.
+const DEBUG_GOC = process.env.DEBUG
+function traDebug() {
+  if (DEBUG_GOC === undefined) delete process.env.DEBUG
+  else process.env.DEBUG = DEBUG_GOC
 }
 
 async function chayMuc(ten, ham) {
@@ -86,6 +101,8 @@ async function chayMuc(ten, ham) {
     ghi(ten, { ...kq, giay: (Date.now() - batDau) / 1000 })
   } catch (e) {
     ghi(ten, { dat: false, loi: [`lỗi khi chạy mục kiểm: ${e?.stack || e}`], ghiChu: [], giay: (Date.now() - batDau) / 1000 })
+  } finally {
+    traDebug()
   }
 }
 
@@ -371,6 +388,21 @@ async function main() {
     ghi(MUC_BUOC_5[6], { boQua: true, dat: false, lyDo: 'không có bản dựng (bước dựng trượt)' })
   } else {
     await chayMuc(MUC_BUOC_5[6], () => kiemMoRongBuoc5())
+  }
+
+  // Nâng cấp 1: console sạch, chạy CUỐI CÙNG trên bản tĩnh đang có trong .output/public — tức bản do mục "Quy tắc mở rộng"
+  // dựng lại sau cùng (bản người dùng sẽ nhận), không phải bản dựng đầu lượt.
+  if (!fs.existsSync(path.join(THU_MUC_BAN_DUNG, 'index.html'))) {
+    ghi(MUC_NANG_CAP_1[0], { boQua: true, dat: false, lyDo: 'không có bản dựng' })
+  } else {
+    const mayChu = await moMayChu(CONG)
+    const trinhDuyet = await chromium.launch({ channel: 'chrome' })
+    try {
+      await chayMuc(MUC_NANG_CAP_1[0], () => kiemConsoleSach(trinhDuyet))
+    } finally {
+      await trinhDuyet.close()
+      mayChu.close()
+    }
   }
 
   vietBaoCao()

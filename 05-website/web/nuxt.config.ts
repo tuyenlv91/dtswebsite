@@ -66,6 +66,8 @@ const THU_MUC_RA = process.env.DTS_THU_MUC_RA
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
   devtools: { enabled: false },
+  // Bản dựng thật không in log gỡ lỗi ("[nuxt-app] link:prefetch …" ở console trình duyệt).
+  debug: false,
 
   modules: [
     '@nuxtjs/i18n',
