@@ -64,8 +64,9 @@ export const BE_RONG_ANH = [390, 768, 1280, 1440, 1920]
 
 // Bảng câu chữ (bước 2, DAC-TA mục 1): số dòng và số dòng chờ nội dung thật. Cập nhật khi CSV đổi có chủ ý.
 // Bước 5: thêm 4 dòng chinh-sach-001…004 (trang chính sách bảo mật, DAC-TA mục 9), trong đó 1 dòng chờ
+// Góp ý 4 (25/11/2026): chủ dự án cung cấp điện thoại, email → 4 dòng hết chờ (chung-chan-trang-002, gioi-thieu-012, lien-he-013, lien-he-015)
 export const SO_DONG_CSV = 301
-export const SO_DONG_CHO = 50
+export const SO_DONG_CHO = 46
 // true: content/ phải đúng bằng bản sinh từ CSV (scripts/nhap-csv.mjs). Đặt false khi chủ dự án chuyển sang sửa
 // nội dung bằng trang quản trị (khi đó CSV không còn là nguồn).
 export const NOI_DUNG_THEO_CSV = true

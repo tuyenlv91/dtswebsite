@@ -87,7 +87,7 @@ cau_hoi:
       en: "[Answer: server location and who has access.]"
       ma: nang-luong-017
 bieu_tuong: luc-giac-bolt.svg
-hinh: so-do-giam-sat-dien-nang.svg
+hinh: so-do-giam-sat-diem-do.svg
 tieu_bieu: true
 co_trang_rieng: false
 en_da_duyet: false

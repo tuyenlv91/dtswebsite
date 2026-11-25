@@ -110,6 +110,8 @@ export default defineNuxtConfig({
     // Bước 3: lớp chuyển động trong hình SVG (fl, pl, gz, trc, flow) và hiện dần khi cuộn
     '~/assets/css/chuyen-dong-hinh.css',
     '~/assets/css/khoi.css',
+    // Góp ý sau nâng cấp 1: viền năng lượng chạy quanh thẻ / nút khi rê chuột (<VienNangLuong />)
+    '~/assets/css/vien-nang-luong.css',
   ],
 
   app: {

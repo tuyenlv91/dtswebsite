@@ -26,7 +26,7 @@ const cacMucCongTy = computed(() => [
           <LogoDts noi="chan-trang" />
         </div>
         <p>{{ chu(caiDat?.ten_cong_ty) }}</p>
-        <p>{{ t('chanTrang.nhanMst') }} {{ caiDat?.ma_so_thue }} · {{ chu(caiDat?.dia_chi) }}</p>
+        <p>{{ chu(caiDat?.dia_chi) }}</p>
         <p>{{ chu(caiDat?.dien_thoai) }} · {{ chu(caiDat?.email) }}</p>
       </div>
       <div>

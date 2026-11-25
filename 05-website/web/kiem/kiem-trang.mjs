@@ -162,16 +162,19 @@ export async function kiemDichTrenTrang(trinhDuyet) {
     const chanLv = await trang.$$eval('[data-chan-trang] li a', (ds) => ds.map((x) => x.textContent?.trim()))
     for (const t of mongDoi) if (!chanLv.includes(t)) loi.push(`${duongDan}: chân trang thiếu lĩnh vực "${t}"`)
     const cd = CAI_DAT_ND
-    for (const t of [cd.ten_cong_ty[nn], cd.dia_chi[nn], cd.dien_thoai[nn], cd.email[nn], cd.ma_so_thue]) if (!chan.includes(t)) loi.push(`${duongDan}: chân trang thiếu "${t}" (cai-dat.yml, ${nn})`)
+    for (const t of [cd.ten_cong_ty[nn], cd.dia_chi[nn], cd.dien_thoai[nn], cd.email[nn]]) if (!chan.includes(t)) loi.push(`${duongDan}: chân trang thiếu "${t}" (cai-dat.yml, ${nn})`)
+    // Góp ý 4 (25/11/2026): chủ dự án bỏ mã số thuế khỏi website
+    if (/0111191430|MST|Mã số thuế|Tax code/.test(chan)) loi.push(`${duongDan}: chân trang còn mã số thuế`)
     const keuGoi = (await trang.$('[data-keu-goi]')) ? ((await trang.textContent('[data-keu-goi]')) || '') : null
     // Bước 3: trang lĩnh vực (và hạng mục của nó) có thể có tiêu đề kêu gọi riêng (keu_goi_tieu_de)
     const lvTrang = LINH_VUC_ND.find((lv) => new RegExp(`/(giai-phap|solutions)/${lv.ma}(/|$)`).test(duongDan))
     const tieuDeKg = lvTrang?.keu_goi_tieu_de?.[nn] ?? cd.keu_goi.tieu_de[nn]
     if (keuGoi !== null) for (const t of [tieuDeKg, cd.keu_goi.mo_ta[nn], cd.keu_goi.nut[nn]]) if (!keuGoi.includes(t)) loi.push(`${duongDan}: dải kêu gọi thiếu "${t}" (cai-dat.yml, ${nn})`)
     if (duongDan.startsWith('/en')) {
-      if (/Công ty Cổ phần|Phường/.test(chan) || !/Tax code/.test(chan)) loi.push(`${duongDan}: chân trang tiếng Anh hiện thông tin công ty tiếng Việt hoặc thiếu (cai-dat.yml)`)
+      // Góp ý 4: bỏ mã số thuế; chân trang tiếng Anh có tên công ty tiếng Anh do chủ dự án cung cấp
+      if (/Công ty Cổ phần|Phường/.test(chan) || !/Joint Stock Company/.test(chan)) loi.push(`${duongDan}: chân trang tiếng Anh hiện thông tin công ty tiếng Việt hoặc thiếu (cai-dat.yml)`)
     } else {
-      if (!/Công ty Cổ phần/.test(chan) || !/MST 0111191430/.test(chan)) loi.push(`${duongDan}: chân trang thiếu thông tin công ty tiếng Việt (cai-dat.yml)`)
+      if (!/Công ty Cổ phần/.test(chan) || !/Phường Dương Nội/.test(chan)) loi.push(`${duongDan}: chân trang thiếu thông tin công ty tiếng Việt (cai-dat.yml)`)
     }
   }
   if (canhBao.length) loi.push(...[...new Set(canhBao)].slice(0, 10).map((c) => `cảnh báo i18n: ${c}`))
@@ -280,7 +283,8 @@ export async function kiemLogoTrenTrang(trinhDuyet) {
               if (d !== el) biChe++
             }
           }
-          const cha = el.closest('.bar, .fplate')
+          // Góp ý sau nâng cấp 1 (mục 6): thanh menu nền tối, logo nằm trên ô trắng riêng (.lg) — nền phải trắng là nền của ô đó
+          const cha = el.closest('.lg, .fplate')
           return { r: { x: r.left, y: r.top, w: r.width, h: r.height }, vung, loiKieu, biChe, tong, nen: cha ? getComputedStyle(cha).backgroundColor : '', src: el.currentSrc, nw: el.naturalWidth, nh: el.naturalHeight }
         }, PHAN_HINH)
         // Bước 6: trang dùng bản hiển thị nhẹ public/logo/logo-dts-<rộng>.{webp,png} (thu nhỏ cả file gốc, xem mục "Logo bản nhẹ");
@@ -479,9 +483,17 @@ async function doKhung(trang, laV9) {
     const tieuDe = document.querySelector(laV9 ? 'footer.foot h4' : '[data-chan-trang] .tieu-de')
     const plate = document.querySelector(laV9 ? 'footer .fplate' : '[data-chan-trang] .fplate')
     const st = (el, p) => el ? getComputedStyle(el)[p] : null
+    // Góp ý sau nâng cấp 1 (mục 6): logo bản mới nằm trên ô trắng có đệm ngang — đo vùng nội dung của ô (bỏ đệm ngang)
+    // để so đúng chỗ logo với v9
+    const hopLogo = (el) => {
+      const h = hop(el)
+      if (!h || laV9) return h
+      const cs = getComputedStyle(el); const pl = parseFloat(cs.paddingLeft); const pr = parseFloat(cs.paddingRight)
+      return { ...h, x: Math.round(h.x + pl), w: Math.round(h.w - pl - pr) }
+    }
     return {
-      bar: hop(bar), lg: hop(lg), plate: hop(plate),
-      nenBar: st(bar, 'backgroundColor'), boBar: st(bar, 'borderTopLeftRadius'),
+      bar: hop(bar), lg: hopLogo(lg), plate: hop(plate), nenLogo: st(lg, 'backgroundColor'),
+      nenBar: st(bar, 'backgroundColor'), anhNenBar: st(bar, 'backgroundImage'), boBar: st(bar, 'borderTopLeftRadius'),
       coChuMuc: st(muc, 'fontSize'), dayMuc: st(muc, 'fontWeight'), mauMuc: st(muc, 'color'),
       nenFoot: st(foot, 'backgroundColor'), coTieuDe: st(tieuDe, 'fontSize'), dayTieuDe: st(tieuDe, 'fontWeight'),
       cotFoot: st(foot?.querySelector(laV9 ? '.fgrid' : '.fgrid'), 'gridTemplateColumns')?.split(' ').length,
@@ -557,7 +569,10 @@ export async function kiemAnhChup(trinhDuyet) {
     so('bề rộng vùng logo', a.lg?.w, b.lg?.w, 3)
     so('chiều cao tấm logo chân trang', a.plate?.h, b.plate?.h, 3)
     so('bề rộng tấm logo chân trang', a.plate?.w, b.plate?.w, 3)
-    bang('màu nền thanh menu', a.nenBar, b.nenBar)
+    // Góp ý sau nâng cấp 1 (mục 6): dải menu nền tối kính mờ thay nền trắng của v9 (cố ý khác v9). Kiểm theo thiết kế mới:
+    // dải có nền chuyển sắc, ô logo nền trắng (DEC-01).
+    if (!/gradient/.test(a.anhNenBar || '')) loi.push(`${be}px: thanh menu không có nền chuyển sắc tối (${a.anhNenBar})`)
+    bang('màu nền ô logo', a.nenLogo, 'rgb(255, 255, 255)')
     bang('bo góc thanh menu', a.boBar, b.boBar)
     bang('màu nền chân trang', a.nenFoot, b.nenFoot)
     bang('cỡ chữ tiêu đề chân trang', a.coTieuDe, b.coTieuDe)
@@ -566,7 +581,8 @@ export async function kiemAnhChup(trinhDuyet) {
     if (be > 980) {
       bang('cỡ chữ mục menu', a.coChuMuc, b.coChuMuc)
       bang('độ đậm mục menu', a.dayMuc, b.dayMuc)
-      bang('màu chữ mục menu', a.mauMuc, b.mauMuc)
+      // chữ mục menu sáng trên dải tối (--mau-chu-menu-toi #D7E5FA), không so với chữ tối của v9
+      bang('màu chữ mục menu', a.mauMuc, 'rgb(215, 229, 250)')
     }
     // So điểm ảnh vùng logo (nằm cùng chỗ ở hai bản)
     if (a.lg && b.lg) {

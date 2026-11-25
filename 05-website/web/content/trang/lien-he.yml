@@ -57,17 +57,13 @@ thong_tin:
     vi: Email
     en: Email
     ma: lien-he-014
-  ma_so_thue:
-    vi: Mã số thuế
-    en: Tax code
-    ma: lien-he-016
   cho_dien_thoai:
-    vi: "[Số điện thoại]"
-    en: "[Phone number]"
+    vi: (+84) 987.836.315
+    en: (+84) 987.836.315
     ma: lien-he-013
   cho_email:
-    vi: "[Địa chỉ email]"
-    en: "[Email address]"
+    vi: dtstech.contact@gmail.com
+    en: dtstech.contact@gmail.com
     ma: lien-he-015
 ban_do:
   vi: Bản đồ vị trí văn phòng

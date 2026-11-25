@@ -54,7 +54,7 @@ async function doTrang(trinhDuyet, url, laV9, be, idV9) {
       caoKhoi: q(S.sec).map((e) => Math.round(e.getBoundingClientRect().height)),
       soAb: q('.abgrid .ab').length, soFacts: q('.facts > div').length, soBen: q(S.ben).length,
       soPcard: q('.pcard').length, soNcard: q('.ncard').length, soDrow: q('.drow').length, nutDong: q('.drow .dl').map(t),
-      soBanner: q('.banner').length, soO: q(S.o).length, soPh: q('.ph').length, soCinfo: q('.cinfo dt').length,
+      soBanner: q('.banner').length, soO: q(S.o).length, soPh: q('.ph').length + q('[data-the-anh]').length + q('[data-ban-do]').length, soCinfo: q('.cinfo dt').length,
       nhanO: q(S.nhanO).map((l) => (laV9 ? l.firstChild?.textContent ?? '' : l.textContent).replace('*', '').trim()),
       nutGui: nut ? t(nut) : null,
       mauNut: nut ? so(getComputedStyle(nut).backgroundImage + ' ' + getComputedStyle(nut).color) : null,
@@ -99,12 +99,17 @@ export async function kiemKhungBuoc5(trinhDuyet) {
       const ten = `${be}px /${id}`
       const bang = (nhan, x, y) => { if (JSON.stringify(x) !== JSON.stringify(y)) loi.push(`${ten}: ${nhan} bản mới ${JSON.stringify(x)}, v9 ${JSON.stringify(y)}`) }
       const gan = (nhan, x, y, l) => { if (x == null || y == null || Math.abs(x - y) > l) loi.push(`${ten}: ${nhan} bản mới ${x}, v9 ${y} (lệch cho phép ${l})`) }
-      for (const k of ['h1', 'coH1', 'coHinhDau', 'coLuoiHat', 'soQuang', 'coQuet', 'nhan', 'h2', 'coH2', 'nen', 'soAb', 'soFacts', 'soBen', 'soPcard', 'soNcard', 'soDrow', 'nutDong', 'soBanner', 'soO', 'soPh', 'soCinfo', 'nhanO', 'nutGui', 'cot', 'coDrow', 'keuGoi']) bang(k, a[k], b[k])
+      // Góp ý 4 (25/11/2026): chủ dự án bỏ mã số thuế — trang Giới thiệu và Liên hệ ít hơn v9 đúng một dòng thông tin
+      const v9BoMst = { ...b, soFacts: b.soFacts - (id === 'gioi-thieu' ? 1 : 0), soCinfo: b.soCinfo - (id === 'lien-he' ? 1 : 0) }
+      for (const k of ['h1', 'coH1', 'coHinhDau', 'coLuoiHat', 'soQuang', 'coQuet', 'nhan', 'h2', 'coH2', 'nen', 'soAb', 'soFacts', 'soBen', 'soPcard', 'soNcard', 'soDrow', 'nutDong', 'soBanner', 'soO', 'soPh', 'soCinfo', 'nhanO', 'nutGui', 'cot', 'coDrow', 'keuGoi']) bang(k, a[k], v9BoMst[k])
       gan('chiều cao đầu trang', a.caoDau, b.caoDau, 12)
       if (a.caoKhoi.length !== b.caoKhoi.length) loi.push(`${ten}: số khối ${a.caoKhoi.length}, v9 ${b.caoKhoi.length}`)
       else a.caoKhoi.forEach((h, i) => {
-        if (id === 'lien-he') { if (h < b.caoKhoi[i] - 16 || h > b.caoKhoi[i] + 140) loi.push(`${ten}: khối ${i + 1} cao ${h}, v9 ${b.caoKhoi[i]} (biểu mẫu thêm hai dòng có chủ ý: cho phép −16…+140px)`) }
-        else gan(`chiều cao khối ${i + 1}`, h, b.caoKhoi[i], 16)
+        // Góp ý 4: ô bản đồ (nút "Xem bản đồ", liên kết Google Maps, ghi chú) thay ô chờ ảnh của v9 — thêm +100px ở màn hẹp
+        if (id === 'lien-he') { if (h < b.caoKhoi[i] - 16 || h > b.caoKhoi[i] + 240) loi.push(`${ten}: khối ${i + 1} cao ${h}, v9 ${b.caoKhoi[i]} (biểu mẫu thêm hai dòng, ô bản đồ có nút: cho phép −16…+240px)`) }
+        // Góp ý 4: khối đầu trang Giới thiệu có thông tin doanh nghiệp thật (địa chỉ đầy đủ, tên tiếng Anh dài hơn, bỏ dòng mã số
+        // thuế) thay câu ngắn của v9 — cho lệch ±48px
+        else gan(`chiều cao khối ${i + 1}`, h, b.caoKhoi[i], id === 'gioi-thieu' && i === 0 ? 48 : 16)
       })
       if (a.mauNut || b.mauNut) {
         if (!a.mauNut || !b.mauNut || a.mauNut.length !== b.mauNut.length || a.mauNut.some((x, i) => Math.abs(x - b.mauNut[i]) > 4)) loi.push(`${ten}: màu nút gửi bản mới ${JSON.stringify(a.mauNut)}, v9 ${JSON.stringify(b.mauNut)}`)
@@ -179,8 +184,8 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
     let u = p.gt; let d = await doc(u); chung(u, d)
     bang(u, 'h1', d.h1, [i18n[nn].trang.gioiThieu.tieuDe])
     bang(u, 'bốn đoạn mở đầu', d.ab, gt.mo_dau.map((x) => x[nn]))
-    bang(u, 'nhãn thông tin doanh nghiệp', d.factsDt, [gt.thong_tin_nhan.ten_doanh_nghiep[nn], gt.thong_tin_nhan.ma_so_thue[nn], gt.thong_tin_nhan.ngay_thanh_lap[nn], gt.thong_tin_nhan.tru_so[nn], i18n[nn].menu.lienHe])
-    bang(u, 'thông tin doanh nghiệp', d.factsDd, [cd.ten_cong_ty[nn], cd.ma_so_thue, ngay(cd.ngay_thanh_lap, nn), cd.dia_chi[nn], `${cd.dien_thoai[nn]} · ${cd.email[nn]}`])
+    bang(u, 'nhãn thông tin doanh nghiệp', d.factsDt, [gt.thong_tin_nhan.ten_doanh_nghiep[nn], gt.thong_tin_nhan.ngay_thanh_lap[nn], gt.thong_tin_nhan.tru_so[nn], i18n[nn].menu.lienHe])
+    bang(u, 'thông tin doanh nghiệp', d.factsDd, [cd.ten_cong_ty[nn], ngay(cd.ngay_thanh_lap, nn), cd.dia_chi[nn], `${cd.dien_thoai[nn]} · ${cd.email[nn]}`])
     bang(u, 'tiêu đề khối', d.h2, [gt.van_hoa.tieu_de[nn]])
     bang(u, 'ba giá trị', d.ben, gt.van_hoa.gia_tri.map((x) => x.ten[nn]))
     co(u, d, [gt.van_hoa.nhan[nn], gt.van_hoa.mo_ta[nn], ...gt.van_hoa.gia_tri.map((x) => x.mo_ta[nn])])
@@ -224,10 +229,10 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
     bang(u, 'tiêu đề hai cột', d.h2, [lhT.bieu_mau.tieu_de[nn], lhT.thong_tin.tieu_de[nn]])
     bang(u, 'nhãn ô nhập', d.nhanO, [lhT.bieu_mau.ho_ten[nn], lhT.bieu_mau.don_vi[nn], lhT.bieu_mau.dien_thoai[nn], lhT.bieu_mau.nhu_cau[nn], lhT.bieu_mau.noi_dung[nn]])
     bang(u, 'lựa chọn Nhu cầu', d.luaChon, lhT.bieu_mau.lua_chon_nhu_cau.map((x) => x[nn]))
-    bang(u, 'nhãn thông tin liên hệ', d.dt, [lhT.thong_tin.cong_ty[nn], lhT.thong_tin.dia_chi[nn], lhT.thong_tin.dien_thoai[nn], lhT.thong_tin.email[nn], lhT.thong_tin.ma_so_thue[nn]])
+    bang(u, 'nhãn thông tin liên hệ', d.dt, [lhT.thong_tin.cong_ty[nn], lhT.thong_tin.dia_chi[nn], lhT.thong_tin.dien_thoai[nn], lhT.thong_tin.email[nn]])
     // Soát vòng 1, T7: còn chỗ chờ thì hiện đúng câu v9/CSV của trang Liên hệ ("[Số điện thoại]", "[Địa chỉ email]")
     const choHayThat = (g, cho) => (/\[[^\]]+\]/.test(g[nn]) ? cho[nn] : g[nn])
-    bang(u, 'thông tin liên hệ', d.dd, [cd.ten_cong_ty[nn], cd.dia_chi[nn], choHayThat(cd.dien_thoai, lhT.thong_tin.cho_dien_thoai), choHayThat(cd.email, lhT.thong_tin.cho_email), cd.ma_so_thue])
+    bang(u, 'thông tin liên hệ', d.dd, [cd.ten_cong_ty[nn], cd.dia_chi[nn], choHayThat(cd.dien_thoai, lhT.thong_tin.cho_dien_thoai), choHayThat(cd.email, lhT.thong_tin.cho_email)])
     bang(u, 'liên kết Chính sách bảo mật trên biểu mẫu', d.chinhSach, [[i18n[nn].trang.chinhSach.tieuDe, p.cs]])
     co(u, d, [lhT.ban_do[nn], i18n[nn].lienHe.batBuocGhiChu])
     // Chính sách bảo mật

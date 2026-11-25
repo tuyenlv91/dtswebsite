@@ -17,6 +17,9 @@ const { data: da } = await useAsyncData(`noi-dung:du-an:${ma}`, async () => (coT
 const { data: banEn } = await useAsyncData(`noi-dung:du-an-en:${ma}`, async () => (coTrang.value ? queryCollection('than_bai_en').path(`/du-an/${ma}.en`).first() : null))
 const { data: trang } = await useAsyncData('noi-dung:trang-du-an', () => queryCollection('du_an_trang').first())
 
+// Góp ý sau nâng cấp 1 (mục 3): ảnh đầu của bộ xem ảnh là phần tử lớn nhất màn đầu (LCP) — báo trình duyệt tải sớm
+const anhDau = computed(() => da.value?.anh?.[0]?.tep)
+useHead(() => ({ link: anhDau.value ? [{ rel: 'preload', as: 'image', href: anhDau.value, fetchpriority: 'high', tagPriority: 'critical' }] : [] }))
 const lv = computed(() => linhVuc.value.find((x) => x.ma === da.value?.linh_vuc) ?? null)
 const thanBai = computed(() => (locale.value === 'en' ? banEn.value : da.value))
 const coThanBai = computed(() => !!(thanBai.value?.body as { value?: unknown[] } | undefined)?.value?.length)
@@ -44,7 +47,8 @@ useSeoMeta({
         <p v-if="da.ban_nhap" class="banner" role="note">{{ chu(trang.thong_bao_mau) }}</p>
         <div class="split">
           <div class="media">
-            <OChoAnh :nhan="chu(caiDat?.nhan.anh_du_an)" />
+            <ThuVienAnh v-if="da.anh?.length" :anh="da.anh" :ten="chu(da.ten)" />
+            <OChoAnh v-else :nhan="chu(caiDat?.nhan.anh_du_an)" />
           </div>
           <div class="chu">
             <span v-if="da.the" class="tag">{{ chu(da.the) }}</span>

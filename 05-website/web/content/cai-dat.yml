@@ -1,21 +1,20 @@
 # Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
 ten_cong_ty:
   vi: Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam
-  en: Vietnam Industrial Services and Digital Transformation JSC
+  en: Vietnam Industrial Digital Transformation and Services Joint Stock Company
   ma: chung-lap-lai-042
 ten_ngan: DTS
-ma_so_thue: "0111191430"
 ngay_thanh_lap: "2025-08-22"
 dia_chi:
-  vi: Phường Dương Nội, Hà Nội
-  en: Duong Noi Ward, Hanoi
+  vi: Thửa đất 95A3, tờ bản đồ số 04, Tổ dân phố Đoàn Kết, Phường Dương Nội, TP Hà Nội, Việt Nam
+  en: Land plot 95A3, map sheet No. 04, Doan Ket Residential Group, Duong Noi Ward, Hanoi, Vietnam
   ma: gioi-thieu-011
 dien_thoai:
-  vi: "[Điện thoại]"
-  en: "[Phone]"
+  vi: (+84) 987.836.315
+  en: (+84) 987.836.315
 email:
-  vi: "[Email]"
-  en: "[Email]"
+  vi: dtstech.contact@gmail.com
+  en: dtstech.contact@gmail.com
 quy_trinh:
   nhan:
     vi: Quy trình

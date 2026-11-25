@@ -18,6 +18,7 @@ const bv = computed(() => props.baiViet)
 
 <template>
   <NuxtLink class="ncard" :to="den" :data-the-tin="bv.ma">
+    <VienNangLuong />
     <div class="ph" aria-hidden="true">
       <HinhSvg class="ph-nen" ten="anh-cho.svg" />
       <span>{{ chu(caiDat?.nhan.anh_bai_viet) }}</span>
@@ -46,7 +47,7 @@ const bv = computed(() => props.baiViet)
 /* Rê chuột: thẻ nhấc lên, viền sáng (v9 .ncard:hover); không phủ màu lên vùng chữ */
 .ncard:hover {
   transform: translateY(-6px);
-  border-color: var(--mau-vien-burger-re);
+  /* góp ý 4: viền giữ màu thường — nét "nạp mạch" (VienNangLuong) là viền sáng duy nhất, không chồng hai lớp xanh */
   box-shadow: var(--bong-the-tin-re);
 }
 

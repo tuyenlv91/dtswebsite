@@ -122,7 +122,10 @@ export const DONG_KHAC = {
   'chung-lap-lai-013': I('menu.taiLieu'),
   'chung-lap-lai-014': I('menu.tinTuc'),
   'chung-lap-lai-015': I('menu.lienHe'),
-  'chung-chan-trang-001': G(['cai-dat.yml#ma_so_thue', 'cai-dat.yml#dia_chi', 'i18n:chanTrang.nhanMst'], 'dòng ghép "MST … · địa chỉ": tách thành mã số thuế và địa chỉ (thông tin chung), nhãn "MST" là chuỗi giao diện'),
+  // góp ý 4 của chủ dự án, 25/11/2026: bỏ mã số thuế khỏi website; dòng chân trang chỉ còn địa chỉ
+  'chung-chan-trang-001': G(['cai-dat.yml#dia_chi'], 'dòng ghép "MST … · địa chỉ": tách thành mã số thuế và địa chỉ (thông tin chung), nhãn "MST" là chuỗi giao diện'),
+  'gioi-thieu-008': { loai: 'bo', ly_do: 'nhãn "Mã số thuế" ở trang Giới thiệu: chủ dự án bỏ mã số thuế khỏi website (góp ý 4 của chủ dự án, 25/11/2026)' },
+  'lien-he-016': { loai: 'bo', ly_do: 'nhãn "Mã số thuế" ở trang Liên hệ: chủ dự án bỏ mã số thuế khỏi website (góp ý 4 của chủ dự án, 25/11/2026)' },
   'chung-chan-trang-002': G(['cai-dat.yml#dien_thoai', 'cai-dat.yml#email'], 'dòng ghép "[Điện thoại] · [Email]": tách thành hai trường của thông tin chung'),
   'chung-chan-trang-003': I('chanTrang.tieuDeCongTy'),
   'chung-chan-trang-004': I('chanTrang.banQuyen', 'vi', 'bỏ chữ "Bản demo giao diện." (bước 1, câu hỏi 2)'),
@@ -174,13 +177,13 @@ function sinhNoiDung() {
 
   // ===== Thông tin chung =====
   ra.push(banGhi('cai-dat.yml', () => ({
-    ten_cong_ty: C('chung-lap-lai-042', 'Vietnam Industrial Services and Digital Transformation JSC'),
+    ten_cong_ty: C('chung-lap-lai-042', 'Vietnam Industrial Digital Transformation and Services Joint Stock Company'),
     ten_ngan: 'DTS',
-    ma_so_thue: '0111191430',
     ngay_thanh_lap: '2025-08-22',
-    dia_chi: C('gioi-thieu-011', 'Duong Noi Ward, Hanoi'),
-    dien_thoai: T('[Điện thoại]', '[Phone]'),
-    email: T('[Email]', '[Email]'),
+    dia_chi: C('gioi-thieu-011', 'Land plot 95A3, map sheet No. 04, Doan Ket Residential Group, Duong Noi Ward, Hanoi, Vietnam'),
+    // Điện thoại, email: chủ dự án cung cấp (góp ý 4 của chủ dự án, 25/11/2026); cũng ghi ở cột sua_thanh của dòng chung-chan-trang-002
+    dien_thoai: T('(+84) 987.836.315', '(+84) 987.836.315'),
+    email: T('dtstech.contact@gmail.com', 'dtstech.contact@gmail.com'),
     quy_trinh: {
       nhan: C('chung-lap-lai-022', 'Process'),
       tieu_de: C('chung-lap-lai-023', 'Implementation process'),
@@ -417,7 +420,7 @@ function sinhNoiDung() {
       { hoi: C('nang-luong-014', "Can the plant's existing meters be used?"), dap: C('nang-luong-015', '[Answer: supported meter types.]') },
       { hoi: C('nang-luong-016', 'Where is the data stored?'), dap: C('nang-luong-017', '[Answer: server location and who has access.]') },
     ],
-    bieu_tuong: 'luc-giac-bolt.svg', hinh: 'so-do-giam-sat-dien-nang.svg',
+    bieu_tuong: 'luc-giac-bolt.svg', hinh: 'so-do-giam-sat-diem-do.svg',
     tieu_bieu: true, co_trang_rieng: false,
   }))
   HM('nang-luong', 'kiem-toan-nang-luong', () => ({
@@ -432,7 +435,7 @@ function sinhNoiDung() {
     ],
     ghi_chu: C('nang-luong-023', '[Legal basis and scope of application to be provided by DTS.]'),
     // v9 dùng hình thẻ lĩnh vực Năng lượng cho khối này (tai-san không có hình riêng — bước 2, lỗi còn lại 6)
-    bieu_tuong: 'luc-giac-survey.svg', hinh: 'linh-vuc-nang-luong.svg', tieu_bieu: false, co_trang_rieng: false,
+    bieu_tuong: 'luc-giac-survey.svg', hinh: 'kiem-toan-nang-luong.svg', tieu_bieu: false, co_trang_rieng: false,
   }))
   HM('nang-luong', 'do-kiem-giai-phap-tiet-kiem', () => ({
     thu_tu: 3, loai: 'giai-phap',
@@ -476,8 +479,10 @@ function sinhNoiDung() {
     bai_toan: C('du-an-010', '[Brief description]'),
     pham_vi: C('du-an-012', '[Scope of work]'),
     ket_qua: C('du-an-014', '[Results with figures]'),
+    // Ảnh chờ (chưa có ảnh thật) để xem cách bộ xem ảnh chạy; mẫu 3 không có ảnh (ô chờ ảnh như cũ)
+    anh: [1, 2, 3].map((k) => ({ tep: `/du-an/mau/anh-cho-${k}.svg` })),
   }))
-  DA(2, () => C('du-an-015', '[Project name 2]'), phanMau)
+  DA(2, () => C('du-an-015', '[Project name 2]'), () => ({ ...phanMau(), anh: [1, 2].map((k) => ({ tep: `/du-an/mau/anh-cho-${k}.svg` })) }))
   DA(3, () => C('du-an-016', '[Project name 3]'), phanMau)
 
   // ===== Tài liệu =====
@@ -524,14 +529,13 @@ function sinhNoiDung() {
   ra.push(banGhi('trang/gioi-thieu.yml', () => ({
     ma: 'gioi-thieu',
     mo_dau: [
-      C('gioi-thieu-003', 'Vietnam Industrial Services and Digital Transformation JSC (DTS) was established on 22 August 2025 in Hanoi. Principal business line: computer programming.'),
+      C('gioi-thieu-003', 'Vietnam Industrial Digital Transformation and Services Joint Stock Company (DTS) was established on 22 August 2025 in Hanoi. Principal business line: computer programming.'),
       C('gioi-thieu-004', 'Guided by its "Industrial Digital" orientation, DTS builds on software and embedded programming to connect data from field devices to enterprise management systems.'),
       C('gioi-thieu-005', 'DTS is committed to delivering solutions with measurable results, products that operate reliably with complete documentation, and dedicated technical support after handover.'),
       C('gioi-thieu-006', 'DTS aims to become a trusted technology partner, supporting plants and enterprises on their journey towards digitalisation and efficient energy use.'),
     ],
     thong_tin_nhan: {
       ten_doanh_nghiep: C('gioi-thieu-007', 'Company name'),
-      ma_so_thue: C('gioi-thieu-008', 'Tax code'),
       ngay_thanh_lap: C('gioi-thieu-009', 'Date of establishment'),
       tru_so: C('gioi-thieu-010', 'Head office'),
     },
@@ -600,10 +604,9 @@ function sinhNoiDung() {
       dia_chi: C('lien-he-011', 'Address'),
       dien_thoai: T('Điện thoại', 'Phone'),
       email: C('lien-he-014', 'Email'),
-      ma_so_thue: C('lien-he-016', 'Tax code'),
       // Soát bước 5, T7: chỗ chờ riêng của trang Liên hệ đúng câu v9/CSV; hiện khi cai-dat.yml còn chỗ chờ
-      cho_dien_thoai: C('lien-he-013', '[Phone number]'),
-      cho_email: C('lien-he-015', '[Email address]'),
+      cho_dien_thoai: C('lien-he-013', '(+84) 987.836.315'),
+      cho_email: C('lien-he-015', 'dtstech.contact@gmail.com'),
     },
     ban_do: C('lien-he-017', 'Office location map'),
   })))

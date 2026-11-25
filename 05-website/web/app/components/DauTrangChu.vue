@@ -70,9 +70,11 @@ function khiDiChuot(e: PointerEvent) {
         <p>{{ chu(dauTrang.mo_ta) }}</p>
         <div class="btns">
           <NuxtLink class="nut nut-ho-phach" :to="localePath('giai-phap')" data-nut-linh-vuc>
+            <VienNangLuong kieu="nut" />
             <span class="nut-nhan">{{ chu(dauTrang.nut_linh_vuc) }}</span><MuiTen />
           </NuxtLink>
           <NuxtLink class="nut nut-kinh" :to="localePath('lien-he')" data-nut-lien-he-dau>
+            <VienNangLuong kieu="nut" />
             <span class="nut-nhan">{{ chu(caiDat?.keu_goi.nut) }}</span><MuiTen />
           </NuxtLink>
         </div>
@@ -84,6 +86,7 @@ function khiDiChuot(e: PointerEvent) {
     <div class="khung">
       <nav v-hien-dan class="caps" :aria-label="t('trangChu.linhVuc')" data-dai-linh-vuc>
         <NuxtLink v-for="lv in linhVuc" :key="lv.ma" :to="localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: lv.ma } })">
+          <VienNangLuong kieu="quay" />
           <img class="hx" :src="duongDanBieuTuong(lv.bieu_tuong)" width="44" height="44" alt="">
           <b>{{ chu(lv.ten) }}</b>
           <span :lang="ngonNguKia">{{ chuKia(lv.ten) }}</span>

@@ -75,6 +75,7 @@ useDungKhiAn(vungHinh)
         </ul>
       </div>
       <NuxtLink v-if="hm.nut" class="nut nut-xanh" :to="localePath('lien-he')">
+        <VienNangLuong kieu="nut" />
         <span class="nut-nhan">{{ chu(hm.nut) }}</span><MuiTen />
       </NuxtLink>
       <p v-if="hm.ghi_chu" class="ghi-chu" :class="{ 'sau-nut': hm.nut }">{{ chu(hm.ghi_chu) }}</p>

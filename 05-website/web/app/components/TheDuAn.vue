@@ -15,11 +15,47 @@ const props = defineProps<{
 const { chu } = useChu()
 const caiDat = useCaiDat()
 const da = computed(() => props.duAn)
+
+// Góp ý sau nâng cấp 1 (mục 3): dự án có nhiều ảnh thì thẻ hiện ảnh đầu, góc ảnh ghi số ảnh; rê chuột vào thẻ thì các ảnh
+// lần lượt mờ dần sang nhau. Giảm chuyển động: không đổi ảnh.
+const { t } = useI18n()
+const anh = computed(() => da.value.anh ?? [])
+const dangXem = ref(0)
+let hen: ReturnType<typeof setInterval> | undefined
+function batDauXoay() {
+  if (anh.value.length < 2 || giamChuyenDong()) return
+  clearInterval(hen)
+  const tg = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tg-the-anh-xoay')) * 1000 || 1600
+  hen = setInterval(() => { dangXem.value = (dangXem.value + 1) % anh.value.length }, tg)
+}
+function dungXoay() {
+  clearInterval(hen)
+  dangXem.value = 0
+}
+onBeforeUnmount(dungXoay)
 </script>
 
 <template>
-  <NuxtLink class="pcard" :to="den" :data-the-du-an="da.ma">
-    <OChoAnh :nhan="chu(caiDat?.nhan.anh_du_an)" />
+  <NuxtLink class="pcard" :to="den" :data-the-du-an="da.ma" @mouseenter="batDauXoay" @mouseleave="dungXoay" @focus="batDauXoay" @blur="dungXoay">
+    <VienNangLuong />
+    <div v-if="anh.length" class="the-anh" data-the-anh>
+      <img
+        v-for="(a, k) in anh"
+        :key="a.tep + k"
+        :src="a.tep"
+        :class="{ hien: k === dangXem }"
+        alt=""
+        width="800"
+        height="500"
+        :loading="k === 0 ? 'eager' : 'lazy'"
+        decoding="async"
+      >
+      <span v-if="anh.length > 1" class="so-anh">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+        <span class="an-cho-trinh-doc">{{ t('duAn.anh.soAnh', { tong: anh.length }) }}</span><span aria-hidden="true">{{ anh.length }}</span>
+      </span>
+    </div>
+    <OChoAnh v-else :nhan="chu(caiDat?.nhan.anh_du_an)" />
     <div class="pt">
       <span v-if="da.the" class="tag">{{ chu(da.the) }}</span>
       <component :is="`h${capTieuDe ?? 3}`" class="ten-the">{{ chu(da.ten) }}</component>
@@ -52,9 +88,59 @@ const da = computed(() => props.duAn)
 /* Rê chuột: thẻ nhấc lên, viền sáng (v9 .pcard:hover); không phủ màu lên vùng chữ */
 .pcard:hover {
   transform: translateY(-6px);
-  border-color: var(--mau-vien-burger-re);
+  /* góp ý 4: viền giữ màu thường — nét "nạp mạch" (VienNangLuong) là viền sáng duy nhất, không chồng hai lớp xanh */
   box-shadow: var(--bong-the-tin-re);
   color: var(--mau-chu);
+}
+
+.the-anh {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--mau-nen-anh-cho);
+}
+
+.the-anh img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--tg-tva-chuyen) var(--duong-cong), transform var(--tg-tva-zoom) var(--duong-cong);
+}
+
+.the-anh img.hien {
+  opacity: 1;
+}
+
+.pcard:hover .the-anh img.hien {
+  transform: scale(1.04);
+}
+
+.so-anh {
+  position: absolute;
+  right: var(--k-2-5);
+  bottom: var(--k-2-5);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-1);
+  padding: var(--k-1) var(--k-2);
+  border-radius: var(--bo-vien-thuoc);
+  background: var(--nen-nut-tva);
+  color: var(--mau-trang);
+  font-size: var(--co-chu-nhan-the-tin);
+  font-weight: var(--do-dam-dam-vua);
+  line-height: var(--gian-dong-gon);
+}
+
+.so-anh svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 
 .pt {

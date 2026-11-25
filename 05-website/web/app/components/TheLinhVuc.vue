@@ -24,6 +24,7 @@ function khiDiChuot(e: PointerEvent) {
 
 <template>
   <NuxtLink class="gcard" :to="localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: lv.ma } })" :data-the-linh-vuc="lv.ma" @pointermove="khiDiChuot">
+    <VienNangLuong />
     <div ref="hinh" class="gart" aria-hidden="true">
       <HinhSvg :ten="lv.hinh_the" />
       <span class="gno">{{ String(lv.thu_tu).padStart(2, '0') }}</span>
@@ -61,6 +62,11 @@ function khiDiChuot(e: PointerEvent) {
   box-shadow: var(--bong-the-linh-vuc-re);
   outline: 0;
   color: var(--mau-chu);
+}
+
+/* Góp ý 4: rê chuột chỉ còn nét "nạp mạch" làm viền; chọn bằng bàn phím thêm vòng 2px để thấy rõ ô đang chọn */
+.gcard:focus-visible {
+  box-shadow: var(--vong-focus-the), var(--bong-the-linh-vuc-re);
 }
 
 /* Bước 6: bàn phím có thêm viền focus như mọi phần tử khác (nhấc thẻ và vạch đáy không đủ rõ, mất ở chế độ màu cưỡng bức);

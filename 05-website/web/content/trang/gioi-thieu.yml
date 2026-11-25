@@ -2,7 +2,7 @@
 ma: gioi-thieu
 mo_dau:
   - vi: "Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam (DTS) được thành lập ngày 22/08/2025 tại Hà Nội. Ngành nghề kinh doanh chính: lập trình máy vi tính."
-    en: "Vietnam Industrial Services and Digital Transformation JSC (DTS) was established on 22 August 2025 in Hanoi. Principal business line: computer programming."
+    en: "Vietnam Industrial Digital Transformation and Services Joint Stock Company (DTS) was established on 22 August 2025 in Hanoi. Principal business line: computer programming."
     ma: gioi-thieu-003
   - vi: Với định hướng “Industrial Digital”, DTS lấy phần mềm và lập trình nhúng làm nền tảng, kết nối dữ liệu từ thiết bị hiện trường đến hệ thống quản lý của doanh nghiệp.
     en: Guided by its "Industrial Digital" orientation, DTS builds on software and embedded programming to connect data from field devices to enterprise management systems.
@@ -18,10 +18,6 @@ thong_tin_nhan:
     vi: Tên doanh nghiệp
     en: Company name
     ma: gioi-thieu-007
-  ma_so_thue:
-    vi: Mã số thuế
-    en: Tax code
-    ma: gioi-thieu-008
   ngay_thanh_lap:
     vi: Ngày thành lập
     en: Date of establishment

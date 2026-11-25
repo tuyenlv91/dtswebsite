@@ -231,7 +231,8 @@
   --bong-hinh: 0 20px 50px rgba(11, 27, 63, .2);                   /* .media */
   --bong-so-do: 0 24px 60px rgba(11, 27, 63, .25);                 /* .arch */
   --bong-cau-hoi-re: 0 8px 22px rgba(22, 104, 214, .12);           /* details:hover */
-  --bong-the-linh-vuc-re: 0 0 0 2px var(--mau-xanh-sang), 0 30px 64px rgba(22, 104, 214, .34); /* .gcard:hover (v8) */
+  --bong-the-linh-vuc-re: 0 30px 64px rgba(22, 104, 214, .34), 0 0 28px rgba(45, 212, 191, .30); /* góp ý 4: bỏ vòng 2px (trùng nét nạp mạch) */
+  --vong-focus-the: 0 0 0 2px var(--mau-xanh-sang); /* .gcard:hover (v8) */
   --loc-hinh-the-mo: saturate(.5) brightness(.78);                  /* .gcards:hover .gcard:not(:hover) .gart */
   --bong-bieu-tuong-sang: drop-shadow(0 0 10px rgba(53, 194, 240, .9));
 
@@ -360,7 +361,7 @@
   --tg-chuyen-sac-chu-de: 7s;       /* .hero h1 em (shim) */
   --tg-quang-con-tro: .2s;          /* .hglow */
   --nen-dai-linh-vuc: linear-gradient(var(--mau-trang-07), var(--mau-trang-07)), rgba(5, 13, 32, .45); /* .caps: kính mờ có lót tối (bước 4) */
-  --bong-the-tin-re: 0 18px 42px rgba(22, 104, 214, .18); /* .ncard:hover */
+  --bong-the-tin-re: 0 18px 42px rgba(22, 104, 214, .18), 0 0 24px rgba(45, 212, 191, .26); /* .ncard:hover */
 
   /* ===== Bước 5: Giới thiệu (.abgrid .tagx .facts), Dự án (.pcard), Tài liệu (.drow), Liên hệ (.form .cinfo) — đo từ v9 ===== */
   --mau-nen-the-so-2: #1668D6;         /* .ab:nth-child(even) .tagx (= xanh phụ) */
@@ -389,6 +390,61 @@
   --bo-anh-lien-he: 12px;              /* .cinfo .ph */
   --vien-trai-facts: 6px;              /* .facts border-left */
   --mui-the-so: 18px;                  /* .tagx clip-path: mũi nhọn */
+
+  /* ===== Góp ý sau nâng cấp 1 ===== */
+  /* Viền năng lượng khi rê chuột (vien-nang-luong.css): hai vệt sáng chạy quanh viền, lõi gần trắng */
+  --mau-dien-loi: #E4FFF8;
+  --mau-dien-trong: rgba(53, 194, 240, 0);
+  --chuyen-sac-dien-tinh: linear-gradient(120deg, var(--mau-xanh-sang), var(--mau-xanh-ngoc), var(--mau-xanh-la));
+  --tg-vnl-ve: 1.5s;                /* thẻ: nét sáng vẽ trọn viền (góp ý 4: chậm lại, trước .75s) */
+  --tg-vnl-rut: .3s;                /* thẻ: nét rút khi rời chuột */
+  --tg-vnl-quay: 2.6s;              /* dải lĩnh vực: một vòng của vệt sáng */
+  --tg-vnl-nhay: 1.3s;              /* dải lĩnh vực: chập chờn như tia điện */
+  --vnl-day: 3px;                   /* dải lĩnh vực: bề dày vành sáng */
+  --mau-dien-duoi: rgba(53, 194, 240, .35);
+  --chuyen-sac-dien: repeating-conic-gradient(from 0deg, var(--mau-dien-trong) 0turn .24turn, var(--mau-dien-duoi) .34turn, var(--mau-xanh-sang) .42turn, var(--mau-xanh-ngoc) .46turn, var(--mau-dien-loi) .485turn, var(--mau-dien-loi) .492turn, var(--mau-dien-trong) .5turn);
+  --tg-vnl-tho: 1.6s;               /* nút: một nhịp "thở" của viền sáng */
+  --duong-cong-vnl: cubic-bezier(.55, .1, .25, 1);
+  --vnl-mau-vet: var(--mau-xanh-ngoc);
+  --vnl-quang-vet: drop-shadow(0 0 3px rgba(45, 212, 191, .75));
+  --vnl-vien-nut: inset 0 0 0 2px rgba(228, 255, 248, .75), 0 0 0 3px rgba(45, 212, 191, .45), 0 0 12px rgba(45, 212, 191, .4);
+  /* Thanh menu nền tối kính mờ (góp ý mục 6): logo vẫn trên ô trắng (DEC-01, DEC-12), dải menu cùng tông nền tối của trang */
+  --nen-thanh-menu: linear-gradient(110deg, rgba(11, 27, 63, .93), rgba(18, 48, 126, .9));
+  --mau-chu-menu-toi: #D7E5FA;
+  --nen-muc-chon-toi: rgba(53, 194, 240, .2);
+  --vien-muc-chon-toi: rgba(53, 194, 240, .55);
+  --bong-menu-toi: 0 12px 36px rgba(5, 13, 32, .38), 0 0 26px rgba(45, 212, 191, .10), inset 0 0 0 1px rgba(53, 194, 240, .24);
+  --bong-menu-toi-cuon: 0 10px 30px rgba(5, 13, 32, .32), inset 0 0 0 1px rgba(53, 194, 240, .3);
+  /* Quy trình triển khai làm lại (góp ý mục 2) */
+  --qt-co-nut: 76px;
+  --qt-truc-nen: rgba(255, 255, 255, .12);
+  --qt-nen-nut: radial-gradient(circle at 32% 28%, var(--mau-xanh-sang), var(--mau-xanh-phu) 45%, var(--mau-xanh-chu-dao) 100%);
+  --qt-bong-nut: 0 0 0 4px rgba(53, 194, 240, .14), 0 0 26px rgba(53, 194, 240, .45), inset 0 1px 0 rgba(255, 255, 255, .35);
+  --qt-vong: rgba(53, 194, 240, .55);
+  --mau-chu-qt-buoc: var(--mau-xanh-ngoc);
+  --mau-chu-qt-mo-ta: #A9C4F5;      /* mô tả bước trên nền tối (màu chữ phụ trong sơ đồ v9) */
+  --tg-qt-vong: 16s;
+  --tg-qt-buoc: 1.8s;               /* mỗi bước sáng trong chu trình (QuyTrinh.vue đọc biến này) */
+  --tg-qt-nap: 1.6s;                /* đoạn trục sang bước sau nạp điện */
+  --tg-qt-tat: .45s;                /* tắt cả chuỗi trước khi chạy lại */
+  --tg-qt-doi: .45s;                /* nút, thẻ đổi trạng thái */
+  --tg-qt-nhip: 1.2s;               /* quầng nhịp của bước đang chạy */
+  --qt-doan-sang: linear-gradient(90deg, rgba(53, 194, 240, .3), var(--mau-xanh-ngoc) 80%, var(--mau-dien-loi));
+  --qt-doan-sang-doc: linear-gradient(180deg, rgba(53, 194, 240, .3), var(--mau-xanh-ngoc) 80%, var(--mau-dien-loi));
+  --qt-nua-doan: 7px;               /* nửa bề cao vùng đoạn nối (rãnh + mũi tên) */
+  --qt-chev: rgba(255, 255, 255, .28);
+  --qt-chev-sang: var(--mau-nen-dam);
+  --qt-truc-nen-dac: rgba(255, 255, 255, .3);
+  --qt-bong-electron: 0 0 8px 3px rgba(228, 255, 248, .9);
+  --qt-bong-the-dang: 0 0 0 1px rgba(45, 212, 191, .35), 0 10px 28px rgba(45, 212, 191, .18);
+  /* Bộ xem ảnh dự án (góp ý mục 3) */
+  --nen-nut-tva: rgba(11, 27, 63, .8);
+  --nen-hop-anh: rgba(5, 13, 32, .9);
+  --tg-tva-chuyen: .6s;             /* ảnh mờ dần sang ảnh sau */
+  --tg-tva-zoom: 1.2s;              /* ảnh mới thu nhẹ từ 104% về 100% */
+  --tg-tva-tu-chuyen: 5s;           /* thời gian mỗi ảnh khi tự chuyển */
+  --tg-the-anh-xoay: 1.6s;          /* thẻ dự án: đổi ảnh khi rê chuột */
+  --bong-o-logo: 0 0 0 1px var(--mau-trang-20), 0 4px 14px rgba(5, 13, 32, .25);
 }
 
 /* ===== Bước 6: người dùng đặt "tăng tương phản" (prefers-contrast: more) =====
@@ -398,6 +454,10 @@
 @media (prefers-contrast: more) {
   :root {
     --mau-chu-phu: var(--mau-chu);
+    --nen-thanh-menu: var(--mau-nen-dam);
+    --mau-chu-menu-toi: var(--mau-trang);
+    --mau-chu-qt-mo-ta: var(--mau-trang);
+    --mau-chu-qt-buoc: var(--mau-trang);
     --mau-chu-mo-ta-menu: var(--mau-chu);
     --mau-chu-ghi-chu: var(--mau-chu);
     --mau-chu-ngay: var(--mau-chu);

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Thanh menu nổi (DAC-TA mục 7), số đo lấy từ v9 (lớp .top, .bar, nav, .dd, .ddm, .mm, .burger).
-// - Nền trắng bo góc, bám đầu trang, vạch tiến độ cuộn ở đáy thanh.
+// - Bo góc, bám đầu trang, vạch tiến độ cuộn ở đáy thanh. Góp ý sau nâng cấp 1 (mục 6): dải menu nền tối kính mờ cùng tông
+//   nền tối của trang (thanh trắng đứng một mình trên nền tối); logo giữ trên ô nền trắng riêng (DEC-01, DEC-12).
 // - "Giải pháp và sản phẩm" mở bảng bốn lĩnh vực có biểu tượng lục giác: rê chuột, hoặc bàn phím
 //   (Tab vào mục là mở, mũi tên xuống đi vào bảng, Esc đóng và trả focus về mục).
 // - Điện thoại (≤ 980px): nút ba gạch mở menu thành thẻ nổi; Esc đóng.
@@ -238,6 +239,7 @@ onBeforeUnmount(() => {
           :aria-current="mucDangChon === 'lien-he' ? 'page' : undefined"
           data-nut-lien-he
         >
+          <VienNangLuong kieu="nut" />
           <span class="nut-nhan">{{ t('menu.lienHe') }}</span><MuiTen />
         </NuxtLink>
       </nav>
@@ -278,19 +280,21 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   gap: var(--k-5);
-  background: var(--mau-trang);
+  background: var(--nen-thanh-menu);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
   border-radius: var(--bo-menu);
   min-height: var(--cao-thanh-menu);
   max-width: var(--be-rong-thanh-menu);
   width: calc(100% - var(--le-noi-dung));
   margin: 0 auto;
   padding: 0 var(--k-3) 0 var(--k-5-5);
-  box-shadow: var(--bong-menu);
+  box-shadow: var(--bong-menu-toi);
   transition: box-shadow var(--tg-vua), min-height var(--tg-vua);
 }
 
 .top.scr .bar {
-  box-shadow: var(--bong-menu-cuon);
+  box-shadow: var(--bong-menu-toi-cuon);
 }
 
 /* vạch tiến độ cuộn */
@@ -312,9 +316,13 @@ onBeforeUnmount(() => {
 .lg {
   display: flex;
   align-items: center;
-  padding: var(--k-1-5) 0;
+  /* ô nền trắng cho logo; lề âm bằng phần đệm ngang để logo đứng đúng chỗ cũ (khung menu so với v9) */
+  padding: var(--k-1-5) var(--k-3);
+  margin-left: calc(-1 * var(--k-3));
   flex: none;
   border-radius: var(--bo-nut);
+  background: var(--mau-trang);
+  box-shadow: var(--bong-o-logo);
 }
 
 .cum-phai {
@@ -328,7 +336,7 @@ onBeforeUnmount(() => {
   line-height: var(--gian-dong-gon);
   font-size: var(--co-chu-menu);
   font-weight: var(--do-dam-vua);
-  color: var(--mau-chu);
+  color: var(--mau-chu-menu-toi);
   text-decoration: none;
 }
 
@@ -446,8 +454,8 @@ onBeforeUnmount(() => {
   display: none;
   width: 46px;
   height: 46px;
-  border: 1px solid var(--mau-vien);
-  background: var(--mau-trang);
+  border: 1px solid var(--mau-trang-22);
+  background: var(--mau-trang-07);
   border-radius: var(--bo-nut-lien-he);
   flex-direction: column;
   gap: var(--k-1-25);
@@ -459,15 +467,15 @@ onBeforeUnmount(() => {
 }
 
 .burger:hover {
-  background: var(--mau-nen-muc-chon-1);
-  border-color: var(--mau-vien-burger-re);
+  background: var(--mau-trang-14);
+  border-color: var(--vien-muc-chon-toi);
   transform: scale(1.05);
 }
 
 .burger span {
   width: 22px;
   height: 2.5px;
-  background: var(--mau-xanh-chu-dao);
+  background: var(--mau-trang);
   display: block;
 }
 
@@ -494,12 +502,13 @@ onBeforeUnmount(() => {
   }
 
   .muc:hover {
-    color: var(--mau-xanh-chu-dao);
+    color: var(--mau-trang);
   }
 
   .muc.act {
-    color: var(--mau-xanh-chu-dao);
-    background: var(--chuyen-sac-muc-chon);
+    color: var(--mau-trang);
+    background: var(--nen-muc-chon-toi);
+    box-shadow: inset 0 0 0 1px var(--vien-muc-chon-toi);
     font-weight: var(--do-dam-dam-vua);
   }
 
@@ -638,6 +647,8 @@ onBeforeUnmount(() => {
   .muc {
     display: block;
     padding: var(--k-3) var(--k-2-75);
+    /* thẻ menu điện thoại nền trắng: chữ tối như cũ */
+    color: var(--mau-chu);
   }
 
   /* v9: mục "Giải pháp và sản phẩm" là phần tử nội dòng, bảng lĩnh vực bắt đầu ngay dưới dòng chữ */

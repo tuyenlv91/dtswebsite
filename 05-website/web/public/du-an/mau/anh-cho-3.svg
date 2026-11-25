@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+<!-- Ảnh chờ 3 của dự án mẫu (chưa có ảnh thật): thay bằng ảnh chụp công trình trong public/du-an/<mã>/ -->
+<defs><linearGradient id="n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EEF1F5"/><stop offset="1" stop-color="#D9DFE8"/></linearGradient></defs>
+<rect width="1600" height="1000" fill="url(#n)"/>
+<path d="M0 1000 L620 0 L1000 0 L380 1000 Z" fill="#FFFFFF" opacity=".35"/>
+<path d="M1100 1000 L1600 190 L1600 1000 Z" fill="#FFFFFF" opacity=".25"/>
+<g fill="none" stroke="#334155" stroke-width="14" stroke-linejoin="round" opacity=".55">
+<path d="M640 400 h80 l40 -60 h80 l40 60 h80 a30 30 0 0 1 30 30 v220 a30 30 0 0 1 -30 30 h-320 a30 30 0 0 1 -30 -30 v-220 a30 30 0 0 1 30 -30 z"/>
+<circle cx="800" cy="540" r="85"/>
+</g>
+<text x="800" y="800" text-anchor="middle" font-family="'Be Vietnam Pro',system-ui,sans-serif" font-size="88" font-weight="700" fill="#334155" opacity=".5">3</text>
+</svg>

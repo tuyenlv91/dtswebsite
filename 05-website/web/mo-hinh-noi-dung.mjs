@@ -101,6 +101,12 @@ export const duAn = z.object({
   ket_qua: chu,
   nam: z.number().int().optional(),
   hinh: z.string().optional(),
+  // Góp ý sau nâng cấp 1: nhiều ảnh cho một dự án (thẻ dự án hiện ảnh đầu, rê chuột thì chuyển ảnh; trang chi tiết có bộ
+  // xem ảnh: trước/sau, tự chuyển, vuốt, phóng to). File đặt ở public/du-an/<mã>/, ghi đường dẫn từ gốc website.
+  anh: z.array(z.object({
+    tep: z.string().regex(/^\/du-an\/[a-z0-9-]+\/[a-z0-9._-]+\.(jpe?g|png|webp|avif|svg)$/).describe('ví dụ /du-an/<mã>/anh-1.jpg'),
+    mo_ta: chu.optional().describe('chú thích ảnh, đồng thời là mô tả cho trình đọc màn hình'),
+  })).optional().describe('ảnh dự án theo thứ tự hiện'),
   ban_nhap: z.boolean().describe('true: bản mẫu hoặc chưa công bố'),
   en_da_duyet: enDaDuyet,
 })
@@ -148,9 +154,10 @@ export const taiLieu = z.object({
 export const caiDat = z.object({
   ten_cong_ty: chu,
   ten_ngan: z.string(),
-  ma_so_thue: z.string(),
   ngay_thanh_lap: ngay,
   dia_chi: chu,
+  // Góp ý 5: toạ độ văn phòng cho bản đồ trang Liên hệ, "vĩ độ,kinh độ" (lấy ở Google Maps: nhấp chuột phải vào vị trí → dòng số đầu tiên)
+  toa_do: z.string().regex(/^-?\d{1,2}\.\d+,\s*-?\d{1,3}\.\d+$/).optional().describe('vĩ độ,kinh độ — ví dụ 20.98,105.75'),
   dien_thoai: chu,
   email: chu,
   quy_trinh: z.object({
@@ -187,7 +194,7 @@ export const trangChu = z.object({
 export const gioiThieu = z.object({
   ma: z.literal('gioi-thieu'),
   mo_dau: dsChu,
-  thong_tin_nhan: z.object({ ten_doanh_nghiep: chu, ma_so_thue: chu, ngay_thanh_lap: chu, tru_so: chu }).strict(),
+  thong_tin_nhan: z.object({ ten_doanh_nghiep: chu, ngay_thanh_lap: chu, tru_so: chu }).strict(),
   van_hoa: z.object({
     nhan: chu, tieu_de: chu, mo_ta: chu,
     gia_tri: z.array(z.object({ ten: chu, mo_ta: chu }).strict()),
@@ -228,7 +235,7 @@ export const lienHeTrang = z.object({
     lua_chon_nhu_cau: dsChu, noi_dung: chu,
   }).strict(),
   thong_tin: z.object({
-    tieu_de: chu, cong_ty: chu, dia_chi: chu, dien_thoai: chu, email: chu, ma_so_thue: chu,
+    tieu_de: chu, cong_ty: chu, dia_chi: chu, dien_thoai: chu, email: chu,
     // chỗ chờ hiện ở bảng Thông tin liên hệ khi cai-dat.yml chưa có số điện thoại / email thật (câu v9: lien-he-013, -015)
     cho_dien_thoai: chu, cho_email: chu,
   }).strict(),

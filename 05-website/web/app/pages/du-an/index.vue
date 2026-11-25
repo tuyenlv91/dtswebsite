@@ -10,6 +10,9 @@ const { data: trang } = await useAsyncData('noi-dung:trang-du-an', () => queryCo
 const { data: duAn } = await useAsyncData('noi-dung:du-an', () => queryCollection('du_an').all())
 const danhSach = computed(() => [...(duAn.value ?? [])].sort(soSanhDuAn))
 const coMau = computed(() => danhSach.value.some((d) => d.ban_nhap))
+// Góp ý sau nâng cấp 1 (mục 3): ảnh của thẻ đầu tiên là phần tử lớn nhất màn đầu (LCP) — báo trình duyệt tải sớm
+const anhDau = computed(() => danhSach.value[0]?.anh?.[0]?.tep)
+useHead(() => ({ link: anhDau.value ? [{ rel: 'preload', as: 'image', href: anhDau.value, fetchpriority: 'high', tagPriority: 'critical' }] : [] }))
 
 const moTa = computed(() => chu(trang.value?.thong_bao_mau))
 useSeoMeta({

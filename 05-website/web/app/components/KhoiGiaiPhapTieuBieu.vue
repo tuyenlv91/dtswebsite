@@ -27,6 +27,7 @@ const localePath = useLocalePath()
       </ul>
       <div class="center">
         <NuxtLink class="nut nut-xanh" :to="localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: 'nang-luong' } })" data-nut-giai-phap-tieu-bieu>
+          <VienNangLuong kieu="nut" />
           <span class="nut-nhan">{{ chu(khoi.nut) }}</span><MuiTen />
         </NuxtLink>
       </div>

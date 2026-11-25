@@ -121,7 +121,12 @@ export async function kiemKhungTrangChu(trinhDuyet) {
       ['soBen', 'số thẻ lợi ích'], ['cotBen', 'số cột thẻ lợi ích'], ['soBuoc', 'số bước quy trình'], ['cotBuoc', 'số cột quy trình'], ['soTin', 'số thẻ tin'], ['cotTin', 'số cột thẻ tin'],
       ['soSoDo', 'số sơ đồ'], ['soNutGp', 'nút của giải pháp tiêu biểu']]) bang(nhan, a[k], b[k])
     // Chiều cao từng khối sau đầu trang ±12px (soát bước 4, S4; đầu trang so riêng ở trên)
-    for (let i = 1; i < Math.min(a.khoi.length, b.khoi.length); i++) gan(`chiều cao khối ${i + 1} (${(b.khoi[i].nhan[0] ?? b.khoi[i].nen)})`, a.khoi[i].cao, b.khoi[i].cao, 12)
+    // Góp ý sau nâng cấp 1 (mục 2): khối Quy trình trình bày lại (bảng nền tối, nút tròn, thẻ chữ) — cố ý cao hơn v9; không
+    // so chiều cao khối này (số bước, số cột, chữ từng bước vẫn so ở trên và ở mục nội dung trang chủ)
+    for (let i = 1; i < Math.min(a.khoi.length, b.khoi.length); i++) {
+      if (a.khoi[i].nhan.includes('Quy trình') || b.khoi[i].nhan.includes('Quy trình')) continue
+      gan(`chiều cao khối ${i + 1} (${(b.khoi[i].nhan[0] ?? b.khoi[i].nen)})`, a.khoi[i].cao, b.khoi[i].cao, 12)
+    }
     // Màu nút và màu nhấn so với v9, mỗi kênh ±4/255
     const rgb = (x) => (x.match(/[\d.]+/g) ?? []).map(Number)
     const gioiMau = (x, y) => { const u = rgb(x); const v = rgb(y); return u.length === v.length && u.every((c, j) => Math.abs(c - v[j]) <= (j === 3 ? 0.02 : 4)) }
@@ -177,7 +182,7 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
         lang: document.documentElement.lang, title: document.title,
         moTa: document.querySelector('meta[name="description"]')?.content ?? '', og: document.querySelector('meta[property="og:description"]')?.content ?? '',
         h1: t('[data-dau-trang-chu] h1'), soH1: document.querySelectorAll('h1').length, em: t('[data-dau-trang-chu] h1 em'), nhan: t('.eyebrow'), moTaDau: t('[data-dau-trang-chu] .chu p'),
-        nut: ts('[data-dau-trang-chu] .btns a'), caps: ts('.caps a b'), capsPhu: ts('.caps a span'),
+        nut: ts('[data-dau-trang-chu] .btns a'), caps: ts('.caps a b'), capsPhu: ts('.caps a > span:not([data-vien-nang-luong])'),
         the: ts('[data-luoi-linh-vuc] .gcard h3'), gask: t('[data-yeu-cau-khac] h3'), tieuDeKhoi: ts('main h2'),
         loiIch: ts('[data-loi-ich] h3'), coSoDo: !!document.querySelector('[data-giai-phap-tieu-bieu] [data-so-do] svg'), nutGp: t('[data-nut-giai-phap-tieu-bieu]'),
         buoc: ts('[data-quy-trinh] .step b'), tin: ts('[data-khoi-cap-nhat] .ncard h3'), xemTatCa: t('[data-khoi-cap-nhat] .shead a'),

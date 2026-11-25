@@ -28,6 +28,7 @@ function veTrangChu() {
         <p v-if="la404" class="mo-ta">{{ t('loi.khongTimThayMoTa') }}</p>
         <div class="nut-cum">
           <a class="nut nut-ho-phach" :href="localePath('index')" @click.prevent="veTrangChu">
+            <VienNangLuong kieu="nut" />
             <span class="nut-nhan">{{ t('loi.veTrangChu') }}</span><MuiTen />
           </a>
         </div>

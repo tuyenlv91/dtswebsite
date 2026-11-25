@@ -1,0 +1,170 @@
+/* VIỀN NĂNG LƯỢNG (góp ý của chủ dự án sau nâng cấp 1; góp ý 3: bỏ hạt electron chạy vòng — "xấu, khó nhìn").
+   <VienNangLuong kieu="the|nut" /> làm con trực tiếp của thẻ / nút (cha có position: relative, border-radius).
+   Không phủ, không nghiêng vùng chữ (mục 8.1): chỉ có nét trên đường viền.
+
+   Thẻ — "nạp mạch": khi rê chuột / focus, nét sáng (--vnl-mau-vet) vẽ trọn viền bo góc trong --tg-vnl-ve, đầu nét có tia sáng
+   trắng; vẽ xong viền giữ sáng, tia tắt. Rời chuột: nét rút nhanh. Dựng bằng SVG <rect> (pathLength 100) và
+   stroke-dashoffset — chỉ chuyển tiếp khi đổi trạng thái, không có hoạt ảnh lặp.
+   Nút — "thở": viền sáng mảnh và quầng nhẹ sáng lên rồi dịu xuống theo nhịp --tg-vnl-tho khi rê chuột / focus (opacity).
+   Giảm chuyển động: thẻ hiện viền đủ ngay, nút sáng tĩnh. Màu cưỡng bức: ẩn. */
+.vnl {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* ---- Thẻ ---- */
+.vnl-svg {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  overflow: visible;
+}
+
+.vnl-svg rect {
+  fill: none;
+}
+
+.vet {
+  stroke: var(--vnl-mau-vet);
+  stroke-width: 2;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset var(--tg-vnl-rut) ease-in;
+}
+
+/* tia: đoạn sáng ngắn đi cùng đầu nét */
+.tia {
+  stroke: var(--mau-dien-loi);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2.5 97.5;
+  stroke-dashoffset: 2.5;
+  opacity: 0;
+  transition: stroke-dashoffset var(--tg-vnl-rut) ease-in, opacity var(--tg-vua);
+}
+
+:is(a, button):is(:hover, :focus-visible) > .vnl-the .vet {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--tg-vnl-ve) var(--duong-cong-vnl);
+}
+
+:is(a, button):is(:hover, :focus-visible) > .vnl-the .tia {
+  stroke-dashoffset: -97.5;
+  opacity: 1;
+  /* tia tắt khi nét đã vẽ xong */
+  animation: vnl-tia-tat var(--tg-vnl-ve) linear forwards;
+  transition: stroke-dashoffset var(--tg-vnl-ve) var(--duong-cong-vnl);
+}
+
+:is(a, button):is(:hover, :focus-visible) > .vnl-the .vnl-svg {
+  filter: var(--vnl-quang-vet);
+}
+
+@keyframes vnl-tia-tat {
+  0%,
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---- Nút ---- */
+.vnl-nut {
+  opacity: 0;
+  box-shadow: var(--vnl-vien-nut);
+  transition: opacity var(--tg-vua);
+}
+
+:is(a, button):is(:hover, :focus-visible) > .vnl-nut {
+  opacity: 1;
+  animation: vnl-tho var(--tg-vnl-tho) ease-in-out infinite;
+}
+
+@keyframes vnl-tho {
+  0%,
+  100% {
+    opacity: .45;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---- Dải bốn lĩnh vực — "quay" (hiệu ứng lần sửa đầu, góp ý 4 giữ lại) ----
+   Lớp phủ đúng khung, khoét giữa bằng mask chỉ chừa vành --vnl-day; bên trong là dải sáng hình nón lớn hơn khung quay bằng
+   transform, nên chỉ thấy phần dải đi qua vành. Chỉ transform / opacity. */
+.vnl-quay {
+  padding: var(--vnl-day);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--tg-vua);
+  -webkit-mask: linear-gradient(var(--mau-trang) 0 0) content-box, linear-gradient(var(--mau-trang) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--mau-trang) 0 0) content-box exclude, linear-gradient(var(--mau-trang) 0 0);
+}
+
+.vnl-non {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 200%;
+  aspect-ratio: 1;
+  background: var(--chuyen-sac-dien);
+  transform: translate(-50%, -50%);
+}
+
+:is(a, button):is(:hover, :focus-visible) > .vnl-quay {
+  opacity: 1;
+}
+
+:is(a, button):is(:hover, :focus-visible) > .vnl-quay > .vnl-non {
+  animation:
+    vnl-quay var(--tg-vnl-quay) linear infinite,
+    vnl-nhay var(--tg-vnl-nhay) steps(1, end) infinite;
+}
+
+@keyframes vnl-quay {
+  to {
+    transform: translate(-50%, -50%) rotate(1turn);
+  }
+}
+
+@keyframes vnl-nhay {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  37% {
+    opacity: .72;
+  }
+
+  41% {
+    opacity: 1;
+  }
+
+  73% {
+    opacity: .85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vnl-non {
+    background: var(--chuyen-sac-dien-tinh);
+  }
+}
+
+@media (forced-colors: active) {
+  .vnl {
+    display: none;
+  }
+}

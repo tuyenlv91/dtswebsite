@@ -77,9 +77,11 @@ export function kiemHopKieu() {
   const maLinhVuc = new Set(ban.filter((b) => b.bst === 'linh_vuc').map((b) => b.du_lieu.ma))
   for (const b of ban) {
     for (const k of ['bieu_tuong']) if (b.du_lieu?.[k] && !fs.existsSync(path.join(TAI_SAN, 'bieu-tuong', b.du_lieu[k]))) loi.push(`${b.tep}: ${k} "${b.du_lieu[k]}" không có trong tai-san/bieu-tuong/`)
-    for (const k of ['hinh_the', 'hinh_dau_trang', 'hinh']) if (b.du_lieu?.[k]?.endsWith('.svg') && !fs.existsSync(path.join(TAI_SAN, 'hinh', b.du_lieu[k]))) loi.push(`${b.tep}: ${k} "${b.du_lieu[k]}" không có trong tai-san/hinh/`)
+    for (const k of ['hinh_the', 'hinh_dau_trang', 'hinh']) if (b.du_lieu?.[k]?.endsWith('.svg') && !fs.existsSync(path.join(TAI_SAN, 'hinh', b.du_lieu[k])) && !fs.existsSync(path.join(THU_MUC_WEB, 'hinh-rieng', b.du_lieu[k]))) loi.push(`${b.tep}: ${k} "${b.du_lieu[k]}" không có trong tai-san/hinh/ hay hinh-rieng/`)
     if (b.bst === 'hang_muc' && !maLinhVuc.has(b.du_lieu?.linh_vuc)) loi.push(`${b.tep}: lĩnh vực "${b.du_lieu?.linh_vuc}" không có file trong linh-vuc/`)
     // Bước 5: tài liệu có `tep` thì file PDF phải nằm trong kho của website (public/tai-lieu/, DAC-TA mục 9)
+    // Góp ý sau nâng cấp 1: ảnh dự án phải có file trong public/
+    if (b.bst === 'du_an') for (const a of b.du_lieu?.anh ?? []) if (!fs.existsSync(path.join(THU_MUC_WEB, 'public', a.tep))) loi.push(`${b.tep}: ảnh "${a.tep}" không có trong public/`)
     if (b.bst === 'tai_lieu' && b.du_lieu?.tep && !fs.existsSync(path.join(THU_MUC_WEB, 'public', 'tai-lieu', b.du_lieu.tep))) loi.push(`${b.tep}: tep "${b.du_lieu.tep}" không có trong public/tai-lieu/`)
     if (b.bst === 'du_an' && b.du_lieu?.linh_vuc && !maLinhVuc.has(b.du_lieu.linh_vuc)) loi.push(`${b.tep}: lĩnh vực "${b.du_lieu.linh_vuc}" không có file trong linh-vuc/`)
   }

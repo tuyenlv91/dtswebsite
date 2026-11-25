@@ -30,7 +30,6 @@
     "en": "English"
   },
   "chanTrang": {
-    "nhanMst": "Tax code",
     "tieuDeGiaiPhap": "Solutions and Products",
     "tieuDeCongTy": "Company",
     "banQuyen": "© 2026 DTS."
@@ -79,7 +78,7 @@
   "_enDaDuyet": false,
   "hinh": {
     "minhHoa": "Illustration: {ten}",
-    "soDoGiamSat": "Power monitoring system diagram: electricity meters, data-collection gateway, web server, web and mobile users",
+    "soDoGiamSat": "Power monitoring system diagram: metering points, data-collection gateway, web server, web and mobile users",
     "baTang": "The three layers of DTS capability: hardware, software, solutions",
     "tangPhanCung": "Hardware",
     "tangPhanMem": "Software",
@@ -90,7 +89,19 @@
   },
   "duAn": {
     "linhVuc": "Field",
-    "nam": "Year"
+    "nam": "Year",
+    "anh": {
+      "nhan": "Project photos: {ten}",
+      "anhSo": "Photo {so} of {tong}",
+      "truoc": "Previous photo",
+      "sau": "Next photo",
+      "dung": "Pause slideshow",
+      "chay": "Play slideshow",
+      "xemAnh": "Show photo {so}",
+      "phongTo": "Enlarge photo {so}",
+      "dong": "Close",
+      "soAnh": "{tong} photos"
+    }
   },
   "taiLieu": {
     "taiVe": "Download"
@@ -118,6 +129,10 @@
       "khongCoMayChu": "Not sent: the website server could not be reached. Please try again later or contact DTS by phone or email.",
       "kyTuSai": "This field contains invalid characters (line breaks or control characters).",
       "quaLon": "Not sent: the submitted data is too large. Please shorten your message and try again."
+    },
+    "banDo": {
+      "mo": "Open in Google Maps",
+      "tabMoi": "opens in a new tab"
     }
   }
 }

@@ -5,7 +5,7 @@ import path from 'node:path'
 import sharp from 'sharp'
 import { firefox, webkit, chromium } from 'playwright'
 import lighthouse from 'lighthouse'
-import { moChrome, tomTat as tomTatLh, doTrungVi as doTrungViLh, NGUONG_LCP } from './lighthouse-do.mjs'
+import { moChrome, tomTat as tomTatLh, doTrungVi as doTrungViLh, NGUONG_LCP, NGUONG_HIEU_NANG_ANH } from './lighthouse-do.mjs'
 import { doTuongPhanTrang } from './kiem-trang.mjs'
 import { GOC_URL, MOI_TRANG, CAP_TRANG, THU_MUC_WEB, THU_MUC_BAN_DUNG, THU_MUC_ANH, THU_MUC_BAO_CAO, CHROME } from './cau-hinh.mjs'
 
@@ -837,6 +837,8 @@ export async function kiemFirefoxWebkit(chiLoai) {
 // Vòng sửa 1 (soát U1): ngưỡng LCP theo phần tử LCP, thống nhất với mục "Lighthouse trang chủ" (NGUONG_LCP trong
 // kiem/lighthouse-do.mjs): chữ ≤ 2,5 s, ảnh logo ≤ 3,5 s; trượt thì đo lại 3 phiên Chrome mới, lấy trung vị.
 // Tổng tải 600 KiB (file logo gốc 1,47 MB lọt vào trang là trượt).
+// Trang có phần tử LCP là ảnh dự án: điểm hiệu năng ≥ NGUONG_HIEU_NANG_ANH (xem kiem/lighthouse-do.mjs)
+const nguongHieuNang = (m) => (m.laAnhDuAn ? NGUONG_HIEU_NANG_ANH : NGUONG_LIGHTHOUSE_MOI_TRANG.hieuNang)
 export const NGUONG_LIGHTHOUSE_MOI_TRANG = { hieuNang: 90, troNang: 100, thucHanh: 100, seo: 100, tbtMs: 400, cls: 0.1, kbToiDa: 600 }
 export async function kiemLighthouseMoiTrang() {
   const loi = []
@@ -857,7 +859,7 @@ export async function kiemLighthouseMoiTrang() {
   } finally {
     await chrome.kill()
   }
-  const truotThoiGian = (m) => m.performance < N.hieuNang || m.lcp > m.nguongLcp || m.tbt > N.tbtMs
+  const truotThoiGian = (m) => m.performance < nguongHieuNang(m) || m.lcp > m.nguongLcp || m.tbt > N.tbtMs
   for (let m of luot1) {
     if (truotThoiGian(m)) {
       const tv = await doTrungViLh(m.u, HANG_MUC)
@@ -868,7 +870,7 @@ export async function kiemLighthouseMoiTrang() {
     bang.push(gon)
     const a = lhr.audits
     const truot = (cat) => Object.values(a).filter((x) => x.score === 0 && lhr.categories[cat].auditRefs.some((r) => r.id === x.id && r.weight > 0)).map((x) => x.id).join(', ')
-    if (m.performance < N.hieuNang) loi.push(`${m.u}: hiệu năng ${m.performance} < ${N.hieuNang} (LCP ${m.lcp} ms, TBT ${m.tbt} ms)`)
+    if (m.performance < nguongHieuNang(m)) loi.push(`${m.u}: hiệu năng ${m.performance} < ${nguongHieuNang(m)} (LCP ${m.lcp} ms, TBT ${m.tbt} ms)`)
     if (m.accessibility < N.troNang) loi.push(`${m.u}: trợ năng ${m.accessibility} < ${N.troNang} (${truot('accessibility')})`)
     if (m['best-practices'] < N.thucHanh) loi.push(`${m.u}: thực hành tốt ${m['best-practices']} < ${N.thucHanh} (${truot('best-practices')})`)
     if (m.seo < N.seo) loi.push(`${m.u}: SEO ${m.seo} < ${N.seo} (${truot('seo')})`)
@@ -881,6 +883,6 @@ export async function kiemLighthouseMoiTrang() {
   const nho = (k) => Math.min(...bang.map((x) => x[k])); const lon = (k) => Math.max(...bang.map((x) => x[k]))
   ghiChu.push(`${bang.length} trang: hiệu năng ${nho('performance')}–${lon('performance')}, trợ năng ${nho('accessibility')}–${lon('accessibility')}, thực hành tốt ${nho('best-practices')}–${lon('best-practices')}, SEO ${nho('seo')}–${lon('seo')}; LCP ${nho('lcp')}–${lon('lcp')} ms (phần tử LCP là logo ở: ${bang.filter((x) => x.laLogo).map((x) => x.u).join(', ') || 'không trang nào'}); TBT ≤ ${lon('tbt')} ms; CLS ≤ ${lon('cls')}; tổng tải ${nho('kb')}–${lon('kb')} KiB`)
   ghiChu.push(doLai.length ? `đo lại 3 phiên Chrome mới, lấy trung vị: ${doLai.join('; ')}` : 'không trang nào phải đo lại')
-  ghiChu.push(`ngưỡng (đặt sau lần đo đầu, DAC-TA mục 11): hiệu năng ≥ ${N.hieuNang}, trợ năng ${N.troNang}, thực hành tốt ${N.thucHanh}, SEO ${N.seo}, LCP ≤ ${NGUONG_LCP.chuMs} ms khi phần tử LCP là chữ, ≤ ${NGUONG_LCP.logoMs} ms khi là ảnh logo (vượt mục tiêu 2,5 s của Google, xem kiem/lighthouse-do.mjs), TBT ≤ ${N.tbtMs} ms, CLS ≤ ${N.cls}, tổng tải ≤ ${N.kbToiDa} KiB; bảng từng trang: bao-cao/kiem/lighthouse-moi-trang.json`)
+  ghiChu.push(`ngưỡng (đặt sau lần đo đầu, DAC-TA mục 11): hiệu năng ≥ ${N.hieuNang}, trợ năng ${N.troNang}, thực hành tốt ${N.thucHanh}, SEO ${N.seo}, LCP ≤ ${NGUONG_LCP.chuMs} ms khi phần tử LCP là chữ, ≤ ${NGUONG_LCP.logoMs} ms khi là ảnh logo, ≤ ${NGUONG_LCP.anhNoiDungMs} ms và hiệu năng ≥ ${NGUONG_HIEU_NANG_ANH} khi là ảnh dự án (vượt mục tiêu 2,5 s của Google, xem kiem/lighthouse-do.mjs), TBT ≤ ${N.tbtMs} ms, CLS ≤ ${N.cls}, tổng tải ≤ ${N.kbToiDa} KiB; bảng từng trang: bao-cao/kiem/lighthouse-moi-trang.json`)
   return ketQua(loi, ghiChu)
 }

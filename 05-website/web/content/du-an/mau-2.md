@@ -20,6 +20,9 @@ pham_vi:
 ket_qua:
   vi: "[Kết quả có số liệu]"
   en: "[Results with figures]"
+anh:
+  - tep: /du-an/mau/anh-cho-1.svg
+  - tep: /du-an/mau/anh-cho-2.svg
 ban_nhap: true
 en_da_duyet: false
 ---

@@ -20,6 +20,7 @@ if (import.meta.server && !import.meta.prerender) {
       <p class="mo-ta">{{ t('loi.khongTimThayMoTa') }}</p>
       <div class="nut-cum">
         <NuxtLink class="nut nut-ho-phach" :to="localePath('index')">
+          <VienNangLuong kieu="nut" />
           <span class="nut-nhan">{{ t('loi.veTrangChu') }}</span><MuiTen />
         </NuxtLink>
       </div>

@@ -51,11 +51,9 @@ useSeoMeta({
               <span v-if="laCho(email)">{{ email }}</span>
               <a v-else :href="`mailto:${email}`">{{ email }}</a>
             </dd>
-            <dt>{{ chu(trang.thong_tin.ma_so_thue) }}</dt>
-            <dd>{{ caiDat?.ma_so_thue }}</dd>
           </dl>
           <div class="ban-do">
-            <OChoAnh :nhan="chu(trang.ban_do)" ti-le="16 / 9" />
+            <BanDo :tim="caiDat?.dia_chi?.vi ?? ''" :toa-do="caiDat?.toa_do" :nhan="chu(trang.ban_do)" />
           </div>
         </div>
       </div>

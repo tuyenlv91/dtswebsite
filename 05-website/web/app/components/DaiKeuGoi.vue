@@ -22,6 +22,7 @@ useDungKhiAn(dai)
         <p>{{ chu(caiDat?.keu_goi.mo_ta) }}</p>
       </div>
       <NuxtLink class="nut nut-ho-phach" :to="localePath('lien-he')">
+        <VienNangLuong kieu="nut" />
         <span class="nut-nhan">{{ chu(caiDat?.keu_goi.nut) }}</span><MuiTen />
       </NuxtLink>
     </div>

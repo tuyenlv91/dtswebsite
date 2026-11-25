@@ -29,7 +29,6 @@
     "en": "English"
   },
   "chanTrang": {
-    "nhanMst": "MST",
     "tieuDeGiaiPhap": "Giải pháp và sản phẩm",
     "tieuDeCongTy": "Công ty",
     "banQuyen": "© 2026 DTS."
@@ -77,7 +76,7 @@
   },
   "hinh": {
     "minhHoa": "Hình minh họa: {ten}",
-    "soDoGiamSat": "Sơ đồ hệ thống giám sát điện năng: công tơ điện, gateway thu thập dữ liệu, máy chủ web, người dùng trên web và điện thoại",
+    "soDoGiamSat": "Sơ đồ hệ thống giám sát điện năng: điểm đo, gateway thu thập dữ liệu, máy chủ web, người dùng trên web và điện thoại",
     "baTang": "Ba tầng năng lực của DTS: phần cứng, phần mềm, giải pháp",
     "tangPhanCung": "Phần cứng",
     "tangPhanMem": "Phần mềm",
@@ -88,7 +87,19 @@
   },
   "duAn": {
     "linhVuc": "Lĩnh vực",
-    "nam": "Năm"
+    "nam": "Năm",
+    "anh": {
+      "nhan": "Ảnh dự án {ten}",
+      "anhSo": "Ảnh {so} / {tong}",
+      "truoc": "Ảnh trước",
+      "sau": "Ảnh sau",
+      "dung": "Dừng tự chuyển ảnh",
+      "chay": "Tự chuyển ảnh",
+      "xemAnh": "Xem ảnh {so}",
+      "phongTo": "Phóng to ảnh {so}",
+      "dong": "Đóng",
+      "soAnh": "{tong} ảnh"
+    }
   },
   "taiLieu": {
     "taiVe": "Tải về"
@@ -116,6 +127,10 @@
       "khongCoMayChu": "Chưa gửi được: không kết nối được máy chủ của website. Quý khách vui lòng thử lại sau hoặc liên hệ DTS qua điện thoại, email.",
       "kyTuSai": "Ô này có ký tự không hợp lệ (xuống dòng hoặc ký tự điều khiển).",
       "quaLon": "Chưa gửi được: dữ liệu gửi lên quá lớn. Vui lòng rút ngắn nội dung rồi gửi lại."
+    },
+    "banDo": {
+      "mo": "Mở trong Google Maps",
+      "tabMoi": "mở thẻ mới"
     }
   }
 }

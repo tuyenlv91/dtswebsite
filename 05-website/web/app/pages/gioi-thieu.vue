@@ -55,10 +55,6 @@ useSeoMeta({
             <dd>{{ chu(caiDat?.ten_cong_ty) }}</dd>
           </div>
           <div>
-            <dt>{{ chu(trang.thong_tin_nhan.ma_so_thue) }}</dt>
-            <dd>{{ caiDat?.ma_so_thue }}</dd>
-          </div>
-          <div>
             <dt>{{ chu(trang.thong_tin_nhan.ngay_thanh_lap) }}</dt>
             <dd>{{ ngay(caiDat?.ngay_thanh_lap) }}</dd>
           </div>

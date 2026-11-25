@@ -198,6 +198,7 @@ const moTaO = (truong: Truong) => (loi.value[truong] ? `${ID[truong]}-loi` : und
 
     <!-- aria-disabled thay disabled: nút bị khóa bằng disabled làm trình duyệt bỏ focus về <body> (soát vòng 1, T3) -->
     <button class="nut nut-xanh" type="submit" :aria-disabled="dangGui ? 'true' : undefined" data-nut-gui>
+      <VienNangLuong kieu="nut" />
       <span class="nut-nhan">{{ chu(bieuMau.tieu_de) }}</span><MuiTen />
     </button>
     <p ref="vungTrangThai" class="trang-thai" role="status" tabindex="-1" data-trang-thai>{{ thongBao }}</p>

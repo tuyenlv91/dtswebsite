@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url'
 const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const TAI_SAN = path.resolve(WEB, '..', 'tai-san')
 export const THU_MUC_HINH_RA = path.join(WEB, 'app', 'assets', 'hinh')
+export const THU_MUC_HINH_RIENG = path.join(WEB, 'hinh-rieng')
 export const THU_MUC_BIEU_TUONG_RA = path.join(WEB, 'public', 'bieu-tuong')
 
 const so = (x) => Number(Number(x).toFixed(3))
@@ -152,6 +153,15 @@ export function sinhTatCa() {
   const ra = new Map()
   for (const f of fs.readdirSync(path.join(TAI_SAN, 'hinh')).filter((x) => x.endsWith('.svg')).sort()) {
     ra.set(path.join(THU_MUC_HINH_RA, f), chuyenMotHinh(f, fs.readFileSync(path.join(TAI_SAN, 'hinh', f), 'utf8')))
+  }
+  // Góp ý sau nâng cấp 1: hình website tự vẽ (tai-san/ chỉ đọc) đặt ở hinh-rieng/, đi cùng đường chuyển. Tên không được
+  // trùng tên trong tai-san/hinh/ (không đè hình gốc).
+  if (fs.existsSync(THU_MUC_HINH_RIENG)) {
+    for (const f of fs.readdirSync(THU_MUC_HINH_RIENG).filter((x) => x.endsWith('.svg')).sort()) {
+      const dich = path.join(THU_MUC_HINH_RA, f)
+      if (ra.has(dich)) throw new Error(`hinh-rieng/${f} trùng tên hình trong tai-san/hinh/`)
+      ra.set(dich, chuyenMotHinh(f, fs.readFileSync(path.join(THU_MUC_HINH_RIENG, f), 'utf8')))
+    }
   }
   for (const f of fs.readdirSync(path.join(TAI_SAN, 'bieu-tuong')).filter((x) => /^(luc-giac|loi-ich)-.*.svg$/.test(x)).sort()) {
     ra.set(path.join(THU_MUC_BIEU_TUONG_RA, f), fs.readFileSync(path.join(TAI_SAN, 'bieu-tuong', f), 'utf8'))
