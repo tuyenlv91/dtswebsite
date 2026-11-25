@@ -689,8 +689,15 @@ export function sinhI18n() {
   return Object.fromEntries(Object.entries(tep).map(([m, o]) => [path.join(THU_MUC_LOCALES, `${m}.json`), JSON.stringify(o, null, 2) + '\n']))
 }
 
-function main() {
+async function main() {
   const thu = process.argv.includes('--thu')
+  // 25/11/2026: nội dung chuyển sang sửa bằng trang quản trị (kiem/cau-hinh.mjs: NOI_DUNG_THEO_CSV = false). Ghi lại từ CSV
+  // sẽ đè mất chỗ đã sửa → từ chối, trừ khi chạy thử (--thu) hoặc cố ý (--ep, ví dụ khi quay về dùng CSV).
+  const { NOI_DUNG_THEO_CSV } = await import('../kiem/cau-hinh.mjs')
+  if (!NOI_DUNG_THEO_CSV && !thu && !process.argv.includes('--ep')) {
+    console.error('Không ghi: nội dung đang sửa bằng trang quản trị (NOI_DUNG_THEO_CSV = false trong kiem/cau-hinh.mjs).\nGhi lại từ CSV sẽ đè mất chỗ đã sửa. Chỉ xem khác biệt: --thu. Cố ý ghi đè: --ep.')
+    process.exit(1)
+  }
   const { dong, cacTep, daDung } = sinh()
   const ghi = new Map(cacTep.map((t) => [path.join(THU_MUC_NOI_DUNG, t.tep), noiDungTep(t)]))
   for (const [f, s] of Object.entries(sinhI18n())) ghi.set(f, s)

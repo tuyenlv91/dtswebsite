@@ -2,11 +2,15 @@
 
 Viết ngày 23/11/2026 (bước 2). Nội dung website là các file trong `content/`, lưu trong git (DAC-TA mục 3, 5). Có ba cách sửa, từ đơn giản đến đầy đủ.
 
+> **Từ 25/11/2026 nội dung sửa bằng trang quản trị** (Cách 1 trên máy, Cách 2 khi đã đưa lên mạng). Bảng CSV `05-website/noi-dung/noi-dung-website.csv` **đóng băng**, chỉ để tra lịch sử: `npm run nhap-csv` từ chối ghi (ghi đè sẽ mất chỗ đã sửa; `--thu` để xem khác biệt, `--ep` để cố ý ghi đè). Bộ kiểm (`kiem/cau-hinh.mjs`: `NOI_DUNG_THEO_CSV = false`) không so nội dung với CSV; chỗ ngoặc vuông đã điền nội dung thật và dòng mẫu đã xóa được ghi chú, không báo lỗi.
+>
+> Khi **xóa hay đổi mã dự án mẫu `mau-1`, bài tin mẫu `mau-1`**: báo Claude cập nhật danh sách trang của bộ kiểm (`kiem/cau-hinh.mjs`, `CAP_TRANG` dùng hai trang này làm trang chi tiết tiêu biểu) và các mục so số thẻ với v9.
+
 | Cách | Cần gì | Dùng khi |
 |---|---|---|
 | 1. Sửa bằng trang quản trị trên máy (Nuxt Studio, chế độ phát triển) | Node 22, mã nguồn trên máy | Ngay bây giờ, chưa có máy chủ |
 | 2. Sửa bằng trang quản trị trên website thật (`/_studio`) | Máy chủ chạy Node, OAuth App của GitHub, kho GitHub | Sau khi đưa website lên (bước 7) |
-| 3. Sửa thẳng file, hoặc sửa bảng CSV rồi nhập lại | Trình soạn thảo, git | Sửa hàng loạt; trước khi bắt đầu dùng trang quản trị |
+| 3. Sửa thẳng file trong `content/` (bảng CSV đã đóng băng từ 25/11/2026) | Trình soạn thảo, git | Sửa hàng loạt |
 
 ## Đã kiểm thật được gì (23/11/2026, nuxt-studio 1.8.2, @nuxt/content 3.17.0)
 
@@ -23,7 +27,9 @@ npm ci
 npm run dev
 ```
 
-Mở http://localhost:3000, bấm nút nhỏ ở góc dưới bên trái. Chọn bộ sưu tập, chọn file, sửa ô Vi/En. Sửa xong: kiểm bằng `npm run kiem` (xem lưu ý về CSV bên dưới), rồi commit bằng git như thường.
+Mở http://localhost:3000, bấm nút nhỏ ở góc dưới bên trái. Chọn bộ sưu tập, chọn file, sửa ô Vi/En. Sửa xong: commit bằng git như thường (sửa nội dung nhỏ không cần chạy cả bộ kiểm).
+
+Thêm ảnh dự án: chép ảnh vào `public/du-an/<mã-dự-án>/` (JPG/WebP rộng ~1600 px, < 300 KB), rồi trong bộ sưu tập Du An, mục `anh`, thêm từng ảnh: `tep` = `/du-an/<mã-dự-án>/<tên-file>`, `mo_ta` = chú thích (tuỳ chọn, hai ngôn ngữ). Dự án thật đặt `ban_nhap: false`.
 
 ## Cách 2. Trang quản trị trên website thật
 

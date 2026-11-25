@@ -146,9 +146,12 @@ export function kiemNhapCsv() {
   }
   const i18n = Object.fromEntries(['vi', 'en'].map((m) => [m, JSON.parse(fs.readFileSync(path.join(THU_MUC_WEB, 'i18n', 'locales', `${m}.json`), 'utf8'))]))
   const dem = { 'noi-dung': 0 }
+  const boKhoiNoiDung = []
   for (const r of dong) {
     const o = noi.get(r.ma) || []
     const k = DONG_KHAC[r.ma]
+    // Sửa bằng trang quản trị (NOI_DUNG_THEO_CSV = false): dòng không còn trong content/ (đã xóa, viết lại) chỉ ghi chú
+    if (!NOI_DUNG_THEO_CSV && !o.length && !k) { boKhoiNoiDung.push(r.ma); continue }
     if (o.length + (k ? 1 : 0) !== 1) { loi.push(`dòng ${r.ma}: xuất hiện ${o.length} lần trong content/${k ? ` và ở bảng DONG_KHAC (${k.loai})` : ''} (phải đúng 1)`); continue }
     if (o.length) {
       dem['noi-dung']++
@@ -172,6 +175,7 @@ export function kiemNhapCsv() {
     } else if (!k.ly_do) loi.push(`dòng ${r.ma}: loại ${k.loai} thiếu lý do`)
   }
   for (const ma of noi.keys()) if (!dong.some((r) => r.ma === ma)) loi.push(`content/ có mã ${ma} không có trong CSV`)
+  if (boKhoiNoiDung.length) ghiChu.push(`${boKhoiNoiDung.length} dòng CSV không còn trong content/ (đã xóa / viết lại bằng trang quản trị): ${boKhoiNoiDung.slice(0, 12).join(', ')}${boKhoiNoiDung.length > 12 ? ', …' : ''}`)
   ghiChu.push('xếp: ' + Object.entries(dem).map(([a, b]) => `${b} ${a}`).join(', ') + ` = ${Object.values(dem).reduce((a, b) => a + b, 0)}`)
 
   // Chạy lại script nhập: phải ra đúng các file đang có (chạy lại được, không lệch)
@@ -206,11 +210,14 @@ export function kiemNgoacVuong() {
   const dichCho = new Set()
   for (const [ma, k] of Object.entries(DONG_KHAC)) if (k.loai === 'gop' && choMa.has(ma)) for (const d of k.dich) dichCho.add(d)
   const daThay = new Set()
+  const daDien = new Set()
   for (const b of ban) {
     duyetKhoi(b.du_lieu, '', (k, duong) => {
       const co = NGOAC.test(k.vi) || NGOAC.test(k.en)
       for (const m of [k.ma, ...(k.ma_trung || [])]) if (m && choMa.has(m)) daThay.add(m)
       if (k.ma && choMa.has(k.ma)) {
+        // Sửa bằng trang quản trị: chỗ chờ đã điền nội dung thật (bỏ ngoặc ở cả hai ngôn ngữ) là tiến triển
+        if (!NOI_DUNG_THEO_CSV && !NGOAC.test(k.vi) && !NGOAC.test(k.en)) { daDien.add(k.ma); return }
         if (!NGOAC.test(k.vi) || !NGOAC.test(k.en)) loi.push(`${b.tep} ${duong}: dòng chờ ${k.ma} mất ngoặc vuông (vi "${k.vi}", en "${k.en}")`)
       } else if (co) {
         if (k.ma) loi.push(`${b.tep} ${duong}: dòng ${k.ma} không phải dòng chờ nhưng có ngoặc vuông`)
@@ -238,6 +245,7 @@ export function kiemNgoacVuong() {
       const v = layTheoDuong(ban.find((x) => x.tep === tep)?.du_lieu, duong)
       return NGOAC.test(typeof v === 'string' ? v : JSON.stringify(v ?? ''))
     })
+    if (!coNgoac && !NOI_DUNG_THEO_CSV) { daDien.add(ma); continue }
     if (!coNgoac) loi.push(`dòng chờ ${ma}: không đích nào (${k.dich.join(', ')}) còn ngoặc vuông`)
   }
   // Chuỗi giao diện không có chỗ chờ
@@ -245,6 +253,7 @@ export function kiemNgoacVuong() {
     const o = JSON.parse(fs.readFileSync(path.join(THU_MUC_WEB, 'i18n', 'locales', `${m}.json`), 'utf8'))
     duyetChuoi(o, '', (s, duong) => { if (!duong.startsWith('_') && NGOAC.test(s)) loi.push(`i18n ${m}.json ${duong}: "${s}" có ngoặc vuông (chỗ chờ thuộc content/)`) })
   }
-  for (const m of choMa) if (!daThay.has(m)) loi.push(`dòng chờ ${m} không thấy trong nội dung`)
-  return { dat: loi.length === 0, loi, ghiChu: [`${daThay.size}/${choMa.size} dòng chờ còn ngoặc vuông ở cả hai ngôn ngữ; không chỗ nào khác có ngoặc vuông`] }
+  for (const m of choMa) if (!daThay.has(m) && NOI_DUNG_THEO_CSV) loi.push(`dòng chờ ${m} không thấy trong nội dung`)
+  const conCho = [...daThay].filter((m) => !daDien.has(m)).length
+  return { dat: loi.length === 0, loi, ghiChu: [`${conCho}/${choMa.size} dòng chờ còn ngoặc vuông ở cả hai ngôn ngữ${NOI_DUNG_THEO_CSV ? '' : `; ${daDien.size} đã điền nội dung thật bằng trang quản trị`}; không chỗ nào khác có ngoặc vuông`] }
 }

@@ -69,4 +69,9 @@ export const SO_DONG_CSV = 301
 export const SO_DONG_CHO = 46
 // true: content/ phải đúng bằng bản sinh từ CSV (scripts/nhap-csv.mjs). Đặt false khi chủ dự án chuyển sang sửa
 // nội dung bằng trang quản trị (khi đó CSV không còn là nguồn).
-export const NOI_DUNG_THEO_CSV = true
+// 25/11/2026: chủ dự án chuyển sang sửa nội dung bằng trang quản trị Nuxt Studio → false. Bảng CSV giữ làm lịch sử (đóng
+// băng ở commit 27afe7b); scripts/nhap-csv.mjs từ chối ghi (xem main() trong script). Khi false, bộ kiểm:
+//  - không so content/ với bản sinh từ CSV;
+//  - chỗ chờ đã được điền nội dung thật (mất ngoặc vuông) là tiến triển, ghi chú lại, không báo lỗi;
+//  - dòng CSV không còn trong content/ (ví dụ đã xóa dự án mẫu) ghi chú lại, không báo lỗi.
+export const NOI_DUNG_THEO_CSV = false
