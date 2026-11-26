@@ -4,6 +4,8 @@ Soạn ngày 24/11/2026 trong lượt nâng cấp 1 (`bao-cao/nang-cap-1.md`). *
 
 Cách chạy theo DAC-TA mục 3: một tiến trình Node (bản `npm run build`) chạy sau nginx. Trang công khai đã dựng sẵn trong bản dựng; chỉ trang quản trị Nuxt Studio (`/_studio`) và biểu mẫu liên hệ (`/api/lien-he`) chạy động. Cùng một cách làm chuyển nguyên được về máy chủ công ty sau này (DEC-32).
 
+> **Bản thử hiện nay (25/11/2026, chủ dự án chọn):** chạy trên máy Windows của chủ dự án, ra Internet qua **Cloudflare Tunnel** tại `https://dev.dts-tech.vn`, người xem đăng nhập bằng email (Cloudflare Access). Xem mục 10 ở cuối file. Các mục 1–9 là phương án máy chủ Linux + nginx, giữ làm tham khảo.
+
 | Mục | Nội dung |
 |---|---|
 | 1 | Chuẩn bị máy chủ |
@@ -408,3 +410,18 @@ Sao lưu: nội dung nằm trong git (GitHub); trên máy chủ chỉ cần gi�
 ## 9. Chuyển về máy chủ công ty (DEC-32)
 
 Làm lại mục 1–5 trên máy chủ công ty (cùng lệnh), chép `.env`, thử bằng cách sửa file `hosts` trên một máy trỏ tên miền về IP mới, rồi đổi bản ghi `A`/`AAAA`. Hạ TTL của bản ghi xuống 300 giây trước một ngày để đổi nhanh. Chứng chỉ: chạy lại `certbot` trên máy mới sau khi tên miền đã trỏ về. Bản ghi SPF/DKIM/DMARC không đổi (thư vẫn gửi qua dịch vụ email công ty).
+
+## 10. Phương án Windows + Cloudflare Tunnel (bản thử dev.dts-tech.vn; dùng được cho bản chính thức)
+
+Chủ dự án chọn ngày 25/11/2026: không có máy chủ Linux; DNS của `dts-tech.vn` chuyển sang Cloudflare (tên miền vẫn đăng ký ở Mắt Bão); website chạy trên máy Windows; `cloudflared` mở đường hầm ra Cloudflare (không mở cổng modem, không cần IP tĩnh, HTTPS do Cloudflare lo); Cloudflare Access cho đăng nhập bằng mã gửi qua email, chỉ email trong danh sách được vào.
+
+**Bản thử (máy cá nhân, bật / tắt tay):**
+- Một lần: chuyển DNS sang Cloudflare (đối chiếu đủ bản ghi cũ, bản ghi `server.` của team khác để "DNS only"; tắt DNSSEC ở Mắt Bão trước khi đổi nameserver); `winget install --id Cloudflare.cloudflared`; Zero Trust → Networks → Tunnels → tạo tunnel `dts-dev`, Public hostname `dev.dts-tech.vn` → `http://localhost:3000`; dán token vào `05-website/web/.tunnel-token` (đã chặn khỏi git); Zero Trust → Access → Applications → Self-hosted `dev.dts-tech.vn`, policy Allow theo danh sách email, đăng nhập One-time PIN.
+- Mỗi lần cho xem: bấm đúp `05-website/web/dev-bat.cmd` (dựng bản mới nhất với `SITE_URL=https://dev.dts-tech.vn`, chạy website ở `127.0.0.1:3000`, mở đường hầm). Đóng cửa sổ là tắt. Máy không được ngủ trong lúc cho xem.
+
+**Khi lên bản chính thức trên máy chủ Windows của công ty** (cùng cách, đổi máy và cho chạy liên tục):
+1. Máy chạy liên tục: Windows 10/11 Pro hoặc Windows Server, Node 22, có UPS và mạng ổn định; tắt chế độ ngủ; lên lịch cập nhật Windows ngoài giờ.
+2. Website chạy như dịch vụ tự khởi động cùng máy, tự chạy lại khi lỗi (pm2 + `pm2-installer`, hoặc NSSM bọc `node --env-file=.env .output/server/index.mjs`), `HOST=127.0.0.1`.
+3. Đường hầm chạy như dịch vụ: `cloudflared service install <token>` (tunnel riêng cho bản chính thức), Public hostname `dts-tech.vn` và `www.dts-tech.vn` → `http://localhost:3000`; bỏ Access (website công khai), có thể giữ Access riêng cho `/_studio`.
+4. Cập nhật sau khi sửa bằng Studio: kho GitHub; Task Scheduler chạy định kỳ một script PowerShell tương đương `cap-nhat.sh` ở mục 6 (git pull → `npm ci` nếu đổi → dựng vào thư mục mới → đổi thư mục chạy → khởi động lại dịch vụ → thử trang chủ, lỗi thì quay lại bản cũ).
+5. Thư của biểu mẫu: như mục 7 (SPF/DKIM/DMARC thêm ở DNS trên Cloudflare). Sau Cloudflare: `NUXT_LIEN_HE_TIN_PROXY=true`, Cloudflare gửi IP người xem trong `X-Forwarded-For` và `CF-Connecting-IP`; website đọc `X-Forwarded-For` — kiểm lại giới hạn tần suất của biểu mẫu chạy đúng IP khi lên chính thức (nếu không, đổi sang đọc `CF-Connecting-IP`).

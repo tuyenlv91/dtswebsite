@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web-tinh",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["05-website/web/kiem/may-chu-tinh.mjs", "4173"],
+      "port": 4173
+    }
+  ]
+}

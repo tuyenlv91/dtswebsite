@@ -12,3 +12,6 @@ dist
 # Ảnh chụp và báo cáo của bộ kiểm: giữ thư mục, chỉ lần chạy mới nhất (CHI-DAN-CHUNG)
 bao-cao/kiem/lighthouse-*.json
 .output-may-chu
+
+# Ban thu dev.dts-tech.vn: token Cloudflare Tunnel (bi mat, chi nam tren may chay)
+.tunnel-token
