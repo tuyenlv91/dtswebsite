@@ -131,7 +131,7 @@ Trước mỗi lần gửi:
 **Cách 1, dùng cho mọi dự án trên máy (khuyên dùng).** Chép cả thư mục này thành một skill cá nhân của Claude Code và đổi tên file này thành `SKILL.md`:
 
 ```
-xcopy /E /I "F:\DEV\DTS\06-phuong-phap-thiet-ke" "%USERPROFILE%\.claude\skills\thiet-ke-giao-dien"
+xcopy /E /I "F:\DEV\DTS\website\06-phuong-phap-thiet-ke" "%USERPROFILE%\.claude\skills\thiet-ke-giao-dien"
 ren "%USERPROFILE%\.claude\skills\thiet-ke-giao-dien\CLAUDE_CODE_DESIGN_INSTRUCTIONS.md" SKILL.md
 ```
 

@@ -2,6 +2,8 @@
 
 Cập nhật 25/11/2026 (góp ý website 1–4).
 
+> **29/11/2026 (DEC-36):** kho chuyển từ `F:\DEV\DTS` sang `F:\DEV\DTS\website`. Các chỗ ghi `F:\DEV\DTS` ở phần lịch sử bên dưới nay hiểu là `F:\DEV\DTS\website`.
+
 ## Đang ở đâu
 
 Chủ dự án chuyển sang làm **website trước** (DEC-17). Việc thiết kế bìa hồ sơ năng lực tạm dừng, chưa chốt bìa nào.

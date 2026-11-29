@@ -156,7 +156,7 @@ Phiên điều phối đã tự xem các ảnh này. Trang chủ 1440px và Liê
 Chạy trong `05-website/web/`, cần Node 22. Mở PowerShell:
 
 ```powershell
-cd F:\DEV\DTS\05-website\web
+cd F:\DEV\DTS\website\05-website\web
 ```
 
 ```powershell

@@ -4,7 +4,7 @@ Phiên điều phối viết file này ngày 23/11/2026. Mỗi subagent dựng h
 
 ## Bối cảnh
 
-- Kho: `F:\DEV\DTS`, nhánh `web`. Dự án Nuxt đặt tại `05-website/web/`.
+- Kho: `F:\DEV\DTS\website` (trước 29/11/2026 là `F:\DEV\DTS`, DEC-36), nhánh `web`. Dự án Nuxt đặt tại `05-website/web/`.
 - Máy: Windows 11. Có Bash (Git Bash) và PowerShell. Node 22, npm 10. Python gọi bằng `py` (không phải `python`). Có Chrome tại `C:\Program Files\Google\Chrome\Application\chrome.exe` và Edge.
 - Đọc trước: `00-so/TRANG-THAI.md`, `00-so/QUYET-DINH.md`, `05-website/DAC-TA-WEBSITE.md` (nguồn chuẩn), các phiếu bước trước trong `05-website/web/bao-cao/`.
 - Chuẩn hình ảnh: `05-website/demo/v9/index.html` (khoảng 450 KB, một file, 11 trang chuyển bằng dấu `#`). Đừng đọc cả file vào ngữ cảnh: tìm bằng grep, hoặc mở bằng trình duyệt không giao diện để đo và chụp. Không phát triển tiếp từ mã demo; chỉ lấy số đo.
