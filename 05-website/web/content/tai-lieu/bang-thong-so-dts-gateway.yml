@@ -1,0 +1,25 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs (dòng tai-lieu-012). Phase 2, bước 5: tên sản phẩm theo
+# mục 12.1 ("DTS Gateway", tên là đề xuất) thay chỗ chờ "[Tên sản phẩm]"; file đổi tên từ bang-thong-so-gateway.yml. Claude điền tên
+# nên bản tiếng Việt trở về nhap. File PDF chưa có: trang hiện "Sắp có".
+ma: bang-thong-so-dts-gateway
+thu_tu: 4
+ten:
+  vi: Bảng thông số DTS Gateway
+  en: DTS Gateway datasheet
+  ma: tai-lieu-012
+loai:
+  vi: Datasheet
+  en: Datasheet
+dinh_dang: PDF
+so_trang:
+  vi: "[Số trang]"
+  en: "[Number of pages]"
+ngay_cap_nhat:
+  vi: "[Ngày cập nhật]"
+  en: "[Last updated]"
+ngon_ngu:
+  - vi
+  - en
+trang_thai:
+  vi: nhap
+  en: nhap

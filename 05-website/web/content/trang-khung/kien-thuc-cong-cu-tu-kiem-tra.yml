@@ -4,6 +4,9 @@ ma: kien-thuc-cong-cu-tu-kiem-tra
 ten:
   vi: "Công cụ tự kiểm tra cơ sở sử dụng năng lượng trọng điểm"
   en: "Key Energy User Self-Check"
+mo_ta:
+  vi: "Công cụ giúp doanh nghiệp tự kiểm tra có thuộc diện cơ sở sử dụng năng lượng trọng điểm hay không."
+  en: "A tool for enterprises to check whether they qualify as key energy users."
 trang_thai:
   vi: nhap
   en: nhap

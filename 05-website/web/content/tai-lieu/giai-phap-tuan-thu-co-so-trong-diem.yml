@@ -1,0 +1,27 @@
+# Phase 2, bước 5 (DEC-52; KE-HOACH-PHASE-2.md bước 5): thay tài liệu "Mẫu báo cáo kiểm toán năng lượng" của Phase 1 (dòng CSV
+# tai-lieu-014; file cũ mau-bao-cao-kiem-toan.yml). Chưa được viết DTS trực tiếp kiểm toán năng lượng, nên đổi thành tài liệu về
+# hạng mục 1.4 "Giải pháp tuân thủ cho cơ sở sử dụng năng lượng trọng điểm", dạng khung: nội dung cần đối chiếu Luật 77/2025/QH15.
+# Do Claude đổi: trạng thái nhap.
+ma: giai-phap-tuan-thu-co-so-trong-diem
+thu_tu: 3
+ten:
+  vi: Tài liệu giải pháp tuân thủ cho cơ sở sử dụng năng lượng trọng điểm
+  en: Compliance solution brief for key energy users
+loai:
+  vi: Solution brief
+  en: Solution brief
+dinh_dang: PDF
+so_trang:
+  vi: "[Số trang]"
+  en: "[Number of pages]"
+ngay_cap_nhat:
+  vi: "[Ngày cập nhật]"
+  en: "[Last updated]"
+ngon_ngu:
+  - vi
+ghi_chu:
+  vi: "[cần đối chiếu Luật 77/2025/QH15 và văn bản hướng dẫn trước khi soạn tài liệu]"
+  en: "[to be checked against Law 77/2025/QH15 and its guiding documents before drafting]"
+trang_thai:
+  vi: nhap
+  en: nhap

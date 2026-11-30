@@ -1,4 +1,9 @@
-# Phase 2, bước 2 (KE-HOACH-PHASE-2.md; DTS-QUYET-DINH-PHASE-2.md mục 2). Nội dung do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+# Phase 2, bước 2 (KE-HOACH-PHASE-2.md; DTS-QUYET-DINH-PHASE-2.md mục 12). Bước 5: khuôn trang sản phẩm mục 5.
+# Nội dung do Claude soạn: trạng thái nhap. Vòng sửa 1 bước 5 (soát S1): chỉ câu mục 12.1 là câu khẳng định; mô tả và tính năng suy từ
+# mục 12.3 / khối 3 mục 4 gộp vào ngoặc vuông chờ kỹ sư DTS xác nhận.
+# Mục 12.3 (DEC-53): trang này dùng ẢNH PHẦN MỀM THẬT trên tài khoản dữ liệu mô phỏng, ghi nhãn "dữ liệu mô phỏng" — không dùng
+# màn hình dựng bằng mã của trang chủ. Chưa có ảnh: ô chờ.
+# Quy tắc DEC-59 / mục 12.2: chữ "hỗ trợ" kèm tên giao thức CHỈ dùng trong bảng thông số, sau khi kỹ sư DTS xác nhận.
 ma: dts-monitor
 ma_en: dts-monitor
 thu_tu: 2
@@ -8,23 +13,64 @@ ten:
   en: "DTS Monitor"
 tom_tat:
   vi: "Phần mềm trên nền web để giám sát, quản lý, theo dõi dữ liệu; ứng dụng đầu tiên là năng lượng."
-  en: "[English draft pending Vietnamese approval]"
+  en: "Web-based software for monitoring, managing and tracking data; its first application is energy."
+tong_quan:
+  - vi: "[cần kỹ sư DTS xác nhận: mô tả phiên bản hiện hành — phần mềm nhận dữ liệu từ DTS Gateway, lưu trữ tập trung và hiển thị thành biểu đồ, cảnh báo, báo cáo cho bộ phận vận hành và lãnh đạo doanh nghiệp]"
+    en: "[pending confirmation by DTS engineers: description of the current version — the software receives data from DTS Gateway, stores it centrally and presents it as charts, alerts and reports for operations staff and management]"
+tinh_nang:
+  - vi: "[cần kỹ sư DTS xác nhận: danh sách tính năng của phiên bản hiện hành — màn hình giám sát tổng tiêu thụ và tiêu thụ theo khu vực; biểu đồ phụ tải theo giờ; cảnh báo vượt ngưỡng; theo dõi suất tiêu hao năng lượng]"
+    en: "[pending confirmation by DTS engineers: feature list of the current version — total and per-area consumption monitoring; hourly load profile; threshold alerts; specific energy consumption tracking]"
+anh:
+  vi: "[cần bổ sung: ảnh chụp phần mềm DTS Monitor thật trên tài khoản dữ liệu mô phỏng]"
+  en: "[pending: screenshot of the actual DTS Monitor software on a simulated-data account]"
 thong_so:
   - ten:
-      vi: "Giao thức"
-      en: "Protocols"
+      vi: "Nền tảng"
+      en: "Platform"
+    gia_tri:
+      vi: "Phần mềm trên nền web"
+      en: "Web-based software"
+  - ten:
+      vi: "Giao thức nhận dữ liệu hỗ trợ"
+      en: "Supported data intake protocols"
+    gia_tri:
+      vi: "[cần kỹ sư DTS xác nhận: MQTT, HTTPS/REST API, OPC UA — chỉ ghi giao thức phiên bản hiện hành đã chạy thật]"
+      en: "[pending confirmation by DTS engineers: MQTT, HTTPS/REST API, OPC UA — list only protocols proven in the current version]"
+  - ten:
+      vi: "Cách triển khai máy chủ"
+      en: "Server deployment"
     gia_tri:
       vi: "[cần kỹ sư DTS xác nhận]"
       en: "[pending confirmation by DTS engineers]"
   - ten:
-      vi: "Kết nối"
-      en: "Connectivity"
+      vi: "Thiết bị xem"
+      en: "Viewing devices"
+    gia_tri:
+      vi: "[cần kỹ sư DTS xác nhận]"
+      en: "[pending confirmation by DTS engineers]"
+  - ten:
+      vi: "Thời gian lưu trữ dữ liệu"
+      en: "Data retention period"
+    gia_tri:
+      vi: "[cần kỹ sư DTS xác nhận]"
+      en: "[pending confirmation by DTS engineers]"
+  - ten:
+      vi: "Định dạng xuất báo cáo"
+      en: "Report export formats"
     gia_tri:
       vi: "[cần kỹ sư DTS xác nhận]"
       en: "[pending confirmation by DTS engineers]"
 mo_rong:
-  vi: "Mở rộng theo yêu cầu: [cần kỹ sư DTS xác nhận]"
-  en: "Extensions on request: [pending confirmation by DTS engineers]"
+  vi: "[cần kỹ sư DTS xác nhận: giao thức, chức năng ngoài phiên bản hiện hành mà DTS phát triển theo yêu cầu]"
+  en: "[pending confirmation by DTS engineers: protocols and functions beyond the current version, developed on request]"
+so_do_dau_noi:
+  vi: "[cần bổ sung: sơ đồ kết nối DTS Monitor với DTS Gateway và hệ thống khác của doanh nghiệp, do kỹ sư DTS cung cấp]"
+  en: "[pending: connection diagram of DTS Monitor with DTS Gateway and other enterprise systems, to be provided by DTS engineers]"
+tai_lieu:
+  - bang-thong-so-dts-monitor
+nhom:
+  - do-dem-giam-sat-nang-luong
+  - quan-ly-nang-luong-iso-50001
 trang_thai:
   vi: nhap
   en: nhap

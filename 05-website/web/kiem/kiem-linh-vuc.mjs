@@ -450,7 +450,8 @@ export async function kiemSeo() {
     '/gioi-thieu': (nn) => [i18n[nn].trang.gioiThieu.tieuDe, lay('gioi_thieu').mo_dau[0][nn]], '/about': (nn) => TRANG_5['/gioi-thieu'](nn),
     '/du-an': (nn) => [i18n[nn].trang.duAn.tieuDe, lay('du_an_trang').thong_bao_mau[nn]], '/projects': (nn) => TRANG_5['/du-an'](nn),
     '/san-pham/tai-lieu': (nn) => [i18n[nn].trang.taiLieu.tieuDe, lay('tai_lieu_trang').dau_muc.mo_ta[nn]], '/products/downloads': (nn) => TRANG_5['/san-pham/tai-lieu'](nn),
-    '/kien-thuc': (nn) => [i18n[nn].trang.kienThuc.tieuDe, lay('kien_thuc_trang').thong_bao_mau[nn]], '/knowledge': (nn) => TRANG_5['/kien-thuc'](nn),
+    // Phase 2, bước 5: mô tả trang Kiến thức là câu giới thiệu (mo_ta), chưa có thì câu dải "Trang mẫu" như trước
+    '/kien-thuc': (nn) => [i18n[nn].trang.kienThuc.tieuDe, (lay('kien_thuc_trang').mo_ta ?? lay('kien_thuc_trang').thong_bao_mau)[nn]], '/knowledge': (nn) => TRANG_5['/kien-thuc'](nn),
     '/lien-he': (nn) => [i18n[nn].trang.lienHe.tieuDe, `${cd.ten_cong_ty[nn]} · ${cd.dia_chi[nn]}`], '/contact': (nn) => TRANG_5['/lien-he'](nn),
     '/chinh-sach-bao-mat': (nn) => [i18n[nn].trang.chinhSach.tieuDe, lay('chinh_sach_trang').noi_dung[0][nn]], '/privacy-policy': (nn) => TRANG_5['/chinh-sach-bao-mat'](nn),
   }
@@ -463,6 +464,19 @@ export async function kiemSeo() {
     TRANG_5[key] = ['du-an', 'projects'].includes(m[1])
       ? (nn) => { const d = timTheo('du_an', nn); return [d.ten[nn], d.bai_toan[nn]] }
       : (nn) => { const d = timTheo('bai_viet', nn); return [d.tieu_de[nn], d.tom_tat[nn]] }
+  }
+  // Phase 2, bước 5: trang khung đã làm nội dung (content/trang-khung/: tiêu đề `ten`, mô tả `mo_ta`) và trang sản phẩm
+  // (tiêu đề tên sản phẩm, mô tả tom_tat) — tiêu đề, mô tả riêng mỗi ngôn ngữ
+  const KHUNG_SEO = { '/san-pham': 'san-pham', '/products': 'san-pham', '/nang-luc': 'nang-luc', '/capabilities': 'nang-luc', '/doi-ngu': 'doi-ngu', '/team': 'doi-ngu',
+    '/doi-tac': 'doi-tac', '/partners': 'doi-tac', '/san-pham/ho-tro-bao-hanh': 'san-pham-ho-tro-bao-hanh', '/products/support': 'san-pham-ho-tro-bao-hanh',
+    '/kien-thuc/cau-hoi-thuong-gap': 'kien-thuc-cau-hoi-thuong-gap', '/knowledge/faq': 'kien-thuc-cau-hoi-thuong-gap' }
+  for (const [k, ma] of Object.entries(KHUNG_SEO)) {
+    TRANG_5[k] = (nn) => { const d = tim('trang_khung', ma); return [d.ten[nn], (d.mo_ta ?? d.ten)[nn]] }
+  }
+  for (const u of MOI_TRANG) {
+    const m = u.match(/^(?:\/en)?\/(san-pham|products)\/([a-z0-9-]+)$/)
+    if (!m || KHUNG_SEO[u.replace(/^\/en/, '')] || ['tai-lieu', 'downloads'].includes(m[2])) continue
+    TRANG_5[u.replace(/^\/en/, '')] = (nn) => { const d = ban.find((b) => b.bst === 'san_pham' && b.du_lieu[nn === 'en' ? 'ma_en' : 'ma'] === m[2])?.du_lieu; return [d.ten[nn], d.tom_tat[nn]] }
   }
   const chuaCo = []
   for (const u of MOI_TRANG) {

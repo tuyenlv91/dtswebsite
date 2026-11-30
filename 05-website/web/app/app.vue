@@ -14,10 +14,13 @@ const caiDat = useCaiDat()
 const { chu } = useChu()
 // Trang không tìm thấy: không có hreflang, canonical (soát vòng 2, N5)
 const laTrang404 = useLaTrang404()
+// Vòng sửa 1 bước 5 (soát N2): bỏ thẻ hreflang trỏ tới bản ngôn ngữ chưa dựng (chạy thật: bản chưa duyệt). x-default là bản vi.
+const coBan = useCoBanNgonNgu()
+const ngonNguCuaLink = (h?: string) => (h === 'en' || h?.startsWith('en-') ? 'en' : 'vi')
 
 useHead(() => ({
   htmlAttrs: { lang: head.value.htmlAttrs?.lang },
-  link: laTrang404.value ? [] : [...(head.value.link ?? [])],
+  link: laTrang404.value ? [] : (head.value.link ?? []).filter((l) => l.rel !== 'alternate' || !l.hreflang || coBan(ngonNguCuaLink(l.hreflang))),
   meta: [...(head.value.meta ?? [])],
   titleTemplate: (tieuDe?: string) => (tieuDe ? `${tieuDe} – DTS` : chu(caiDat.value?.ten_cong_ty)),
 }))

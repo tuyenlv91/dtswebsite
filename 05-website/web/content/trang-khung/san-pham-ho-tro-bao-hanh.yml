@@ -1,9 +1,51 @@
-# Phase 2, bước 3: trang khung (KE-HOACH-PHASE-2.md mục 2.1; bản quyết định mục 3.1, 3.2). Bước 5 làm nội dung.
-# Tiêu đề do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+# Phase 2, bước 3: trang khung (KE-HOACH-PHASE-2.md mục 2.1; bản quyết định mục 3.1, 3.2). Bước 5: trang [CÒN MỞ] (mục 3.2, 9.2) —
+# chỉ dựng khung: thời hạn bảo hành chờ DTS cung cấp (mục 9.3). Câu hỗ trợ vận hành lấy từ bước 5 khối 4 mục 4 (đã chốt).
+# Câu chữ do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
 ma: san-pham-ho-tro-bao-hanh
 ten:
   vi: "Hỗ trợ và bảo hành"
   en: "Support and Warranty"
+mo_ta:
+  vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao đối với hệ thống và sản phẩm do DTS cung cấp."
+  en: "Warranty and after-handover technical support for systems and products supplied by DTS."
+khoi:
+  - ma: bao-hanh
+    tieu_de:
+      vi: "Bảo hành"
+      en: "Warranty"
+    muc:
+      - ten:
+          vi: "Thời hạn bảo hành"
+          en: "Warranty period"
+        mo_ta:
+          vi: "[cần bổ sung thời hạn bảo hành]"
+          en: "[warranty period pending]"
+      - ten:
+          vi: "Phạm vi bảo hành"
+          en: "Warranty coverage"
+        mo_ta:
+          vi: "[cần bổ sung]"
+          en: "[pending]"
+  - ma: ho-tro
+    tieu_de:
+      vi: "Hỗ trợ kỹ thuật"
+      en: "Technical support"
+    mo_ta:
+      - vi: "Đào tạo, chuyển giao tài liệu vận hành, bảo hành và hỗ trợ kỹ thuật sau bàn giao."
+        en: "[English draft pending Vietnamese approval]"
+    muc:
+      - ten:
+          vi: "Cách tiếp nhận yêu cầu hỗ trợ"
+          en: "How support requests are received"
+        mo_ta:
+          vi: "[cần bổ sung]"
+          en: "[pending]"
+      - ten:
+          vi: "Thời gian phản hồi"
+          en: "Response time"
+        mo_ta:
+          vi: "[cần bổ sung]"
+          en: "[pending]"
 trang_thai:
   vi: nhap
   en: nhap

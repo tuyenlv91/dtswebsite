@@ -12,8 +12,13 @@ const props = defineProps<{
   capTieuDe?: 2 | 3
 }>()
 const { chu, ngay } = useChu()
+const { t, locale } = useI18n()
+const { laChayThat } = useHienThi()
 const caiDat = useCaiDat()
 const bv = computed(() => props.baiViet)
+// Phase 2, bước 5 (mục 13, DEC-60): bài chưa duyệt ở ngôn ngữ đang xem mang nhãn "Chờ soát kỹ thuật" trên bản thử (chạy thật bài
+// nháp không được dựng nên nhãn không bao giờ hiện ở đó)
+const choSoat = computed(() => !laChayThat && !bv.value.mau && bv.value.trang_thai?.[locale.value === 'en' ? 'en' : 'vi'] !== 'da-duyet')
 </script>
 
 <template>
@@ -25,7 +30,9 @@ const bv = computed(() => props.baiViet)
     </div>
     <div class="nt">
       <span class="tag">{{ chu(caiDat?.loai_bai_viet[bv.loai]) }}</span>
-      <span class="date">{{ ngay(bv.ngay) }}</span>
+      <!-- vòng sửa 1 bước 5 (soát S4): ngày còn là chỗ chờ thì không hiện -->
+      <span v-if="!laChuCho(ngay(bv.ngay))" class="date">{{ ngay(bv.ngay) }}</span>
+      <span v-if="choSoat" class="cho-soat" data-cho-soat>{{ t('baiViet.choSoat') }}</span>
       <component :is="`h${capTieuDe ?? 3}`" class="ten-the">{{ chu(bv.tieu_de) }}</component>
       <p>{{ chu(bv.tom_tat) }}</p>
     </div>
@@ -103,6 +110,16 @@ const bv = computed(() => props.baiViet)
 .date {
   font-size: var(--co-chu-ngay-the-tin);
   color: var(--mau-chu-ngay);
+}
+
+.cho-soat {
+  font-size: var(--co-chu-nhan-the-tin);
+  font-weight: var(--do-dam-dam-vua);
+  line-height: var(--gian-dong-gon);
+  color: var(--mau-nen-dam);
+  background: var(--mau-nen-thong-bao);
+  border-left: 3px solid var(--mau-ho-phach);
+  padding: var(--k-1) var(--k-2-5);
 }
 
 .ten-the {

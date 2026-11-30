@@ -21,6 +21,9 @@ const cho = (ms) => new Promise((r) => setTimeout(r, ms))
 
 // Năm trang bước 5 có trong v9 (id trang của v9 = mã trang)
 export const TRANG_V9_BUOC_5 = ['gioi-thieu', 'du-an', 'tai-lieu', 'tin-tuc', 'lien-he']
+// Phase 2, bước 5: địa chỉ mới của các trang v9 (KE-HOACH-PHASE-2.md mục 2.1, 2.2) — Tài liệu vào Sản phẩm, Tin tức thành Kiến thức.
+// Mục so với v9 đang tạm bỏ qua; bước 7 bật lại với mốc mới.
+export const DIA_CHI_MOI_BUOC_5 = { 'tai-lieu': '/san-pham/tai-lieu', 'tin-tuc': '/kien-thuc' }
 
 // ===================================================================== 1. Khung so với v9
 async function doTrang(trinhDuyet, url, laV9, be, idV9) {
@@ -91,7 +94,7 @@ export async function kiemKhungBuoc5(trinhDuyet) {
   fs.mkdirSync(thuMuc, { recursive: true })
   for (const be of BE_RONG_ANH) {
     for (const id of TRANG_V9_BUOC_5) {
-      const moi = await doTrang(trinhDuyet, `${GOC_URL}/${id}`, false, be)
+      const moi = await doTrang(trinhDuyet, `${GOC_URL}${DIA_CHI_MOI_BUOC_5[id] ?? `/${id}`}`, false, be)
       const cu = await doTrang(trinhDuyet, `${V9_URL}#${id}`, true, be, id)
       await ghepCanhNhau(trinhDuyet, moi.anh, cu.anh, `Bản mới /${id} — ${be}px`, `v9 #${id} — ${be}px`, path.join(thuMuc, `${id}-${be}.jpg`))
       const a = moi.khung
@@ -168,7 +171,7 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
         nhanO: ts('[data-bieu-mau-lien-he] .o label').map((x) => x.replace('*', '').trim()), luaChon: ts('#lh-nhu-cau option'),
         chinhSach: [...goc.querySelectorAll('[data-lien-ket-chinh-sach] a')].map((a) => [t(a), a.getAttribute('href')]),
         duongDan: [...document.querySelectorAll('.crumb a')].map((a) => [t(a), a.getAttribute('href')]),
-        doan: ts('[data-trang-chinh-sach] .van-ban p'), lead: ts('.cau-dan'),
+        doan: ts('[data-trang-chinh-sach] .van-ban p'), lead: ts('.cau-dan'), cauChuDe: ts('[data-cau-chu-de]'),
         banDo: goc.querySelector('[data-ban-do] iframe')?.getAttribute('title') ?? null,
       }
     })
@@ -189,9 +192,14 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
     bang(u, 'bốn đoạn mở đầu', d.ab, gt.mo_dau.map((x) => x[nn]))
     bang(u, 'nhãn thông tin doanh nghiệp', d.factsDt, [gt.thong_tin_nhan.ten_doanh_nghiep[nn], gt.thong_tin_nhan.ngay_thanh_lap[nn], gt.thong_tin_nhan.tru_so[nn], i18n[nn].menu.lienHe])
     bang(u, 'thông tin doanh nghiệp', d.factsDd, [cd.ten_cong_ty[nn], ngay(cd.ngay_thanh_lap, nn), cd.dia_chi[nn], `${cd.dien_thoai[nn]} · ${cd.email[nn]}`])
-    bang(u, 'tiêu đề khối', d.h2, [gt.van_hoa.tieu_de[nn]])
-    bang(u, 'ba giá trị', d.ben, gt.van_hoa.gia_tri.map((x) => x.ten[nn]))
+    // Phase 2, bước 5 (mục 3.2, 1.2, 9.3): câu chủ đề; Tầm nhìn và sứ mệnh; Giá trị cốt lõi; Thư ngỏ; khối liên kết Về DTS (bản thử:
+    // các trang Về DTS khác đều hiện)
+    bang(u, 'câu chủ đề mục 1.2', d.cauChuDe, gt.cau_chu_de ? [gt.cau_chu_de[nn]] : [])
+    bang(u, 'tiêu đề khối', d.h2, [gt.dinh_huong?.tieu_de[nn], gt.van_hoa.tieu_de[nn], gt.thu_ngo?.tieu_de[nn], gt.ve_dts?.tieu_de[nn]].filter(Boolean))
+    bang(u, 'tầm nhìn, sứ mệnh và ba giá trị', d.ben, [...(gt.dinh_huong ? [gt.dinh_huong.tam_nhin.ten[nn], gt.dinh_huong.su_menh.ten[nn]] : []), ...gt.van_hoa.gia_tri.map((x) => x.ten[nn])])
     co(u, d, [gt.van_hoa.nhan[nn], gt.van_hoa.mo_ta[nn], ...gt.van_hoa.gia_tri.map((x) => x.mo_ta[nn])])
+    if (gt.dinh_huong) co(u, d, [gt.dinh_huong.nhan[nn], gt.dinh_huong.tam_nhin.mo_ta[nn], gt.dinh_huong.su_menh.mo_ta[nn]])
+    if (gt.thu_ngo) co(u, d, [gt.thu_ngo.nhan[nn], ...gt.thu_ngo.noi_dung.map((x) => x[nn])])
     // Dự án
     u = p.da; d = await doc(u); chung(u, d)
     bang(u, 'h1', d.h1, [i18n[nn].trang.duAn.tieuDe])
@@ -211,7 +219,8 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
     bang(u, 'h1', d.h1, [i18n[nn].trang.taiLieu.tieuDe])
     bang(u, 'tiêu đề khối', d.h2, [tlT.dau_muc.tieu_de[nn]])
     bang(u, 'tên tài liệu (theo thu_tu)', d.drow, tl.map((x) => x.ten[nn]))
-    bang(u, 'dòng mô tả tài liệu', d.drowMo, tl.map((x) => [x.loai[nn], so(x.so_trang, nn), ngay(x.ngay_cap_nhat, nn)].join(' · ')))
+    // Phase 2, vòng sửa 1 bước 5 (soát S4): trường meta còn là chỗ chờ không hiện; chỉ dòng tài liệu hiện được (trạng thái) mới xét
+    bang(u, 'dòng mô tả tài liệu', d.drowMo, tl.map((x) => [x.loai[nn], so(x.so_trang, nn), ngay(x.ngay_cap_nhat, nn)].filter((y) => !/^\[[^\]]*\]$/.test(y)).join(' · ')))
     co(u, d, [tlT.dau_muc.nhan[nn], tlT.dau_muc.mo_ta[nn], ...(tl.some((x) => !x.tep) ? [tlT.nhan.sap_co[nn]] : []), ...(tl.some((x) => x.tep) ? [i18n[nn].taiLieu.taiVe] : [])])
     // Liên hệ
     u = p.lh; d = await doc(u); chung(u, d)
@@ -234,7 +243,7 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
     for (const x of cs.noi_dung) if (!/\[[^\]]+\]/.test(x[nn]) && !x[kia]) loi.push(`${u}: đoạn thiếu bản ${kia}`)
   }
   await ctx.close()
-  return ketQua(loi, [`2 ngôn ngữ × 6 trang (Giới thiệu, Dự án, chi tiết dự án ${da1.ma}, Tài liệu ở /san-pham/tai-lieu, Liên hệ, Chính sách bảo mật; Phase 2 bước 2 bỏ phần Tin tức, bước 5 thêm Kiến thức): h1, đoạn văn, nhãn, thẻ (thứ tự, liên kết chi tiết đúng ngôn ngữ), dải "Trang mẫu" khi còn bản mẫu, thông tin doanh nghiệp từ cai-dat.yml, ngày theo ngôn ngữ, nhãn ô nhập, lựa chọn, liên kết Chính sách bảo mật — đúng câu trong content/ và i18n; /en không còn chữ tiếng Việt ngoài phần tử lang="vi" (soát cả aria-label, alt, title, placeholder)`])
+  return ketQua(loi, [`2 ngôn ngữ × 6 trang (Giới thiệu, Dự án, chi tiết dự án ${da1.ma}, Tài liệu và tải về ở /san-pham/tai-lieu, Liên hệ, Chính sách bảo mật; Phase 2 bước 2 bỏ phần Tin tức; bước 5: Giới thiệu thêm câu chủ đề, tầm nhìn, sứ mệnh, thư ngỏ; Kiến thức, Sản phẩm, Về DTS có mục kiểm riêng): h1, đoạn văn, nhãn, thẻ (thứ tự, liên kết chi tiết đúng ngôn ngữ), dải "Trang mẫu" khi còn bản mẫu, thông tin doanh nghiệp từ cai-dat.yml, ngày theo ngôn ngữ, nhãn ô nhập, lựa chọn, liên kết Chính sách bảo mật — đúng câu trong content/ và i18n; /en không còn chữ tiếng Việt ngoài phần tử lang="vi" (soát cả aria-label, alt, title, placeholder)`])
 }
 
 // ===================================================================== 3. Biểu mẫu ở trình duyệt (bản tĩnh)

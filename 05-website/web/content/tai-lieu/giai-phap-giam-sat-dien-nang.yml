@@ -1,9 +1,10 @@
-# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs (dòng tai-lieu-010). Phase 2, bước 5: tên theo hạng mục 1.1
+# "Đo đếm và giám sát năng lượng" (mục 2.1, thay "giám sát điện năng" của Phase 1); Claude đổi tên nên bản tiếng Việt trở về nhap.
 ma: giai-phap-giam-sat-dien-nang
 thu_tu: 2
 ten:
-  vi: Tài liệu giải pháp giám sát điện năng
-  en: Power monitoring solution brief
+  vi: Tài liệu giải pháp đo đếm và giám sát năng lượng
+  en: Energy metering and monitoring solution brief
   ma: tai-lieu-010
 loai:
   vi: Solution brief
@@ -19,5 +20,5 @@ ngon_ngu:
   - vi
   - en
 trang_thai:
-  vi: da-duyet
+  vi: nhap
   en: nhap

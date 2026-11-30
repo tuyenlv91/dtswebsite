@@ -1,9 +1,45 @@
-# Phase 2, bước 3: trang khung (KE-HOACH-PHASE-2.md mục 2.1; bản quyết định mục 3.1, 3.2). Bước 5 làm nội dung.
-# Tiêu đề do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+# Phase 2, bước 3: trang khung (KE-HOACH-PHASE-2.md mục 2.1). Bước 5: Năng lực và quy trình — bốn nhóm năng lực (đọc từ content/nhom/),
+# danh sách giao thức, kết nối, tiêu chuẩn mục 12.2 (DEC-54) dẫn đúng DEC-59: giao thức dẫn bằng "thiết kế và tích hợp hệ thống sử dụng
+# các giao thức…", "kết nối qua"; tiêu chuẩn, mô hình dẫn bằng "áp dụng", "thiết kế theo"; không viết "áp dụng giao thức", không
+# dùng chữ "hỗ trợ" (chỉ dùng trong bảng thông số sản phẩm), không viết "đạt chứng nhận". HTTPS/REST API xếp vào giao diện tích hợp
+# phần mềm (không phải giao thức truyền thông công nghiệp). Vòng sửa 1 (soát S5, G3): bỏ các ô liệt kê lặp lại câu; tiêu đề nhóm không
+# viết cứng số nhóm. Quy trình năm bước: thành phần QuyTrinh (content/cai-dat.yml).
+# Đoạn mở đầu là dòng phụ mục 1.2 (đã chốt). Câu chữ khác do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
 ma: nang-luc
 ten:
   vi: "Năng lực và quy trình"
   en: "Capabilities and Process"
+mo_ta:
+  vi: "Các nhóm năng lực, giao thức, kết nối và tiêu chuẩn DTS sử dụng, quy trình triển khai năm bước."
+  en: "Capability groups, the protocols, connectivity and standards DTS works with, and the five-step implementation process."
+doan:
+  - vi: "DTS nghiên cứu và thiết kế phần cứng, phát triển phần mềm và triển khai trọn gói hệ thống đo lường, giám sát, điều khiển và tự động hóa. Từ đó, doanh nghiệp nắm rõ thực trạng vận hành và sử dụng năng lượng hiệu quả."
+    en: "[English draft pending Vietnamese approval]"
+khoi:
+  - ma: nhom-nang-luc
+    tieu_de:
+      vi: "Các nhóm năng lực"
+      en: "Capability groups"
+  - ma: giao-thuc
+    tieu_de:
+      vi: "Giao thức và kết nối"
+      en: "Protocols and connectivity"
+    mo_ta:
+      - vi: "DTS thiết kế và tích hợp hệ thống sử dụng các giao thức Modbus RTU, Modbus TCP, DLMS/COSEM, OPC UA và MQTT."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Thiết bị tại hiện trường kết nối qua RS-485, Ethernet, Wi-Fi và 4G."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Hệ thống của DTS kết nối với phần mềm khác của doanh nghiệp qua HTTPS/REST API."
+        en: "[English draft pending Vietnamese approval]"
+  - ma: tieu-chuan
+    tieu_de:
+      vi: "Tiêu chuẩn và mô hình"
+      en: "Standards and models"
+    mo_ta:
+      - vi: "DTS áp dụng ISO 50001 khi xây dựng hệ thống quản lý năng lượng cho doanh nghiệp: chính sách năng lượng, đường cơ sở năng lượng, chỉ số hiệu quả năng lượng, mục tiêu và kế hoạch hành động."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "DTS thiết kế kiến trúc hệ thống theo mô hình ISA-95: tầng thiết bị và điều khiển (cấp 0–2), tầng điều hành và quản trị (cấp 3–4)."
+        en: "[English draft pending Vietnamese approval]"
 trang_thai:
   vi: nhap
   en: nhap

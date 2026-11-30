@@ -29,6 +29,18 @@ const thongBao = ref('')
 const thongBaoLoi = ref('')
 const phieu = ref<string | null>(null)
 
+// Phase 2, bước 5: chọn sẵn nhu cầu theo tham số địa chỉ ?nhu-cau=<mã> (mã = tên tiếng Việt của lựa chọn viết không dấu, nối bằng
+// gạch ngang; ví dụ trang Đối tác dẫn tới ?nhu-cau=hop-tac → "Hợp tác"). Chỉ đọc ở trình duyệt (trang dựng sẵn không có tham số).
+const route = useRoute()
+const maLuaChon = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd')
+  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+onMounted(() => {
+  const ma = route.query['nhu-cau']
+  if (typeof ma !== 'string' || !ma) return
+  const i = props.bieuMau.lua_chon_nhu_cau.findIndex((lc) => maLuaChon(lc.vi) === ma)
+  if (i >= 0) du.nhu_cau = i
+})
+
 async function layPhieu() {
   try {
     phieu.value = (await $fetch<{ phieu: string }>('/api/lien-he/phieu')).phieu

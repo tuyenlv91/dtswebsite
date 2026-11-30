@@ -1,5 +1,13 @@
 # Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+# Phase 2, bước 5 (bản quyết định mục 3.2 "Giới thiệu (tầm nhìn, sứ mệnh, giá trị, thư ngỏ)", mục 9.3): thêm câu chủ đề mục 1.2 (đã chốt;
+# bản tiếng Anh là bản nháp ghi ở mục 1.2), khối Tầm nhìn và sứ mệnh, Thư ngỏ (chờ DTS cung cấp, ngoặc vuông), khối liên kết Về DTS.
+# Giữ nguyên bốn đoạn mở đầu và thông tin công ty thật. Vòng sửa 1 (soát S2): bản tiếng Việt giữ da-duyet như Phase 1 (thông tin công ty
+# thật, câu chủ đề đã chốt; trang thuộc bộ ra mắt tối thiểu mục 17). Các khối toàn chỗ chờ (Tầm nhìn và sứ mệnh, Giá trị cốt lõi, Thư ngỏ)
+# tự ẩn ở chế độ chạy thật cho tới khi có nội dung thật (gioi-thieu.vue).
 ma: gioi-thieu
+cau_chu_de:
+  vi: "Kiến tạo giải pháp số, tối ưu vận hành và năng lượng cho công nghiệp Việt Nam."
+  en: "Engineering digital solutions that optimize operations and energy for Vietnamese industry."
 mo_dau:
   - vi: "Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam (DTS) được thành lập ngày 22/08/2025 tại Hà Nội. Ngành nghề kinh doanh chính: lập trình máy vi tính."
     en: "Vietnam Industrial Digital Transformation and Services Joint Stock Company (DTS) was established on 22 August 2025 in Hanoi. Principal business line: computer programming."
@@ -62,6 +70,41 @@ van_hoa:
       mo_ta:
         vi: "[Mô tả ngắn.]"
         en: "[Short description.]"
+dinh_huong:
+  nhan:
+    vi: Định hướng
+    en: Direction
+  tieu_de:
+    vi: Tầm nhìn và sứ mệnh
+    en: Vision and mission
+  tam_nhin:
+    ten:
+      vi: Tầm nhìn
+      en: Vision
+    mo_ta:
+      vi: "[cần bổ sung tầm nhìn do DTS cung cấp]"
+      en: "[vision pending, to be provided by DTS]"
+  su_menh:
+    ten:
+      vi: Sứ mệnh
+      en: Mission
+    mo_ta:
+      vi: "[cần bổ sung sứ mệnh do DTS cung cấp]"
+      en: "[mission pending, to be provided by DTS]"
+thu_ngo:
+  nhan:
+    vi: Thư ngỏ
+    en: Open letter
+  tieu_de:
+    vi: Thư ngỏ của DTS
+    en: A letter from DTS
+  noi_dung:
+    - vi: "[cần bổ sung thư ngỏ do DTS cung cấp]"
+      en: "[open letter pending, to be provided by DTS]"
+ve_dts:
+  tieu_de:
+    vi: Tìm hiểu thêm về DTS
+    en: More about DTS
 trang_thai:
   vi: da-duyet
   en: nhap

@@ -107,7 +107,8 @@ export function useCauTrucMenu() {
   /** Liên kết cuối chân trang (mục 3.2): Tải hồ sơ năng lực · Chính sách bảo mật · Điều khoản sử dụng · Sơ đồ trang. */
   const phapLy = computed(() => bo<LienKetMenu>([
     // Hồ sơ năng lực nằm ở trang Tài liệu và tải về (content/tai-lieu/ho-so-nang-luc.yml); chưa có file PDF thì trang hiện "Sắp có"
-    hien('san-pham-tai-lieu') ? { ma: 'ho-so-nang-luc', ten: t('chanTrang.hoSoNangLuc'), den: `${localePath('san-pham-tai-lieu')}#tai-lieu-ho-so-nang-luc` } : null,
+    // Vòng sửa 1 bước 5 (soát N2): chỉ khi dòng hồ sơ năng lực đang hiện (neo #tai-lieu-ho-so-nang-luc có thật)
+    hien('san-pham-tai-lieu') && hien('tai-lieu-ho-so-nang-luc') ? { ma: 'ho-so-nang-luc', ten: t('chanTrang.hoSoNangLuc'), den: `${localePath('san-pham-tai-lieu')}#tai-lieu-ho-so-nang-luc` } : null,
     trangDon('chinh-sach-bao-mat', t('trang.chinhSach.tieuDe')),
     trangDon('dieu-khoan-su-dung'),
     trangDon('so-do-trang'),

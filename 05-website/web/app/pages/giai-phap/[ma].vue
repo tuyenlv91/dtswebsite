@@ -27,7 +27,7 @@ const caiDat = useCaiDat()
 const nhom = useNhom()
 const hangMuc = useHangMuc()
 const trangNhanGon = useTrangNhan()
-const { coHien, loc, locDuLieu } = useHienThi()
+const { coHien, loc, locDuLieu, laChayThat } = useHienThi()
 const tra = useTraTrangGiaiPhap()
 const coHienGp = useCoHienTrangGiaiPhap()
 const { hien } = useTrangDon()
@@ -45,6 +45,22 @@ const { data: hm } = await useAsyncData(`noi-dung:hang-muc-trang:${maNoiBo}`, as
 const { data: hangMucCuaNhom } = await useAsyncData(`noi-dung:hang-muc-cua-nhom:${maNoiBo}`, async () => (loai === 'nhom' ? locDuLieu(await queryCollection('hang_muc').where('nhom', '=', maNoiBo).order('thu_tu', 'ASC').all()) : []))
 const { data: trangNhan } = await useAsyncData(`noi-dung:trang-nhan:${maNoiBo}`, async () => (loai === 'trang-nhan' ? queryCollection('trang_nhan').where('ma', '=', maNoiBo).first() : null))
 const { data: cauHoiTatCa } = await useAsyncData(`noi-dung:cau-hoi-gan:${maNoiBo}`, async () => (loai ? locDuLieu(await queryCollection('cau_hoi').order('thu_tu', 'ASC').all()) : []))
+
+// Phase 2, bước 5 (mục 16): bài viết cùng chủ đề (trường nhom, lien_quan của bài) và dự án của nhóm — liên kết nội bộ hai chiều
+const { data: baiDuAn } = await useAsyncData(`noi-dung:bai-du-an-gan:${maNoiBo}`, async () => {
+  if (loai !== 'nhom' && loai !== 'hang-muc') return { baiViet: [], duAn: [] }
+  const [baiViet, duAn] = await Promise.all([
+    queryCollection('bai_viet').select('ma', 'ma_en', 'tieu_de', 'tom_tat', 'nhom', 'lien_quan', 'thu_tu_dang', 'ngay', 'mau', 'trang_thai').all(),
+    queryCollection('du_an').select('ma', 'ma_en', 'ten', 'nhom', 'mau', 'trang_thai').all(),
+  ])
+  return { baiViet: locDuLieu(baiViet), duAn: locDuLieu(duAn) }
+})
+const baiLienQuan = computed(() => loc([...(baiDuAn.value?.baiViet ?? [])].sort(soSanhBaiViet)).filter((b) => (loai === 'nhom'
+  ? b.nhom === maNoiBo || (b.lien_quan ?? []).some((m: string) => m === maNoiBo || hangMuc.value.find((h) => h.ma === m)?.nhom === maNoiBo)
+  : (b.lien_quan ?? []).includes(maNoiBo))))
+const duAnLienQuan = computed(() => (loai === 'nhom' ? loc(baiDuAn.value?.duAn ?? []).filter((d) => d.nhom === maNoiBo) : []))
+const duongDanBai = (b: { ma: string, ma_en: string }) => localePath({ name: 'kien-thuc-ten', params: { ten: ngonNgu === 'en' ? b.ma_en : b.ma } })
+const duongDanDuAn = (d: { ma: string, ma_en: string }) => localePath({ name: 'du-an-ten', params: { ten: ngonNgu === 'en' ? d.ma_en : d.ma } })
 
 const n = computed(() => (loai === 'nhom' ? nhom.value.find((x) => x.ma === maNoiBo) ?? null : null))
 // Nhóm của hạng mục (đường dẫn, hình đầu trang, tiêu đề dải kêu gọi)
@@ -128,17 +144,36 @@ useSeoMeta({
       </div>
     </section>
 
-    <section class="sec" data-khoi="san-pham" aria-labelledby="khoi-san-pham">
+    <!-- Vòng sửa 1 bước 5 (soát S4): khối chỉ có chỗ chờ trình bày gọn (.chi-cho, gộp với khối chờ liền kề), chạy thật tự ẩn -->
+    <section v-if="!laChayThat" class="sec chi-cho" data-khoi="san-pham" aria-labelledby="khoi-san-pham">
       <div class="khung">
+        <p class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-san-pham" class="nhan-khoi">{{ t('khuonGiaiPhap.sanPhamLienQuan') }}</h2>
         <p class="cho" data-cho>{{ cho }}</p>
       </div>
     </section>
 
-    <section class="sec nhat" data-khoi="du-an-bai-viet" aria-labelledby="khoi-du-an-bai-viet">
+    <section v-if="duAnLienQuan.length || baiLienQuan.length || !laChayThat" class="sec" :class="duAnLienQuan.length || baiLienQuan.length ? 'nhat' : 'chi-cho'" data-khoi="du-an-bai-viet" aria-labelledby="khoi-du-an-bai-viet">
       <div class="khung">
+        <p v-if="!duAnLienQuan.length && !baiLienQuan.length" class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-du-an-bai-viet" class="nhan-khoi">{{ t('khuonGiaiPhap.duAnBaiViet') }}</h2>
-        <p class="cho" data-cho>{{ cho }}</p>
+        <template v-if="duAnLienQuan.length || baiLienQuan.length">
+          <h3 v-if="duAnLienQuan.length" class="tieu-de-phu">{{ t('khuonGiaiPhap.duAnLienQuan') }}</h3>
+          <ul v-if="duAnLienQuan.length" class="ds-bai-viet" data-du-an-lien-quan>
+            <li v-for="d in duAnLienQuan" :key="d.ma" :data-du-an="d.ma">
+              <NuxtLink class="lien-ket-them" :to="duongDanDuAn(d)">{{ chu(d.ten) }}</NuxtLink>
+              <NhanMau v-if="d.mau" />
+            </li>
+          </ul>
+          <h3 v-if="baiLienQuan.length" class="tieu-de-phu">{{ t('khuonGiaiPhap.baiVietLienQuan') }}</h3>
+          <ul v-if="baiLienQuan.length" class="ds-bai-viet" data-bai-viet-lien-quan>
+            <li v-for="b in baiLienQuan" :key="b.ma" :data-bai-viet="b.ma">
+              <NuxtLink class="lien-ket-them" :to="duongDanBai(b)">{{ chu(b.tieu_de) }}</NuxtLink>
+              <p>{{ chu(b.tom_tat) }}</p>
+            </li>
+          </ul>
+        </template>
+        <p v-else class="cho" data-cho>{{ cho }}</p>
       </div>
     </section>
 
@@ -173,8 +208,9 @@ useSeoMeta({
       </div>
     </section>
 
-    <section class="sec nhat" data-khoi="giai-phap-so-do" aria-labelledby="khoi-giai-phap">
+    <section v-if="!laChayThat" class="sec chi-cho" data-khoi="giai-phap-so-do" aria-labelledby="khoi-giai-phap">
       <div class="khung">
+        <p class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-giai-phap" class="nhan-khoi">{{ t('khuonGiaiPhap.giaiPhapSoDo') }}</h2>
         <p class="cho" data-cho>{{ cho }}</p>
       </div>
@@ -187,38 +223,54 @@ useSeoMeta({
       </div>
     </section>
 
-    <section class="sec nhat" data-khoi="ket-qua" aria-labelledby="khoi-ket-qua">
+    <section v-if="!laChayThat" class="sec chi-cho" data-khoi="ket-qua" aria-labelledby="khoi-ket-qua">
       <div class="khung">
+        <p class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-ket-qua" class="nhan-khoi">{{ chu(caiDat?.nhan.ket_qua_ban_giao) }}</h2>
         <p class="cho" data-cho>{{ cho }}</p>
       </div>
     </section>
 
-    <section v-if="hm.cong_nghe?.includes('ai')" class="sec" data-khoi="ung-dung-ai" aria-labelledby="khoi-ung-dung-ai">
+    <section v-if="hm.cong_nghe?.includes('ai') && !laChayThat" class="sec chi-cho" data-khoi="ung-dung-ai" aria-labelledby="khoi-ung-dung-ai">
       <div class="khung">
+        <p class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-ung-dung-ai" class="nhan-khoi">{{ t('khuonGiaiPhap.ungDungAi') }}</h2>
         <p class="cho" data-cho>{{ cho }}</p>
       </div>
     </section>
 
-    <section class="sec" :class="{ nhat: hm.cong_nghe?.includes('ai') }" data-khoi="san-pham" aria-labelledby="khoi-san-pham">
+    <section v-if="!laChayThat" class="sec chi-cho" data-khoi="san-pham" aria-labelledby="khoi-san-pham">
       <div class="khung">
+        <p class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-san-pham" class="nhan-khoi">{{ t('khuonGiaiPhap.sanPhamLienQuan') }}</h2>
         <p class="cho" data-cho>{{ cho }}</p>
       </div>
     </section>
 
-    <section class="sec" :class="{ nhat: !hm.cong_nghe?.includes('ai') }" data-khoi="cau-hoi">
+    <section v-if="cauHoi.length || !laChayThat" class="sec" :class="cauHoi.length ? 'nhat' : 'chi-cho'" data-khoi="cau-hoi">
       <div class="khung">
         <CauHoiThuongGap v-if="cauHoi.length" :tieu-de="chu(caiDat?.nhan.cau_hoi_thuong_gap)" :cau-hoi="cauHoi" :ma="`cau-hoi-${hm.ma}`" cap="h2" />
         <template v-else>
+          <p class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
           <h2 class="nhan-khoi">{{ chu(caiDat?.nhan.cau_hoi_thuong_gap) }}</h2>
           <p class="cho" data-cho>{{ cho }}</p>
         </template>
       </div>
     </section>
 
-    <section v-if="lienQuan.length" class="sec" :class="{ nhat: hm.cong_nghe?.includes('ai') }" data-khoi="lien-quan" aria-labelledby="khoi-lien-quan">
+    <section v-if="baiLienQuan.length" class="sec" data-khoi="bai-viet" aria-labelledby="khoi-bai-viet">
+      <div class="khung">
+        <h2 id="khoi-bai-viet" class="nhan-khoi">{{ t('khuonGiaiPhap.baiVietLienQuan') }}</h2>
+        <ul class="ds-bai-viet" data-bai-viet-lien-quan>
+          <li v-for="b in baiLienQuan" :key="b.ma" :data-bai-viet="b.ma">
+            <NuxtLink class="lien-ket-them" :to="duongDanBai(b)">{{ chu(b.tieu_de) }}</NuxtLink>
+            <p>{{ chu(b.tom_tat) }}</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section v-if="lienQuan.length" class="sec" :class="{ nhat: !!baiLienQuan.length }" data-khoi="lien-quan" aria-labelledby="khoi-lien-quan">
       <div class="khung">
         <h2 id="khoi-lien-quan" class="nhan-khoi">{{ t('khuonGiaiPhap.lienQuan') }}</h2>
         <ul class="ds-lien-quan">
@@ -307,6 +359,28 @@ useSeoMeta({
 .the-hang-muc .more {
   margin-top: auto;
   align-self: flex-start;
+}
+
+.tieu-de-phu {
+  margin: var(--k-5) 0 0;
+  font-weight: var(--do-dam-dam-vua);
+  font-size: var(--co-chu-tieu-de-the);
+  color: var(--mau-nen-dam);
+}
+
+.ds-bai-viet {
+  list-style: none;
+  margin: var(--k-4) 0 0;
+  padding: 0;
+  max-width: 860px;
+}
+
+.ds-bai-viet li + li {
+  margin-top: var(--k-5);
+}
+
+.ds-bai-viet p {
+  margin: var(--k-2) 0 0;
 }
 
 .ds-lien-quan {

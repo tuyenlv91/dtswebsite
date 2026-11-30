@@ -183,3 +183,79 @@ a.lien-ket-them:hover::after {
     padding: var(--k-15) 0;
   }
 }
+
+/* Phase 2, bước 5: chỗ chờ nội dung thật (cả câu trong ngoặc vuông) — khung nét đứt như trang nhóm, hạng mục, để người duyệt thấy ngay */
+.cho-noi-dung {
+  max-width: 860px;
+  margin: var(--k-3-5) 0 0;
+  padding: var(--k-3) var(--k-4);
+  border: 1px dashed var(--mau-vien);
+  border-radius: var(--bo-the);
+  color: var(--mau-chu-phu);
+}
+
+/* Phase 2, bước 5: đoạn văn tổng quan của các trang con (như .ovl của trang nhóm) */
+.doan-tong-quan {
+  max-width: 860px;
+  font-size: var(--co-chu-tong-quan);
+  line-height: var(--gian-dong-tong-quan);
+  color: var(--mau-chu);
+  margin: var(--k-3-5) 0 0;
+}
+
+/* Phase 2, vòng sửa 1 bước 5 (soát S4): khối chỉ có một ô chờ (.sec.chi-cho; chỉ có ở bản thử — chạy thật các khối này không dựng).
+   Các khối chờ liền nhau trình bày như MỘT khối "Nội dung chờ bổ sung": mỗi dòng là tên khối – nội dung cần có; nhãn chung chỉ hiện ở khối
+   đầu của chuỗi (.nhan-gop). Thứ tự khối và tiêu đề khối giữ nguyên (khuôn mục 5). */
+.sec.chi-cho {
+  padding: var(--k-2-5) 0;
+  background: var(--mau-trang);
+}
+
+.sec.chi-cho .khung {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: var(--k-1-5) var(--k-6);
+  align-items: baseline;
+}
+
+.sec.chi-cho .nhan-khoi {
+  margin: 0;
+}
+
+.sec.chi-cho .cho-noi-dung,
+.sec.chi-cho .cho {
+  margin: 0;
+  max-width: none;
+  padding: var(--k-2) var(--k-3-5);
+}
+
+.sec.chi-cho .nhan-gop {
+  grid-column: 1 / -1;
+  margin: 0 0 var(--k-2);
+  font-weight: var(--do-dam-dam);
+  font-size: var(--co-chu-tieu-de-the);
+  color: var(--mau-nen-dam);
+}
+
+/* khối đầu chuỗi: cách khối trước, có nhãn chung; khối sau trong chuỗi: ẩn nhãn */
+:not(.chi-cho) + .sec.chi-cho,
+.sec.chi-cho:first-child {
+  padding-top: var(--k-12);
+  border-top: 1px solid var(--mau-vien-bang);
+}
+
+.sec.chi-cho + .sec.chi-cho .nhan-gop {
+  display: none;
+}
+
+/* khối cuối chuỗi: cách khối sau */
+.sec.chi-cho:not(:has(+ .sec.chi-cho)) {
+  padding-bottom: var(--k-12);
+  border-bottom: 1px solid var(--mau-vien-bang);
+}
+
+@media (max-width: 640px) {
+  .sec.chi-cho .khung {
+    grid-template-columns: 1fr;
+  }
+}

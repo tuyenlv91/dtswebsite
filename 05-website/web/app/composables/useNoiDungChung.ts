@@ -4,6 +4,7 @@
 // Phase 2 (bước 2): nhóm thay lĩnh vực; số nhóm đọc từ content (3–5), không viết cứng.
 import type { CaiDatCollectionItem, NhomCollectionItem } from '@nuxt/content'
 import { trangNhanBat } from '~~/nhan-cong-nghe.mjs'
+import { trangThaiCoMuc } from '~~/trang-thai.mjs'
 
 export type KhoiChu = { vi: string, en: string }
 export type TrangThai = { vi: 'nhap' | 'da-duyet', en: 'nhap' | 'da-duyet' }
@@ -33,7 +34,7 @@ export type TrangNhanGon = { ma: string, ma_en: string, nhan: string, ten: KhoiC
 /** Sản phẩm ở dạng gọn (menu, chân trang, sơ đồ trang, trang /san-pham/<ma>). */
 export type SanPhamGon = { ma: string, ma_en: string, thu_tu: number, ten: KhoiChu, trang_thai: TrangThai }
 /** Trạng thái một trang đơn theo tên trang Nuxt; trang khung có thêm tiêu đề (content/trang-khung/). */
-export type TrangDon = { ma: string, ten?: KhoiChu, trang_thai: TrangThai }
+export type TrangDon = { ma: string, ten?: KhoiChu, mo_ta?: KhoiChu, trang_thai: TrangThai }
 /** Mã nội bộ, mã tiếng Anh và trạng thái của một trang chi tiết (dự án, bài viết). */
 export type MaChiTiet = { ma: string, ma_en: string, trang_thai: TrangThai }
 
@@ -60,12 +61,21 @@ export function taiNoiDungChung() {
         motTrang('giai-phap', queryCollection('giai_phap_trang').select('trang_thai').first()),
         motTrang('du-an', queryCollection('du_an_trang').select('trang_thai').first()),
         motTrang('kien-thuc', queryCollection('kien_thuc_trang').select('trang_thai').first()),
-        motTrang('san-pham-tai-lieu', queryCollection('tai_lieu_trang').select('trang_thai').first()),
+        // Vòng sửa 1 bước 5 (soát N2): trang Tài liệu và tải về chỉ "đã duyệt" ở một ngôn ngữ khi có ít nhất một dòng tài liệu đã duyệt
+        // ở ngôn ngữ đó (trang-thai.mjs, trangThaiCoMuc); dòng hồ sơ năng lực có mục riêng để chân trang chỉ hiện "Tải hồ sơ năng lực"
+        // khi dòng đó hiện.
+        (async () => {
+          const [tr, tl] = await Promise.all([queryCollection('tai_lieu_trang').select('trang_thai').first(), queryCollection('tai_lieu').select('ma', 'trang_thai').all()])
+          if (!tr) return
+          ds.push({ ma: 'san-pham-tai-lieu', trang_thai: trangThaiCoMuc(tr.trang_thai, tl) as TrangThai })
+          const hs = tl.find((x) => x.ma === 'ho-so-nang-luc')
+          if (hs) ds.push({ ma: 'tai-lieu-ho-so-nang-luc', trang_thai: trangThaiCoMuc(tr.trang_thai, [hs]) as TrangThai })
+        })(),
         motTrang('lien-he', queryCollection('lien_he_trang').select('trang_thai').first()),
         motTrang('chinh-sach-bao-mat', queryCollection('chinh_sach_trang').select('trang_thai').first()),
       ])
-      const khung = locDuLieu(await queryCollection('trang_khung').select('ma', 'ten', 'trang_thai').all())
-      return [...ds, ...khung.map((x) => ({ ma: x.ma, ten: x.ten, trang_thai: x.trang_thai }))]
+      const khung = locDuLieu(await queryCollection('trang_khung').select('ma', 'ten', 'mo_ta', 'trang_thai').all())
+      return [...ds, ...khung.map((x) => ({ ma: x.ma, ten: x.ten, mo_ta: x.mo_ta, trang_thai: x.trang_thai }))]
     }),
     useAsyncData(KHOA_MA_CHI_TIET, async () => ({
       duAn: locDuLieu(await queryCollection('du_an').select('ma', 'ma_en', 'trang_thai').all()),
@@ -116,7 +126,8 @@ export function useTrangDon() {
   const { data } = useNuxtData<TrangDon[]>(KHOA_TRANG_DON)
   const { coHien } = useHienThi()
   const trang = (ten: string) => (data.value ?? []).find((x) => x.ma === ten) ?? null
-  const hien = (ten: string) => ten === 'index' || coHien(trang(ten))
+  /** `nn`: ngôn ngữ cần xét (mặc định ngôn ngữ đang xem) — dùng cho nút đổi ngôn ngữ, hreflang (vòng sửa 1 bước 5) */
+  const hien = (ten: string, nn?: 'vi' | 'en') => ten === 'index' || coHien(trang(ten), nn)
   return { trang, hien }
 }
 
@@ -210,11 +221,17 @@ export function useChu() {
   return { chu, chuKia, ngonNguKia, ngay, so }
 }
 
-/** Thứ tự bài viết: bài có ngày thật trước (mới → cũ), bài còn chờ ngày ([Ngày đăng]) sau, theo mã. */
-export function soSanhBaiViet(a: { ngay: unknown, ma: string }, b: { ngay: unknown, ma: string }) {
+/**
+ * Thứ tự bài viết: bài có ngày thật trước (mới → cũ), bài còn chờ ngày ([Ngày đăng]) sau, theo thứ tự đăng của mục 13
+ * (`thu_tu_dang`, bước 5: bài đăng trước đứng trước), rồi theo mã.
+ */
+export function soSanhBaiViet(a: { ngay: unknown, ma: string, thu_tu_dang?: number | null }, b: { ngay: unknown, ma: string, thu_tu_dang?: number | null }) {
   const na = typeof a.ngay === 'string' ? a.ngay : ''
   const nb = typeof b.ngay === 'string' ? b.ngay : ''
   if (na !== nb) return na && nb ? nb.localeCompare(na) : na ? -1 : 1
+  const ta = a.thu_tu_dang ?? 999
+  const tb = b.thu_tu_dang ?? 999
+  if (ta !== tb) return ta - tb
   return a.ma.localeCompare(b.ma)
 }
 

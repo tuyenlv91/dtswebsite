@@ -10,8 +10,10 @@ const localePath = useLocalePath()
 // Trang không tìm thấy (cờ do KhongTimThay đặt) hoặc không có trang tương ứng: về trang chủ ngôn ngữ kia
 // (soát M2, N5).
 const laTrang404 = useLaTrang404()
+// Vòng sửa 1 bước 5 (soát N2): trang không có bản ở ngôn ngữ kia (chạy thật: chưa duyệt, không dựng) → về trang chủ ngôn ngữ kia
+const coBan = useCoBanNgonNgu()
 function diaChi(ma: 'vi' | 'en') {
-  if (laTrang404.value) return localePath('index', ma)
+  if (laTrang404.value || !coBan(ma)) return localePath('index', ma)
   return switchLocalePath(ma) || localePath('index', ma)
 }
 

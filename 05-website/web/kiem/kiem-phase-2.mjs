@@ -29,7 +29,12 @@ export function kiemTrungMa(thuMucWeb = THU_MUC_WEB) {
     { ten: '/giai-phap/<mã> (nhóm, hạng mục, trang AI)', ds: trangGiaiPhap(cm), vi: '/giai-phap', en: '/en/solutions' },
     { ten: '/kien-thuc/<mã> (bài viết)', ds: cm.baiViet, vi: '/kien-thuc', en: '/en/knowledge' },
     { ten: '/du-an/<mã> (dự án)', ds: cm.duAn, vi: '/du-an', en: '/en/projects' },
+    // Phase 2, bước 5
+    { ten: '/san-pham/<mã> (sản phẩm)', ds: cm.sanPham ?? [], vi: '/san-pham', en: '/en/products' },
   ]
+  // Phase 2, bước 5: mã trùng địa chỉ trang tĩnh cùng thư mục (trang tĩnh thắng, bài / sản phẩm sẽ không bao giờ hiện)
+  const DIA_CHI_TINH = new Set(['/kien-thuc/cau-hoi-thuong-gap', '/kien-thuc/cong-cu-tu-kiem-tra', '/en/knowledge/faq', '/en/knowledge/self-check',
+    '/san-pham/tai-lieu', '/san-pham/ho-tro-bao-hanh', '/en/products/downloads', '/en/products/support'])
   const nguonChuyenHuong = BANG_CHUYEN_HUONG.map((d) => d.tu)
   const laNguon = (u) => nguonChuyenHuong.some((t) => (t.endsWith('/**') ? u.startsWith(t.slice(0, -2)) : u === t))
   for (const kg of khongGian) {
@@ -40,6 +45,7 @@ export function kiemTrungMa(thuMucWeb = THU_MUC_WEB) {
         if (typeof ma !== 'string' || !MA.test(ma)) { loi.push(`${x._tep}: ${truong} "${ma}" thiếu hoặc sai dạng`); continue }
         if (!dem.has(ma)) dem.set(ma, [])
         dem.get(ma).push(x._tep)
+        if (DIA_CHI_TINH.has(`${tienTo}/${ma}`)) loi.push(`${x._tep}: địa chỉ ${tienTo}/${ma} trùng địa chỉ một trang tĩnh`)
         if (laNguon(`${tienTo}/${ma}`)) loi.push(`${x._tep}: địa chỉ ${tienTo}/${ma} trùng địa chỉ nguồn của bảng chuyển hướng (chuyen-huong.mjs)`)
       }
       for (const [ma, tep] of dem) if (tep.length > 1) loi.push(`${kg.ten}, ${nn}: mã "${ma}" trùng ở ${tep.join(', ')}`)
@@ -47,7 +53,7 @@ export function kiemTrungMa(thuMucWeb = THU_MUC_WEB) {
     ghiChu.push(`${kg.ten}: ${kg.ds.length} mục, không trùng mã vi / en`)
   }
   // Mã nội bộ là tên file
-  for (const x of [...trangGiaiPhap(cm), ...cm.baiViet, ...cm.duAn]) {
+  for (const x of [...trangGiaiPhap(cm), ...cm.baiViet, ...cm.duAn, ...(cm.sanPham ?? [])]) {
     if (!x._tep.endsWith(`/${x.ma}.md`) && !x._tep.endsWith(`/${x.ma}.yml`)) loi.push(`${x._tep}: mã nội bộ "${x.ma}" khác tên file`)
   }
   // Số nhóm 3–5 (bản quyết định mục 7 điểm 3); thu_tu không trùng
@@ -343,17 +349,29 @@ export function kiemMenuChayThat(thuMucRa = THU_MUC_RA) {
   let soLienKet = 0
   for (const f of tep) {
     const html = fs.readFileSync(f, 'utf8')
+    // Vòng sửa 1 bước 5 (soát N2): nút đổi ngôn ngữ nay cũng được soát (không trỏ bản chưa dựng); neo #… phải có phần tử id tương ứng
     const vung = ((html.match(/<header[^>]*data-thanh-menu[\s\S]*?<\/header>/)?.[0] ?? '') + (html.match(/<footer[^>]*data-chan-trang[\s\S]*?<\/footer>/)?.[0] ?? ''))
-      // bỏ nút đổi ngôn ngữ (bước 7 xử lý trang chỉ duyệt một ngôn ngữ)
-      .replace(/<div[^>]*class="doi-ngon-ngu[\s\S]*?<\/div>/g, '')
       // vòng sửa 1 (soát S4): thêm danh sách của trang Sơ đồ trang
       + (html.match(/<div[^>]*data-so-do-trang[\s\S]*?<\/main>/)?.[0] ?? '')
     for (const m of vung.matchAll(/href="([^"]+)"/g)) {
       const h = m[1].replace(/&amp;/g, '&')
       if (/^(tel|mailto|https?):/.test(h)) continue
-      const u = h.split('#')[0].replace(/(.)\/$/, '$1')
+      const [duong, neo] = h.split('#')
+      const u = duong.replace(/(.)\/$/, '$1')
       soLienKet++
-      if (!coTrang(u) || !coFile(u)) loi.push(`${path.relative(goc, f)}: menu / chân trang trỏ ${h} (chưa duyệt hoặc không được dựng)`)
+      if (!coTrang(u) || !coFile(u)) { loi.push(`${path.relative(goc, f)}: menu / chân trang / nút đổi ngôn ngữ trỏ ${h} (chưa duyệt hoặc không được dựng)`); continue }
+      if (neo) {
+        const dich = u === '/' ? path.join(goc, 'index.html') : path.join(goc, u, 'index.html')
+        if (!fs.readFileSync(dich, 'utf8').includes(`id="${neo}"`)) loi.push(`${path.relative(goc, f)}: liên kết ${h} — trang đích không có phần tử id="${neo}"`)
+      }
+    }
+    // Thẻ hreflang chỉ trỏ bản đã dựng
+    for (const m of html.matchAll(/<link[^>]*rel="alternate"[^>]*>/g)) {
+      const href = m[0].match(/href="([^"]+)"/)?.[1]
+      if (!href) continue
+      const u = new URL(href, 'http://x').pathname.replace(/(.)\/$/, '$1')
+      soLienKet++
+      if (!coFile(u)) loi.push(`${path.relative(goc, f)}: hreflang trỏ ${u} (bản không được dựng)`)
     }
   }
   if (!soLienKet) loi.push('không đọc được liên kết menu / chân trang nào trong HTML dựng sẵn')

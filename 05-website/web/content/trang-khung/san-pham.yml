@@ -1,9 +1,25 @@
-# Phase 2, bước 3: trang khung (KE-HOACH-PHASE-2.md mục 2.1; bản quyết định mục 3.1, 3.2). Bước 5 làm nội dung.
-# Tiêu đề do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+# Phase 2, bước 3: trang khung (KE-HOACH-PHASE-2.md mục 2.1; bản quyết định mục 3.1, 3.2). Bước 5: trang tổng Sản phẩm — Nền tảng DTS
+# gồm DTS Gateway (thiết bị) và DTS Monitor (phần mềm), câu ngắn đúng mục 12.1 (đọc từ content/san-pham/), không viết thông số.
+# Câu chữ do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
 ma: san-pham
 ten:
   vi: "Sản phẩm"
   en: "Products"
+mo_ta:
+  vi: "Nền tảng DTS gồm thiết bị DTS Gateway và phần mềm DTS Monitor; tài liệu tải về, hỗ trợ và bảo hành."
+  en: "The DTS Platform: the DTS Gateway device and the DTS Monitor software; downloads, support and warranty."
+khoi:
+  - ma: nen-tang
+    tieu_de:
+      vi: "Nền tảng DTS"
+      en: "DTS Platform"
+    mo_ta:
+      - vi: "Nền tảng DTS là tên gọi chung cho phần cứng và phần mềm lõi của DTS."
+        en: "The DTS Platform is the common name for the core hardware and software of DTS."
+  - ma: lien-ket
+    tieu_de:
+      vi: "Tài liệu và hỗ trợ"
+      en: "Documents and Support"
 trang_thai:
   vi: nhap
   en: nhap

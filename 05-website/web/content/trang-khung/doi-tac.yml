@@ -1,9 +1,47 @@
-# Phase 2, bước 3: trang khung (KE-HOACH-PHASE-2.md mục 2.1; bản quyết định mục 3.1, 3.2). Bước 5 làm nội dung.
-# Tiêu đề do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+# Phase 2, bước 3: trang khung (KE-HOACH-PHASE-2.md mục 2.1). Bước 5: Đối tác · Khách hàng · Chứng chỉ — ba khối đọc từ content/doi-tac/,
+# content/khach-hang/, content/chung-chi/ (dữ liệu MẪU nhãn MẪU; không logo hãng khi chưa có quan hệ đối tác chính thức, mục 12.2).
+# Khối "Hợp tác cùng DTS" [CÒN MỞ] (mục 9.2): chỉ khung, dẫn về trang Liên hệ với nhu cầu "Hợp tác" chọn sẵn.
+# Câu chữ do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
 ma: doi-tac
 ten:
   vi: "Đối tác · Khách hàng · Chứng chỉ"
   en: "Partners · Clients · Certificates"
+mo_ta:
+  vi: "Đối tác, khách hàng và chứng chỉ của DTS."
+  en: "DTS partners, clients and certificates."
+khoi:
+  - ma: khach-hang
+    tieu_de:
+      vi: "Khách hàng"
+      en: "Clients"
+    mo_ta:
+      - vi: "[cần bổ sung khi có khách hàng đồng ý công bố]"
+        en: "[pending clients who agree to be published]"
+  - ma: doi-tac
+    tieu_de:
+      vi: "Đối tác"
+      en: "Partners"
+    mo_ta:
+      - vi: "[cần bổ sung khi có quan hệ đối tác chính thức]"
+        en: "[pending formal partnerships]"
+  - ma: chung-chi
+    tieu_de:
+      vi: "Chứng chỉ"
+      en: "Certificates"
+    mo_ta:
+      - vi: "[cần bổ sung khi có chứng chỉ]"
+        en: "[pending certificates]"
+  - ma: hop-tac
+    tieu_de:
+      vi: "Hợp tác cùng DTS"
+      en: "Partner with DTS"
+    mo_ta:
+      - vi: "[cần bổ sung: nội dung lời mời hợp tác]"
+        en: "[pending: partnership invitation]"
+    muc:
+      - ten:
+          vi: "Gửi đề nghị hợp tác"
+          en: "Send a partnership request"
 trang_thai:
   vi: nhap
   en: nhap

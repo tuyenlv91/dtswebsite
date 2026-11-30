@@ -4,6 +4,9 @@ ma: so-do-trang
 ten:
   vi: "Sơ đồ trang"
   en: "Sitemap"
+mo_ta:
+  vi: "Danh sách các trang trên website của DTS."
+  en: "List of pages on the DTS website."
 trang_thai:
   vi: nhap
   en: nhap

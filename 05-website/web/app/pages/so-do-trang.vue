@@ -15,6 +15,9 @@ const { data: chiTiet } = await useAsyncData('noi-dung:so-do-trang', async () =>
 const nn = computed(() => (locale.value === 'en' ? 'en' : 'vi'))
 const duAn = computed(() => loc(chiTiet.value?.duAn ?? []).map((x) => ({ ma: x.ma, ten: chu(x.ten), den: localePath({ name: 'du-an-ten', params: { ten: nn.value === 'en' ? x.ma_en : x.ma } }) })))
 const baiViet = computed(() => loc(chiTiet.value?.baiViet ?? []).map((x) => ({ ma: x.ma, ten: chu(x.tieu_de), den: localePath({ name: 'kien-thuc-ten', params: { ten: nn.value === 'en' ? x.ma_en : x.ma } }) })))
+// Phase 2, bước 5: mục Kiến thức có thêm trang Câu hỏi thường gặp, Công cụ tự kiểm tra (trang đang hiện)
+const { trang: trangDon, hien } = useTrangDon()
+const kienThucKhac = computed(() => ['kien-thuc-cau-hoi-thuong-gap', 'kien-thuc-cong-cu-tu-kiem-tra'].filter((x) => hien(x)).map((x) => ({ ma: x, ten: chu(trangDon(x)?.ten), den: localePath(x) })))
 // Trang khác: mọi liên kết dòng cuối chân trang trừ "Tải hồ sơ năng lực" (là một mục trong trang Tài liệu, không phải trang)
 const trangKhac = computed(() => [...(lienHe.value ? [lienHe.value] : []), ...phapLy.value.filter((x) => x.ma !== 'ho-so-nang-luc')])
 </script>
@@ -43,8 +46,9 @@ const trangKhac = computed(() => [...(lienHe.value ? [lienHe.value] : []), ...ph
           <ul v-else-if="muc.ma === 'du-an' && duAn.length" class="cap-2">
             <li v-for="d in duAn" :key="d.ma"><NuxtLink :to="d.den">{{ d.ten }}</NuxtLink></li>
           </ul>
-          <ul v-else-if="muc.ma === 'kien-thuc' && baiViet.length" class="cap-2">
+          <ul v-else-if="muc.ma === 'kien-thuc' && (baiViet.length || kienThucKhac.length)" class="cap-2">
             <li v-for="b in baiViet" :key="b.ma"><NuxtLink :to="b.den">{{ b.ten }}</NuxtLink></li>
+            <li v-for="k in kienThucKhac" :key="k.ma"><NuxtLink :to="k.den">{{ k.ten }}</NuxtLink></li>
           </ul>
         </li>
         <li v-if="trangKhac.length" data-so-do-muc="khac">

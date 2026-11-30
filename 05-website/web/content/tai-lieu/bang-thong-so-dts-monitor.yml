@@ -1,0 +1,23 @@
+# Phase 2, bước 5: bảng thông số DTS Monitor (mục 12.1, 12.2). Dòng giữ chỗ để trang sản phẩm có mục tài liệu tải về; file PDF
+# chưa có (trang hiện "Sắp có"). Do Claude thêm: trạng thái nhap.
+ma: bang-thong-so-dts-monitor
+thu_tu: 5
+ten:
+  vi: Bảng thông số DTS Monitor
+  en: DTS Monitor datasheet
+loai:
+  vi: Datasheet
+  en: Datasheet
+dinh_dang: PDF
+so_trang:
+  vi: "[Số trang]"
+  en: "[Number of pages]"
+ngay_cap_nhat:
+  vi: "[Ngày cập nhật]"
+  en: "[Last updated]"
+ngon_ngu:
+  - vi
+  - en
+trang_thai:
+  vi: nhap
+  en: nhap

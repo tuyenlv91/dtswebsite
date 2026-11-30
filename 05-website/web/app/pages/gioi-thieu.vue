@@ -4,11 +4,26 @@
 //  2. Bốn đoạn mở đầu, mỗi đoạn một nhãn số có mũi (.abgrid .tagx), rồi khối thông tin doanh nghiệp (.facts).
 //  3. Văn hóa doanh nghiệp: đầu khối và ba thẻ giá trị cốt lõi (nền xám).
 //  4. Dải kêu gọi (layout).
+// Phase 2, bước 5 (bản quyết định mục 3.2 "Giới thiệu (tầm nhìn, sứ mệnh, giá trị, thư ngỏ)", mục 1.2, 9.3):
+//  - câu chủ đề mục 1.2 đứng đầu khối mở đầu; giữ bốn đoạn mở đầu và thông tin công ty thật;
+//  - khối Tầm nhìn và sứ mệnh, khối Thư ngỏ: chờ DTS cung cấp (ngoặc vuông, khung nét đứt);
+//  - khối liên kết sang các trang khác của Về DTS (Năng lực và quy trình, Đội ngũ, Đối tác…; chỉ trang đang hiện);
+//  - trang đọc trạng thái (useTrangDon): chạy thật mà trang chưa duyệt ở ngôn ngữ này thì 404.
 // Câu chữ: content/trang/gioi-thieu.yml, content/cai-dat.yml.
 const { t, locale } = useI18n()
 const { chu, ngay } = useChu()
 const caiDat = useCaiDat()
-const { data: trang } = await useAsyncData('noi-dung:trang-gioi-thieu', () => queryCollection('gioi_thieu').first())
+const { trang: trangDon, hien } = useTrangDon()
+const localePath = useLocalePath()
+const { data: trang } = await useAsyncData('noi-dung:trang-gioi-thieu', async () => (hien('gioi-thieu') ? queryCollection('gioi_thieu').first() : null))
+const laCho = laChuCho
+// Vòng sửa 1 (soát S2): khối toàn chỗ chờ tự ẩn ở chạy thật (useHienThi().hienKhoiCho)
+const { hienKhoiCho } = useHienThi()
+const hienDinhHuong = computed(() => !!trang.value?.dinh_huong && hienKhoiCho(chu(trang.value.dinh_huong.tam_nhin.mo_ta), chu(trang.value.dinh_huong.su_menh.mo_ta)))
+const hienVanHoa = computed(() => !!trang.value && hienKhoiCho(chu(trang.value.van_hoa.mo_ta), ...trang.value.van_hoa.gia_tri.flatMap((g) => [chu(g.ten), chu(g.mo_ta)])))
+const hienThuNgo = computed(() => !!trang.value?.thu_ngo && hienKhoiCho(...trang.value.thu_ngo.noi_dung.map((d) => chu(d))))
+// Các trang khác của nhóm Về DTS (menu mục 3.1), chỉ trang đang hiện
+const veDts = computed(() => ['nang-luc', 'doi-ngu', 'doi-tac'].filter((ten) => hien(ten)).map((ten) => ({ ten, nhan: chu(trangDon(ten)?.ten), den: localePath(ten) })))
 
 // Biểu tượng nhỏ trên nhãn số (v9: lá cờ, đích ngắm, khiên có dấu tích, khối mở rộng) — nét trắng 48×48
 const BIEU_TUONG = [
@@ -21,15 +36,16 @@ const so = (i: number) => String(i + 1).padStart(2, '0')
 
 const moTa = computed(() => chu(trang.value?.mo_dau[0]))
 useSeoMeta({
-  title: () => t('trang.gioiThieu.tieuDe'),
-  description: moTa,
-  ogTitle: () => `${t('trang.gioiThieu.tieuDe')} – DTS`,
-  ogDescription: moTa,
+  title: () => (trang.value ? t('trang.gioiThieu.tieuDe') : undefined),
+  description: () => (trang.value ? moTa.value : undefined),
+  ogTitle: () => (trang.value ? `${t('trang.gioiThieu.tieuDe')} – DTS` : undefined),
+  ogDescription: () => (trang.value ? moTa.value : undefined),
 })
 </script>
 
 <template>
-  <div v-if="trang" data-trang-gioi-thieu>
+  <KhongTimThay v-if="!trang" />
+  <div v-else data-trang-gioi-thieu>
     <DauTrangCon
       :tieu-de="t('trang.gioiThieu.tieuDe')"
       :ten-phu="t('trang.gioiThieu.tenPhu')"
@@ -39,6 +55,7 @@ useSeoMeta({
     />
     <section class="sec" :aria-label="t('trang.gioiThieu.tieuDe')" data-khoi="mo-dau">
       <div class="khung">
+        <p v-if="trang.cau_chu_de" v-hien-dan class="cau-chu-de" data-cau-chu-de>{{ chu(trang.cau_chu_de) }}</p>
         <div class="abgrid">
           <div v-for="(doan, i) in trang.mo_dau" :key="i" v-hien-dan="i" class="ab">
             <div class="tagx" aria-hidden="true">
@@ -70,7 +87,18 @@ useSeoMeta({
         </dl>
       </div>
     </section>
-    <section class="sec nhat" aria-labelledby="van-hoa-tieu-de" data-khoi="van-hoa">
+    <section v-if="trang.dinh_huong && hienDinhHuong" class="sec nhat" aria-labelledby="dinh-huong-tieu-de" data-khoi="dinh-huong">
+      <div class="khung">
+        <KhoiTieuDe id-tieu-de="dinh-huong-tieu-de" :nhan="chu(trang.dinh_huong.nhan)" :tieu-de="chu(trang.dinh_huong.tieu_de)" />
+        <ul class="ben hai-cot" data-tam-nhin-su-menh>
+          <li v-for="(m, i) in [trang.dinh_huong.tam_nhin, trang.dinh_huong.su_menh]" :key="i" v-hien-dan="i">
+            <h3>{{ chu(m.ten) }}</h3>
+            <p :class="{ cho: laCho(chu(m.mo_ta)) }">{{ chu(m.mo_ta) }}</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+    <section v-if="hienVanHoa" class="sec" aria-labelledby="van-hoa-tieu-de" data-khoi="van-hoa">
       <div class="khung">
         <KhoiTieuDe
           id-tieu-de="van-hoa-tieu-de"
@@ -83,6 +111,20 @@ useSeoMeta({
             <h3>{{ chu(gt.ten) }}</h3>
             <p>{{ chu(gt.mo_ta) }}</p>
           </li>
+        </ul>
+      </div>
+    </section>
+    <section v-if="trang.thu_ngo && hienThuNgo" class="sec nhat" aria-labelledby="thu-ngo-tieu-de" data-khoi="thu-ngo">
+      <div class="khung">
+        <KhoiTieuDe id-tieu-de="thu-ngo-tieu-de" :nhan="chu(trang.thu_ngo.nhan)" :tieu-de="chu(trang.thu_ngo.tieu_de)" />
+        <p v-for="(d, i) in trang.thu_ngo.noi_dung" :key="i" :class="laCho(chu(d)) ? 'cho-noi-dung' : 'doan-tong-quan'">{{ chu(d) }}</p>
+      </div>
+    </section>
+    <section v-if="trang.ve_dts && veDts.length" class="sec" aria-labelledby="ve-dts-tieu-de" data-khoi="ve-dts">
+      <div class="khung">
+        <h2 id="ve-dts-tieu-de" class="nhan-khoi">{{ chu(trang.ve_dts.tieu_de) }}</h2>
+        <ul class="ds-ve-dts">
+          <li v-for="x in veDts" :key="x.ten"><NuxtLink class="lien-ket-them" :to="x.den">{{ x.nhan }} →</NuxtLink></li>
         </ul>
       </div>
     </section>
@@ -190,7 +232,36 @@ useSeoMeta({
   color: var(--mau-nen-dam);
 }
 
+/* Câu chủ đề mục 1.2 */
+.cau-chu-de {
+  max-width: 900px;
+  margin: 0 0 var(--k-8-5);
+  font-weight: var(--do-dam-dam);
+  font-size: var(--co-chu-tieu-de-khoi);
+  color: var(--mau-nen-dam);
+  text-wrap: balance;
+}
+
+/* Tầm nhìn, sứ mệnh: hai thẻ như thẻ giá trị */
+.ben.hai-cot {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.ben p.cho {
+  color: var(--mau-chu-phu);
+}
+
+.ds-ve-dts {
+  list-style: none;
+  margin: var(--k-4) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-4) var(--k-8);
+}
+
 @media (max-width: 980px) {
+  .ben.hai-cot,
   .abgrid,
   .facts,
   .ben {

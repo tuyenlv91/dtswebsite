@@ -1,9 +1,23 @@
-# Phase 2, bước 3: trang khung (KE-HOACH-PHASE-2.md mục 2.1; bản quyết định mục 3.1, 3.2). Bước 5 làm nội dung.
-# Tiêu đề do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+# Phase 2, bước 3: trang khung (KE-HOACH-PHASE-2.md mục 2.1). Bước 5: Đội ngũ trình bày ẩn danh theo nhóm chuyên môn (DEC-50; đọc từ
+# content/doi-ngu/, dữ liệu MẪU nhãn MẪU; khuôn có họ tên, ảnh để trống). Đoạn mở đầu là câu khối 6 mục 4 (ngoặc vuông như bản quyết
+# định). Câu chữ do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
 ma: doi-ngu
 ten:
   vi: "Đội ngũ"
   en: "Team"
+mo_ta:
+  vi: "Đội ngũ kỹ sư DTS theo nhóm chuyên môn: vai trò và kinh nghiệm."
+  en: "DTS engineers by area of expertise: roles and experience."
+doan:
+  - vi: "Đội ngũ kỹ sư DTS có [số năm] kinh nghiệm trong [các lĩnh vực]."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "[cần bổ sung khi chốt nhân sự: vai trò, chuyên môn, số năm kinh nghiệm theo từng nhóm]"
+    en: "[pending once staffing is confirmed: roles, expertise, years of experience per group]"
+khoi:
+  - ma: theo-nhom
+    tieu_de:
+      vi: "Đội ngũ theo nhóm chuyên môn"
+      en: "Team by area of expertise"
 trang_thai:
   vi: nhap
   en: nhap

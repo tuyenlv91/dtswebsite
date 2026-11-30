@@ -10,7 +10,8 @@
     "trangChuNgan": "Home",
     "thongSo": "Technical specifications: {ten}",
     "mau": "SAMPLE",
-    "mauNhan": "Sample data, not actual information"
+    "mauNhan": "Sample data, not actual information",
+    "noiDungCho": "Content pending"
   },
   "menu": {
     "nhan": "Main menu",
@@ -64,8 +65,8 @@
       "tenPhu": "Dự án"
     },
     "taiLieu": {
-      "tieuDe": "Literature",
-      "tenPhu": "Tài liệu"
+      "tieuDe": "Documents and Downloads",
+      "tenPhu": "Tài liệu và tải về"
     },
     "tinTuc": {
       "tieuDe": "News and Events",
@@ -193,7 +194,9 @@
     "congNghe": "Technologies",
     "hangMucTheoNhom": "Solutions by area",
     "hangMucTheoNhan": "Solutions with {nhan} applications",
-    "baiVietTheoNhan": "Articles on {nhan}"
+    "baiVietTheoNhan": "Articles on {nhan}",
+    "baiVietLienQuan": "Related articles",
+    "duAnLienQuan": "Projects"
   },
   "congNghe": {
     "ai": "AI",
@@ -202,5 +205,41 @@
   },
   "soDoTrang": {
     "trangKhac": "Other pages"
+  },
+  "sanPham": {
+    "thietBi": "Device",
+    "phanMem": "Software",
+    "tinhNang": "Features",
+    "thongSo": "Technical specifications",
+    "thongSoChu": "{ten} specification table. Values pending confirmation by DTS engineers for the current version.",
+    "hangMuc": "Specification",
+    "giaTri": "Value",
+    "moRong": "Extensions on request",
+    "thietBiKiemThu": "Devices tested for connectivity",
+    "cotLoai": "Device type",
+    "cotThietBi": "Device",
+    "cotGiaoThuc": "Protocol",
+    "cotKetQua": "Test result",
+    "soDoDauNoi": "Wiring diagram",
+    "soDoKetNoi": "Connection diagram",
+    "taiLieu": "Downloads",
+    "moPhong": "Simulated data",
+    "dungCho": "Used in solutions"
+  },
+  "baiViet": {
+    "tacGia": "Author",
+    "choSoat": "Pending technical review",
+    "linhVuc": "Area",
+    "hangMucLienQuan": "Related solutions",
+    "congNghe": "Technology"
+  },
+  "kienThuc": {
+    "cacNhom": "Content groups",
+    "soCauHoi": "{so} questions",
+    "xemCauHoi": "View frequently asked questions",
+    "moCongCu": "Open the self-check tool"
+  },
+  "cauHoi": {
+    "lienQuan": "Related"
   }
 }

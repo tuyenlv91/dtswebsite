@@ -24,6 +24,7 @@ import { kiemConsoleSach, kiemLuuTrangThaiBieuMau } from './kiem-nang-cap-1.mjs'
 import { kiemKhungTrangChu, kiemNoiDungTrangChu, kiemHieuNangChuyenDong, kiemDungTrangChu, kiemLighthouseTrangChu, kiemConTroGiamChuyenDong, kiemBayKhoiTrangChu, kiemKhongMauChayThat, kiemBoDemManHinh } from './kiem-trang-chu.mjs'
 import { kiemTrungMa, kiemChuyenHuong, kiemKhongLoNhap, kiemMenuChanTrang, kiemMenuChayThat, kiemKhongDungTrangNhap, bangCuaBanDung } from './kiem-phase-2.mjs'
 import { THU_MUC_MAY_CHU } from './kiem-studio.mjs'
+import { kiemTamBai, kiemHoTroGiaoThuc, kiemNangLuc, kiemKhongLogoHang, kiemLienKetTrangMoi } from './kiem-buoc-5-p2.mjs'
 
 const thamSo = new Set(process.argv.slice(2))
 // Bước 6: --chi=<chuỗi>[,<chuỗi>…] chỉ chạy các mục có tên chứa chuỗi đó (để sửa / chứng minh bắt lỗi nhanh);
@@ -97,6 +98,14 @@ const MUC_PHASE_2 = [
   // vòng sửa 1 bước 3 (soát N1)
   'Phase 2: chạy thật — trang chưa duyệt không được dựng sẵn, gọi thử trả 404',
 ]
+// Phase 2, bước 5: Sản phẩm, Về DTS, Kiến thức (kiem/kiem-buoc-5-p2.mjs; bản quyết định mục 12, 13, 16; DEC-54, DEC-59, DEC-60)
+const MUC_P2_BUOC_5 = [
+  'Phase 2 bước 5: đủ tám bài Kiến thức đúng mục 13 (thứ tự đăng, tiêu đề nguyên văn, nhóm, nhãn ai, tác giả, mã en, liên kết hạng mục hai chiều, ba bài ở trang chủ)',
+  'Phase 2 bước 5: "hỗ trợ" kèm tên giao thức chỉ trong bảng thông số sản phẩm, ở dạng chờ xác nhận; khuôn trang sản phẩm mục 5',
+  'Phase 2 bước 5: trang Năng lực đủ giao thức, tiêu chuẩn mục 12.2, dẫn theo DEC-59; không "áp dụng" trước tên giao thức',
+  'Phase 2 bước 5: không logo hãng (ảnh chỉ từ nguồn của website, không tên hãng ở Sản phẩm, Đối tác)',
+  'Phase 2 bước 5: mọi liên kết trên các trang bước 5 trả 200 ở hai ngôn ngữ (bản thử)',
+]
 // Phase 2 (KE-HOACH-PHASE-2.md mục 3 điểm 12; bản quyết định mục 18 điểm 9): các mục so với v9 và các mục gắn với khuôn
 // Phase 1 đã bị thay. TẠM BỎ QUA có lý do (bộ kiểm vẫn xanh để lỗi thật không bị lẫn); bước ghi bên cạnh sẽ bật lại / viết lại.
 const TAM_BO_QUA = {
@@ -106,7 +115,7 @@ const TAM_BO_QUA = {
   [MUC_BUOC_4[0]]: 'Phase 2 làm lại trang chủ bảy khối (bước 4, DEC-47); bật lại ở bước 7 với mốc mới',
   [MUC_BUOC_5[0]]: 'trang Tài liệu, Tin tức đổi địa chỉ, sẽ làm lại ở bước 5 (Sản phẩm, Kiến thức); bật lại ở bước 7 với mốc mới',
   [MUC_BUOC_3[4]]: 'quy tắc co_trang_rieng / hạng mục lồng của Phase 1 đã bỏ (mọi hạng mục có trang /giai-phap/<mã>); bước 7 viết lại cho mô hình nhóm, hạng mục (thêm file → có trang hai ngôn ngữ)',
-  [MUC_BUOC_5[6]]: 'dùng mẫu thử tin-tuc theo mô hình Phase 1 (kiem/mau-thu); bước 5 viết lại cho bài viết Kiến thức, sản phẩm',
+  [MUC_BUOC_5[6]]: 'dùng mẫu thử tin-tuc theo mô hình Phase 1 (kiem/mau-thu); bước 5 Phase 2 chưa viết lại (phải dựng lại hai lần; mục "Phase 2 bước 5: đủ tám bài" kiểm bài viết theo file) — bước 7 viết lại cho bài viết Kiến thức, sản phẩm',
 }
 const ketQua = []
 
@@ -335,6 +344,9 @@ async function main() {
   await chayMuc('Soát token (màu, phông, cỡ chữ, điểm gãy, màu tím)', async () => soatToken())
   await chayMuc('Mã băm logo (SHA-256)', async () => kiemMaBamLogo())
   await chayMuc(MUC_PHASE_2[0], async () => kiemTrungMa())
+  await chayMuc(MUC_P2_BUOC_5[1], async () => kiemHoTroGiaoThuc())
+  await chayMuc(MUC_P2_BUOC_5[2], async () => kiemNangLuc())
+  await chayMuc(MUC_P2_BUOC_5[3], async () => kiemKhongLogoHang())
   await chayMuc(MUC_PHASE_2[3], async () => kiemKhongLoNhap(process.env.DTS_THU_MUC_CHAY_THAT ? path.resolve(THU_MUC_WEB, process.env.DTS_THU_MUC_CHAY_THAT) : undefined))
   // Phase 2, bước 4: bản chạy thật (DTS_THU_MUC_CHAY_THAT, hoặc bản đang kiểm nếu dựng với DTS_CHE_DO=chay-that)
   await chayMuc(MUC_BUOC_4[7], async () => {
@@ -344,7 +356,7 @@ async function main() {
   await chayMuc(MUC_PHASE_2[5], async () => kiemMenuChayThat(process.env.DTS_THU_MUC_CHAY_THAT ? path.resolve(THU_MUC_WEB, process.env.DTS_THU_MUC_CHAY_THAT) : undefined))
 
   if (!coBanDung) {
-    for (const ten of [MUC_PHASE_2[1], MUC_PHASE_2[4], MUC_PHASE_2[6], 'Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1280/1440/1920)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5], ...MUC_BUOC_4.slice(0, 7), MUC_BUOC_4[8], ...MUC_BUOC_5.slice(0, 3), ...MUC_BUOC_6]) {
+    for (const ten of [MUC_PHASE_2[1], MUC_PHASE_2[4], MUC_PHASE_2[6], MUC_P2_BUOC_5[0], MUC_P2_BUOC_5[4], 'Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1280/1440/1920)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5], ...MUC_BUOC_4.slice(0, 7), MUC_BUOC_4[8], ...MUC_BUOC_5.slice(0, 3), ...MUC_BUOC_6]) {
       ghi(ten, { boQua: true, dat: false, lyDo: 'không có bản dựng (bước dựng trượt)' })
     }
   } else {
@@ -356,6 +368,8 @@ async function main() {
       await chayMuc('Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', () => kiemLienKet(trinhDuyet))
       await chayMuc(MUC_PHASE_2[4], () => kiemMenuChanTrang(trinhDuyet))
       await chayMuc(MUC_PHASE_2[6], () => kiemKhongDungTrangNhap({ gocUrl: GOC_URL }))
+      await chayMuc(MUC_P2_BUOC_5[0], () => kiemTamBai())
+      await chayMuc(MUC_P2_BUOC_5[4], () => kiemLienKetTrangMoi())
       await chayMuc('Bản dịch hiện trên trang', () => kiemDichTrenTrang(trinhDuyet))
       await chayMuc('Logo trên trang', () => kiemLogoTrenTrang(trinhDuyet))
       await chayMuc('Ảnh chụp so với v9 (390/768/1280/1440/1920)', () => kiemAnhChup(trinhDuyet))

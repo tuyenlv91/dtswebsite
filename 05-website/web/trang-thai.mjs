@@ -57,3 +57,16 @@ export function locDuLieu(ds, cheDo) {
   if (cheDo !== 'chay-that') return ds
   return ds.filter((x) => coHien(x, 'vi', cheDo) || coHien(x, 'en', cheDo))
 }
+
+/**
+ * Trạng thái hiệu lực của một trang danh sách (vòng sửa 1 bước 5, soát N2): từng ngôn ngữ chỉ là 'da-duyet' khi bản thân trang đã duyệt
+ * VÀ có ít nhất một mục (không phải dữ liệu mẫu) đã duyệt ở ngôn ngữ đó — để trang không còn mục nào ở chế độ chạy thật thì không dựng,
+ * menu / chân trang tự bỏ. Ví dụ: trang Tài liệu và tải về với các dòng tài liệu.
+ * @param {Partial<TrangThai> | null | undefined} trangThai
+ * @param {Array<{ trang_thai?: Partial<TrangThai> | null, mau?: boolean | null }>} cacMuc
+ * @returns {TrangThai}
+ */
+export function trangThaiCoMuc(trangThai, cacMuc) {
+  const mot = (nn) => (trangThai?.[nn] === 'da-duyet' && (cacMuc ?? []).some((x) => !x.mau && x.trang_thai?.[nn] === 'da-duyet') ? 'da-duyet' : 'nhap')
+  return { vi: mot('vi'), en: mot('en') }
+}

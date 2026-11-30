@@ -9,7 +9,8 @@
     "trangChuNgan": "Trang chủ",
     "thongSo": "Thông số kỹ thuật: {ten}",
     "mau": "MẪU",
-    "mauNhan": "Dữ liệu mẫu, không phải thông tin thật"
+    "mauNhan": "Dữ liệu mẫu, không phải thông tin thật",
+    "noiDungCho": "Nội dung chờ bổ sung"
   },
   "menu": {
     "nhan": "Menu chính",
@@ -63,8 +64,8 @@
       "tenPhu": "Projects"
     },
     "taiLieu": {
-      "tieuDe": "Tài liệu",
-      "tenPhu": "Literature"
+      "tieuDe": "Tài liệu và tải về",
+      "tenPhu": "Documents and Downloads"
     },
     "tinTuc": {
       "tieuDe": "Tin tức và sự kiện",
@@ -191,7 +192,9 @@
     "congNghe": "Công nghệ",
     "hangMucTheoNhom": "Hạng mục theo lĩnh vực",
     "hangMucTheoNhan": "Hạng mục có ứng dụng {nhan}",
-    "baiVietTheoNhan": "Bài viết về {nhan}"
+    "baiVietTheoNhan": "Bài viết về {nhan}",
+    "baiVietLienQuan": "Bài viết liên quan",
+    "duAnLienQuan": "Dự án"
   },
   "congNghe": {
     "ai": "AI",
@@ -200,5 +203,41 @@
   },
   "soDoTrang": {
     "trangKhac": "Trang khác"
+  },
+  "sanPham": {
+    "thietBi": "Thiết bị",
+    "phanMem": "Phần mềm",
+    "tinhNang": "Tính năng",
+    "thongSo": "Thông số kỹ thuật",
+    "thongSoChu": "Bảng thông số {ten}. Thông số chờ kỹ sư DTS xác nhận theo phiên bản hiện hành.",
+    "hangMuc": "Thông số",
+    "giaTri": "Giá trị",
+    "moRong": "Mở rộng theo yêu cầu",
+    "thietBiKiemThu": "Thiết bị đã kiểm thử kết nối",
+    "cotLoai": "Loại thiết bị",
+    "cotThietBi": "Thiết bị",
+    "cotGiaoThuc": "Giao thức",
+    "cotKetQua": "Kết quả kiểm thử",
+    "soDoDauNoi": "Sơ đồ đấu nối",
+    "soDoKetNoi": "Sơ đồ kết nối",
+    "taiLieu": "Tài liệu tải về",
+    "moPhong": "Dữ liệu mô phỏng",
+    "dungCho": "Dùng trong giải pháp"
+  },
+  "baiViet": {
+    "tacGia": "Tác giả",
+    "choSoat": "Chờ soát kỹ thuật",
+    "linhVuc": "Lĩnh vực",
+    "hangMucLienQuan": "Hạng mục liên quan",
+    "congNghe": "Công nghệ"
+  },
+  "kienThuc": {
+    "cacNhom": "Các nhóm nội dung",
+    "soCauHoi": "{so} câu hỏi",
+    "xemCauHoi": "Xem câu hỏi thường gặp",
+    "moCongCu": "Mở công cụ tự kiểm tra"
+  },
+  "cauHoi": {
+    "lienQuan": "Liên quan"
   }
 }

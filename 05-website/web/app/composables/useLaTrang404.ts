@@ -10,7 +10,9 @@ const TRANG_CHI_TIET_CHUA_CO = new Set(['duongDan'])
 // Trang khung của bước 3 (tên trang Nuxt = mã trong content/trang-khung/)
 const TRANG_KHUNG = new Set(['san-pham', 'san-pham-ho-tro-bao-hanh', 'nang-luc', 'doi-ngu', 'doi-tac', 'dieu-khoan-su-dung', 'so-do-trang',
   // Phase 2, bước 4
-  'kien-thuc-cong-cu-tu-kiem-tra'])
+  'kien-thuc-cong-cu-tu-kiem-tra',
+  // Phase 2, bước 5: trang Câu hỏi thường gặp; các trang đơn bước 5 làm lại (Giới thiệu, Kiến thức, Tài liệu và tải về) đọc trạng thái
+  'kien-thuc-cau-hoi-thuong-gap', 'gioi-thieu', 'kien-thuc', 'san-pham-tai-lieu'])
 
 export function useLaTrang404() {
   const route = useRoute()
@@ -35,4 +37,34 @@ export function useLaTrang404() {
     if (ten === 'kien-thuc-ten') return !coHien(tim(maChiTiet.value.baiViet))
     return false
   })
+}
+
+/**
+ * Trang đang xem có bản ở ngôn ngữ `nn` không (vòng sửa 1 bước 5, soát N2): dùng cho nút đổi ngôn ngữ và thẻ hreflang để không trỏ
+ * tới bản chưa dựng (chạy thật: bản chưa duyệt không được dựng). Mục được nối qua mã nội bộ, xét trạng thái ở ngôn ngữ `nn`.
+ * Bản thử: mọi bản đều có. Trang không theo dõi trạng thái (trang chủ, trang bắt mọi địa chỉ) coi như có.
+ */
+export function useCoBanNgonNgu() {
+  const route = useRoute()
+  const getRouteBaseName = useRouteBaseName()
+  const { locale } = useI18n()
+  const tra = useTraTrangGiaiPhap()
+  const maChiTiet = useMaChiTiet()
+  const { coHien } = useHienThi()
+  const coHienGp = useCoHienTrangGiaiPhap()
+  const sanPham = useSanPham()
+  const { trang, hien } = useTrangDon()
+  return (nn: 'vi' | 'en') => {
+    const ten = String(getRouteBaseName(route) ?? '')
+    const dang = locale.value === 'en' ? 'en' : 'vi'
+    const khop = (x: { ma: string, ma_en: string }, ma: string) => (dang === 'en' ? x.ma_en : x.ma) === ma
+    if (!ten || ten === 'index' || TRANG_CHI_TIET_CHUA_CO.has(ten)) return true
+    if (ten === 'giai-phap-ma') return coHienGp(tra(String(route.params.ma), dang), nn)
+    if (ten === 'san-pham-ma') return coHien(sanPham.value.find((x) => khop(x, String(route.params.ma))), nn)
+    if (ten === 'du-an-ten') return coHien(maChiTiet.value.duAn.find((x) => khop(x, String(route.params.ten))), nn)
+    if (ten === 'kien-thuc-ten') return coHien(maChiTiet.value.baiViet.find((x) => khop(x, String(route.params.ten))), nn)
+    // Trang đơn và trang khung có trạng thái (content/trang/, content/trang-khung/)
+    if (trang(ten)) return hien(ten, nn)
+    return true
+  }
 }

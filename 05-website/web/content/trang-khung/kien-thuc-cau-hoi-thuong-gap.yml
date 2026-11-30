@@ -1,0 +1,18 @@
+# Phase 2, bước 5: trang Câu hỏi thường gặp của mục Kiến thức (/kien-thuc/cau-hoi-thuong-gap, /en/knowledge/faq; KE-HOACH-PHASE-2.md
+# mục 2.1; bản quyết định mục 3.2, DEC-67). Gom mọi câu hỏi của bộ content/cau-hoi/, xếp theo nhóm giải pháp của trường gan_voi.
+# Câu chữ do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+ma: kien-thuc-cau-hoi-thuong-gap
+ten:
+  vi: "Câu hỏi thường gặp"
+  en: "Frequently Asked Questions"
+mo_ta:
+  vi: "Câu hỏi thường gặp về giải pháp, sản phẩm và cách DTS triển khai hệ thống."
+  en: "Frequently asked questions about DTS solutions, products and implementation."
+khoi:
+  - ma: chung
+    tieu_de:
+      vi: "Câu hỏi chung"
+      en: "General questions"
+trang_thai:
+  vi: nhap
+  en: nhap

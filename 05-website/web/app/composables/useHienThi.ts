@@ -6,6 +6,9 @@
 import { coHien as coHienTheoCheDo, locDuLieu as locDuLieuTheoCheDo } from '~~/trang-thai.mjs'
 import type { TrangThai } from './useNoiDungChung'
 
+/** Cả câu là chỗ chờ nội dung thật (nằm trọn trong ngoặc vuông). */
+export const laChuCho = (s: string) => /^\[[^\]]*\]$/.test(s.trim())
+
 type CoTrangThai = { trang_thai?: Partial<TrangThai> | null, mau?: boolean | null } | null | undefined
 
 export function useHienThi() {
@@ -18,5 +21,10 @@ export function useHienThi() {
   const loc = <T extends CoTrangThai>(ds: readonly T[] | null | undefined, nn?: 'vi' | 'en') => (ds ?? []).filter((x) => coHien(x, nn))
   /** Lọc dữ liệu trong hàm tải của useAsyncData (trước khi vào payload): chạy thật bỏ bản ghi chưa duyệt ở cả hai ngôn ngữ. */
   const locDuLieu = <T>(ds: T[] | null | undefined): T[] => locDuLieuTheoCheDo(ds, cheDo)
-  return { cheDo, laChayThat: cheDo === 'chay-that', coHien, loc, locDuLieu }
+  /**
+   * Vòng sửa 1 bước 5 (soát S2, S4): khối mà mọi câu đều là chỗ chờ (cả câu trong ngoặc vuông) có hiện không — bản thử hiện (để thấy cần
+   * bổ sung gì), chạy thật tự ẩn. Truyền các chuỗi của khối (đã chọn ngôn ngữ).
+   */
+  const hienKhoiCho = (...cau: (string | null | undefined)[]) => cheDo !== 'chay-that' || cau.some((s) => !!s && !laChuCho(s))
+  return { cheDo, laChayThat: cheDo === 'chay-that', coHien, loc, locDuLieu, hienKhoiCho }
 }

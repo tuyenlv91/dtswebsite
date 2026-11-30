@@ -164,7 +164,10 @@ export const baiViet = z.object({
   loai: z.enum(LOAI_BAI_VIET),
   tom_tat: chu,
   tac_gia: chu.optional().describe('mục 13: "Ban kỹ thuật DTS"'),
-  lien_quan: z.array(maTep).optional().describe('mã nhóm, hạng mục cùng chủ đề (liên kết nội bộ)'),
+  // Phase 2, bước 5 (mục 13): thứ tự đăng theo bảng mục 13 (bài chưa có ngày thật xếp theo trường này) và nhóm của chủ đề
+  thu_tu_dang: z.number().int().positive().optional().describe('thứ tự đăng (mục 13); bài chưa có ngày thật xếp theo trường này'),
+  nhom: maTep.optional().describe('mã nhóm của chủ đề (cột "Nhóm" mục 13; content/nhom/<ma>.yml)'),
+  lien_quan: z.array(maTep).optional().describe('mã nhóm, hạng mục cùng chủ đề (liên kết nội bộ, mục 16)'),
   cong_nghe: z.array(z.enum(CONG_NGHE)).optional(),
   hinh: z.string().optional(),
   mau,
@@ -181,8 +184,17 @@ export const sanPham = z.object({
   loai: z.enum(['thiet-bi', 'phan-mem']),
   ten: chu,
   tom_tat: chu,
-  thong_so: z.array(z.object({ ten: chu, gia_tri: chu }).strict()).optional().describe('bảng thông số'),
-  mo_rong: chu.optional().describe('dòng "Mở rộng theo yêu cầu"'),
+  // Bước 5: khuôn trang sản phẩm mục 5 — tổng quan → tính năng → thông số kỹ thuật → sơ đồ đấu nối → tài liệu tải về → câu hỏi
+  // thường gặp (câu hỏi: bộ cau_hoi, trường gan_voi chứa mã sản phẩm). Chưa có nội dung thật thì giữ ngoặc vuông.
+  tong_quan: dsChu.optional().describe('khối Tổng quan (các đoạn)'),
+  tinh_nang: dsChu.optional().describe('khối Tính năng (mỗi phần tử một dòng)'),
+  anh: chu.optional().describe('ô ảnh thật của sản phẩm: chữ trên ô chờ (mục 12.3, 14.5)'),
+  thong_so: z.array(z.object({ ten: chu, gia_tri: chu }).strict()).optional().describe('bảng thông số (chữ "hỗ trợ" kèm giao thức chỉ dùng ở đây, DEC-59)'),
+  mo_rong: chu.optional().describe('giá trị dòng "Mở rộng theo yêu cầu" (dòng cuối bảng thông số)'),
+  thiet_bi_kiem_thu: z.array(z.object({ loai: chu, thiet_bi: chu, giao_thuc: chu, ket_qua: chu }).strict()).optional()
+    .describe('bảng "Thiết bị đã kiểm thử kết nối" (mục 12.2; DTS Gateway)'),
+  so_do_dau_noi: chu.optional().describe('khối Sơ đồ đấu nối: chỗ chờ hoặc mô tả'),
+  tai_lieu: z.array(maTep).optional().describe('mã tài liệu tải về (content/tai-lieu/<ma>.yml)'),
   nhom: z.array(maTep).optional().describe('mã nhóm, hạng mục dùng sản phẩm này'),
   trang_thai: trangThai,
 })
@@ -251,6 +263,8 @@ export const taiLieu = z.object({
   tep: z.string().regex(/^[a-z0-9][a-z0-9._-]*\.pdf$/, 'tên file .pdf trong public/tai-lieu/ (chữ thường, không dấu)').optional()
     .describe('tên file PDF trong public/tai-lieu/ (ví dụ ho-so-nang-luc.pdf); chưa có file thì để trống, trang hiện "Sắp có"'),
   ngon_ngu: z.array(z.enum(['vi', 'en'])),
+  // Bước 5: ghi chú dưới tên tài liệu (ví dụ chỗ chờ file thật)
+  ghi_chu: chu.optional().describe('ghi chú dưới tên tài liệu'),
   trang_thai: trangThai,
 })
 
@@ -314,14 +328,21 @@ export const trangChu = z.object({
   trang_thai: trangThai,
 })
 
+// Phase 2, bước 5 (mục 3.2 "Giới thiệu (tầm nhìn, sứ mệnh, giá trị, thư ngỏ)", mục 9.3): câu chủ đề mục 1.2; tầm nhìn, sứ mệnh,
+// thư ngỏ chờ DTS cung cấp (ngoặc vuông).
+const motMuc = z.object({ ten: chu, mo_ta: chu }).strict()
 export const gioiThieu = z.object({
   ma: z.literal('gioi-thieu'),
+  cau_chu_de: chu.optional().describe('câu chủ đề mục 1.2'),
   mo_dau: dsChu,
   thong_tin_nhan: z.object({ ten_doanh_nghiep: chu, ngay_thanh_lap: chu, tru_so: chu }).strict(),
   van_hoa: z.object({
     nhan: chu, tieu_de: chu, mo_ta: chu,
     gia_tri: z.array(z.object({ ten: chu, mo_ta: chu }).strict()),
   }).strict(),
+  dinh_huong: z.object({ nhan: chu, tieu_de: chu, tam_nhin: motMuc, su_menh: motMuc }).strict().optional().describe('tầm nhìn, sứ mệnh'),
+  thu_ngo: z.object({ nhan: chu, tieu_de: chu, noi_dung: dsChu }).strict().optional().describe('thư ngỏ'),
+  ve_dts: z.object({ tieu_de: chu }).strict().optional().describe('khối liên kết sang các trang khác của Về DTS'),
   trang_thai: trangThai,
 })
 
@@ -346,8 +367,11 @@ export const taiLieuTrang = z.object({
 })
 
 // Phase 2: trang Kiến thức (thay trang Tin tức của Phase 1; bước 5 làm đủ ba nhóm)
+// Bước 5: ba nhóm (Bài viết kỹ thuật, Tin tức và sự kiện, Câu hỏi thường gặp) và Công cụ tự kiểm tra (mục 3.2, DEC-67)
 export const kienThucTrang = z.object({
   ma: z.literal('kien-thuc'),
+  mo_ta: chu.optional().describe('câu giới thiệu trang (thẻ description)'),
+  cho_tin_tuc: chu.optional().describe('chỗ chờ khi chưa có tin tức, sự kiện'),
   thong_bao_mau: chu,
   trang_thai: trangThai,
 })
@@ -377,10 +401,20 @@ export const chinhSachTrang = z.object({
 // Phase 2, bước 3: trang khung (menu mục 3.1, chân trang mục 3.2) — trang có địa chỉ đúng mục 2.1 KE-HOACH-PHASE-2.md nhưng
 // chưa làm nội dung (bước 5 làm đủ): content/trang-khung/<ma>.yml. `ma` là tên trang Nuxt (như trong nuxt.config.ts, i18n.pages),
 // ví dụ san-pham, nang-luc, so-do-trang. Trạng thái dùng cho menu, chân trang, sơ đồ trang (chạy thật bỏ trang chưa duyệt).
+// Bước 5: trang làm đủ nội dung vẫn đọc tiêu đề, mô tả, trạng thái ở đây; câu chữ riêng của trang là các đoạn `doan` và các khối
+// `khoi` (tiêu đề, đoạn, danh sách mục), sửa được bằng trang quản trị.
+const khoiTrang = z.object({
+  ma: maTep.describe('mã khối (data-khoi, id tiêu đề)'),
+  tieu_de: chu,
+  mo_ta: dsChu.optional().describe('các đoạn văn của khối'),
+  muc: z.array(z.object({ ten: chu, mo_ta: chu.optional() }).strict()).optional().describe('danh sách mục của khối'),
+}).strict()
 export const trangKhung = z.object({
   ma: maTep.describe('tên trang Nuxt (nuxt.config.ts, i18n.pages)'),
   ten: chu.describe('tiêu đề trang (đầu trang, đường dẫn)'),
   mo_ta: chu.optional().describe('mô tả ngắn (thẻ description); chưa có thì dùng tiêu đề'),
+  doan: dsChu.optional().describe('đoạn mở đầu của trang'),
+  khoi: z.array(khoiTrang).optional().describe('các khối nội dung của trang (bước 5)'),
   trang_thai: trangThai,
 })
 

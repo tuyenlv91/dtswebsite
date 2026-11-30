@@ -41,6 +41,13 @@ export const CAP_TRANG = [
   ['/chinh-sach-bao-mat', '/en/privacy-policy'],
   ...CHI_MUC.duAn.slice(0, 1).map((x) => [`/du-an/${x.ma}`, `/en/projects/${x.ma_en}`]),
   ...CHI_MUC.baiViet.slice(0, 1).map((x) => [`/kien-thuc/${x.ma}`, `/en/knowledge/${x.ma_en}`]),
+  // Phase 2, bước 5: trang Sản phẩm, một trang sản phẩm (cùng một khuôn), Năng lực, Đối tác, Câu hỏi thường gặp (mọi mục kiểm chung
+  // chạy trên các khuôn mới). Đội ngũ, Hỗ trợ và bảo hành dùng cùng khuôn khối của trang khung nên không thêm.
+  ['/san-pham', '/en/products'],
+  ...(CHI_MUC.sanPham ?? []).slice(0, 1).map((x) => [`/san-pham/${x.ma}`, `/en/products/${x.ma_en}`]),
+  ['/nang-luc', '/en/capabilities'],
+  ['/doi-tac', '/en/partners'],
+  ['/kien-thuc/cau-hoi-thuong-gap', '/en/knowledge/faq'],
 ]
 export const MOI_TRANG = CAP_TRANG.flat()
 

@@ -1,4 +1,7 @@
-# Phase 2, bước 2 (KE-HOACH-PHASE-2.md; DTS-QUYET-DINH-PHASE-2.md mục 2). Nội dung do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+# Phase 2, bước 2 (KE-HOACH-PHASE-2.md; DTS-QUYET-DINH-PHASE-2.md mục 12). Bước 5: khuôn trang sản phẩm mục 5.
+# Nội dung do Claude soạn từ mục 12.1 (không thêm thông số): trạng thái nhap, chờ chủ dự án và kỹ sư DTS duyệt.
+# Quy tắc DEC-59 / mục 12.2: chữ "hỗ trợ" kèm tên giao thức CHỈ dùng trong bảng thông số (thong_so) và chỉ cho những gì phiên bản
+# hiện hành đã chạy thật, sau khi kỹ sư DTS xác nhận; tới lúc đó giá trị giữ ngoặc vuông. Không trưng logo hãng thiết bị.
 ma: dts-gateway
 ma_en: dts-gateway
 thu_tu: 1
@@ -8,23 +11,95 @@ ten:
   en: "DTS Gateway"
 tom_tat:
   vi: "Thiết bị phần cứng kết nối với điểm đo, truyền dữ liệu về máy chủ."
-  en: "[English draft pending Vietnamese approval]"
+  en: "Hardware device that connects to metering points and transmits data to the server."
+tong_quan:
+  - vi: "DTS Gateway là thiết bị phần cứng của Nền tảng DTS, kết nối với điểm đo và truyền dữ liệu về máy chủ."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "[cần kỹ sư DTS xác nhận: mô tả phiên bản hiện hành của thiết bị]"
+    en: "[pending confirmation by DTS engineers: description of the current device version]"
+tinh_nang:
+  - vi: "Kết nối với thiết bị đo tại điểm đo."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Thu thập dữ liệu đo và truyền về máy chủ của Nền tảng DTS."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "[cần kỹ sư DTS xác nhận: các tính năng khác của phiên bản hiện hành]"
+    en: "[pending confirmation by DTS engineers: other features of the current version]"
+anh:
+  vi: "[cần bổ sung: ảnh thật của thiết bị DTS Gateway, chụp trên nền sạch]"
+  en: "[pending: actual photo of the DTS Gateway device on a clean background]"
 thong_so:
   - ten:
-      vi: "Giao thức"
-      en: "Protocols"
+      vi: "Giao thức thu thập dữ liệu hỗ trợ"
+      en: "Supported data acquisition protocols"
+    gia_tri:
+      vi: "[cần kỹ sư DTS xác nhận: Modbus RTU, Modbus TCP, DLMS/COSEM — chỉ ghi giao thức phiên bản hiện hành đã chạy thật]"
+      en: "[pending confirmation by DTS engineers: Modbus RTU, Modbus TCP, DLMS/COSEM — list only protocols proven in the current version]"
+  - ten:
+      vi: "Giao thức truyền dữ liệu về máy chủ hỗ trợ"
+      en: "Supported upstream protocols"
+    gia_tri:
+      vi: "[cần kỹ sư DTS xác nhận: MQTT, HTTPS/REST API]"
+      en: "[pending confirmation by DTS engineers: MQTT, HTTPS/REST API]"
+  - ten:
+      vi: "Cổng kết nối hỗ trợ"
+      en: "Supported interfaces"
+    gia_tri:
+      vi: "[cần kỹ sư DTS xác nhận: RS-485, Ethernet, Wi-Fi, 4G]"
+      en: "[pending confirmation by DTS engineers: RS-485, Ethernet, Wi-Fi, 4G]"
+  - ten:
+      vi: "Số điểm đo tối đa"
+      en: "Maximum number of metering points"
     gia_tri:
       vi: "[cần kỹ sư DTS xác nhận]"
       en: "[pending confirmation by DTS engineers]"
   - ten:
-      vi: "Kết nối"
-      en: "Connectivity"
+      vi: "Chu kỳ thu thập dữ liệu"
+      en: "Data acquisition interval"
+    gia_tri:
+      vi: "[cần kỹ sư DTS xác nhận]"
+      en: "[pending confirmation by DTS engineers]"
+  - ten:
+      vi: "Nguồn cấp"
+      en: "Power supply"
+    gia_tri:
+      vi: "[cần kỹ sư DTS xác nhận]"
+      en: "[pending confirmation by DTS engineers]"
+  - ten:
+      vi: "Kiểu lắp đặt"
+      en: "Mounting"
+    gia_tri:
+      vi: "[cần kỹ sư DTS xác nhận]"
+      en: "[pending confirmation by DTS engineers]"
+  - ten:
+      vi: "Nhiệt độ làm việc"
+      en: "Operating temperature"
     gia_tri:
       vi: "[cần kỹ sư DTS xác nhận]"
       en: "[pending confirmation by DTS engineers]"
 mo_rong:
-  vi: "Mở rộng theo yêu cầu: [cần kỹ sư DTS xác nhận]"
-  en: "Extensions on request: [pending confirmation by DTS engineers]"
+  vi: "[cần kỹ sư DTS xác nhận: giao thức, cổng kết nối ngoài phiên bản hiện hành mà DTS phát triển theo yêu cầu]"
+  en: "[pending confirmation by DTS engineers: protocols and interfaces beyond the current version, developed on request]"
+thiet_bi_kiem_thu:
+  - loai:
+      vi: "[cần bổ sung]"
+      en: "[pending]"
+    thiet_bi:
+      vi: "[cần bổ sung]"
+      en: "[pending]"
+    giao_thuc:
+      vi: "[cần bổ sung]"
+      en: "[pending]"
+    ket_qua:
+      vi: "[cần bổ sung]"
+      en: "[pending]"
+so_do_dau_noi:
+  vi: "[cần bổ sung: sơ đồ đấu nối DTS Gateway với thiết bị đo và mạng truyền dữ liệu, do kỹ sư DTS cung cấp]"
+  en: "[pending: DTS Gateway wiring diagram with metering devices and the data network, to be provided by DTS engineers]"
+tai_lieu:
+  - bang-thong-so-dts-gateway
+nhom:
+  - do-dem-giam-sat-nang-luong
+  - he-thong-nhung-iot
 trang_thai:
   vi: nhap
   en: nhap

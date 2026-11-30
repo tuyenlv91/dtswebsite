@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse as docYaml } from 'yaml'
-import { coHien } from './trang-thai.mjs'
+import { coHien, trangThaiCoMuc } from './trang-thai.mjs'
 import { trangNhanBat } from './nhan-cong-nghe.mjs'
 
 export const THU_MUC_WEB = dirname(fileURLToPath(import.meta.url))
@@ -59,6 +59,10 @@ export function docChiMuc(thuMucWeb = THU_MUC_WEB) {
   for (const ten of ['trang-chu', 'giai-phap', 'kien-thuc', 'tai-lieu', 'du-an', 'gioi-thieu', 'lien-he', 'chinh-sach-bao-mat']) {
     trang[ten] = docMotTep(nd, `trang/${ten}.yml`)
   }
+  // Vòng sửa 1 bước 5 (soát N2): trang Tài liệu và tải về chỉ có ở một ngôn ngữ khi có dòng tài liệu đã duyệt ở ngôn ngữ đó
+  // (cùng hàm với trang: trang-thai.mjs, trangThaiCoMuc)
+  const taiLieu = docThuMuc(nd, 'tai-lieu')
+  if (trang['tai-lieu']) trang['tai-lieu'] = { ...trang['tai-lieu'], trang_thai: trangThaiCoMuc(trang['tai-lieu'].trang_thai, taiLieu) }
   // Phase 2, bước 3: trang khung (content/trang-khung/<ten-trang-nuxt>.yml) và sản phẩm (/san-pham/<ma>)
   const trangKhung = {}
   for (const x of docThuMuc(nd, 'trang-khung')) trangKhung[x.ma] = x
@@ -71,6 +75,7 @@ export function docChiMuc(thuMucWeb = THU_MUC_WEB) {
     trangKhung,
     sanPham: docThuMuc(nd, 'san-pham').sort(theoThuTu),
     baiViet: docThuMuc(nd, 'bai-viet'),
+    taiLieu,
     duAn: docThuMuc(nd, 'du-an'),
   }
 }
@@ -131,6 +136,8 @@ const KHUNG = {
   '/so-do-trang': 'so-do-trang', '/en/sitemap': 'so-do-trang',
   // Phase 2, bước 4: công cụ tự kiểm tra (khung; liên kết ở khối 7 trang chủ)
   '/kien-thuc/cong-cu-tu-kiem-tra': 'kien-thuc-cong-cu-tu-kiem-tra', '/en/knowledge/self-check': 'kien-thuc-cong-cu-tu-kiem-tra',
+  // Phase 2, bước 5: trang Câu hỏi thường gặp của mục Kiến thức (gom bộ content/cau-hoi/)
+  '/kien-thuc/cau-hoi-thuong-gap': 'kien-thuc-cau-hoi-thuong-gap', '/en/knowledge/faq': 'kien-thuc-cau-hoi-thuong-gap',
 }
 
 /** Mọi địa chỉ trang đã biết (hai ngôn ngữ): trang đơn, trang khung, nhóm, hạng mục, trang AI, sản phẩm, dự án, bài viết. */
