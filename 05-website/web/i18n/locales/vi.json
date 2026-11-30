@@ -13,16 +13,22 @@
     "nhan": "Menu chính",
     "trangChu": "Trang chủ",
     "gioiThieu": "Giới thiệu",
-    "giaiPhap": "Giải pháp và sản phẩm",
+    "giaiPhap": "Giải pháp",
     "duAn": "Dự án",
     "taiLieu": "Tài liệu",
     "tinTuc": "Tin tức và sự kiện",
     "lienHe": "Liên hệ",
     "tatCaLinhVuc": "Tất cả lĩnh vực",
-    "moBangLinhVuc": "Mở danh sách lĩnh vực",
     "moMenu": "Mở menu",
     "dongMenu": "Đóng menu",
-    "kienThuc": "Kiến thức"
+    "kienThuc": "Kiến thức",
+    "sanPham": "Sản phẩm",
+    "veDts": "Về DTS",
+    "taiLieuTaiVe": "Tài liệu và tải về",
+    "tatCaGiaiPhap": "Tất cả giải pháp",
+    "tatCaSanPham": "Tất cả sản phẩm",
+    "goiDien": "Gọi DTS: {so}",
+    "moBang": "Mở danh sách {ten}"
   },
   "ngonNgu": {
     "nhan": "Chọn ngôn ngữ",
@@ -30,9 +36,12 @@
     "en": "English"
   },
   "chanTrang": {
-    "tieuDeGiaiPhap": "Giải pháp và sản phẩm",
+    "tieuDeGiaiPhap": "Giải pháp",
     "tieuDeCongTy": "Công ty",
-    "banQuyen": "© 2026 DTS."
+    "banQuyen": "© 2026 DTS.",
+    "tieuDeSanPham": "Sản phẩm",
+    "hoSoNangLuc": "Tải hồ sơ năng lực",
+    "lienKetKhac": "Thông tin khác"
   },
   "trang": {
     "trangChu": {
@@ -44,8 +53,8 @@
       "tenPhu": "About DTS"
     },
     "giaiPhap": {
-      "tieuDe": "Giải pháp và sản phẩm",
-      "tenPhu": "Solutions and Products"
+      "tieuDe": "Giải pháp",
+      "tenPhu": "Solutions"
     },
     "duAn": {
       "tieuDe": "Dự án",
@@ -147,12 +156,16 @@
     "duAnBaiViet": "Dự án và bài viết liên quan",
     "lienQuan": "Hạng mục liên quan",
     "congNghe": "Công nghệ",
-    "hangMucAi": "Hạng mục có ứng dụng AI",
-    "baiVietAi": "Bài viết về AI"
+    "hangMucTheoNhom": "Hạng mục theo lĩnh vực",
+    "hangMucTheoNhan": "Hạng mục có ứng dụng {nhan}",
+    "baiVietTheoNhan": "Bài viết về {nhan}"
   },
   "congNghe": {
     "ai": "AI",
     "iot": "IoT công nghiệp",
     "ban-sao-so": "Bản sao số"
+  },
+  "soDoTrang": {
+    "trangKhac": "Trang khác"
   }
 }

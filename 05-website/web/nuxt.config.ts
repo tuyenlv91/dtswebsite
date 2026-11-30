@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { docChiMuc, diaChiChiTiet } from './chi-muc-noi-dung.mjs'
+import { join, resolve } from 'node:path'
+import { docChiMuc, diaChiChiTiet, hamCoTrang, hamTrangThaiDiaChi } from './chi-muc-noi-dung.mjs'
 import { giaiChuyenHuong, routeRulesChuyenHuong } from './chuyen-huong.mjs'
 import { cheDoTuBien } from './trang-thai.mjs'
 
@@ -13,6 +13,17 @@ const CHI_MUC = docChiMuc()
 const TRANG_CHI_TIET = diaChiChiTiet(CHI_MUC, CHE_DO)
 // Bảng chuyển hướng 301 (KE-HOACH-PHASE-2.md mục 2.2) đã giải đích theo chế độ: đích chưa có / chưa duyệt lùi về trang cha.
 const CHUYEN_HUONG = giaiChuyenHuong(CHE_DO, CHI_MUC)
+// Vòng sửa 1 bước 3 (soát N1): chạy thật — địa chỉ của một trang đã biết (trang đơn, trang khung, nhóm, hạng mục, sản phẩm…) mà
+// chưa duyệt ở ngôn ngữ đó thì KHÔNG dựng sẵn (trước đó trình bò liên kết vẫn dựng ra trang "Không tìm thấy" với mã 200). Không có
+// file thì máy chủ tĩnh trả 404; máy chủ Node dựng động trang KhongTimThay với mã 404.
+const TRA_DIA_CHI = hamTrangThaiDiaChi(CHI_MUC)
+const CO_TRANG = hamCoTrang(CHI_MUC, CHE_DO)
+function boQuaKhiDungSan(duong: string) {
+  if (CHE_DO !== 'chay-that') return false
+  const p = duong.split('?')[0]!.replace(/\/_payload\.json$/, '').replace(/(.)\/$/, '$1') || '/'
+  if (TRA_DIA_CHI(p).trangThai === null) return false
+  return !CO_TRANG(p)
+}
 
 // Cấu hình Nuxt cho website DTS (bước 1: khung, giao diện chung, song ngữ; bước 2: nội dung, trang quản trị).
 // Xem 05-website/DAC-TA-WEBSITE.md mục 3, 4, 5; cách chạy trang quản trị: QUAN-TRI.md.
@@ -26,6 +37,8 @@ const SITE_URL = process.env.SITE_URL || 'http://localhost:4173'
 // - `nuxt generate`: bản tĩnh thuần (xem thử, bộ kiểm). Không có máy chủ nên không có trang quản trị: bỏ Nuxt Studio.
 // - `nuxt build`: máy chủ Node; trang công khai vẫn dựng sẵn (prerender), /_studio và đường đăng nhập chạy động.
 const DUNG_TINH = process.argv.includes('generate')
+// Tiến trình là lệnh dựng (build / generate), không phải dev, typecheck, prepare
+const LA_LENH_DUNG = process.argv.includes('generate') || process.argv.includes('build')
 // Thư mục ra của bản máy chủ; bộ kiểm đặt riêng để không đè bản tĩnh trong .output
 const THU_MUC_RA = process.env.DTS_THU_MUC_RA
 
@@ -120,6 +133,16 @@ export default defineNuxtConfig({
       'du-an-ten': { vi: '/du-an/[ten]', en: '/projects/[ten]' },
       // Phase 2: Tài liệu chuyển vào Sản phẩm; Tin tức thành Kiến thức (chuyển hướng 301: chuyen-huong.mjs)
       'san-pham-tai-lieu': { vi: '/san-pham/tai-lieu', en: '/products/downloads' },
+      // Phase 2, bước 3: menu mục 3.1, chân trang mục 3.2 — địa chỉ mục 2.1 KE-HOACH-PHASE-2.md. Trang chưa có nội dung là trang
+      // khung (content/trang-khung/), bước 5 làm đủ. Sản phẩm: tên giữ nguyên ở hai ngôn ngữ (ma_en trong content/san-pham/).
+      'san-pham': { vi: '/san-pham', en: '/products' },
+      'san-pham-ma': { vi: '/san-pham/[ma]', en: '/products/[ma]' },
+      'san-pham-ho-tro-bao-hanh': { vi: '/san-pham/ho-tro-bao-hanh', en: '/products/support' },
+      'nang-luc': { vi: '/nang-luc', en: '/capabilities' },
+      'doi-ngu': { vi: '/doi-ngu', en: '/team' },
+      'doi-tac': { vi: '/doi-tac', en: '/partners' },
+      'dieu-khoan-su-dung': { vi: '/dieu-khoan-su-dung', en: '/terms-of-use' },
+      'so-do-trang': { vi: '/so-do-trang', en: '/sitemap' },
       'kien-thuc': { vi: '/kien-thuc', en: '/knowledge' },
       'kien-thuc-ten': { vi: '/kien-thuc/[ten]', en: '/knowledge/[ten]' },
       'lien-he': { vi: '/lien-he', en: '/contact' },
@@ -146,6 +169,8 @@ export default defineNuxtConfig({
       // thành 404.html và en/404.html. Máy chủ phục vụ en/404.html cho địa chỉ /en/... (kiem/may-chu-tinh.mjs; bước 7).
       routes: ['/', '/en', '/khong-tim-thay', '/en/khong-tim-thay', '/chinh-sach-bao-mat', '/en/privacy-policy', ...TRANG_CHI_TIET],
       failOnError: true,
+      // Vòng sửa 1 bước 3: chạy thật bỏ trang chưa duyệt (boQuaKhiDungSan)
+      ignore: [boQuaKhiDungSan],
     },
   },
 
@@ -163,7 +188,12 @@ export default defineNuxtConfig({
         // máy chủ tĩnh của bộ kiểm (kiem/may-chu-tinh.mjs) đọc để trả 301 đúng như bản máy chủ Node.
         // Không ghi khi chạy máy chủ phát triển, và không ghi từ phiên Nitro phụ dùng để dựng sẵn trang (preset nitro-prerender):
         // phiên đó có thư mục ra mặc định .output/ nên từng ghi file thừa vào .output/ của bản thử (vòng sửa 1).
-        if (!nitro.options.dev && nitro.options.preset !== 'nitro-prerender' && nitro.options.output.dir && existsSync(nitro.options.output.dir)) {
+        // Bước 3: lần dựng thứ nhất của bước 3 (DTS_THU_MUC_RA đặt) vẫn ghi một file vào .output/ — nay khi có DTS_THU_MUC_RA chỉ ghi
+        // vào đúng thư mục đó.
+        // Vòng sửa 1 bước 3: file vẫn xuất hiện lại trong .output/ lúc 00:42 (không phải từ lệnh dựng vào thư mục tạm) → chỉ ghi khi
+        // tiến trình là lệnh dựng (`nuxt build` / `nuxt generate`), không bao giờ từ máy chủ phát triển hay lệnh khác.
+        const dungThuMuc = LA_LENH_DUNG && (!THU_MUC_RA || resolve(nitro.options.output.dir) === resolve(THU_MUC_RA))
+        if (dungThuMuc && !nitro.options.dev && nitro.options.preset !== 'nitro-prerender' && nitro.options.output.dir && existsSync(nitro.options.output.dir)) {
           writeFileSync(join(nitro.options.output.dir, 'chuyen-huong.json'), JSON.stringify({ cheDo: CHE_DO, bang: CHUYEN_HUONG }, null, 2))
         }
         const thuMuc = nitro.options.output.publicDir

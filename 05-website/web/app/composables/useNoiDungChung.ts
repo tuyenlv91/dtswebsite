@@ -3,6 +3,7 @@
 // useHangMuc(), useCaiDat()… Khi dựng sẵn, dữ liệu nằm trong payload của từng trang; trình duyệt không phải truy vấn cơ sở dữ liệu.
 // Phase 2 (bước 2): nhóm thay lĩnh vực; số nhóm đọc từ content (3–5), không viết cứng.
 import type { CaiDatCollectionItem, NhomCollectionItem } from '@nuxt/content'
+import { trangNhanBat } from '~~/nhan-cong-nghe.mjs'
 
 export type KhoiChu = { vi: string, en: string }
 export type TrangThai = { vi: 'nhap' | 'da-duyet', en: 'nhap' | 'da-duyet' }
@@ -10,8 +11,10 @@ export type TrangThai = { vi: 'nhap' | 'da-duyet', en: 'nhap' | 'da-duyet' }
 const KHOA_NHOM = 'noi-dung:nhom'
 const KHOA_CAI_DAT = 'noi-dung:cai-dat'
 const KHOA_HANG_MUC = 'noi-dung:chi-muc-hang-muc'
-const KHOA_TRANG_AI = 'noi-dung:chi-muc-trang-ai'
+const KHOA_TRANG_NHAN = 'noi-dung:chi-muc-trang-nhan'
 const KHOA_MA_CHI_TIET = 'noi-dung:ma-chi-tiet'
+const KHOA_SAN_PHAM = 'noi-dung:chi-muc-san-pham'
+const KHOA_TRANG_DON = 'noi-dung:trang-thai-trang-don'
 
 /** Hạng mục ở dạng gọn (đủ để dựng menu, lưới, chân trang, nhận biết trang 404 và nối mã hai ngôn ngữ). */
 export type HangMucGon = {
@@ -25,7 +28,12 @@ export type HangMucGon = {
   bieu_tuong?: string
   trang_thai: TrangThai
 }
-export type TrangAiGon = { ma: string, ma_en: string, ten: KhoiChu, trang_thai: TrangThai }
+/** Trang tổng hợp theo nhãn công nghệ (content/trang-nhan/; vòng sửa 1 bước 3) ở dạng gọn */
+export type TrangNhanGon = { ma: string, ma_en: string, nhan: string, ten: KhoiChu, trang_thai: TrangThai }
+/** Sản phẩm ở dạng gọn (menu, chân trang, sơ đồ trang, trang /san-pham/<ma>). */
+export type SanPhamGon = { ma: string, ma_en: string, thu_tu: number, ten: KhoiChu, trang_thai: TrangThai }
+/** Trạng thái một trang đơn theo tên trang Nuxt; trang khung có thêm tiêu đề (content/trang-khung/). */
+export type TrangDon = { ma: string, ten?: KhoiChu, trang_thai: TrangThai }
 /** Mã nội bộ, mã tiếng Anh và trạng thái của một trang chi tiết (dự án, bài viết). */
 export type MaChiTiet = { ma: string, ma_en: string, trang_thai: TrangThai }
 
@@ -38,7 +46,27 @@ export function taiNoiDungChung() {
     useAsyncData(KHOA_HANG_MUC, async () => locDuLieu(await queryCollection('hang_muc')
       .select('ma', 'ma_en', 'nhom', 'thu_tu', 'so_hieu', 'ten', 'cong_nghe', 'bieu_tuong', 'trang_thai')
       .order('thu_tu', 'ASC').all())),
-    useAsyncData(KHOA_TRANG_AI, async () => locDuLieu([await queryCollection('trang_ai').select('ma', 'ma_en', 'ten', 'trang_thai').first()].filter((x) => !!x))[0] ?? null),
+    useAsyncData(KHOA_TRANG_NHAN, async () => locDuLieu(await queryCollection('trang_nhan').select('ma', 'ma_en', 'nhan', 'ten', 'trang_thai').all())),
+    useAsyncData(KHOA_SAN_PHAM, async () => locDuLieu(await queryCollection('san_pham')
+      .select('ma', 'ma_en', 'thu_tu', 'ten', 'trang_thai').order('thu_tu', 'ASC').all())),
+    // Phase 2, bước 3: trạng thái các trang đơn (menu, chân trang, sơ đồ trang đọc để bỏ trang chưa duyệt khi chạy thật).
+    // Khóa là tên trang Nuxt. Trang khung (content/trang-khung/) kèm tiêu đề; chạy thật bỏ trang khung chưa duyệt khỏi payload.
+    useAsyncData(KHOA_TRANG_DON, async () => {
+      const ds: TrangDon[] = []
+      const motTrang = async (ten: string, q: Promise<{ trang_thai: TrangThai } | null>) => { const x = await q; if (x) ds.push({ ma: ten, trang_thai: x.trang_thai }) }
+      await Promise.all([
+        motTrang('index', queryCollection('trang_chu').select('trang_thai').first()),
+        motTrang('gioi-thieu', queryCollection('gioi_thieu').select('trang_thai').first()),
+        motTrang('giai-phap', queryCollection('giai_phap_trang').select('trang_thai').first()),
+        motTrang('du-an', queryCollection('du_an_trang').select('trang_thai').first()),
+        motTrang('kien-thuc', queryCollection('kien_thuc_trang').select('trang_thai').first()),
+        motTrang('san-pham-tai-lieu', queryCollection('tai_lieu_trang').select('trang_thai').first()),
+        motTrang('lien-he', queryCollection('lien_he_trang').select('trang_thai').first()),
+        motTrang('chinh-sach-bao-mat', queryCollection('chinh_sach_trang').select('trang_thai').first()),
+      ])
+      const khung = locDuLieu(await queryCollection('trang_khung').select('ma', 'ten', 'trang_thai').all())
+      return [...ds, ...khung.map((x) => ({ ma: x.ma, ten: x.ten, trang_thai: x.trang_thai }))]
+    }),
     useAsyncData(KHOA_MA_CHI_TIET, async () => ({
       duAn: locDuLieu(await queryCollection('du_an').select('ma', 'ma_en', 'trang_thai').all()),
       baiViet: locDuLieu(await queryCollection('bai_viet').select('ma', 'ma_en', 'trang_thai').all()),
@@ -62,14 +90,34 @@ export function useHangMuc() {
   })
 }
 
-export function useTrangAi() {
-  const { data } = useNuxtData<TrangAiGon | null>(KHOA_TRANG_AI)
-  return computed(() => data.value ?? null)
+/** Mọi trang tổng hợp theo nhãn (không lọc trạng thái, không xét ngưỡng; xét bằng useCoHienTrangGiaiPhap). */
+export function useTrangNhan() {
+  const { data } = useNuxtData<TrangNhanGon[]>(KHOA_TRANG_NHAN)
+  return computed(() => data.value ?? [])
 }
 
 export function useCaiDat() {
   const { data } = useNuxtData<CaiDatCollectionItem | null>(KHOA_CAI_DAT)
   return computed(() => data.value ?? null)
+}
+
+/** Mọi sản phẩm (dạng gọn) theo thu_tu (không lọc trạng thái; lọc bằng useHienThi()). */
+export function useSanPham() {
+  const { data } = useNuxtData<SanPhamGon[]>(KHOA_SAN_PHAM)
+  return computed(() => data.value ?? [])
+}
+
+/**
+ * Trang đơn theo tên trang Nuxt (Phase 2, bước 3): `trang(ten)` trả bản ghi (trạng thái, tiêu đề trang khung) hoặc null;
+ * `hien(ten)` cho biết trang có hiện ở ngôn ngữ đang xem không (bản thử: luôn có nếu có bản ghi; chạy thật: đã duyệt).
+ * Trang chủ luôn hiện (chỗ lùi cuối của mọi liên kết).
+ */
+export function useTrangDon() {
+  const { data } = useNuxtData<TrangDon[]>(KHOA_TRANG_DON)
+  const { coHien } = useHienThi()
+  const trang = (ten: string) => (data.value ?? []).find((x) => x.ma === ten) ?? null
+  const hien = (ten: string) => ten === 'index' || coHien(trang(ten))
+  return { trang, hien }
 }
 
 /** Mã (vi, en) và trạng thái của mọi dự án và bài viết: biết địa chỉ chi tiết nào là "không tìm thấy" ngay khi dựng
@@ -83,21 +131,36 @@ export function useMaChiTiet() {
 export type TrangGiaiPhap =
   | { loai: 'nhom', muc: NhomCollectionItem }
   | { loai: 'hang-muc', muc: HangMucGon }
-  | { loai: 'trang-ai', muc: TrangAiGon }
+  | { loai: 'trang-nhan', muc: TrangNhanGon }
 
 /** Tra trang /giai-phap/<mã> theo mã của ngôn ngữ `ngonNgu` (vi: mã nội bộ; en: ma_en). Không lọc trạng thái. */
 export function useTraTrangGiaiPhap() {
   const nhom = useNhom()
   const hangMuc = useHangMuc()
-  const trangAi = useTrangAi()
+  const trangNhan = useTrangNhan()
   return (ma: string, ngonNgu: 'vi' | 'en'): TrangGiaiPhap | null => {
     const khop = (x: { ma: string, ma_en: string }) => (ngonNgu === 'en' ? x.ma_en : x.ma) === ma
     const n = nhom.value.find(khop)
     if (n) return { loai: 'nhom', muc: n }
     const h = hangMuc.value.find(khop)
     if (h) return { loai: 'hang-muc', muc: h }
-    if (trangAi.value && khop(trangAi.value)) return { loai: 'trang-ai', muc: trangAi.value }
+    const tn = trangNhan.value.find(khop)
+    if (tn) return { loai: 'trang-nhan', muc: tn }
     return null
+  }
+}
+
+/**
+ * Trang /giai-phap/<mã> có hiện ở ngôn ngữ `nn` không (Phase 2, bước 3): nhóm, hạng mục theo trạng thái (useHienThi);
+ * trang tổng hợp theo nhãn (trang AI) còn phải có từ ba hạng mục mang nhãn đang hiện (nhan-cong-nghe.mjs, mục 2.5).
+ */
+export function useCoHienTrangGiaiPhap() {
+  const hangMuc = useHangMuc()
+  const { coHien, cheDo } = useHienThi()
+  return (t: TrangGiaiPhap | null | undefined, nn: 'vi' | 'en') => {
+    if (!t) return false
+    if (t.loai === 'trang-nhan') return trangNhanBat(t.muc, hangMuc.value, nn, cheDo)
+    return coHien(t.muc, nn)
   }
 }
 
@@ -112,6 +175,7 @@ export function useThamSoNgonNgu() {
   const { locale } = useI18n()
   const tra = useTraTrangGiaiPhap()
   const maChiTiet = useMaChiTiet()
+  const sanPham = useSanPham()
   return computed<Record<string, Record<string, string>>>(() => {
     const ten = String(getRouteBaseName(route) ?? '')
     const nn = locale.value === 'en' ? 'en' : 'vi'
@@ -121,6 +185,7 @@ export function useThamSoNgonNgu() {
     const timChiTiet = (ds: MaChiTiet[]) => ds.find((x) => (nn === 'en' ? x.ma_en : x.ma) === String(route.params.ten))
     if (ten === 'kien-thuc-ten') return noi('ten', timChiTiet(maChiTiet.value.baiViet))
     if (ten === 'du-an-ten') return noi('ten', timChiTiet(maChiTiet.value.duAn))
+    if (ten === 'san-pham-ma') return noi('ma', sanPham.value.find((x) => (nn === 'en' ? x.ma_en : x.ma) === String(route.params.ma)))
     return {}
   })
 }
@@ -158,6 +223,13 @@ export function soSanhDuAn(a: { mau: boolean, nam?: number, ma: string }, b: { m
   if (a.mau !== b.mau) return a.mau ? 1 : -1
   if ((a.nam ?? 0) !== (b.nam ?? 0)) return (b.nam ?? 0) - (a.nam ?? 0)
   return a.ma.localeCompare(b.ma)
+}
+
+/** Địa chỉ trang /san-pham/<mã> của sản phẩm theo ngôn ngữ đang xem (en dùng ma_en). */
+export function useDuongDanSanPham() {
+  const localePath = useLocalePath()
+  const { locale } = useI18n()
+  return (x: { ma: string, ma_en: string }) => localePath({ name: 'san-pham-ma', params: { ma: locale.value === 'en' ? x.ma_en : x.ma } })
 }
 
 /** Địa chỉ trang /giai-phap/<mã> của nhóm, hạng mục, trang AI theo ngôn ngữ đang xem (en dùng ma_en, DEC-57). */

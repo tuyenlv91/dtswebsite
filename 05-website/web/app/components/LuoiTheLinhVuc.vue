@@ -5,6 +5,8 @@
 // Thẻ dùng kiểu Phase 2 ("Bừng sáng", TheLinhVuc phase2; chủ dự án chốt 30/11); quy tắc "thẻ khác lùi lại" (trước ở Bảng duyệt
 // hình) đặt ở đây: khi chọn một thẻ, các thẻ còn lại thu nhỏ nhẹ và nhạt màu.
 // Dải "Yêu cầu khác": nền tối, quầng sáng theo con trỏ (chỉ trên nền tối), dẫn sang Liên hệ (content/cai-dat.yml, yeu_cau_khac).
+// Phase 2, bước 3: trang Giải pháp bỏ dải "Yêu cầu khác" (trùng nhóm Thiết kế và phát triển theo yêu cầu); trang chủ giữ tới bước 4.
+const props = withDefaults(defineProps<{ yeuCauKhac?: boolean }>(), { yeuCauKhac: true })
 const nhom = useNhom()
 const { loc } = useHienThi()
 const nhomHien = computed(() => loc(nhom.value))
@@ -25,7 +27,7 @@ function khiDiChuot(e: PointerEvent) {
 <template>
   <div class="gcards" :style="{ '--so-cot': Math.min(5, Math.max(3, nhomHien.length)) }" :data-so-nhom="nhomHien.length" data-luoi-linh-vuc>
     <TheLinhVuc v-for="n in nhomHien" :key="n.ma" :nhom="n" phase2 />
-    <NuxtLink v-if="caiDat" ref="dai" class="gask nen-toi" :to="localePath('lien-he')" data-yeu-cau-khac @pointermove="khiDiChuot">
+    <NuxtLink v-if="caiDat && props.yeuCauKhac" ref="dai" class="gask nen-toi" :to="localePath('lien-he')" data-yeu-cau-khac @pointermove="khiDiChuot">
       <div class="gtxt">
         <div>
           <div class="nhan-khoi">{{ chu(caiDat.yeu_cau_khac.nhan) }}</div>

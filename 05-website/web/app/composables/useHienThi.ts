@@ -10,7 +10,7 @@ type CoTrangThai = { trang_thai?: Partial<TrangThai> | null } | null | undefined
 
 export function useHienThi() {
   const { locale } = useI18n()
-  const cheDo = useRuntimeConfig().public.cheDo === 'chay-that' ? 'chay-that' : 'ban-thu'
+  const cheDo: 'ban-thu' | 'chay-that' = useRuntimeConfig().public.cheDo === 'chay-that' ? 'chay-that' : 'ban-thu'
   const ngonNgu = computed(() => (locale.value === 'en' ? 'en' : 'vi') as 'vi' | 'en')
   /** Mục có hiện ở ngôn ngữ đang xem (hoặc ngôn ngữ `nn`) không. */
   const coHien = (muc: CoTrangThai, nn?: 'vi' | 'en') => coHienTheoCheDo(muc, nn ?? ngonNgu.value, cheDo)

@@ -104,11 +104,14 @@ export const hangMuc = z.object({
   trang_thai: trangThai,
 })
 
-// ---------- Trang "AI trong công nghiệp": content/trang/ai-trong-cong-nghiep.yml ----------
+// ---------- Trang tổng hợp theo nhãn công nghệ: content/trang-nhan/<ma>.yml ----------
+// Vòng sửa 1 bước 3 (soát S3): một bộ cho mọi trang tổng hợp theo nhãn (trường `nhan`); lượt này chỉ có "AI trong công nghiệp".
+// Trang tự bật khi nhãn có từ ba hạng mục đang hiện (nhan-cong-nghe.mjs); chỉ trang nhãn `ai` có liên kết trên menu.
 // Dùng chung không gian địa chỉ /giai-phap/<ma> với nhóm và hạng mục (bộ kiểm chặn trùng mã). Bước 3 làm đủ trang.
-export const trangAi = z.object({
-  ma: z.literal('ai-trong-cong-nghiep'),
-  ma_en: z.literal('ai-in-industry'),
+export const trangNhan = z.object({
+  ma: maTep,
+  ma_en: maEn,
+  nhan: z.enum(CONG_NGHE).describe('nhãn công nghệ được gom: ai, iot, ban-sao-so'),
   ten: chu,
   mo_ta: chu,
   trang_thai: trangThai,
@@ -350,6 +353,16 @@ export const chinhSachTrang = z.object({
   trang_thai: trangThai,
 })
 
+// Phase 2, bước 3: trang khung (menu mục 3.1, chân trang mục 3.2) — trang có địa chỉ đúng mục 2.1 KE-HOACH-PHASE-2.md nhưng
+// chưa làm nội dung (bước 5 làm đủ): content/trang-khung/<ma>.yml. `ma` là tên trang Nuxt (như trong nuxt.config.ts, i18n.pages),
+// ví dụ san-pham, nang-luc, so-do-trang. Trạng thái dùng cho menu, chân trang, sơ đồ trang (chạy thật bỏ trang chưa duyệt).
+export const trangKhung = z.object({
+  ma: maTep.describe('tên trang Nuxt (nuxt.config.ts, i18n.pages)'),
+  ten: chu.describe('tiêu đề trang (đầu trang, đường dẫn)'),
+  mo_ta: chu.optional().describe('mô tả ngắn (thẻ description); chưa có thì dùng tiêu đề'),
+  trang_thai: trangThai,
+})
+
 /** Thân bài tiếng Anh của một file Markdown: `<ma>.en.md` đặt cạnh `<ma>.md` (thân bài của `<ma>.md` là tiếng Việt). */
 export const thanBaiEn = z.object({})
 
@@ -361,7 +374,7 @@ export const BO_SUU_TAP = {
   // Phase 2 (bước 2): nhóm thay lĩnh vực; hạng mục một tầng (content/hang-muc/<ma>.md, nhóm là trường `nhom`)
   nhom: { type: 'data', include: 'nhom/*.yml', schema: nhom },
   hang_muc: { type: 'page', include: 'hang-muc/*.md', exclude: ['**/*.en.md'], schema: hangMuc },
-  trang_ai: { type: 'data', include: 'trang/ai-trong-cong-nghiep.yml', schema: trangAi },
+  trang_nhan: { type: 'data', include: 'trang-nhan/*.yml', schema: trangNhan },
   du_an: { type: 'page', include: 'du-an/*.md', exclude: ['**/*.en.md'], schema: duAn },
   bai_viet: { type: 'page', include: 'bai-viet/*.md', exclude: ['**/*.en.md'], schema: baiViet },
   // Bước 3: mẫu cũ '{hang-muc,du-an,tin-tuc}/**/*.en.md' làm Nuxt Content 3.17 tính sai thư mục gốc và bỏ file
@@ -385,4 +398,6 @@ export const BO_SUU_TAP = {
   kien_thuc_trang: { type: 'data', include: 'trang/kien-thuc.yml', schema: kienThucTrang },
   lien_he_trang: { type: 'data', include: 'trang/lien-he.yml', schema: lienHeTrang },
   chinh_sach_trang: { type: 'data', include: 'trang/chinh-sach-bao-mat.yml', schema: chinhSachTrang },
+  // Phase 2, bước 3: trang khung của menu, chân trang mới (Sản phẩm, Hỗ trợ và bảo hành, Về DTS, Điều khoản, Sơ đồ trang)
+  trang_khung: { type: 'data', include: 'trang-khung/*.yml', schema: trangKhung },
 }

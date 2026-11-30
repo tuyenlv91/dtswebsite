@@ -3,12 +3,18 @@
 //      mã không trùng địa chỉ nguồn của bảng chuyển hướng, tham chiếu nhóm / liên quan có thật, 3–5 nhóm.
 //   2. kiemChuyenHuong: 12 dòng của chuyen-huong.mjs trả đúng mã 301 và đích (đích đã giải theo chế độ của bản dựng), đích trả 200.
 //      Chạy được trên máy chủ tĩnh của bộ kiểm và trên bản máy chủ Node (routeRules của Nitro).
+//   3. kiemKhongLoNhap: bản chạy thật không lộ nội dung nháp (vòng sửa 1 bước 2).
+//   4. kiemMenuChanTrang (bước 3): menu mục 3.1, chân trang mục 3.2 — cấu trúc, bảng Giải pháp, liên kết có thật vi / en, điện thoại.
+//   5. kiemMenuChayThat (bước 3): bản chạy thật — menu, chân trang, sơ đồ trang không trỏ trang nháp.
+//   6. kiemKhongDungTrangNhap (vòng sửa 1 bước 3): bản chạy thật không dựng sẵn trang chưa duyệt; gọi thử trả 404.
 import fs from 'node:fs'
 import path from 'node:path'
-import { THU_MUC_WEB, THU_MUC_RA } from './cau-hinh.mjs'
-import { docChiMuc, trangGiaiPhap } from '../chi-muc-noi-dung.mjs'
+import { THU_MUC_WEB, THU_MUC_RA, GOC_URL } from './cau-hinh.mjs'
+import { parse as docYaml } from 'yaml'
+import { docChiMuc, trangGiaiPhap, hamCoTrang, cacDiaChiDaBiet } from '../chi-muc-noi-dung.mjs'
+import { trangNhanBat } from '../nhan-cong-nghe.mjs'
 import { BANG_CHUYEN_HUONG, giaiChuyenHuong } from '../chuyen-huong.mjs'
-import { cheDoTuBien } from '../trang-thai.mjs'
+import { cheDoTuBien, coHien } from '../trang-thai.mjs'
 
 const ketQua = (loi, ghiChu = []) => ({ dat: loi.length === 0, loi, ghiChu })
 
@@ -41,7 +47,7 @@ export function kiemTrungMa(thuMucWeb = THU_MUC_WEB) {
     ghiChu.push(`${kg.ten}: ${kg.ds.length} mục, không trùng mã vi / en`)
   }
   // Mã nội bộ là tên file
-  for (const x of [...trangGiaiPhap(cm).filter((y) => y.loai !== 'trang-ai'), ...cm.baiViet, ...cm.duAn]) {
+  for (const x of [...trangGiaiPhap(cm), ...cm.baiViet, ...cm.duAn]) {
     if (!x._tep.endsWith(`/${x.ma}.md`) && !x._tep.endsWith(`/${x.ma}.yml`)) loi.push(`${x._tep}: mã nội bộ "${x.ma}" khác tên file`)
   }
   // Số nhóm 3–5 (bản quyết định mục 7 điểm 3); thu_tu không trùng
@@ -153,7 +159,7 @@ export function kiemKhongLoNhap(thuMucRa = THU_MUC_RA) {
   const them = (k) => { for (const nn of ['vi', 'en']) { const s = k?.[nn]; if (s && !s.startsWith('[')) cau.add(s) } }
   for (const h of cm.hangMuc.filter(nhap)) { them(h.ten); them(h.pham_vi) }
   for (const n of cm.nhom.filter(nhap)) { them(n.tom_tat); them(n.nhu_cau) }
-  if (cm.trangAi && nhap(cm.trangAi)) them(cm.trangAi.mo_ta)
+  for (const tn of cm.trangNhan ?? []) if (nhap(tn)) them(tn.mo_ta)
   const goc = path.join(thuMucRa, 'public')
   const tep = []
   const duyet = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) { if (f.name !== '__nuxt_content' && f.name !== '_nuxt') duyet(p) } else if (/\.html$|^_payload\.json$/.test(f.name)) tep.push(p) } }
@@ -165,4 +171,214 @@ export function kiemKhongLoNhap(thuMucRa = THU_MUC_RA) {
     for (const c of cau) if (nd.includes(c) || nd.includes(thoat(c)) || nd.includes(JSON.stringify(c).slice(1, -1))) { loi.push(`${path.relative(goc, f)}: chứa nội dung nháp "${c.slice(0, 60)}"`); break }
   }
   return ketQua(loi, [`chạy thật: ${tep.length} file HTML / _payload.json, ${cau.size} câu của nhóm, hạng mục, trang AI còn nháp — không file nào chứa`])
+}
+
+// ===== 4. Menu và chân trang theo mục 3.1, 3.2 (bước 3) =====
+// Trên bản dựng đang kiểm (máy chủ tĩnh của bộ kiểm), trang chủ vi và en, 1440px và 390px:
+//   - mục cấp một đúng thứ tự mục 3.1 (bỏ mục không có trang ở chế độ của bản dựng); nút kêu gọi ghi "Liên hệ" / "Contact";
+//     cụm phải theo thứ tự ☎ · VI/EN · Liên hệ;
+//   - không có chữ "Theo công nghệ" / "By technology" trong thanh menu (DEC-61);
+//   - bảng Giải pháp có đúng số cột bằng số nhóm đang hiện (cả số phần tử lẫn số cột lưới), đủ hạng mục, và đúng một liên kết
+//     "AI trong công nghiệp" (không có khi trang AI chưa bật);
+//   - Sản phẩm ▾ có DTS Gateway, DTS Monitor, Tài liệu và tải về, Hỗ trợ và bảo hành; Về DTS ▾ có bốn mục (bản thử);
+//   - ☎ là liên kết tel: với số trong cai-dat.yml;
+//   - mọi liên kết của thanh menu và chân trang trỏ tới trang có thật (mã 200), đúng ngôn ngữ, có trang ở chế độ của bản dựng;
+//   - điện thoại: mỗi nhóm là nút gập có aria-expanded, bấm thì mở, Esc đóng menu và trả focus về nút ba gạch.
+const MUC_CAP_1 = { vi: ['Trang chủ', 'Giải pháp', 'Sản phẩm', 'Dự án', 'Kiến thức', 'Về DTS'], en: ['Home', 'Solutions', 'Products', 'Projects', 'Knowledge', 'About DTS'] }
+const MA_CAP_1 = ['trang-chu', 'giai-phap', 'san-pham', 'du-an', 'kien-thuc', 've-dts']
+const EN_VE_DTS = { '/gioi-thieu': '/en/about', '/nang-luc': '/en/capabilities', '/doi-ngu': '/en/team', '/doi-tac': '/en/partners' }
+
+export async function kiemMenuChanTrang(trinhDuyet, { gocUrl = GOC_URL, thuMucRa = THU_MUC_RA } = {}) {
+  const loi = []
+  const ghiChu = []
+  const { cheDo } = bangCuaBanDung(thuMucRa)
+  const cm = docChiMuc()
+  const coTrang = hamCoTrang(cm, cheDo)
+  const caiDat = docYaml(fs.readFileSync(path.join(THU_MUC_WEB, 'content', 'cai-dat.yml'), 'utf8'))
+  const daKiem = new Map()
+  for (const nn of ['vi', 'en']) {
+    const trangChu = nn === 'vi' ? '/' : '/en'
+    const dc = (vi, en) => (nn === 'vi' ? vi : en)
+    const nhomHien = cm.nhom.filter((n) => coHien(n, nn, cheDo))
+    const coAi = trangNhanBat(cm.trangAi, cm.hangMuc, nn, cheDo)
+    // Mục cấp một mong đợi: trang tổng có trang, hoặc nhóm còn mục con
+    const coMuc = {
+      'trang-chu': true,
+      'giai-phap': coTrang(dc('/giai-phap', '/en/solutions')) || nhomHien.length > 0 || coAi,
+      'san-pham': [dc('/san-pham', '/en/products'), dc('/san-pham/tai-lieu', '/en/products/downloads'), dc('/san-pham/ho-tro-bao-hanh', '/en/products/support')].some(coTrang) || cm.sanPham.some((x) => coHien(x, nn, cheDo)),
+      'du-an': coTrang(dc('/du-an', '/en/projects')),
+      'kien-thuc': coTrang(dc('/kien-thuc', '/en/knowledge')),
+      've-dts': Object.entries(EN_VE_DTS).some(([vi, en]) => coTrang(dc(vi, en))),
+    }
+    const mongDoiCap1 = MUC_CAP_1[nn].filter((_, i) => coMuc[MA_CAP_1[i]])
+
+    // --- Máy tính ---
+    const ctx = await trinhDuyet.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+    const trang = await ctx.newPage()
+    await trang.goto(gocUrl + trangChu, { waitUntil: 'networkidle' })
+    const cap1 = await trang.$$eval('#menu-chinh > a.muc, #menu-chinh > .dd > a.muc-cha', (ds) => ds.filter((x) => x.getClientRects().length).map((x) => x.textContent.trim()))
+    if (JSON.stringify(cap1) !== JSON.stringify(mongDoiCap1)) loi.push(`${trangChu} 1440: mục cấp một ${JSON.stringify(cap1)}, mong đợi ${JSON.stringify(mongDoiCap1)} (mục 3.1)`)
+    const chuMenu = (await trang.textContent('[data-thanh-menu]')) || ''
+    if (/Theo công nghệ|By technology/i.test(chuMenu)) loi.push(`${trangChu}: thanh menu còn dòng "Theo công nghệ" (DEC-61)`)
+    const nutLienHe = await trang.$$eval('[data-nut-lien-he]', (ds) => ds.filter((x) => x.getClientRects().length).map((x) => x.textContent.trim()))
+    // Nút kêu gọi chỉ có khi trang Liên hệ có ở chế độ của bản dựng (chạy thật: bản en chưa duyệt thì không có)
+    const coLienHe = coTrang(dc('/lien-he', '/en/contact'))
+    const mongDoiNut = coLienHe ? [dc('Liên hệ', 'Contact')] : []
+    if (JSON.stringify(nutLienHe) !== JSON.stringify(mongDoiNut)) loi.push(`${trangChu} 1440: nút kêu gọi ${JSON.stringify(nutLienHe)}, mong đợi ${JSON.stringify(mongDoiNut)}`)
+    const thuTu = await trang.evaluate(() => [...document.querySelectorAll('.cum-phai > *')].filter((x) => x.getClientRects().length).map((x) => (x.matches('[data-dien-thoai]') ? 'dt' : x.matches('.doi-ngon-ngu') ? 'nn' : x.matches('[data-nut-lien-he]') ? 'lh' : 'khac')))
+    if (JSON.stringify(thuTu) !== JSON.stringify(coLienHe ? ['dt', 'nn', 'lh'] : ['dt', 'nn'])) loi.push(`${trangChu} 1440: cụm phải ${JSON.stringify(thuTu)}, mong đợi ☎ · VI/EN · Liên hệ`)
+    // ☎
+    const tel = await trang.getAttribute('[data-dien-thoai]', 'href').catch(() => null)
+    const telMongDoi = 'tel:' + String(caiDat.dien_thoai?.[nn] ?? '').replace(/[^\d+]/g, '')
+    if (tel !== telMongDoi) loi.push(`${trangChu}: liên kết ☎ ${tel}, mong đợi ${telMongDoi} (cai-dat.yml)`)
+    // Bảng Giải pháp (không còn nhóm nào và trang AI chưa bật: "Giải pháp" là liên kết thường, không có bảng)
+    if (nhomHien.length || coAi) {
+      await trang.hover('[data-muc-giai-phap]')
+      await trang.waitForTimeout(350)
+      const bang = await trang.evaluate(() => {
+        const b = document.querySelector('[data-bang-linh-vuc]')
+        const luoi = b?.querySelector('.luoi-cot')
+        return {
+          hien: !!b && getComputedStyle(b).visibility === 'visible',
+          soCot: b ? b.querySelectorAll('[data-cot-nhom]').length : -1,
+          soCotLuoi: luoi ? getComputedStyle(luoi).gridTemplateColumns.split(' ').filter(Boolean).length : 0,
+          tenCot: b ? [...b.querySelectorAll('[data-cot-nhom] .mm b')].map((x) => x.textContent.trim()) : [],
+          soHangMuc: b ? b.querySelectorAll('[data-cot-nhom] .hm').length : 0,
+          soAi: b ? b.querySelectorAll('[data-lien-ket-ai]').length : 0,
+          tongLienKetAi: document.querySelectorAll('[data-thanh-menu] [data-lien-ket-ai]').length,
+        }
+      })
+      if (!bang.hien) loi.push(`${trangChu} 1440: rê chuột "Giải pháp" không mở bảng`)
+      if (bang.soCot !== nhomHien.length) loi.push(`${trangChu}: bảng Giải pháp có ${bang.soCot} cột nhóm, số nhóm đang hiện là ${nhomHien.length}`)
+      if (nhomHien.length && bang.soCotLuoi !== nhomHien.length) loi.push(`${trangChu}: lưới bảng Giải pháp chia ${bang.soCotLuoi} cột, mong đợi ${nhomHien.length}`)
+      const tenNhom = nhomHien.map((n) => n.ten[nn])
+      if (JSON.stringify(bang.tenCot) !== JSON.stringify(tenNhom)) loi.push(`${trangChu}: tên cột ${JSON.stringify(bang.tenCot)}, mong đợi ${JSON.stringify(tenNhom)}`)
+      const soHm = cm.hangMuc.filter((h) => coHien(h, nn, cheDo) && nhomHien.some((n) => n.ma === h.nhom)).length
+      if (bang.soHangMuc !== soHm) loi.push(`${trangChu}: bảng Giải pháp có ${bang.soHangMuc} hạng mục, mong đợi ${soHm}`)
+      if (bang.soAi !== (coAi ? 1 : 0) || bang.tongLienKetAi !== (coAi ? 1 : 0)) loi.push(`${trangChu}: bảng Giải pháp có ${bang.soAi} liên kết AI (cả thanh menu ${bang.tongLienKetAi}), mong đợi ${coAi ? 1 : 0}`)
+      ghiChu.push(`${trangChu}: bảng Giải pháp ${bang.soCot} cột, ${bang.soHangMuc} hạng mục, ${bang.soAi} liên kết AI`)
+      await trang.mouse.move(5, 600)
+    }
+    for (const ma of ['san-pham', 've-dts']) {
+      if (!coMuc[ma]) continue
+      const ds = await trang.$$eval(`[data-bang-menu="${ma}"] a.mm-don`, (x) => x.filter((a) => getComputedStyle(a).display !== 'none').map((a) => a.textContent.trim()))
+      if (cheDo === 'ban-thu' && ds.length !== 4) loi.push(`${trangChu}: bảng ${ma} có ${ds.length} mục ${JSON.stringify(ds)}, mong đợi 4`)
+      if (ma === 'san-pham' && cheDo === 'ban-thu' && !(ds.includes('DTS Gateway') && ds.includes('DTS Monitor'))) loi.push(`${trangChu}: bảng Sản phẩm thiếu DTS Gateway / DTS Monitor`)
+    }
+    // Chân trang mục 3.2 (vòng sửa 1, soát S4): khối Thông tin công ty (dữ liệu thật cai-dat.yml) và đủ bốn liên kết dòng cuối
+    const congTy = (await trang.textContent('[data-thong-tin-cong-ty]').catch(() => '')) || ''
+    for (const k of ['ten_cong_ty', 'dia_chi', 'dien_thoai', 'email']) if (!congTy.includes(String(caiDat[k]?.[nn] ?? '~'))) loi.push(`${trangChu}: khối Thông tin công ty ở chân trang thiếu ${k} (cai-dat.yml)`)
+    const PHAP_LY = [
+      ['ho-so-nang-luc', dc('Tải hồ sơ năng lực', 'Download Company Profile'), dc('/san-pham/tai-lieu', '/en/products/downloads')],
+      ['chinh-sach-bao-mat', dc('Chính sách bảo mật', 'Privacy Policy'), dc('/chinh-sach-bao-mat', '/en/privacy-policy')],
+      ['dieu-khoan-su-dung', dc('Điều khoản sử dụng', 'Terms of Use'), dc('/dieu-khoan-su-dung', '/en/terms-of-use')],
+      ['so-do-trang', dc('Sơ đồ trang', 'Sitemap'), dc('/so-do-trang', '/en/sitemap')],
+    ]
+    const phapLy = await trang.$$eval('[data-phap-ly] a', (ds) => ds.map((a) => ({ ma: a.dataset.lienKetChan, ten: a.textContent.trim(), den: a.getAttribute('href') })))
+    const mongDoiPhapLy = PHAP_LY.filter(([, , u]) => coTrang(u))
+    if (JSON.stringify(phapLy.map((x) => x.ma)) !== JSON.stringify(mongDoiPhapLy.map((x) => x[0]))) loi.push(`${trangChu}: dòng cuối chân trang ${JSON.stringify(phapLy.map((x) => x.ten))}, mong đợi ${JSON.stringify(mongDoiPhapLy.map((x) => x[1]))} (mục 3.2)`)
+    for (const [ma, ten, u] of mongDoiPhapLy) {
+      const x = phapLy.find((y) => y.ma === ma)
+      if (x && (x.ten !== ten || x.den.split('#')[0] !== u)) loi.push(`${trangChu}: liên kết chân trang "${x.ten}" → ${x.den}, mong đợi "${ten}" → ${u}`)
+    }
+    // Mọi liên kết trong thanh menu và chân trang
+    // Bỏ nút đổi ngôn ngữ (cố ý trỏ sang ngôn ngữ kia; mục "Liên kết nội bộ, hreflang, đổi ngôn ngữ" kiểm riêng)
+    const lienKet = await trang.$$eval('[data-thanh-menu] a[href], [data-chan-trang] a[href]', (ds) => [...new Set(ds.filter((a) => !a.closest('.doi-ngon-ngu')).map((a) => a.getAttribute('href')))])
+    for (const h of lienKet) {
+      if (/^(tel|mailto):/.test(h)) continue
+      const u = h.split('#')[0]
+      if (!u.startsWith('/')) { loi.push(`${trangChu}: liên kết lạ trong menu, chân trang: ${h}`); continue }
+      if (!daKiem.has(u)) daKiem.set(u, (await fetch(gocUrl + u, { redirect: 'manual' }).catch(() => ({ status: 0 }))).status)
+      if (daKiem.get(u) !== 200) loi.push(`${trangChu}: liên kết ${h} trả mã ${daKiem.get(u)}`)
+      if ((nn === 'en') !== (u === '/en' || u.startsWith('/en/'))) loi.push(`${trangChu}: liên kết ${h} sai ngôn ngữ`)
+      if (!coTrang(u)) loi.push(`${trangChu}: liên kết ${h} trỏ tới trang chưa có / chưa duyệt ở chế độ ${cheDo}`)
+    }
+    ghiChu.push(`${trangChu}: ${lienKet.length} liên kết menu và chân trang`)
+    await ctx.close()
+
+    // --- Điện thoại ---
+    const ctx2 = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+    const t2 = await ctx2.newPage()
+    await t2.goto(gocUrl + trangChu, { waitUntil: 'networkidle' })
+    await t2.click('[data-burger]')
+    const nhomDt = await t2.$$eval('#menu-chinh [data-nut-nhom]', (ds) => ds.filter((x) => x.getClientRects().length).map((x) => ({ ma: x.dataset.nutNhom, tag: x.tagName, mo: x.getAttribute('aria-expanded'), dk: x.getAttribute('aria-controls') })))
+    // Nhóm gập = nhóm còn mục con (Giải pháp chỉ còn trang tổng thì là liên kết thường)
+    const coCon = {
+      'giai-phap': nhomHien.length > 0 || coAi,
+      'san-pham': [dc('/san-pham/tai-lieu', '/en/products/downloads'), dc('/san-pham/ho-tro-bao-hanh', '/en/products/support')].some(coTrang) || cm.sanPham.some((x) => coHien(x, nn, cheDo)),
+      've-dts': coMuc['ve-dts'],
+    }
+    const nhomCoCon = Object.keys(coCon).filter((m) => coCon[m])
+    if (nhomDt.length !== nhomCoCon.length) loi.push(`${trangChu} 390: ${nhomDt.length} nhóm gập, mong đợi ${nhomCoCon.length}`)
+    const thayMucCha = await t2.$$eval('#menu-chinh .muc-cha', (ds) => ds.filter((x) => x.getClientRects().length).length)
+    if (thayMucCha) loi.push(`${trangChu} 390: liên kết mục cha của máy tính còn hiện trong menu điện thoại`)
+    for (const g of nhomDt) {
+      if (g.tag !== 'BUTTON' || g.mo !== 'false' || !g.dk) loi.push(`${trangChu} 390: nhóm ${g.ma} không phải nút gập (đóng sẵn, có aria-expanded, aria-controls)`)
+      await t2.click(`[data-nut-nhom="${g.ma}"]`)
+      const tt = await t2.evaluate((ma) => { const n = document.querySelector(`[data-nut-nhom="${ma}"]`); const b = document.getElementById(n.getAttribute('aria-controls')); return { mo: n.getAttribute('aria-expanded'), hien: !!b && getComputedStyle(b).display !== 'none' } }, g.ma)
+      if (tt.mo !== 'true' || !tt.hien) loi.push(`${trangChu} 390: bấm nhóm ${g.ma} không mở (aria-expanded=${tt.mo})`)
+      await t2.click(`[data-nut-nhom="${g.ma}"]`)
+    }
+    await t2.keyboard.press('Escape')
+    const dong = await t2.evaluate(() => ({ dong: getComputedStyle(document.querySelector('#menu-chinh')).display === 'none', nut: !!document.activeElement?.hasAttribute('data-burger') }))
+    if (!dong.dong || !dong.nut) loi.push(`${trangChu} 390: Esc không đóng menu / không trả focus về nút menu`)
+    await ctx2.close()
+  }
+  return ketQua(loi, [`chế độ ${cheDo}`, ...ghiChu, `${daKiem.size} địa chỉ khác nhau được gọi thử`])
+}
+
+// ===== 5. Chạy thật: menu, chân trang không trỏ trang nháp (bước 3) =====
+// Đọc HTML dựng sẵn của bản chạy thật: mọi liên kết trong thanh menu (<header data-thanh-menu>) và chân trang
+// (<footer data-chan-trang>), và danh sách của trang Sơ đồ trang ([data-so-do-trang]) của mọi trang phải trỏ tới trang đã duyệt ở ngôn ngữ đó (hamCoTrang, chế độ chay-that) và có file.
+export function kiemMenuChayThat(thuMucRa = THU_MUC_RA) {
+  const loi = []
+  const { cheDo } = bangCuaBanDung(thuMucRa)
+  if (cheDo !== 'chay-that') return ketQua([], [`bản dựng ở chế độ ${cheDo}: mục này chỉ áp cho bản dựng chạy thật (DTS_CHE_DO=chay-that)`])
+  const coTrang = hamCoTrang(docChiMuc(), 'chay-that')
+  const goc = path.join(thuMucRa, 'public')
+  const tep = []
+  const duyet = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) { if (!['__nuxt_content', '_nuxt'].includes(f.name)) duyet(p) } else if (f.name === 'index.html') tep.push(p) } }
+  duyet(goc)
+  const coFile = (u) => u === '/' || fs.existsSync(path.join(goc, u, 'index.html'))
+  let soLienKet = 0
+  for (const f of tep) {
+    const html = fs.readFileSync(f, 'utf8')
+    const vung = ((html.match(/<header[^>]*data-thanh-menu[\s\S]*?<\/header>/)?.[0] ?? '') + (html.match(/<footer[^>]*data-chan-trang[\s\S]*?<\/footer>/)?.[0] ?? ''))
+      // bỏ nút đổi ngôn ngữ (bước 7 xử lý trang chỉ duyệt một ngôn ngữ)
+      .replace(/<div[^>]*class="doi-ngon-ngu[\s\S]*?<\/div>/g, '')
+      // vòng sửa 1 (soát S4): thêm danh sách của trang Sơ đồ trang
+      + (html.match(/<div[^>]*data-so-do-trang[\s\S]*?<\/main>/)?.[0] ?? '')
+    for (const m of vung.matchAll(/href="([^"]+)"/g)) {
+      const h = m[1].replace(/&amp;/g, '&')
+      if (/^(tel|mailto|https?):/.test(h)) continue
+      const u = h.split('#')[0].replace(/(.)\/$/, '$1')
+      soLienKet++
+      if (!coTrang(u) || !coFile(u)) loi.push(`${path.relative(goc, f)}: menu / chân trang trỏ ${h} (chưa duyệt hoặc không được dựng)`)
+    }
+  }
+  if (!soLienKet) loi.push('không đọc được liên kết menu / chân trang nào trong HTML dựng sẵn')
+  return ketQua([...new Set(loi)].slice(0, 40), [`chạy thật: ${tep.length} trang, ${soLienKet} liên kết menu / chân trang đều trỏ trang đã duyệt`])
+}
+
+// ===== 6. Chạy thật: trang chưa duyệt không được dựng sẵn, gọi thử trả 404 (vòng sửa 1 bước 3, soát N1) =====
+// Mọi địa chỉ trang đã biết (cacDiaChiDaBiet: trang đơn, trang khung, nhóm, hạng mục, trang AI, sản phẩm, dự án, bài viết; vi và en)
+// mà hamCoTrang(…, 'chay-that') trả false: không có <địa chỉ>/index.html trong public/, và máy chủ (nếu có) trả 404.
+export async function kiemKhongDungTrangNhap({ thuMucRa = THU_MUC_RA, gocUrl = null } = {}) {
+  const loi = []
+  const { cheDo } = bangCuaBanDung(thuMucRa)
+  if (cheDo !== 'chay-that') return ketQua([], [`bản dựng ở chế độ ${cheDo}: mục này chỉ áp cho bản dựng chạy thật (DTS_CHE_DO=chay-that)`])
+  const cm = docChiMuc()
+  const coTrang = hamCoTrang(cm, 'chay-that')
+  const goc = path.join(thuMucRa, 'public')
+  const ds = cacDiaChiDaBiet(cm)
+  const nhap = ds.filter((u) => !coTrang(u))
+  for (const u of nhap) {
+    if (fs.existsSync(path.join(goc, u, 'index.html'))) loi.push(`${u}: trang chưa duyệt mà vẫn được dựng sẵn (${u}/index.html)`)
+    if (gocUrl) {
+      const r = await fetch(gocUrl + u, { redirect: 'manual' }).catch((e) => ({ status: `lỗi ${e.message}` }))
+      if (r.status !== 404) loi.push(`${u}: gọi thử trả mã ${r.status} (mong đợi 404)`)
+    }
+  }
+  for (const u of ds.filter(coTrang)) if (!fs.existsSync(path.join(goc, u === '/' ? '' : u, 'index.html'))) loi.push(`${u}: trang đã duyệt mà không được dựng sẵn`)
+  return ketQua(loi, [`chạy thật: ${ds.length} địa chỉ đã biết, ${nhap.length} chưa duyệt không được dựng${gocUrl ? ', gọi thử đều 404' : ''}; ${ds.length - nhap.length} đã duyệt có file`])
 }

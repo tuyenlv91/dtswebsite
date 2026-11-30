@@ -22,7 +22,7 @@ import { kiemKhungBuoc5, kiemNoiDungBuoc5, kiemBieuMauTrinhDuyet, kiemBieuMauMay
 import { kiemLogoNhe, kiemBieuTuongTrang, kiemPhongCanDung, kiemBanPhimMoiTrang, kiemCauTruc, kiemPhongTo, kiemTangTuongPhan, kiemMauCuongBuc, kiemFirefoxWebkit, kiemLighthouseMoiTrang } from './kiem-buoc-6.mjs'
 import { kiemConsoleSach, kiemLuuTrangThaiBieuMau } from './kiem-nang-cap-1.mjs'
 import { kiemKhungTrangChu, kiemNoiDungTrangChu, kiemHieuNangChuyenDong, kiemDungTrangChu, kiemLighthouseTrangChu, kiemConTroGiamChuyenDong } from './kiem-trang-chu.mjs'
-import { kiemTrungMa, kiemChuyenHuong, kiemKhongLoNhap } from './kiem-phase-2.mjs'
+import { kiemTrungMa, kiemChuyenHuong, kiemKhongLoNhap, kiemMenuChanTrang, kiemMenuChayThat, kiemKhongDungTrangNhap } from './kiem-phase-2.mjs'
 import { THU_MUC_MAY_CHU } from './kiem-studio.mjs'
 
 const thamSo = new Set(process.argv.slice(2))
@@ -86,6 +86,11 @@ const MUC_PHASE_2 = [
   'Phase 2: 12 dòng chuyển hướng 301 — bản máy chủ Node, routeRules (mã và đích)',
   // vòng sửa 1: bản dựng chạy thật (DTS_THU_MUC_CHAY_THAT, hoặc bản dựng đang kiểm nếu dựng với DTS_CHE_DO=chay-that)
   'Phase 2: chạy thật không lộ nội dung nháp (HTML, _payload.json)',
+  // bước 3: menu mục 3.1, chân trang mục 3.2 (bản dựng đang kiểm), và bản chạy thật không trỏ trang nháp
+  'Phase 2: menu, chân trang theo mục 3.1, 3.2 — không "Theo công nghệ", số cột bảng Giải pháp = số nhóm, một liên kết AI, liên kết có thật vi/en, nhóm gập trên điện thoại',
+  'Phase 2: chạy thật — menu, chân trang không trỏ trang nháp',
+  // vòng sửa 1 bước 3 (soát N1)
+  'Phase 2: chạy thật — trang chưa duyệt không được dựng sẵn, gọi thử trả 404',
 ]
 // Phase 2 (KE-HOACH-PHASE-2.md mục 3 điểm 12; bản quyết định mục 18 điểm 9): các mục so với v9 và các mục gắn với khuôn
 // Phase 1 đã bị thay. TẠM BỎ QUA có lý do (bộ kiểm vẫn xanh để lỗi thật không bị lẫn); bước ghi bên cạnh sẽ bật lại / viết lại.
@@ -326,9 +331,10 @@ async function main() {
   await chayMuc('Mã băm logo (SHA-256)', async () => kiemMaBamLogo())
   await chayMuc(MUC_PHASE_2[0], async () => kiemTrungMa())
   await chayMuc(MUC_PHASE_2[3], async () => kiemKhongLoNhap(process.env.DTS_THU_MUC_CHAY_THAT ? path.resolve(THU_MUC_WEB, process.env.DTS_THU_MUC_CHAY_THAT) : undefined))
+  await chayMuc(MUC_PHASE_2[5], async () => kiemMenuChayThat(process.env.DTS_THU_MUC_CHAY_THAT ? path.resolve(THU_MUC_WEB, process.env.DTS_THU_MUC_CHAY_THAT) : undefined))
 
   if (!coBanDung) {
-    for (const ten of [MUC_PHASE_2[1], 'Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1280/1440/1920)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5], ...MUC_BUOC_4, ...MUC_BUOC_5.slice(0, 3), ...MUC_BUOC_6]) {
+    for (const ten of [MUC_PHASE_2[1], MUC_PHASE_2[4], MUC_PHASE_2[6], 'Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1280/1440/1920)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5], ...MUC_BUOC_4, ...MUC_BUOC_5.slice(0, 3), ...MUC_BUOC_6]) {
       ghi(ten, { boQua: true, dat: false, lyDo: 'không có bản dựng (bước dựng trượt)' })
     }
   } else {
@@ -338,6 +344,8 @@ async function main() {
     try {
       await chayMuc(MUC_PHASE_2[1], () => kiemChuyenHuong(GOC_URL, { nhan: 'máy chủ tĩnh của bộ kiểm' }))
       await chayMuc('Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', () => kiemLienKet(trinhDuyet))
+      await chayMuc(MUC_PHASE_2[4], () => kiemMenuChanTrang(trinhDuyet))
+      await chayMuc(MUC_PHASE_2[6], () => kiemKhongDungTrangNhap({ gocUrl: GOC_URL }))
       await chayMuc('Bản dịch hiện trên trang', () => kiemDichTrenTrang(trinhDuyet))
       await chayMuc('Logo trên trang', () => kiemLogoTrenTrang(trinhDuyet))
       await chayMuc('Ảnh chụp so với v9 (390/768/1280/1440/1920)', () => kiemAnhChup(trinhDuyet))

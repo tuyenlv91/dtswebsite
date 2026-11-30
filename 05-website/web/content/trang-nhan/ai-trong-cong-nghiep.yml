@@ -1,6 +1,8 @@
 # Phase 2, bước 2 (KE-HOACH-PHASE-2.md; DTS-QUYET-DINH-PHASE-2.md mục 2). Nội dung do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
 ma: ai-trong-cong-nghiep
 ma_en: ai-in-industry
+# Nhãn công nghệ của trang tổng hợp (mục 2.5; nhan-cong-nghe.mjs). Vòng sửa 1 bước 3: khuôn dùng chung cho mọi nhãn.
+nhan: ai
 ten:
   vi: "AI trong công nghiệp"
   en: "AI in Industry"

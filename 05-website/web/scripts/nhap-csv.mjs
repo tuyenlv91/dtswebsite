@@ -117,7 +117,8 @@ export const DONG_KHAC = {
   'chung-dau-trang-002': I('menu.tatCaLinhVuc'),
   'chung-lap-lai-001': I('menu.trangChu'),
   'chung-lap-lai-002': I('menu.gioiThieu'),
-  'chung-lap-lai-003': I('menu.giaiPhap'),
+  // Phase 2, bước 3 (bản quyết định mục 3.1): Sản phẩm là mục menu riêng, mục Giải pháp ghi "Giải pháp"
+  'chung-lap-lai-003': I('menu.giaiPhap', 'vi', 'Phase 2 mục 3.1: menu ghi "Giải pháp", Sản phẩm là mục riêng (bước 3)'),
   'chung-lap-lai-012': I('menu.duAn'),
   'chung-lap-lai-013': I('menu.taiLieu'),
   'chung-lap-lai-014': I('menu.tinTuc'),
@@ -133,7 +134,7 @@ export const DONG_KHAC = {
   'gioi-thieu-002': I('trang.gioiThieu.tieuDe', 'en'),
   'gioi-thieu-012': G(['cai-dat.yml#dien_thoai', 'cai-dat.yml#email'], 'cùng nội dung với chung-chan-trang-002'),
   'giai-phap-001': DX(),
-  'giai-phap-002': I('trang.giaiPhap.tieuDe', 'en'),
+  'giai-phap-002': I('trang.giaiPhap.tieuDe', 'en', 'Phase 2 mục 3.1: trang Giải pháp không còn gộp Sản phẩm ("Solutions", bước 3)'),
   'phan-mem-001': DX(),
   'he-thong-nhung-001': DX(),
   'an-toan-thong-tin-001': DX(),

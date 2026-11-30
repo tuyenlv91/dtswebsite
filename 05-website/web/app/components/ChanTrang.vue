@@ -1,58 +1,69 @@
 <script setup lang="ts">
 // Chân trang (DAC-TA mục 7), theo v9 (lớp .foot, .fgrid, .fplate, .copy):
-// vạch chuyển sắc trên đỉnh; hai tiêu đề có hình thoi phát sáng và vạch chuyển sắc;
-// mục con thụt vào có mũi tên nhỏ, trượt nhẹ khi rê chuột.
-// Tên công ty, mã số thuế, địa chỉ, điện thoại, email, tên nhóm: content/nhom/ (Phase 2); tiêu đề cột: i18n.
+// vạch chuyển sắc trên đỉnh; tiêu đề có hình thoi phát sáng và vạch chuyển sắc; mục con thụt vào có mũi tên nhỏ, trượt nhẹ khi rê chuột.
+// Phase 2, bước 3 (bản quyết định mục 3.2): Thông tin công ty (content/cai-dat.yml, dữ liệu thật đang có) · cột liên kết nhanh theo
+// các mục menu mới (Giải pháp, Sản phẩm, Công ty: Về DTS, Dự án, Kiến thức, Liên hệ) · dòng cuối: Tải hồ sơ năng lực · Chính sách
+// bảo mật · Điều khoản sử dụng · Sơ đồ trang. Mọi liên kết lấy từ useCauTrucMenu (chế độ chạy thật bỏ trang chưa duyệt).
 const { t } = useI18n()
-const nhom = useNhom()
-const { loc } = useHienThi()
-const nhomHien = computed(() => loc(nhom.value))
-const duongDanGiaiPhap = useDuongDanGiaiPhap()
 const caiDat = useCaiDat()
 const { chu } = useChu()
-const localePath = useLocalePath()
+const { giaiPhap, sanPham, veDts, cacMuc, lienHe, phapLy, dienThoai } = useCauTrucMenu()
 
-const cacMucCongTy = computed(() => [
-  { ten: t('menu.gioiThieu'), den: localePath('gioi-thieu') },
-  { ten: t('menu.duAn'), den: localePath('du-an') },
-  // Phase 2 (bước 2): địa chỉ mới; chân trang đầy đủ theo mục 3.2 làm ở bước 3
-  { ten: t('menu.taiLieu'), den: localePath('san-pham-tai-lieu') },
-  { ten: t('menu.kienThuc'), den: localePath('kien-thuc') },
-  { ten: t('menu.lienHe'), den: localePath('lien-he') },
+const cotGiaiPhap = computed(() => giaiPhap.value.con)
+const cotSanPham = computed(() => sanPham.value.con)
+const cotCongTy = computed(() => [
+  ...veDts.value.con,
+  ...cacMuc.value.filter((m) => m.ma === 'du-an' || m.ma === 'kien-thuc').map((m) => ({ ma: m.ma, ten: m.ten, den: m.den! })),
+  ...(lienHe.value ? [lienHe.value] : []),
 ])
 </script>
 
 <template>
   <footer class="foot nen-toi" data-chan-trang>
     <div class="khung fgrid">
-      <div class="cot-cong-ty">
+      <div class="cot-cong-ty" data-thong-tin-cong-ty>
         <div class="fplate">
           <LogoDts noi="chan-trang" />
         </div>
         <p>{{ chu(caiDat?.ten_cong_ty) }}</p>
         <p>{{ chu(caiDat?.dia_chi) }}</p>
-        <p>{{ chu(caiDat?.dien_thoai) }} · {{ chu(caiDat?.email) }}</p>
+        <p>
+          <a v-if="dienThoai" class="lien-he-nhanh" :href="dienThoai.tel">{{ dienThoai.so }}</a>
+          <template v-else>{{ chu(caiDat?.dien_thoai) }}</template>
+          · {{ chu(caiDat?.email) }}
+        </p>
       </div>
-      <div>
-        <h2 class="tieu-de">{{ t('chanTrang.tieuDeGiaiPhap') }}</h2>
+      <nav v-if="cotGiaiPhap.length" :aria-labelledby="'chan-trang-giai-phap'" data-cot-chan-trang="giai-phap">
+        <h2 id="chan-trang-giai-phap" class="tieu-de">{{ t('chanTrang.tieuDeGiaiPhap') }}</h2>
         <ul>
-          <li v-for="lv in nhomHien" :key="lv.ma">
-            <NuxtLink :to="duongDanGiaiPhap(lv)">
-              {{ chu(lv.ten) }}
-            </NuxtLink>
-          </li>
-        </ul>
-      </div>
-      <div>
-        <h2 class="tieu-de">{{ t('chanTrang.tieuDeCongTy') }}</h2>
-        <ul>
-          <li v-for="muc in cacMucCongTy" :key="muc.den">
+          <li v-for="muc in cotGiaiPhap" :key="muc.ma">
             <NuxtLink :to="muc.den">{{ muc.ten }}</NuxtLink>
           </li>
         </ul>
-      </div>
+      </nav>
+      <nav v-if="cotSanPham.length" :aria-labelledby="'chan-trang-san-pham'" data-cot-chan-trang="san-pham">
+        <h2 id="chan-trang-san-pham" class="tieu-de">{{ t('chanTrang.tieuDeSanPham') }}</h2>
+        <ul>
+          <li v-for="muc in cotSanPham" :key="muc.ma">
+            <NuxtLink :to="muc.den">{{ muc.ten }}</NuxtLink>
+          </li>
+        </ul>
+      </nav>
+      <nav v-if="cotCongTy.length" :aria-labelledby="'chan-trang-cong-ty'" data-cot-chan-trang="cong-ty">
+        <h2 id="chan-trang-cong-ty" class="tieu-de">{{ t('chanTrang.tieuDeCongTy') }}</h2>
+        <ul>
+          <li v-for="muc in cotCongTy" :key="muc.ma">
+            <NuxtLink :to="muc.den">{{ muc.ten }}</NuxtLink>
+          </li>
+        </ul>
+      </nav>
     </div>
-    <div class="khung copy">{{ t('chanTrang.banQuyen') }}</div>
+    <div class="khung copy">
+      <span>{{ t('chanTrang.banQuyen') }}</span>
+      <nav v-if="phapLy.length" class="phap-ly" :aria-label="t('chanTrang.lienKetKhac')" data-phap-ly>
+        <NuxtLink v-for="muc in phapLy" :key="muc.ma" :to="muc.den" :data-lien-ket-chan="muc.ma">{{ muc.ten }}</NuxtLink>
+      </nav>
+    </div>
   </footer>
 </template>
 
@@ -77,8 +88,8 @@ const cacMucCongTy = computed(() => [
 
 .fgrid {
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr;
-  gap: var(--k-10);
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: var(--k-8);
 }
 
 .fplate {
@@ -171,7 +182,27 @@ li a:focus-visible {
   outline-offset: 3px;
 }
 
+.lien-he-nhanh {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lien-he-nhanh:hover {
+  color: var(--mau-trang);
+  text-decoration: underline;
+}
+
+.lien-he-nhanh:focus-visible,
+.phap-ly a:focus-visible {
+  outline: 3px solid var(--mau-xanh-sang);
+  outline-offset: 3px;
+}
+
 .copy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--k-3) var(--k-6);
   margin-top: var(--k-10);
   padding-top: var(--k-4-5);
   padding-bottom: var(--k-5-5);
@@ -180,7 +211,30 @@ li a:focus-visible {
   color: var(--mau-chu-ban-quyen);
 }
 
-@media (max-width: 980px) {
+.phap-ly {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-2) var(--k-5);
+}
+
+.phap-ly a {
+  color: var(--mau-chu-muc-chan-trang);
+  text-decoration: none;
+  transition: color var(--tg-nhanh);
+}
+
+.phap-ly a:hover {
+  color: var(--mau-trang);
+  text-decoration: underline;
+}
+
+@media (max-width: 1100px) {
+  .fgrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
   .fgrid {
     grid-template-columns: 1fr;
   }

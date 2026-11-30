@@ -3,7 +3,8 @@
 // mục 7 điểm 1). Một trang dùng chung cho:
 //   - nhóm (content/nhom/<ma>.yml),
 //   - hạng mục (content/hang-muc/<ma>.md; nhóm là thuộc tính, địa chỉ không chứa tên nhóm),
-//   - trang "AI trong công nghiệp" (content/trang/ai-trong-cong-nghiep.yml; bước 3 làm đủ).
+//   - trang tổng hợp theo nhãn công nghệ (content/trang-nhan/<ma>.yml, trường `nhan`; lượt này: "AI trong công nghiệp"). Khuôn dùng
+//     chung KhuonTrangNhan tự gom hạng mục và bài viết có nhãn; chỉ bật khi nhãn có từ ba hạng mục đang hiện (nhan-cong-nghe.mjs).
 // Tra theo mã của ngôn ngữ đang xem (vi: mã nội bộ `ma`; en: `ma_en`, DEC-57). Nút đổi ngôn ngữ và hreflang nối hai địa chỉ
 // qua mã nội bộ (app.vue, useThamSoNgonNgu). Mã không có, hoặc ở chế độ chạy thật mục chưa duyệt ở ngôn ngữ này: 404.
 //
@@ -15,7 +16,8 @@
 // "Liên hệ" là dải kêu gọi chung trong layout (DaiKeuGoi; tiêu đề riêng của nhóm nếu có keu_goi_tieu_de).
 import type { CauHoiCollectionItem } from '@nuxt/content'
 import { duongDanBieuTuong } from '~/utils/linh-vuc'
-import type { HangMucGon, TrangThai } from '~/composables/useNoiDungChung'
+import { DICH_NHAN } from '~~/nhan-cong-nghe.mjs'
+import type { HangMucGon } from '~/composables/useNoiDungChung'
 
 const route = useRoute()
 const { t, locale } = useI18n()
@@ -24,22 +26,24 @@ const { chu, chuKia, ngonNguKia } = useChu()
 const caiDat = useCaiDat()
 const nhom = useNhom()
 const hangMuc = useHangMuc()
-const trangAiGon = useTrangAi()
+const trangNhanGon = useTrangNhan()
 const { coHien, loc, locDuLieu } = useHienThi()
 const tra = useTraTrangGiaiPhap()
+const coHienGp = useCoHienTrangGiaiPhap()
+const { hien } = useTrangDon()
 const duongDanGiaiPhap = useDuongDanGiaiPhap()
 
 const maTrenDiaChi = String(route.params.ma)
 const ngonNgu = locale.value === 'en' ? 'en' : 'vi'
 const timThay = tra(maTrenDiaChi, ngonNgu)
-const trangNay = timThay && coHien(timThay.muc) ? timThay : null
+const trangNay = coHienGp(timThay, ngonNgu) ? timThay : null
 const loai = trangNay?.loai ?? null
 const maNoiBo = trangNay?.muc.ma ?? ''
 
 // Dữ liệu đầy đủ của trang (chỉ mục gọn đã có trong nội dung chung)
 const { data: hm } = await useAsyncData(`noi-dung:hang-muc-trang:${maNoiBo}`, async () => (loai === 'hang-muc' ? queryCollection('hang_muc').where('ma', '=', maNoiBo).first() : null))
 const { data: hangMucCuaNhom } = await useAsyncData(`noi-dung:hang-muc-cua-nhom:${maNoiBo}`, async () => (loai === 'nhom' ? locDuLieu(await queryCollection('hang_muc').where('nhom', '=', maNoiBo).order('thu_tu', 'ASC').all()) : []))
-const { data: trangAi } = await useAsyncData(`noi-dung:trang-ai:${maNoiBo}`, async () => (loai === 'trang-ai' ? queryCollection('trang_ai').first() : null))
+const { data: trangNhan } = await useAsyncData(`noi-dung:trang-nhan:${maNoiBo}`, async () => (loai === 'trang-nhan' ? queryCollection('trang_nhan').where('ma', '=', maNoiBo).first() : null))
 const { data: cauHoiTatCa } = await useAsyncData(`noi-dung:cau-hoi-gan:${maNoiBo}`, async () => (loai ? locDuLieu(await queryCollection('cau_hoi').order('thu_tu', 'ASC').all()) : []))
 
 const n = computed(() => (loai === 'nhom' ? nhom.value.find((x) => x.ma === maNoiBo) ?? null : null))
@@ -48,7 +52,6 @@ const nhomCha = computed(() => (hm.value ? nhom.value.find((x) => x.ma === hm.va
 
 const cauHoi = computed(() => loc((cauHoiTatCa.value ?? []).filter((c: CauHoiCollectionItem) => c.gan_voi?.includes(maNoiBo))))
 const dsHangMuc = computed(() => loc(hangMucCuaNhom.value ?? []))
-const hangMucAi = computed(() => loc(hangMuc.value.filter((h) => h.cong_nghe?.includes('ai'))))
 
 // Liên quan (mục 2.6): nhóm hoặc hạng mục khác, kèm câu nói rõ khác biệt; chỉ mục đang hiện
 const lienQuan = computed(() => {
@@ -59,22 +62,27 @@ const lienQuan = computed(() => {
   })
 })
 
-// Nhãn công nghệ (mục 2.5, DEC-58): AI dẫn về trang "AI trong công nghiệp", IoT công nghiệp về 4.2, Bản sao số về 3.3.
-const DICH_NHAN: Record<string, string> = { iot: 'he-thong-nhung-iot', 'ban-sao-so': 'nha-may-ao-ban-sao-so' }
+// Nhãn công nghệ (mục 2.5, DEC-58): AI dẫn về trang "AI trong công nghiệp" (khi trang đó bật), IoT công nghiệp về 4.2,
+// Bản sao số về 3.3 (nhan-cong-nghe.mjs, DICH_NHAN). Đích chưa hiện, hoặc là chính trang này: nhãn không có liên kết.
 const nhanCongNghe = computed(() => (hm.value?.cong_nghe ?? []).map((cn) => {
-  let dich: { ma: string, ma_en: string, trang_thai: TrangThai } | null | undefined
-  if (cn === 'ai') dich = trangAiGon.value
-  else dich = hangMuc.value.find((h: HangMucGon) => h.ma === DICH_NHAN[cn])
-  const den = dich && dich.ma !== maNoiBo && coHien(dich) ? duongDanGiaiPhap(dich) : null
+  let den: string | null = null
+  if (cn === 'ai') {
+    const ta = trangNhanGon.value.find((x) => x.nhan === 'ai')
+    if (ta && coHienGp({ loai: 'trang-nhan', muc: ta }, ngonNgu)) den = duongDanGiaiPhap(ta)
+  } else {
+    const dich = hangMuc.value.find((h: HangMucGon) => h.ma === DICH_NHAN[cn as keyof typeof DICH_NHAN])
+    if (dich && dich.ma !== maNoiBo && coHien(dich)) den = duongDanGiaiPhap(dich)
+  }
   return { ma: cn, ten: t(`congNghe.${cn}`), den }
 }))
 
-const tieuDe = computed(() => chu(n.value?.ten ?? hm.value?.ten ?? trangAi.value?.ten))
-const moTa = computed(() => chu(n.value?.tom_tat ?? hm.value?.pham_vi ?? trangAi.value?.mo_ta))
+const tieuDe = computed(() => chu(n.value?.ten ?? hm.value?.ten ?? trangNhan.value?.ten))
+const moTa = computed(() => chu(n.value?.tom_tat ?? hm.value?.pham_vi ?? trangNhan.value?.mo_ta))
 const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
 const hinhDauTrang = computed(() => n.value?.hinh_dau_trang ?? nhomCha.value?.hinh_dau_trang ?? 'dau-trang-giai-phap.svg')
+// Đường dẫn theo cấu trúc menu (bước 3): Trang chủ / Giải pháp / <nhóm> / <hạng mục>
 const duongDanTren = computed(() => [
-  { ten: t('menu.giaiPhap'), den: localePath('giai-phap') },
+  { ten: t('menu.giaiPhap'), den: hien('giai-phap') ? localePath('giai-phap') : undefined },
   ...(nhomCha.value && coHien(nhomCha.value) ? [{ ten: chu(nhomCha.value.ten), den: duongDanGiaiPhap(nhomCha.value) }] : []),
 ])
 
@@ -87,7 +95,7 @@ useSeoMeta({
 </script>
 
 <template>
-  <KhongTimThay v-if="!loai || (loai === 'nhom' && !n) || (loai === 'hang-muc' && !hm) || (loai === 'trang-ai' && !trangAi)" />
+  <KhongTimThay v-if="!loai || (loai === 'nhom' && !n) || (loai === 'hang-muc' && !hm) || (loai === 'trang-nhan' && !trangNhan)" />
 
   <!-- ===== Trang nhóm ===== -->
   <div v-else-if="loai === 'nhom' && n" :data-trang-nhom="n.ma" data-trang-giai-phap-ma>
@@ -223,36 +231,8 @@ useSeoMeta({
     </section>
   </div>
 
-  <!-- ===== Trang "AI trong công nghiệp" (khung; bước 3 làm đủ) ===== -->
-  <div v-else-if="loai === 'trang-ai' && trangAi" :data-trang-ai="trangAi.ma" data-trang-giai-phap-ma>
-    <DauTrangCon :tieu-de="chu(trangAi.ten)" :ten-phu="chuKia(trangAi.ten)" :ten-phu-lang="ngonNguKia" :hinh="hinhDauTrang" :duong-dan="duongDanTren" />
-    <section class="sec" data-khoi="tong-quan" aria-labelledby="khoi-tong-quan">
-      <div class="khung">
-        <h2 id="khoi-tong-quan" class="nhan-khoi">{{ chu(caiDat?.nhan.tong_quan) }}</h2>
-        <p class="ovl">{{ chu(trangAi.mo_ta) }}</p>
-      </div>
-    </section>
-    <section class="sec nhat" data-khoi="hang-muc" aria-labelledby="khoi-hang-muc">
-      <div class="khung">
-        <h2 id="khoi-hang-muc" class="nhan-khoi">{{ t('khuonGiaiPhap.hangMucAi') }}</h2>
-        <ul class="ds-hang-muc">
-          <li v-for="h in hangMucAi" :key="h.ma" :data-hang-muc="h.ma">
-            <NuxtLink :to="duongDanGiaiPhap(h)" class="the-hang-muc">
-              <span class="so">{{ h.so_hieu }}</span>
-              <b class="ten">{{ chu(h.ten) }}</b>
-              <span class="lien-ket-them more">{{ chu(caiDat?.nhan.xem_chi_tiet) }}</span>
-            </NuxtLink>
-          </li>
-        </ul>
-      </div>
-    </section>
-    <section class="sec" data-khoi="bai-viet" aria-labelledby="khoi-bai-viet">
-      <div class="khung">
-        <h2 id="khoi-bai-viet" class="nhan-khoi">{{ t('khuonGiaiPhap.baiVietAi') }}</h2>
-        <p class="cho" data-cho>{{ cho }}</p>
-      </div>
-    </section>
-  </div>
+  <!-- ===== Trang tổng hợp theo nhãn công nghệ (khuôn dùng chung KhuonTrangNhan) ===== -->
+  <KhuonTrangNhan v-else-if="loai === 'trang-nhan' && trangNhan" :nhan="trangNhan.nhan" :trang="trangNhan" />
 </template>
 
 <style scoped>

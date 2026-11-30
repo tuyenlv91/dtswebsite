@@ -21,6 +21,10 @@ useSeoMeta({
   ogTitle: () => `${t('trang.taiLieu.tieuDe')} – DTS`,
   ogDescription: moTa,
 })
+// Phase 2, bước 3: đường dẫn theo cấu trúc menu — Trang chủ / Sản phẩm / Tài liệu (Sản phẩm có liên kết khi trang Sản phẩm hiện)
+const localePath = useLocalePath()
+const { hien: hienTrang } = useTrangDon()
+const duongDanTren = computed(() => [{ ten: t('menu.sanPham'), den: hienTrang('san-pham') ? localePath('san-pham') : undefined }])
 </script>
 
 <template>
@@ -30,6 +34,7 @@ useSeoMeta({
       :ten-phu="t('trang.taiLieu.tenPhu')"
       :ten-phu-lang="locale === 'vi' ? 'en' : 'vi'"
       hinh="dau-trang-tai-lieu.svg"
+      :duong-dan="duongDanTren"
     />
     <section class="sec" aria-labelledby="tai-lieu-tieu-de" data-khoi="tai-lieu">
       <div class="khung hep">

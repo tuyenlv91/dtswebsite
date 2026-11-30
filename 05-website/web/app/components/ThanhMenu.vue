@@ -1,44 +1,36 @@
 <script setup lang="ts">
 // Thanh menu nổi (DAC-TA mục 7), số đo lấy từ v9 (lớp .top, .bar, nav, .dd, .ddm, .mm, .burger).
 // - Bo góc, bám đầu trang, vạch tiến độ cuộn ở đáy thanh. Góp ý sau nâng cấp 1 (mục 6): dải menu nền tối kính mờ cùng tông
-//   nền tối của trang (thanh trắng đứng một mình trên nền tối); logo giữ trên ô nền trắng riêng (DEC-01, DEC-12).
-// - "Giải pháp và sản phẩm" mở bảng các nhóm (content/nhom/, 3–5 nhóm; chế độ chạy thật chỉ nhóm đã duyệt) có biểu tượng
-//   lục giác: rê chuột, hoặc bàn phím
-//   (Tab vào mục là mở, mũi tên xuống đi vào bảng, Esc đóng và trả focus về mục).
-// - Điện thoại (≤ 980px): nút ba gạch mở menu thành thẻ nổi; Esc đóng.
-import { duongDanBieuTuong } from '~/utils/linh-vuc'
-
+//   nền tối của trang; logo giữ trên ô nền trắng riêng (DEC-01, DEC-12).
+// - Phase 2, bước 3 (bản quyết định mục 3.1; cấu trúc: useCauTrucMenu):
+//     [Logo] Trang chủ · Giải pháp ▾ · Sản phẩm ▾ · Dự án · Kiến thức · Về DTS ▾   ☎  VI/EN  [Liên hệ]
+//   Giải pháp mở bảng nhiều cột theo nhóm (3–5 cột, đọc từ content/nhom), chân bảng có MỘT liên kết "AI trong công nghiệp";
+//   không có dòng "Theo công nghệ". Sản phẩm, Về DTS mở bảng danh sách. ☎ là liên kết tel: (số trong content/cai-dat.yml).
+// - Máy tính (vòng sửa 1 bước 3, soát S1 — mẫu "disclosure navigation" của WAI-ARIA APG, mục cha có liên kết): mục cha là liên kết
+//   tới trang tổng của nhóm, cạnh đó là nút ▾ (button, aria-expanded, aria-controls). Focus KHÔNG tự mở bảng; Enter / Space trên nút ▾,
+//   hoặc ↓ trên liên kết / nút mở bảng; ↑ / ↓ đi giữa các mục; Esc đóng và trả focus về nút ▾. Bảng đóng thì các mục trong bảng không
+//   nhận focus (visibility: hidden): Tab đi thẳng sang mục cấp một kế tiếp. Rê chuột vẫn mở bảng.
+// - Điện thoại (≤ 980px): nút ba gạch mở menu thành thẻ nổi; mỗi nhóm là một nút gập (aria-expanded); Esc đóng menu và trả
+//   focus về nút ba gạch; focus giữ trong thanh menu khi menu đang mở (bẫy focus, bước 6 Phase 1).
 const { t } = useI18n()
-const nhom = useNhom()
-const { loc } = useHienThi()
-const nhomHien = computed(() => loc(nhom.value))
-const duongDanGiaiPhap = useDuongDanGiaiPhap()
-const { chu, chuKia, ngonNguKia } = useChu()
 const localePath = useLocalePath()
 const route = useRoute()
 const { mucDangChon, nhomDangXem } = useMucDangChon()
-
-const cacMuc = computed(() => [
-  { ma: 'trang-chu', ten: t('menu.trangChu'), den: localePath('index') },
-  { ma: 'gioi-thieu', ten: t('menu.gioiThieu'), den: localePath('gioi-thieu') },
-] as const)
-const cacMucSau = computed(() => [
-  { ma: 'du-an', ten: t('menu.duAn'), den: localePath('du-an') },
-  // Phase 2 (bước 2): Tài liệu nằm dưới Sản phẩm, Tin tức thành Kiến thức (menu sáu mục làm ở bước 3)
-  { ma: 'san-pham', ten: t('menu.taiLieu'), den: localePath('san-pham-tai-lieu') },
-  { ma: 'kien-thuc', ten: t('menu.kienThuc'), den: localePath('kien-thuc') },
-] as const)
+const { cacMuc, lienHe, dienThoai } = useCauTrucMenu()
 
 const daCuon = ref(false)
 const tienDo = ref(0)
 const moMenuDienThoai = ref(false)
-const moBang = ref(false)
+/** Nhóm đang mở bảng trên máy tính (mã mục cấp một) */
+const moBang = ref<string | null>(null)
+/** Nhóm đang mở trên điện thoại */
+const moNhomDt = ref<Record<string, boolean>>({})
 
 const nutBurger = ref<HTMLButtonElement | null>(null)
 const thanhMenu = ref<HTMLElement | null>(null)
 useDungKhiAn(thanhMenu)
 
-// Trên điện thoại bảng lĩnh vực luôn hiện trong menu: không dùng aria-expanded cho mục cha (soát M9).
+// Máy tính hay điện thoại (bẫy focus, phím mũi tên trong bảng chỉ dùng trên máy tính).
 const laMayTinh = ref(true)
 let truyVan: MediaQueryList | null = null
 const capNhatCoManHinh = () => { laMayTinh.value = truyVan?.matches ?? true }
@@ -49,8 +41,6 @@ function khiFocusRaThanhMenu(e: FocusEvent) {
   const den = e.relatedTarget as Node | null
   if (den && !thanhMenu.value?.contains(den)) moMenuDienThoai.value = false
 }
-const mucGiaiPhap = ref<{ $el: HTMLElement } | null>(null)
-const bang = ref<HTMLElement | null>(null)
 
 function capNhatCuon() {
   const y = window.scrollY || 0
@@ -64,29 +54,40 @@ function dongMenuDienThoai(traFocus = false) {
   if (traFocus) nutBurger.value?.focus()
 }
 
-function khiFocusVaoDd() {
-  moBang.value = true
+function dd(ma: string) {
+  return thanhMenu.value?.querySelector<HTMLElement>(`[data-nhom-menu="${ma}"]`) ?? null
+}
+/** Nút ▾ của nhóm (máy tính): nơi focus trở về khi đóng bảng */
+function nutBang(ma: string) {
+  return dd(ma)?.querySelector<HTMLElement>(':scope > .nut-bang') ?? null
+}
+function cacMucTrongBang(ma: string): HTMLElement[] {
+  const bang = dd(ma)?.querySelector('.ddm')
+  return bang ? Array.from(bang.querySelectorAll<HTMLElement>('a')).filter((a) => a.getClientRects().length > 0) : []
 }
 
-function khiFocusRaDd(e: FocusEvent) {
-  const dd = e.currentTarget as HTMLElement
-  if (!dd.contains(e.relatedTarget as Node | null)) moBang.value = false
+function khiFocusRaDd(e: FocusEvent, ma: string) {
+  const el = e.currentTarget as HTMLElement
+  if (!el.contains(e.relatedTarget as Node | null) && moBang.value === ma) moBang.value = null
 }
 
-function cacMucTrongBang(): HTMLElement[] {
-  return bang.value ? Array.from(bang.value.querySelectorAll<HTMLElement>('a')) : []
-}
-
-function phimTrenMucGiaiPhap(e: KeyboardEvent) {
+// ↓ trên liên kết mục cha hoặc nút ▾: mở bảng, đưa focus vào mục đầu
+function phimTrenMucCha(e: KeyboardEvent, ma: string) {
   if (e.key === 'ArrowDown') {
     e.preventDefault()
-    moBang.value = true
-    nextTick(() => cacMucTrongBang()[0]?.focus())
+    moBang.value = ma
+    nextTick(() => cacMucTrongBang(ma)[0]?.focus())
   }
 }
 
-function phimTrongBang(e: KeyboardEvent) {
-  const ds = cacMucTrongBang()
+// Enter / Space trên nút ▾ (sự kiện click của button): mở / đóng bảng
+function batTatBang(ma: string) {
+  moBang.value = moBang.value === ma ? null : ma
+}
+
+function phimTrongBang(e: KeyboardEvent, ma: string) {
+  if (!laMayTinh.value) return
+  const ds = cacMucTrongBang(ma)
   const i = ds.indexOf(document.activeElement as HTMLElement)
   if (i < 0) return
   if (e.key === 'ArrowDown') {
@@ -94,30 +95,37 @@ function phimTrongBang(e: KeyboardEvent) {
     ds[(i + 1) % ds.length]?.focus()
   } else if (e.key === 'ArrowUp') {
     e.preventDefault()
-    if (i === 0) mucGiaiPhap.value?.$el.focus()
+    if (i === 0) nutBang(ma)?.focus()
     else ds[i - 1]?.focus()
   }
 }
 
 function phimEsc() {
-  if (moBang.value) {
-    moBang.value = false
-    // Đóng bảng nhưng giữ focus ở mục "Giải pháp và sản phẩm"
-    const el = mucGiaiPhap.value?.$el
-    if (el && el !== document.activeElement) el.focus()
-    nextTick(() => { moBang.value = false })
+  const ma = moBang.value
+  if (!ma) return
+  moBang.value = null
+  // Đóng bảng, trả focus về nút ▾ (chỉ khi focus đang ở trong nhóm)
+  if (!dd(ma)?.contains(document.activeElement)) return
+  const el = nutBang(ma)
+  if (el && el !== document.activeElement) el.focus()
+  nextTick(() => { moBang.value = null })
+}
 
-  }
+function batTatNhomDt(ma: string) {
+  moNhomDt.value = { ...moNhomDt.value, [ma]: !moNhomDt.value[ma] }
 }
 
 // Mở menu điện thoại: đưa focus vào mục đầu tiên; Esc ở bất cứ đâu cũng đóng menu.
 watch(moMenuDienThoai, (mo) => {
-  if (mo) nextTick(() => document.querySelector<HTMLElement>('#menu-chinh a')?.focus())
+  if (mo) {
+    // Nhóm chứa trang đang xem mở sẵn
+    moNhomDt.value = mucDangChon.value ? { [mucDangChon.value]: true } : {}
+    nextTick(() => document.querySelector<HTMLElement>('#menu-chinh a')?.focus())
+  }
 })
 
-// Bước 6: menu điện thoại mở là một thẻ nổi che gần hết màn hình → giữ focus trong thanh menu (bẫy focus):
+// Menu điện thoại mở là một thẻ nổi che gần hết màn hình → giữ focus trong thanh menu (bẫy focus):
 // Tab ở phần tử cuối (nút menu) quay về phần tử đầu (logo), Shift+Tab ở phần tử đầu sang phần tử cuối.
-// Esc đóng menu và trả focus về nút menu (như trước).
 function cacPhanTuFocus(): HTMLElement[] {
   const goc = thanhMenu.value
   if (!goc) return []
@@ -141,7 +149,7 @@ function phimToanTrang(e: KeyboardEvent) {
 
 watch(() => route.fullPath, () => {
   moMenuDienThoai.value = false
-  moBang.value = false
+  moBang.value = null
   if (import.meta.client) nextTick(capNhatCuon)
 })
 
@@ -178,79 +186,146 @@ onBeforeUnmount(() => {
       </NuxtLink>
 
       <nav id="menu-chinh" :class="{ open: moMenuDienThoai }" :aria-label="t('menu.nhan')">
-        <NuxtLink
-          v-for="muc in cacMuc"
-          :key="muc.ma"
-          :to="muc.den"
-          class="muc"
-          :class="{ act: mucDangChon === muc.ma }"
-          :aria-current="mucDangChon === muc.ma ? 'page' : undefined"
-        >
-          {{ muc.ten }}
-        </NuxtLink>
-
-        <div
-          class="dd"
-          :class="{ mo: moBang }"
-          @focusin="khiFocusVaoDd"
-          @focusout="khiFocusRaDd"
-        >
+        <template v-for="muc in cacMuc" :key="muc.ma">
+          <!-- Mục không có bảng con -->
           <NuxtLink
-            ref="mucGiaiPhap"
-            :to="localePath('giai-phap')"
+            v-if="!muc.con.length && muc.den"
+            :to="muc.den"
             class="muc"
-            :class="{ act: mucDangChon === 'giai-phap' }"
-            :aria-current="mucDangChon === 'giai-phap' ? 'page' : undefined"
-            :aria-expanded="laMayTinh ? (moBang ? 'true' : 'false') : undefined"
-            :aria-controls="laMayTinh ? 'bang-linh-vuc' : undefined"
-            data-muc-giai-phap
-            @keydown="phimTrenMucGiaiPhap"
+            :class="{ act: mucDangChon === muc.ma }"
+            :aria-current="mucDangChon === muc.ma ? 'page' : undefined"
+            :data-muc-menu="muc.ma"
           >
-            {{ t('menu.giaiPhap') }}<svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            {{ muc.ten }}
           </NuxtLink>
-          <div id="bang-linh-vuc" ref="bang" class="ddm" data-bang-linh-vuc @keydown="phimTrongBang">
+
+          <!-- Nhóm có bảng con -->
+          <div
+            v-else
+            class="dd"
+            :class="{ mo: moBang === muc.ma, 'mo-dt': moNhomDt[muc.ma], 'dd-rong': !!muc.cot }"
+            :data-nhom-menu="muc.ma"
+            @focusout="khiFocusRaDd($event, muc.ma)"
+          >
+            <!-- Máy tính: mục cha là liên kết tới trang tổng của nhóm; nút ▾ cạnh đó mở / đóng bảng; rê chuột cũng mở -->
             <NuxtLink
-              v-for="lv in nhomHien"
-              :key="lv.ma"
-              class="mm"
-              :class="{ act: nhomDangXem === lv.ma }"
-              :aria-current="nhomDangXem === lv.ma ? 'page' : undefined"
-              :to="duongDanGiaiPhap(lv)"
+              v-if="muc.den"
+              :to="muc.den"
+              class="muc muc-cha"
+              :class="{ act: mucDangChon === muc.ma }"
+              :aria-current="mucDangChon === muc.ma ? 'page' : undefined"
+              :data-muc-giai-phap="muc.ma === 'giai-phap' ? '' : undefined"
+              :data-muc-cha="muc.ma"
+              @keydown="phimTrenMucCha($event, muc.ma)"
             >
-              <img class="hx" :src="duongDanBieuTuong(lv.bieu_tuong)" width="48" height="48" alt="">
-              <span><b>{{ chu(lv.ten) }}</b><i :lang="ngonNguKia">{{ chuKia(lv.ten) }}</i></span>
+              {{ muc.ten }}
             </NuxtLink>
-            <NuxtLink class="mmall" :to="localePath('giai-phap')">
-              {{ t('menu.tatCaLinhVuc') }}<MuiTen />
-            </NuxtLink>
+            <button
+              type="button"
+              class="nut-bang"
+              :aria-expanded="moBang === muc.ma ? 'true' : 'false'"
+              :aria-controls="`bang-${muc.ma}`"
+              :aria-label="t('menu.moBang', { ten: muc.ten })"
+              :data-nut-bang="muc.ma"
+              @click="batTatBang(muc.ma)"
+              @keydown="phimTrenMucCha($event, muc.ma)"
+            >
+              <svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+            <!-- Điện thoại: mục cha là nút gập -->
+            <button
+              type="button"
+              class="muc nut-nhom"
+              :class="{ act: mucDangChon === muc.ma }"
+              :aria-expanded="moNhomDt[muc.ma] ? 'true' : 'false'"
+              :aria-controls="`bang-${muc.ma}`"
+              :data-nut-nhom="muc.ma"
+              @click="batTatNhomDt(muc.ma)"
+            >
+              {{ muc.ten }}<svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+
+            <div
+              :id="`bang-${muc.ma}`"
+              class="ddm"
+              :class="{ 'ddm-rong': !!muc.cot }"
+              :data-bang-menu="muc.ma"
+              :data-bang-linh-vuc="muc.ma === 'giai-phap' ? '' : undefined"
+              @keydown="phimTrongBang($event, muc.ma)"
+            >
+              <!-- Điện thoại: liên kết tới trang tổng của nhóm (trên máy tính mục cha đã là liên kết này) -->
+              <NuxtLink v-if="muc.tatCa && muc.den" class="mm-don chi-dt" :to="muc.den">{{ muc.tatCa }}</NuxtLink>
+
+              <!-- Giải pháp: một cột cho mỗi nhóm đang hiện -->
+              <template v-if="muc.cot">
+                <div class="luoi-cot" :style="{ '--so-cot': muc.cot.length }" :data-so-cot="muc.cot.length">
+                  <div v-for="cot in muc.cot" :key="cot.ma" class="cot" data-cot-nhom>
+                    <NuxtLink
+                      class="mm"
+                      :class="{ act: nhomDangXem === cot.ma }"
+                      :aria-current="nhomDangXem === cot.ma ? 'page' : undefined"
+                      :to="cot.den"
+                    >
+                      <img class="hx" :src="cot.bieuTuong" width="40" height="40" alt="">
+                      <b>{{ cot.ten }}</b>
+                    </NuxtLink>
+                    <ul v-if="cot.hangMuc.length" class="ds-hm">
+                      <li v-for="h in cot.hangMuc" :key="h.ma">
+                        <NuxtLink class="hm" :to="h.den"><span class="so" aria-hidden="true">{{ h.so }}</span>{{ h.ten }}</NuxtLink>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <NuxtLink v-if="muc.ai" class="mmall" :to="muc.ai.den" data-lien-ket-ai>
+                  {{ muc.ai.ten }}<MuiTen />
+                </NuxtLink>
+              </template>
+
+              <!-- Sản phẩm, Về DTS: danh sách -->
+              <template v-else>
+                <NuxtLink v-for="c in muc.con" :key="c.ma" class="mm-don" :to="c.den">{{ c.ten }}</NuxtLink>
+              </template>
+            </div>
           </div>
-        </div>
+        </template>
 
+        <!-- Điện thoại: nút Liên hệ cuối thẻ menu (máy tính: ở cụm bên phải, sau VI/EN) -->
         <NuxtLink
-          v-for="muc in cacMucSau"
-          :key="muc.ma"
-          :to="muc.den"
-          class="muc"
-          :class="{ act: mucDangChon === muc.ma }"
-          :aria-current="mucDangChon === muc.ma ? 'page' : undefined"
-        >
-          {{ muc.ten }}
-        </NuxtLink>
-
-        <NuxtLink
-          :to="localePath('lien-he')"
-          class="nut nut-nho nut-lien-he"
+          v-if="lienHe"
+          :to="lienHe.den"
+          class="nut nut-nho nut-lien-he chi-dt"
           :class="{ act: mucDangChon === 'lien-he' }"
           :aria-current="mucDangChon === 'lien-he' ? 'page' : undefined"
           data-nut-lien-he
         >
           <VienNangLuong kieu="nut" />
-          <span class="nut-nhan">{{ t('menu.lienHe') }}</span><MuiTen />
+          <span class="nut-nhan">{{ lienHe.ten }}</span><MuiTen />
         </NuxtLink>
       </nav>
 
       <div class="cum-phai">
+        <a
+          v-if="dienThoai"
+          class="nut-goi"
+          :href="dienThoai.tel"
+          :aria-label="t('menu.goiDien', { so: dienThoai.so })"
+          :title="dienThoai.so"
+          data-dien-thoai
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </a>
         <DoiNgonNgu />
+        <NuxtLink
+          v-if="lienHe"
+          :to="lienHe.den"
+          class="nut nut-nho nut-lien-he chi-mt"
+          :class="{ act: mucDangChon === 'lien-he' }"
+          :aria-current="mucDangChon === 'lien-he' ? 'page' : undefined"
+          data-nut-lien-he
+        >
+          <VienNangLuong kieu="nut" />
+          <span class="nut-nhan">{{ lienHe.ten }}</span><MuiTen />
+        </NuxtLink>
         <button
           ref="nutBurger"
           class="burger"
@@ -355,7 +430,7 @@ onBeforeUnmount(() => {
 
 .mm {
   display: grid;
-  grid-template-columns: 48px 1fr;
+  grid-template-columns: 40px 1fr;
   gap: var(--k-3);
   align-items: center;
   padding: var(--k-3);
@@ -378,8 +453,8 @@ onBeforeUnmount(() => {
 
 .mm .hx {
   display: block;
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
 }
 
 .mm b {
@@ -390,16 +465,81 @@ onBeforeUnmount(() => {
   line-height: 1.3;
 }
 
-.mm i {
-  display: block;
-  font-size: var(--co-chu-mo-ta-menu);
+/* Phase 2, bước 3: hạng mục của nhóm (bảng Giải pháp) */
+.ds-hm {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--k-3);
+}
+
+.hm {
+  display: flex;
+  gap: var(--k-2);
+  padding: var(--k-1-5) var(--k-3);
+  border-radius: var(--bo-nut);
+  font-size: var(--co-chu-hang-muc-menu);
+  line-height: 1.35;
+  color: var(--mau-chu);
+  text-decoration: none;
+  transition: background var(--tg-nhanh), color var(--tg-nhanh);
+}
+
+.hm .so {
+  flex: none;
+  min-width: 2.1em;
+  font-weight: var(--do-dam-dam-vua);
   color: var(--mau-chu-mo-ta-menu);
-  font-weight: var(--do-dam-vua);
-  margin-top: 2px;
+}
+
+.hm:hover {
+  background: var(--chuyen-sac-muc-chon);
+  color: var(--mau-xanh-chu-dao);
+}
+
+/* Bảng Sản phẩm, Về DTS: một cột */
+.mm-don {
+  display: block;
+  padding: var(--k-2-5) var(--k-3);
+  border-radius: var(--bo-muc-bang);
+  font-size: var(--co-chu-menu);
+  font-weight: var(--do-dam-dam-vua);
+  line-height: 1.3;
+  color: var(--mau-nen-dam);
+  text-decoration: none;
+  transition: background var(--tg-nhanh), transform var(--tg-nhanh);
+}
+
+.mm-don:hover {
+  background: var(--chuyen-sac-muc-chon);
+  transform: translateX(3px);
+}
+
+/* Nút gọi điện (☎, liên kết tel:) */
+.nut-goi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--mau-trang-22);
+  background: var(--mau-trang-07);
+  border-radius: var(--bo-nut);
+  color: var(--mau-trang);
+  transition: background var(--tg-nhanh), border-color var(--tg-nhanh);
+}
+
+.nut-goi svg {
+  width: 18px;
+  height: 18px;
+}
+
+.nut-goi:hover {
+  background: var(--mau-trang-14);
+  border-color: var(--vien-muc-chon-toi);
 }
 
 .mmall {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: var(--k-2);
@@ -486,6 +626,51 @@ onBeforeUnmount(() => {
 
 /* ===== Máy tính ===== */
 @media (min-width: 981px) {
+  .chi-dt,
+  .nut-nhom {
+    display: none;
+  }
+
+  /* Mục cha + nút ▾ đứng liền nhau (vòng sửa 1, soát S1) */
+  .dd {
+    display: flex;
+    align-items: center;
+  }
+
+  .dd > .muc-cha {
+    padding-right: 2px;
+  }
+
+  .dd > .muc-cha::after {
+    right: var(--k-1);
+  }
+
+  .nut-bang {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    /* WCAG 2.5.8: vùng bấm tối thiểu 24 × 24px */
+    width: 26px;
+    height: 32px;
+    margin-right: var(--k-1);
+    padding: 0;
+    border: 0;
+    border-radius: var(--bo-nut);
+    background: none;
+    color: var(--mau-chu-menu-toi);
+    cursor: pointer;
+  }
+
+  .nut-bang:hover,
+  .dd.mo > .nut-bang {
+    color: var(--mau-trang);
+  }
+
+  .nut-bang .chev {
+    margin-left: 0;
+  }
+
   nav {
     display: flex;
     align-items: center;
@@ -542,19 +727,17 @@ onBeforeUnmount(() => {
     position: relative;
   }
 
-  .dd:hover .chev,
-  .dd.mo .chev {
+  .dd:hover .nut-bang .chev,
+  .dd.mo .nut-bang .chev {
     transform: rotate(180deg);
   }
 
   .ddm {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--k-1-5);
+    display: block;
     position: absolute;
     left: 50%;
-    margin-left: calc(-1 * var(--rong-bang-linh-vuc) / 2);
-    width: var(--rong-bang-linh-vuc);
+    margin-left: calc(-1 * var(--rong-bang-menu) / 2);
+    width: var(--rong-bang-menu);
     top: calc(100% + var(--k-4));
     padding: var(--k-3-5);
     background: var(--mau-trang);
@@ -582,6 +765,41 @@ onBeforeUnmount(() => {
     visibility: visible;
     opacity: 1;
     transform: none;
+    /* mở: hiện ngay (visibility không chuyển tiếp) để ↓ đưa focus vào mục đầu được ngay; đóng: vẫn mờ dần rồi mới ẩn */
+    transition: opacity var(--tg-bang), transform var(--tg-bang), visibility 0s;
+  }
+
+  /* Bảng Giải pháp: rộng bằng thanh menu, một cột cho mỗi nhóm (3–5 cột, --so-cot) */
+  .dd-rong {
+    position: static;
+  }
+
+  .ddm-rong {
+    left: var(--k-3);
+    right: var(--k-3);
+    width: auto;
+    margin-left: 0;
+  }
+
+  /* Tên nhóm và danh sách hạng mục là hai hàng chung của lưới (subgrid): tên nhóm dài xuống dòng thì danh sách các cột vẫn
+     bắt đầu cùng một đường (vòng sửa 1, lệch ở 990–1100px) */
+  .luoi-cot {
+    display: grid;
+    grid-template-columns: repeat(var(--so-cot, 4), minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    column-gap: var(--k-3);
+  }
+
+  .cot {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: var(--k-1);
+    align-content: start;
+  }
+
+  .ddm-rong .mmall {
+    margin-top: var(--k-3);
   }
 
   .cum-phai {
@@ -617,12 +835,23 @@ onBeforeUnmount(() => {
   .nut-lien-he .mui-ten {
     display: none;
   }
+
+  .cum-phai {
+    gap: var(--k-1);
+  }
 }
 
 /* ===== Điện thoại, máy tính bảng ===== */
 @media (max-width: 980px) {
   .burger {
     display: flex;
+  }
+
+  /* .dd > .muc-cha: cao hơn .muc (display: block) bên dưới */
+  .chi-mt,
+  .dd > .muc-cha,
+  .nut-bang {
+    display: none;
   }
 
   nav {
@@ -656,9 +885,21 @@ onBeforeUnmount(() => {
     color: var(--mau-chu);
   }
 
-  /* v9: mục "Giải pháp và sản phẩm" là phần tử nội dòng, bảng lĩnh vực bắt đầu ngay dưới dòng chữ */
-  .dd > .muc {
-    display: inline;
+  /* Phase 2, bước 3: nhóm gập — nút cả dòng, mũi tên xoay khi mở */
+  .nut-nhom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .nut-nhom[aria-expanded='true'] .chev {
+    transform: rotate(180deg);
   }
 
   .muc:hover,
@@ -668,24 +909,37 @@ onBeforeUnmount(() => {
   }
 
   .ddm {
+    display: none;
+    padding: 0 0 var(--k-2) var(--k-4);
+  }
+
+  .dd.mo-dt .ddm {
     display: block;
-    padding: 0 0 0 var(--k-4);
-    /* v9 (.ddm{min-width:300px}) để bảng rộng hơn khung 8px, tên lĩnh vực ít xuống dòng hơn: giữ như v9 */
-    min-width: 300px;
   }
 
   .mm {
-    grid-template-columns: 36px 1fr;
+    grid-template-columns: 32px 1fr;
     padding: var(--k-2) var(--k-1-5);
   }
 
   .mm .hx {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Điện thoại: bảng Giải pháp chỉ có tên nhóm (hạng mục xem ở trang nhóm) và liên kết AI */
+  .ds-hm {
+    display: none;
+  }
+
+  .mm-don {
+    padding: var(--k-2-5) var(--k-1-5);
   }
 
   .mmall {
-    display: none;
+    border-top: 0;
+    margin-top: 0;
+    padding: var(--k-2-5) var(--k-1-5);
   }
 
   /* v9: trên điện thoại nút Liên hệ dùng chuyển sắc xanh của .btn.blue */

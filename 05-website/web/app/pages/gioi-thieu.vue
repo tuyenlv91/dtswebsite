@@ -35,6 +35,7 @@ useSeoMeta({
       :ten-phu="t('trang.gioiThieu.tenPhu')"
       :ten-phu-lang="locale === 'vi' ? 'en' : 'vi'"
       hinh="dau-trang-gioi-thieu.svg"
+      :duong-dan="[{ ten: t('menu.veDts') }]"
     />
     <section class="sec" :aria-label="t('trang.gioiThieu.tieuDe')" data-khoi="mo-dau">
       <div class="khung">

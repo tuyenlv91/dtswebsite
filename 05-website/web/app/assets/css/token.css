@@ -108,7 +108,7 @@
   --khoang-chu-tieu-de: -.015em;    /* h1–h4 (v9 thu hẹp nhẹ, không giãn) */
   --khoang-chu-tieu-de-trang: -.02em; /* .phead h1 */
   --co-chu-menu: 15px;              /* nav a */
-  --co-chu-mo-ta-menu: 12.5px;      /* .mm i */
+  --co-chu-hang-muc-menu: 14px;     /* Phase 2, bước 3: hạng mục trong bảng Giải pháp (menu) */
   --co-chu-nut: 16px;               /* .btn */
   --co-chu-nut-nho: 15px;           /* .btn.sm */
   --co-chu-ngon-ngu: 13px;          /* nút đổi ngôn ngữ (không có trong v9) */
@@ -167,7 +167,7 @@
   /* Số đo riêng của khối */
   --dem-tren-dau-trang: 140px;      /* .phead padding-top (chừa chỗ thanh menu nổi) */
   --dem-tren-dau-trang-hep: 124px;  /* .phead padding-top ≤ 980px */
-  --rong-bang-linh-vuc: 680px;      /* .ddm width */
+  --rong-bang-menu: 300px;          /* Phase 2, bước 3: bảng Sản phẩm, Về DTS (một cột) */
 
   /* ===== Chuyển động (mục 8, đo từ v9) ===== */
   --duong-cong: cubic-bezier(.2, .7, .2, 1);

@@ -57,7 +57,8 @@ function khiDiChuot(e: PointerEvent) {
         <template v-for="(muc, i) in cacMuc" :key="i">
           <span v-if="i > 0" aria-hidden="true"> / </span>
           <NuxtLink v-if="muc.den" :to="muc.den">{{ muc.ten }}</NuxtLink>
-          <span v-else aria-current="page">{{ muc.ten }}</span>
+          <!-- Phase 2, bước 3: mục giữa không có trang (ví dụ "Về DTS") là chữ thường; mục cuối là trang đang xem -->
+          <span v-else :aria-current="i === cacMuc.length - 1 ? 'page' : undefined">{{ muc.ten }}</span>
         </template>
       </nav>
       <h1>{{ tieuDe }}</h1>
@@ -275,10 +276,12 @@ h1::after {
 }
 
 @media (max-width: 640px) {
+  /* Vòng sửa 1 bước 3: hình đầu trang nhóm Phase 2 (p2-dau-trang-*) sáng hơn hình Phase 1; ở 390px tên phụ ba dòng nằm đè lên hình
+     và xuống dưới 4,5:1 (mục "Tương phản đo bằng điểm ảnh") → hình mờ hơn trên điện thoại */
   .part {
     width: 150px;
     bottom: 2px;
-    opacity: .5;
+    opacity: .3;
   }
 }
 </style>

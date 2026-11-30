@@ -432,7 +432,7 @@ export async function kiemSeo() {
   // Phase 2 (bước 2): nhóm, hạng mục, trang AI dùng chung /giai-phap/<mã>; tiếng Anh tra theo ma_en
   const lvs = Object.fromEntries(ban.filter((b) => b.bst === 'nhom').flatMap((b) => [[`vi:${b.du_lieu.ma}`, b.du_lieu], [`en:${b.du_lieu.ma_en}`, b.du_lieu]]))
   const hms = Object.fromEntries(ban.filter((b) => b.bst === 'hang_muc').flatMap((b) => [[`vi:${b.du_lieu.ma}`, b.du_lieu], [`en:${b.du_lieu.ma_en}`, b.du_lieu]]))
-  const tai = ban.find((b) => b.bst === 'trang_ai')?.du_lieu
+  const tai = ban.find((b) => b.bst === 'trang_nhan' && b.du_lieu.nhan === 'ai')?.du_lieu
   const gp = ban.find((b) => b.bst === 'giai_phap_trang').du_lieu
   const tc = ban.find((b) => b.bst === 'trang_chu').du_lieu
   const i18n = Object.fromEntries(['vi', 'en'].map((m) => [m, JSON.parse(fs.readFileSync(path.join(THU_MUC_WEB, 'i18n', 'locales', `${m}.json`), 'utf8'))]))

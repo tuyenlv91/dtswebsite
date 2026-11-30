@@ -154,13 +154,14 @@ export async function kiemDichTrenTrang(trinhDuyet) {
     } else if (/\bAbout\b|\bProjects\b|\bContact\b/.test(menu || '')) loi.push(`${duongDan}: menu tiếng Việt còn chữ tiếng Anh`)
     // Nội dung từ content/ (bước 2) hiện đúng ngôn ngữ: chân trang (cai-dat.yml), bảng lĩnh vực (linh-vuc/*.yml)
     const chan = (await trang.textContent('[data-chan-trang]')) || ''
-    const bangLv = await trang.$$eval('[data-bang-linh-vuc] .mm b', (ds) => ds.map((x) => x.textContent?.trim()))
-    const bangLvPhu = await trang.$$eval('[data-bang-linh-vuc] .mm i', (ds) => ds.map((x) => x.textContent?.trim()))
+    // Phase 2, bước 3: bảng Giải pháp một cột cho mỗi nhóm (tên nhóm, rồi các hạng mục của nhóm); không còn tên phụ ngôn ngữ kia
+    const bangLv = await trang.$$eval('[data-bang-linh-vuc] [data-cot-nhom] .mm b', (ds) => ds.map((x) => x.textContent?.trim()))
+    const bangHm = await trang.$$eval('[data-bang-linh-vuc] [data-cot-nhom] .hm', (ds) => ds.map((x) => x.textContent?.replace(/\s+/g, ' ').trim()))
     const nn = duongDan.startsWith('/en') ? 'en' : 'vi'
     const mongDoi = LINH_VUC_ND.map((lv) => lv.ten[nn])
-    const mongDoiPhu = LINH_VUC_ND.map((lv) => lv.ten[nn === 'vi' ? 'en' : 'vi'])
     if (JSON.stringify(bangLv) !== JSON.stringify(mongDoi)) loi.push(`${duongDan}: bảng lĩnh vực hiện ${JSON.stringify(bangLv)}, mong đợi ${JSON.stringify(mongDoi)} (content/nhom, ${nn})`)
-    if (JSON.stringify(bangLvPhu) !== JSON.stringify(mongDoiPhu)) loi.push(`${duongDan}: tên phụ bảng lĩnh vực ${JSON.stringify(bangLvPhu)}, mong đợi ${JSON.stringify(mongDoiPhu)}`)
+    const mongDoiHm = LINH_VUC_ND.flatMap((lv) => ban.filter((b) => b.bst === 'hang_muc' && b.du_lieu.nhom === lv.ma).map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu).map((h) => `${h.so_hieu}${h.ten[nn]}`))
+    if (JSON.stringify(bangHm.map((x) => x.replace(/^(\d\.\d) /, '$1'))) !== JSON.stringify(mongDoiHm)) loi.push(`${duongDan}: hạng mục trong bảng Giải pháp ${JSON.stringify(bangHm)}, mong đợi ${JSON.stringify(mongDoiHm)} (content/hang-muc, ${nn})`)
     const chanLv = await trang.$$eval('[data-chan-trang] li a', (ds) => ds.map((x) => x.textContent?.trim()))
     for (const t of mongDoi) if (!chanLv.includes(t)) loi.push(`${duongDan}: chân trang thiếu lĩnh vực "${t}"`)
     const cd = CAI_DAT_ND
@@ -207,7 +208,7 @@ export async function kiemTuongPhan(trinhDuyet) {
         lanChay.push(tt.viewport.width > 980 ? ['mở bảng lĩnh vực', 'bang'] : ['mở menu điện thoại', 'burger'])
       }
       for (const [tenLan, hanhDong] of lanChay) {
-        if (hanhDong === 'bang') await trang.focus('[data-muc-giai-phap]')
+        if (hanhDong === 'bang') { await trang.focus('[data-nut-bang="giai-phap"]'); await trang.keyboard.press('Enter') }
         if (hanhDong === 'burger') await trang.click('[data-burger]')
         const kq = await new AxeBuilder({ page: trang }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
         for (const v of kq.violations) {
@@ -404,29 +405,48 @@ export async function kiemGiamChuyenDong(trinhDuyet) {
 // ===== Bàn phím =====
 export async function kiemBanPhim(trinhDuyet) {
   const loi = []
-  // Máy tính: mở bảng lĩnh vực bằng phím, Esc đóng
+  // Máy tính (vòng sửa 1 bước 3, soát S1 — mẫu disclosure của WAI-ARIA APG): focus vào mục cha KHÔNG mở bảng; nút ▾ (button,
+  // aria-expanded) mở bằng Enter / Space; ↓ đi vào bảng; Esc đóng và trả focus về nút ▾; bảng đóng thì Tab đi thẳng sang mục cấp một
+  // kế tiếp (không lọt vào các mục ẩn của bảng).
   {
     const { ctx, trang } = await moTrang(trinhDuyet, GOC_URL + '/gioi-thieu')
     const hien = () => trang.evaluate(() => getComputedStyle(document.querySelector('[data-bang-linh-vuc]')).visibility === 'visible')
+    const nut = '[data-nut-bang="giai-phap"]'
     let soLanTab = 0
     while (soLanTab < 15) {
       await trang.keyboard.press('Tab'); soLanTab++
       if (await trang.evaluate(() => document.activeElement?.hasAttribute('data-muc-giai-phap'))) break
     }
-    if (soLanTab >= 15) loi.push('không Tab tới được mục "Giải pháp và sản phẩm"')
+    if (soLanTab >= 15) loi.push('không Tab tới được mục "Giải pháp"')
     const vien = await trang.evaluate(() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2 })
     if (!vien) loi.push('mục menu đang focus không có viền rõ (outline ≥ 2px)')
     await trang.waitForTimeout(300)
-    if (!(await hien())) loi.push('focus vào "Giải pháp và sản phẩm" không mở bảng lĩnh vực')
-    if ((await trang.getAttribute('[data-muc-giai-phap]', 'aria-expanded')) !== 'true') loi.push('aria-expanded không chuyển sang true khi mở bảng')
+    if (await hien()) loi.push('focus vào "Giải pháp" tự mở bảng (mẫu disclosure: chỉ mở khi bấm Enter / Space / ↓)')
+    await trang.keyboard.press('Tab')
+    if (!(await trang.evaluate((s) => document.activeElement?.matches(s), nut))) loi.push('Tab sau mục "Giải pháp" không tới nút ▾ của bảng')
+    if ((await trang.getAttribute(nut, 'aria-expanded')) !== 'false') loi.push('nút ▾ đóng mà aria-expanded khác false')
+    // Bảng đóng: Tab đi thẳng sang mục cấp một kế tiếp (Sản phẩm)
+    await trang.keyboard.press('Tab')
+    if (!(await trang.evaluate(() => document.activeElement?.getAttribute('data-muc-cha') === 'san-pham'))) loi.push('bảng đóng mà Tab từ nút ▾ không sang mục cấp một kế tiếp ("Sản phẩm")')
+    await trang.keyboard.press('Shift+Tab')
+    for (const phim of ['Enter', 'Space']) {
+      await trang.focus(nut)
+      await trang.keyboard.press(phim)
+      await trang.waitForTimeout(300)
+      if (!(await hien())) loi.push(`${phim} trên nút ▾ không mở bảng Giải pháp`)
+      if ((await trang.getAttribute(nut, 'aria-expanded')) !== 'true') loi.push(`${phim}: aria-expanded không chuyển sang true khi mở bảng`)
+      await trang.keyboard.press('Escape')
+      await trang.waitForTimeout(350)
+    }
+    await trang.focus(nut)
     await trang.keyboard.press('ArrowDown')
+    await trang.waitForTimeout(100)
     const trongBang = await trang.evaluate(() => document.querySelector('[data-bang-linh-vuc]').contains(document.activeElement))
     if (!trongBang) loi.push('phím mũi tên xuống không đưa focus vào bảng lĩnh vực')
     await trang.keyboard.press('Escape')
     await trang.waitForTimeout(350)
     if (await hien()) loi.push('Esc không đóng bảng lĩnh vực')
-    const veMuc = await trang.evaluate(() => document.activeElement?.hasAttribute('data-muc-giai-phap'))
-    if (!veMuc) loi.push('Esc không trả focus về mục "Giải pháp và sản phẩm"')
+    if (!(await trang.evaluate((s) => document.activeElement?.matches(s), nut))) loi.push('Esc không trả focus về nút ▾ của "Giải pháp"')
     // Liên kết bỏ qua menu
     await trang.goto(GOC_URL + '/gioi-thieu', { waitUntil: 'networkidle' })
     await trang.keyboard.press('Tab')
@@ -728,17 +748,17 @@ export async function kiemTuongPhanDiemAnh(trinhDuyet) {
       if (vp.width > 980) {
         await trang.hover('[data-muc-giai-phap]')
         await trang.waitForTimeout(100)
-        ghiLoi(`${vp.width}px ${duongDan} bảng lĩnh vực mở`, await doTuongPhanTrang(trinhDuyet, trang, '#bang-linh-vuc'))
-        await trang.hover('[data-nut-lien-he]')
+        ghiLoi(`${vp.width}px ${duongDan} bảng lĩnh vực mở`, await doTuongPhanTrang(trinhDuyet, trang, '#bang-giai-phap'))
+        await trang.hover('.cum-phai [data-nut-lien-he]')
         await trang.waitForTimeout(100)
-        ghiLoi(`${vp.width}px ${duongDan} rê chuột nút Liên hệ`, await doTuongPhanTrang(trinhDuyet, trang, '[data-nut-lien-he]'))
+        ghiLoi(`${vp.width}px ${duongDan} rê chuột nút Liên hệ`, await doTuongPhanTrang(trinhDuyet, trang, '.cum-phai [data-nut-lien-he]'))
       } else {
         await trang.click('[data-burger]')
         await trang.waitForTimeout(100)
         ghiLoi(`${vp.width}px ${duongDan} menu điện thoại mở`, await doTuongPhanTrang(trinhDuyet, trang, '#menu-chinh'))
-        await trang.hover('[data-nut-lien-he]')
+        await trang.hover('#menu-chinh [data-nut-lien-he]')
         await trang.waitForTimeout(100)
-        ghiLoi(`${vp.width}px ${duongDan} rê chuột nút Liên hệ`, await doTuongPhanTrang(trinhDuyet, trang, '[data-nut-lien-he]'))
+        ghiLoi(`${vp.width}px ${duongDan} rê chuột nút Liên hệ`, await doTuongPhanTrang(trinhDuyet, trang, '#menu-chinh [data-nut-lien-he]'))
       }
     }
     await ctx.close()
@@ -779,7 +799,7 @@ async function doMenu(trinhDuyet, url, laV9, be) {
   await trang.evaluate(() => document.fonts.ready)
   const chon = laV9
     ? { muc: 'nav#nav > a:not(.btn)', lienHe: 'nav#nav > a.btn', dd: '.dd > a', ddm: '.ddm', mm: '.ddm a.mm', mmall: '.ddm a.mmall', burger: '#burger', nav: 'nav#nav' }
-    : { muc: '#menu-chinh > a.muc', lienHe: '[data-nut-lien-he]', dd: '[data-muc-giai-phap]', ddm: '#bang-linh-vuc', mm: '#bang-linh-vuc a.mm', mmall: '#bang-linh-vuc a.mmall', burger: '[data-burger]', nav: '#menu-chinh' }
+    : { muc: '#menu-chinh > a.muc', lienHe: '[data-nut-lien-he]', dd: '[data-muc-giai-phap]', ddm: '#bang-giai-phap', mm: '#bang-giai-phap a.mm', mmall: '#bang-giai-phap a.mmall', burger: '[data-burger]', nav: '#menu-chinh' }
   const cao = (s) => trang.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) } }, s)
   const kq = {}
   if (be > 980) {

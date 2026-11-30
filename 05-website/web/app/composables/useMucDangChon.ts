@@ -1,6 +1,10 @@
 // Xác định mục menu đang chọn và nhóm đang xem từ địa chỉ hiện tại.
-// Phase 2 (bước 2): Tài liệu nằm dưới Sản phẩm, Tin tức thành Kiến thức; menu đầy đủ sáu mục làm ở bước 3.
-export type MucMenu = 'trang-chu' | 'gioi-thieu' | 'giai-phap' | 'san-pham' | 'du-an' | 'kien-thuc' | 'lien-he' | null
+// Phase 2 (bước 3): menu sáu mục theo mục 3.1 bản quyết định — Trang chủ · Giải pháp · Sản phẩm · Dự án · Kiến thức · Về DTS
+// (Giới thiệu, Năng lực và quy trình, Đội ngũ, Đối tác) và nút Liên hệ.
+export type MucMenu = 'trang-chu' | 'giai-phap' | 'san-pham' | 'du-an' | 'kien-thuc' | 've-dts' | 'lien-he' | null
+
+// Trang thuộc nhóm "Về DTS" (tên trang Nuxt)
+const VE_DTS = new Set(['gioi-thieu', 'nang-luc', 'doi-ngu', 'doi-tac'])
 
 export function useMucDangChon() {
   const route = useRoute()
@@ -13,7 +17,8 @@ export function useMucDangChon() {
   const mucDangChon = computed<MucMenu>(() => {
     const ten = tenGoc.value
     if (ten === 'index') return 'trang-chu'
-    for (const muc of ['gioi-thieu', 'giai-phap', 'san-pham', 'du-an', 'kien-thuc', 'lien-he'] as const) {
+    if (VE_DTS.has(ten)) return 've-dts'
+    for (const muc of ['giai-phap', 'san-pham', 'du-an', 'kien-thuc', 'lien-he'] as const) {
       if (ten === muc || ten.startsWith(`${muc}-`)) return muc
     }
     return null

@@ -14,16 +14,22 @@
     "nhan": "Main menu",
     "trangChu": "Home",
     "gioiThieu": "About",
-    "giaiPhap": "Solutions and Products",
+    "giaiPhap": "Solutions",
     "duAn": "Projects",
     "taiLieu": "Literature",
     "tinTuc": "News and Events",
     "lienHe": "Contact",
     "tatCaLinhVuc": "All areas of expertise",
-    "moBangLinhVuc": "Open the list of areas of expertise",
     "moMenu": "Open menu",
     "dongMenu": "Close menu",
-    "kienThuc": "Knowledge"
+    "kienThuc": "Knowledge",
+    "sanPham": "Products",
+    "veDts": "About DTS",
+    "taiLieuTaiVe": "Documents and Downloads",
+    "tatCaGiaiPhap": "All solutions",
+    "tatCaSanPham": "All products",
+    "goiDien": "Call DTS: {so}",
+    "moBang": "Open the {ten} list"
   },
   "ngonNgu": {
     "nhan": "Choose language",
@@ -31,9 +37,12 @@
     "en": "English"
   },
   "chanTrang": {
-    "tieuDeGiaiPhap": "Solutions and Products",
+    "tieuDeGiaiPhap": "Solutions",
     "tieuDeCongTy": "Company",
-    "banQuyen": "© 2026 DTS."
+    "banQuyen": "© 2026 DTS.",
+    "tieuDeSanPham": "Products",
+    "hoSoNangLuc": "Download Company Profile",
+    "lienKetKhac": "More Information"
   },
   "trang": {
     "trangChu": {
@@ -45,8 +54,8 @@
       "tenPhu": "Giới thiệu"
     },
     "giaiPhap": {
-      "tieuDe": "Solutions and Products",
-      "tenPhu": "Giải pháp và sản phẩm"
+      "tieuDe": "Solutions",
+      "tenPhu": "Giải pháp"
     },
     "duAn": {
       "tieuDe": "Projects",
@@ -149,12 +158,16 @@
     "duAnBaiViet": "Related projects and articles",
     "lienQuan": "Related solutions",
     "congNghe": "Technologies",
-    "hangMucAi": "Solutions with AI applications",
-    "baiVietAi": "Articles on AI"
+    "hangMucTheoNhom": "Solutions by area",
+    "hangMucTheoNhan": "Solutions with {nhan} applications",
+    "baiVietTheoNhan": "Articles on {nhan}"
   },
   "congNghe": {
     "ai": "AI",
     "iot": "Industrial IoT",
     "ban-sao-so": "Digital twin"
+  },
+  "soDoTrang": {
+    "trangKhac": "Other pages"
   }
 }
