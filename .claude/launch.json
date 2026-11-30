@@ -4,8 +4,25 @@
     {
       "name": "web-tinh",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["05-website/web/kiem/may-chu-tinh.mjs", "4173"],
+      "runtimeArgs": [
+        "05-website/web/kiem/may-chu-tinh.mjs",
+        "4173"
+      ],
       "port": 4173
+    },
+    {
+      "name": "web-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "05-website/web",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3100"
+      ],
+      "port": 3100
     }
   ]
 }

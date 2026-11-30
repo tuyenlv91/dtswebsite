@@ -14,6 +14,8 @@ const props = defineProps<{
 const cacHinh = {
   ...import.meta.glob('../assets/hinh/*.svg', { query: '?raw', import: 'default' }),
   ...import.meta.glob('../assets/hinh-v9/*.svg', { query: '?raw', import: 'default' }),
+  // Phase 2: hình chờ duyệt, chỉ trang nội bộ "Bảng duyệt hình" dùng (scripts/ve-hinh-phase-2.mjs)
+  ...import.meta.glob('../assets/hinh-duyet/*.svg', { query: '?raw', import: 'default' }),
 } as Record<string, () => Promise<string>>
 
 const khoa = Object.keys(cacHinh).find((k) => k.endsWith(`/${props.ten}`))

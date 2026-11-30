@@ -156,6 +156,8 @@ export default defineNuxtConfig({
       'lien-he': { vi: '/lien-he', en: '/contact' },
       // Bước 5: trang chính sách bảo mật (DAC-TA mục 9; mục 4 chưa ghi địa chỉ — chọn theo cách đặt tên của mục 4)
       'chinh-sach-bao-mat': { vi: '/chinh-sach-bao-mat', en: '/privacy-policy' },
+      // Phase 2, bước 1: trang nội bộ "Bảng duyệt hình", chỉ tiếng Việt, không có trong menu và sơ đồ trang
+      'noi-bo-duyet-hinh': { vi: '/noi-bo/duyet-hinh', en: false },
     },
   },
 
@@ -179,6 +181,13 @@ export default defineNuxtConfig({
   },
 
   hooks: {
+    // Phase 2: ở chế độ chạy thật (DTS_CHE_DO=chay-that lúc dựng), trang nội bộ /noi-bo/... không được dựng ra
+    'pages:extend'(pages) {
+      if (process.env.DTS_CHE_DO !== 'chay-that') return
+      for (let i = pages.length - 1; i >= 0; i--) {
+        if (pages[i]!.path.startsWith('/noi-bo')) pages.splice(i, 1)
+      }
+    },
     'nitro:init'(nitro) {
       nitro.hooks.hook('close', () => {
         const thuMuc = nitro.options.output.publicDir
@@ -194,7 +203,17 @@ export default defineNuxtConfig({
 
   // Bước 5: biểu mẫu liên hệ (DAC-TA mục 9). Chỉ có ở bản máy chủ Node; giá trị đặt bằng biến môi trường lúc chạy
   // (NUXT_LIEN_HE_SMTP_HOST, ...; xem .env.example và QUAN-TRI.md). Không ghi khóa vào mã.
+  // Phase 2 (KE-HOACH-PHASE-2.md, quyết định mục 6, 16): trang nội bộ không cho máy tìm kiếm lập chỉ mục.
+  routeRules: {
+    '/noi-bo/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+  },
+
   runtimeConfig: {
+    public: {
+      // Chế độ dựng: 'ban-thu' (mặc định, hiện mọi thứ) hoặc 'chay-that' (DTS_CHE_DO=chay-that; trang nội bộ trả 404).
+      // Phase 2 bước 7 mở rộng: chỉ hiện mục đã duyệt.
+      cheDo: process.env.DTS_CHE_DO === 'chay-that' ? 'chay-that' : 'ban-thu',
+    },
     lienHe: {
       smtpHost: '',
       smtpPort: '',

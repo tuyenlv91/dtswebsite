@@ -1,6 +1,12 @@
 # Trạng thái dự án
 
-Cập nhật 25/11/2026 (góp ý website 1–4).
+Cập nhật 30/11/2026 (website Phase 2: ghi DEC-39 đến DEC-56, kế hoạch dựng sửa theo mục 18, xong bước 1 "Bảng duyệt hình").
+
+> **30/11/2026 – Website Phase 2.** Chủ dự án đã cho triển khai bản `05-website/DTS-QUYET-DINH-PHASE-2.md`; mục 11 của file đó đã ghi vào sổ thành DEC-39 đến DEC-56. Thay đổi chính: ba lĩnh vực và nhóm Thiết kế theo yêu cầu, 15 hạng mục, bỏ An toàn thông tin (DEC-40, DEC-41); câu chủ đề mới (DEC-44); menu sáu mục và nút Liên hệ (DEC-46); trang chủ bảy khối (DEC-47); không nói chi phí (DEC-51); hình lĩnh vực vẽ mới, duyệt qua "Bảng duyệt hình" (DEC-56). Phạm vi dựng lượt này: mục 2, 3, 4, 7, 12, 13, 14 của bản quyết định; mục [CÒN MỞ] chỉ dựng khung, giữ ngoặc vuông.
+>
+> **Đang ở:** Kế hoạch `05-website/KE-HOACH-PHASE-2.md` đã sửa theo mười yêu cầu ở mục 18 của bản quyết định (DEC-57 đến DEC-67); **chờ chủ dự án duyệt bản sửa** trước bước 2. Bước 1 đã làm trên nhánh `phase-2` (chưa commit): trang nội bộ `/noi-bo/duyet-hinh` với bốn hình lĩnh vực mới (mục 14.1), chờ chủ dự án duyệt từng hình bằng mắt. Lên bản thử dev.dts-tech.vn khi bật lại `dev-bat.cmd`.
+>
+> Các mô tả bên dưới về bốn lĩnh vực (DEC-28), menu bảy mục, câu chủ đề DEC-24 là của Phase 1 và đã bị thay.
 
 > **29/11/2026 (DEC-36):** kho chuyển từ `F:\DEV\DTS` sang `F:\DEV\DTS\website`. Các chỗ ghi `F:\DEV\DTS` ở phần lịch sử bên dưới nay hiểu là `F:\DEV\DTS\website`.
 
@@ -12,8 +18,8 @@ Hai luồng việc, mỗi luồng một phiên trò chuyện riêng trong cùng 
 
 | Luồng | Trạng thái | File để đọc trước |
 |---|---|---|
-| Website | Bản demo **v9**: **giao diện và bố cục đã ổn (DEC-30)**, dùng làm mẫu hình ảnh chuẩn. Đang ở bước chuẩn bị dựng website thật. Đã có: bản đặc tả `05-website/DAC-TA-WEBSITE.md` (chờ duyệt), 32 file SVG trong `05-website/tai-san/`, bảng câu chữ `05-website/noi-dung/noi-dung-website.csv` (297 dòng, 49 dòng chờ nội dung thật, cột tiếng Anh còn trống). Hạ tầng đã quyết ở DEC-31. Trình tự hạ tầng ở DEC-32 (dựng trên máy cá nhân, mua tên miền sớm đứng tên công ty, thuê máy chủ sát ngày đưa lên). Cách dựng và kiểm ở DEC-33, ghi tại mục 12.1 của bản đặc tả: mỗi bước một phiên Claude Code trên nhánh riêng, ba lớp kiểm. DEC-34, DEC-35: Claude Code trên máy tự chạy liền bước 1–6 ở chế độ auto, xem mục "Lượt chạy tự động" bên dưới. Bước kế: chủ dự án mở Claude Code tại `F:\DEV\DTS` và dán lệnh khởi động; song song điền bảng câu chữ và mua tên miền. Nội dung v9: giữ bố cục, đồ họa, màu sắc của v6 (tạm thời ổn, DEC-27) và bốn lĩnh vực (DEC-28); v7 thêm logo gốc, menu nổi, lớp chuyển động theo DEC-29; v8 sửa thẻ lĩnh vực, sơ đồ giám sát điện năng, quy trình triển khai; v9 thêm hiệu ứng nút, chuyển động ở đầu các trang con, chân trang rõ tiêu đề. File trên máy: `05-website/demo/v9/index.html`; cũng đăng thành artifact "DTS – Bản demo website v9". Việc tiếp: chủ dự án cung cấp nội dung thật cho các chỗ ngoặc vuông; thêm hạng mục con cho từng lĩnh vực; thêm tiếng Anh; dựng bằng Vue/Nuxt (DEC-02) | `00-so/BAN-GIAO-WEBSITE.md`, rồi `05-website/Y-TUONG-WEBSITE.md` |
-| Bìa và hồ sơ năng lực | Tạm dừng | `03-nhan-dien/TONG-KET-BIA.md`, `03-nhan-dien/BIA-DA-CHON.md` |
+| Website | **Phase 2 (30/11): xong bước 1 (Bảng duyệt hình), chờ duyệt hình và bản kế hoạch đã sửa; xem ghi chú đầu file.** Phase 1 đã xong tới góp ý 1–5, bản thử https://dev.dts-tech.vn, nội dung sửa bằng trang quản trị, bảng CSV đóng băng. Lịch sử Phase 1: bản demo **v9**: **giao diện và bố cục đã ổn (DEC-30)**, dùng làm mẫu hình ảnh chuẩn. Đang ở bước chuẩn bị dựng website thật. Đã có: bản đặc tả `05-website/DAC-TA-WEBSITE.md` (chờ duyệt), 32 file SVG trong `05-website/tai-san/`, bảng câu chữ `05-website/noi-dung/noi-dung-website.csv` (297 dòng, 49 dòng chờ nội dung thật, cột tiếng Anh còn trống). Hạ tầng đã quyết ở DEC-31. Trình tự hạ tầng ở DEC-32 (dựng trên máy cá nhân, mua tên miền sớm đứng tên công ty, thuê máy chủ sát ngày đưa lên). Cách dựng và kiểm ở DEC-33, ghi tại mục 12.1 của bản đặc tả: mỗi bước một phiên Claude Code trên nhánh riêng, ba lớp kiểm. DEC-34, DEC-35: Claude Code trên máy tự chạy liền bước 1–6 ở chế độ auto, xem mục "Lượt chạy tự động" bên dưới. Bước kế: chủ dự án mở Claude Code tại `F:\DEV\DTS` và dán lệnh khởi động; song song điền bảng câu chữ và mua tên miền. Nội dung v9: giữ bố cục, đồ họa, màu sắc của v6 (tạm thời ổn, DEC-27) và bốn lĩnh vực (DEC-28); v7 thêm logo gốc, menu nổi, lớp chuyển động theo DEC-29; v8 sửa thẻ lĩnh vực, sơ đồ giám sát điện năng, quy trình triển khai; v9 thêm hiệu ứng nút, chuyển động ở đầu các trang con, chân trang rõ tiêu đề. File trên máy: `05-website/demo/v9/index.html`; cũng đăng thành artifact "DTS – Bản demo website v9". Việc tiếp: chủ dự án cung cấp nội dung thật cho các chỗ ngoặc vuông; thêm hạng mục con cho từng lĩnh vực; thêm tiếng Anh; dựng bằng Vue/Nuxt (DEC-02) | `05-website/DTS-QUYET-DINH-PHASE-2.md`, `05-website/PHASE-2-TOM-TAT.md`; lịch sử: `00-so/BAN-GIAO-WEBSITE.md` |
+| Bìa và hồ sơ năng lực | **Làm lại từ 30/11 (DEC-37, DEC-38).** Đã có mẫu bản 2, 9 trang: `04-mau-tai-lieu/hsnl/hsnl2.pdf` (mã `build2.py`, `render2.py`; ảnh từng trang trong `xem-truoc2/`). Gồm: bìa (hình ba tầng của v9, nửa dưới mảng xanh nhiều sắc có cạnh nghiêng cùng độ dốc với khối), trang mở phần, Giới thiệu, Lĩnh vực hoạt động (bốn lĩnh vực DEC-28), Giải pháp tiêu biểu, Quy trình và cam kết, Dự án, bìa sau, trang quy tắc trình bày. Hình lấy từ `05-website/tai-san/` (bản chép ở `03-nhan-dien/tai-san/`). Logo dùng `01-goc/Logo_DTS.png`. Chờ chủ dự án nhận xét; sau đó chủ dự án gửi nội dung thật để Claude dựng bản đầy đủ. 21 bìa cũ không dùng tiếp | `03-nhan-dien/TONG-KET-BIA.md`, `03-nhan-dien/BIA-DA-CHON.md` |
 
 ## Lượt chạy tự động dựng website (DEC-34, DEC-35), CHƯA BẮT ĐẦU
 
@@ -113,7 +119,8 @@ Giới hạn:
 - Tên sản phẩm "DTS Gateway", "DTS Energy Monitor" (bản demo web ghi "[Tên sản phẩm]").
 - Bản demo web: tính năng gateway, phần mềm, phạm vi cung cấp, kết quả bàn giao, đầu ra các bước, câu hỏi thường gặp là nội dung mẫu do Claude viết.
 - Bản demo web mới chỉ có tiếng Việt; sơ đồ menu trong `Y-TUONG-WEBSITE.md` chưa sửa theo DEC-19, DEC-28.
-- Hồ sơ năng lực và các tài liệu khác vẫn theo ba nhóm của DEC-13, chưa sửa theo DEC-28.
+- Bản thử hồ sơ 4 trang cũ (`hsnl.pdf`) vẫn theo ba nhóm của DEC-13; mẫu bản 2 đã theo bốn lĩnh vực DEC-28.
+- Mẫu hồ sơ bản 2: câu chữ giới thiệu, các gạch đầu dòng của bốn lĩnh vực, ba cam kết, năm bước quy trình, bản tiếng Anh đều do Claude soạn, chờ duyệt. Số trên màn hình minh họa không phải số thật.
 
 ## Việc chưa làm được
 

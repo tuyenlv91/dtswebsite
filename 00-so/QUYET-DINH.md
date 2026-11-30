@@ -40,6 +40,26 @@
 | DEC-34 | 22/11/2026 | Thay phần "duyệt từng phiên" của DEC-33: Claude tự chạy liền bước 1–6 ở mục 12 của bản đặc tả, tự chia phiên (mỗi bước một agent mới), vẫn giữ soát độc lập và bộ kiểm; chủ dự án không duyệt giữa chừng. Dừng trước bước 7 (mua tên miền, thuê máy chủ, đưa lên mạng). Nơi chạy: phiên trò chuyện trong Project sau khi chủ dự án bật quyền cài gói; kết quả chép về `F:\DEV\DTS\05-website\web\`. Kho mã và đăng nhập trang quản trị: GitHub. Tiếng Anh: Claude soạn nháp, đánh dấu chờ duyệt; dòng chưa có nội dung thật giữ ngoặc vuông ở cả hai ngôn ngữ. Kết thúc bằng báo cáo: làm được gì, điểm nổi bật, hạn chế cần cải tiến | Chủ dự án, trả lời câu hỏi lựa chọn |
 | DEC-35 | 22/11/2026 | Thay phần "nơi chạy" của DEC-34: lượt chạy tự động bước 1–6 thực hiện bằng Claude Code trên máy tại `F:\DEV\DTS`, ở chế độ quyền auto (không dùng chế độ bỏ qua toàn bộ quyền). Mục tiêu là tự động hoàn toàn: Claude Code không hỏi lại, tự quyết và ghi lại điều đã quyết. Các phần khác của DEC-34 giữ nguyên | Chủ dự án |
 | DEC-36 | 29/11/2026 | Thay DEC-05: thư mục làm việc chuyển sang `F:\DEV\DTS\website` (cả kho git chuyển vào, lịch sử và remote giữ nguyên); `F:\DEV\DTS` thành thư mục chứa. Mở Claude Code tại `F:\DEV\DTS\website` | Chủ dự án, "chuyển toàn bộ dữ liệu hiện tại vào thư mục con website" |
+| DEC-37 | 30/11/2026 | Quay lại nhận diện và hồ sơ năng lực (website vẫn chạy song song). Hướng hình ảnh: **ghép hai hướng**, bìa và trang mở phần dùng hình khối 3D của website v9; trang nội dung giữ cách trình bày của bản thử kiểu Mạch Việt (băng số, song ngữ, tiêu đề hổ phách) | Chủ dự án, trả lời câu hỏi lựa chọn |
+| DEC-38 | 30/11/2026 | Cách làm hồ sơ năng lực: chủ dự án đưa nội dung dạng chữ, Claude dựng thành PDF (không làm mẫu Word hay PowerPoint). Phạm vi lượt này: mẫu hồ sơ năng lực gồm bìa, các kiểu trang mẫu và một trang quy tắc; chưa làm sổ tay nhận diện riêng và ấn phẩm khác | Chủ dự án, trả lời câu hỏi lựa chọn |
+| DEC-39 | 30/11/2026 | Phiên brainstorm Phase 2 không bị ràng buộc bởi quyết định cũ; được làm lại toàn bộ cấu trúc và nội dung; giữ phong cách hình ảnh đã duyệt | Chủ dự án, phiên brainstorm Phase 2 (`05-website/DTS-QUYET-DINH-PHASE-2.md` mục 11) |
+| DEC-40 | 30/11/2026 | Thay DEC-28: ba lĩnh vực theo thứ tự Quản lý và tối ưu năng lượng, Tự động hóa công nghiệp, Phần mềm và chuyển đổi số; thêm nhóm Thiết kế và phát triển theo yêu cầu; bỏ An toàn thông tin | Như trên |
+| DEC-41 | 30/11/2026 | 15 hạng mục theo mục 2 của bản Quyết định Phase 2; không gắn nhãn mức sẵn sàng; mọi hạng mục đều là trọng tâm | Như trên |
+| DEC-42 | 30/11/2026 | AI là công nghệ nằm trong từng lĩnh vực; mục Giải pháp có trục "theo công nghệ"; ba mức phát triển | Như trên |
+| DEC-43 | 30/11/2026 | DTS là tổng thầu; trên website DTS luôn là chủ thể, không viết "đầu mối"; việc hợp tác với đơn vị khác không đưa lên website | Như trên |
+| DEC-44 | 30/11/2026 | Sửa DEC-24: câu chủ đề "Kiến tạo giải pháp số, tối ưu vận hành và năng lượng cho công nghiệp Việt Nam." và dòng phụ ở mục 1.2 | Như trên |
+| DEC-45 | 30/11/2026 | Mười quy tắc viết và bảng thuật ngữ chuẩn; dùng "màn hình giám sát" cho phần mềm | Như trên |
+| DEC-46 | 30/11/2026 | Thay DEC-19, DEC-21: menu sáu mục (Trang chủ, Giải pháp, Sản phẩm, Dự án, Kiến thức, Về DTS) và nút Liên hệ | Như trên |
+| DEC-47 | 30/11/2026 | Trang chủ bảy khối theo mục 4 | Như trên |
+| DEC-48 | 30/11/2026 | Bản thử hiện đủ các khối Dự án, Khách hàng, Chứng chỉ để đánh giá tổng thể | Như trên |
+| DEC-49 | 30/11/2026 | Tên sản phẩm theo quy tắc "DTS + tên chức năng"; sản phẩm hiện có: thiết bị gateway nối điểm đo và phần mềm giám sát trên máy chủ web | Như trên |
+| DEC-50 | 30/11/2026 | Trang Đội ngũ tạm thời trình bày ẩn danh theo nhóm chuyên môn; nhân sự chưa chốt | Như trên |
+| DEC-51 | 30/11/2026 | Website không đề cập chi phí, không công bố gói thí điểm; chi phí do bộ phận chăm sóc khách hàng trao đổi | Như trên |
+| DEC-52 | 30/11/2026 | Hạng mục 1.4 viết theo hướng giải pháp tuân thủ, tên "Giải pháp tuân thủ cho cơ sở sử dụng năng lượng trọng điểm"; chưa viết DTS trực tiếp kiểm toán | Như trên |
+| DEC-53 | 30/11/2026 | Màn hình giám sát minh họa: chủ đề năng lượng; trang chủ dựng bằng mã, trang sản phẩm dùng ảnh phần mềm thật; ghi nhãn dữ liệu mô phỏng | Như trên |
+| DEC-54 | 30/11/2026 | Trang hạng mục và trang Năng lực nêu đủ các giao thức, tiêu chuẩn trong danh sách ở mục 12.2 (DTS làm được hết) | Như trên |
+| DEC-55 | 30/11/2026 | Mục Kiến thức: tám chủ đề đợt đầu, hai bài mỗi tháng; Claude soạn nháp, người có chuyên môn của DTS soát; có bài về tự động hóa và AI | Như trên |
+| DEC-56 | 30/11/2026 | Hình ảnh: vẽ mới hình Năng lượng và Tự động hóa, vẽ lại hình Phần mềm, bổ sung hình bo mạch; thêm năm loại chuyển động theo mục 14; duyệt qua "Bảng duyệt hình" | Như trên |
 
 ## Đề xuất chờ quyết
 
@@ -48,6 +68,9 @@
 - Tên tiếng Anh của công ty; nội dung giới thiệu, cam kết.
 - Bản vector logo dựng lại từ PNG (`03-nhan-dien/logo/dts-logo.svg`): **bị cắt mất phần đỉnh chữ DTS** so với bản gốc, không nên dùng cho đến khi dựng lại. Website từ v7 dùng thẳng `01-goc/Logo_DTS.png`. Cần chủ dự án quyết: dựng lại vector từ file `Logo_DTS.ai` hay tiếp tục dùng PNG.
 - Website: bản đặc tả dựng `05-website/DAC-TA-WEBSITE.md` (đề xuất của Claude ngày 22/11, chờ chủ dự án duyệt): viết lại từ đầu bằng Nuxt, không phát triển tiếp từ file demo; nội dung lưu thành file trong git (Nuxt Content), trang quản trị bằng Nuxt Studio tự đặt; mỗi trang một địa chỉ riêng; song ngữ; chạy bằng Node trên máy chủ thuê để sau chuyển nguyên về máy chủ công ty.
-- Website: nội dung trang An toàn thông tin (phạm vi và điều kiện cung cấp dịch vụ) chưa có; trang hiện chỉ có khung.
+- ~~Website: nội dung trang An toàn thông tin (phạm vi và điều kiện cung cấp dịch vụ) chưa có; trang hiện chỉ có khung.~~ Hết hiệu lực: DEC-40 bỏ lĩnh vực An toàn thông tin.
+- Website Phase 2: các mục [CÒN MỞ] của `05-website/DTS-QUYET-DINH-PHASE-2.md` (gom ở mục 9.2 của file đó) và yêu cầu kỹ thuật ở mục 7 (quyết định của Claude, chủ dự án có thể sửa; mục 7.1 thay đề xuất đường dẫn `/giai-phap/<lĩnh-vực>/<hạng-mục>` ở dòng dưới).
 - Website: toàn bộ câu chữ của bản demo v6 và các chỗ ngoặc vuông.
 - Website: kiến trúc nội dung khi dựng Nuxt (đề xuất của Claude): mỗi lĩnh vực là một thư mục nội dung, mỗi hạng mục con là một file dữ liệu; menu, thẻ và trang chi tiết sinh từ dữ liệu, đường dẫn dạng `/giai-phap/<lĩnh-vực>/<hạng-mục>`.
+- Mẫu hồ sơ năng lực bản 2 (`04-mau-tai-lieu/hsnl/hsnl2.pdf`, 9 trang, Claude dựng ngày 30/11): chờ chủ dự án nhận xét bìa, trang mở phần, các trang nội dung và trang quy tắc.
+- Phông chữ: website dùng Be Vietnam Pro, hồ sơ năng lực bản 2 dùng Montserrat và Fira Sans. Cần chủ dự án quyết có thống nhất về một bộ phông không.
