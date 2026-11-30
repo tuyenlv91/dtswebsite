@@ -17,4 +17,6 @@ ngay_cap_nhat:
   en: "[Last updated]"
 ngon_ngu:
   - vi
-en_da_duyet: false
+trang_thai:
+  vi: da-duyet
+  en: nhap

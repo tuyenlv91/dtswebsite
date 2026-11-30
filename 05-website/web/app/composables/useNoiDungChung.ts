@@ -1,30 +1,128 @@
-// Nội dung dùng chung mọi trang (DAC-TA mục 5): bốn lĩnh vực (content/linh-vuc/*.yml) và thông tin chung
-// (content/cai-dat.yml). app.vue tải một lần (taiNoiDungChung); thành phần đọc lại bằng useLinhVuc(), useCaiDat().
-// Khi dựng sẵn, dữ liệu nằm trong payload của từng trang; trình duyệt không phải truy vấn cơ sở dữ liệu.
-import type { CaiDatCollectionItem, LinhVucCollectionItem } from '@nuxt/content'
+// Nội dung dùng chung mọi trang (DAC-TA mục 5): nhóm (content/nhom/*.yml), chỉ mục hạng mục và trang AI, chỉ mục dự án,
+// bài viết, thông tin chung (content/cai-dat.yml). app.vue tải một lần (taiNoiDungChung); thành phần đọc lại bằng useNhom(),
+// useHangMuc(), useCaiDat()… Khi dựng sẵn, dữ liệu nằm trong payload của từng trang; trình duyệt không phải truy vấn cơ sở dữ liệu.
+// Phase 2 (bước 2): nhóm thay lĩnh vực; số nhóm đọc từ content (3–5), không viết cứng.
+import type { CaiDatCollectionItem, NhomCollectionItem } from '@nuxt/content'
 
 export type KhoiChu = { vi: string, en: string }
+export type TrangThai = { vi: 'nhap' | 'da-duyet', en: 'nhap' | 'da-duyet' }
 
-const KHOA_LINH_VUC = 'noi-dung:linh-vuc'
+const KHOA_NHOM = 'noi-dung:nhom'
 const KHOA_CAI_DAT = 'noi-dung:cai-dat'
+const KHOA_HANG_MUC = 'noi-dung:chi-muc-hang-muc'
+const KHOA_TRANG_AI = 'noi-dung:chi-muc-trang-ai'
+const KHOA_MA_CHI_TIET = 'noi-dung:ma-chi-tiet'
+
+/** Hạng mục ở dạng gọn (đủ để dựng menu, lưới, chân trang, nhận biết trang 404 và nối mã hai ngôn ngữ). */
+export type HangMucGon = {
+  ma: string
+  ma_en: string
+  nhom: string
+  thu_tu: number
+  so_hieu: string
+  ten: KhoiChu
+  cong_nghe?: string[]
+  bieu_tuong?: string
+  trang_thai: TrangThai
+}
+export type TrangAiGon = { ma: string, ma_en: string, ten: KhoiChu, trang_thai: TrangThai }
+/** Mã nội bộ, mã tiếng Anh và trạng thái của một trang chi tiết (dự án, bài viết). */
+export type MaChiTiet = { ma: string, ma_en: string, trang_thai: TrangThai }
 
 export function taiNoiDungChung() {
+  // Vòng sửa 1 bước 2: chạy thật thì lọc ngay khi tải (useHienThi().locDuLieu) để payload không chứa mục nháp
+  const { locDuLieu } = useHienThi()
   return Promise.all([
-    useAsyncData(KHOA_LINH_VUC, () => queryCollection('linh_vuc').order('thu_tu', 'ASC').all()),
+    useAsyncData(KHOA_NHOM, async () => locDuLieu(await queryCollection('nhom').order('thu_tu', 'ASC').all())),
     useAsyncData(KHOA_CAI_DAT, () => queryCollection('cai_dat').first()),
-    taiHangMucCoTrangRieng(),
-    taiMaChiTiet(),
+    useAsyncData(KHOA_HANG_MUC, async () => locDuLieu(await queryCollection('hang_muc')
+      .select('ma', 'ma_en', 'nhom', 'thu_tu', 'so_hieu', 'ten', 'cong_nghe', 'bieu_tuong', 'trang_thai')
+      .order('thu_tu', 'ASC').all())),
+    useAsyncData(KHOA_TRANG_AI, async () => locDuLieu([await queryCollection('trang_ai').select('ma', 'ma_en', 'ten', 'trang_thai').first()].filter((x) => !!x))[0] ?? null),
+    useAsyncData(KHOA_MA_CHI_TIET, async () => ({
+      duAn: locDuLieu(await queryCollection('du_an').select('ma', 'ma_en', 'trang_thai').all()),
+      baiViet: locDuLieu(await queryCollection('bai_viet').select('ma', 'ma_en', 'trang_thai').all()),
+    })),
   ])
 }
 
-export function useLinhVuc() {
-  const { data } = useNuxtData<LinhVucCollectionItem[]>(KHOA_LINH_VUC)
+/** Mọi nhóm theo thu_tu (không lọc trạng thái; lọc bằng useHienThi()). */
+export function useNhom() {
+  const { data } = useNuxtData<NhomCollectionItem[]>(KHOA_NHOM)
   return computed(() => data.value ?? [])
+}
+
+/** Mọi hạng mục (dạng gọn), theo thứ tự nhóm rồi thu_tu. */
+export function useHangMuc() {
+  const nhom = useNhom()
+  const { data } = useNuxtData<HangMucGon[]>(KHOA_HANG_MUC)
+  return computed(() => {
+    const thuTu = new Map(nhom.value.map((n, i) => [n.ma, i]))
+    return [...(data.value ?? [])].sort((a, b) => (thuTu.get(a.nhom) ?? 99) - (thuTu.get(b.nhom) ?? 99) || a.thu_tu - b.thu_tu)
+  })
+}
+
+export function useTrangAi() {
+  const { data } = useNuxtData<TrangAiGon | null>(KHOA_TRANG_AI)
+  return computed(() => data.value ?? null)
 }
 
 export function useCaiDat() {
   const { data } = useNuxtData<CaiDatCollectionItem | null>(KHOA_CAI_DAT)
   return computed(() => data.value ?? null)
+}
+
+/** Mã (vi, en) và trạng thái của mọi dự án và bài viết: biết địa chỉ chi tiết nào là "không tìm thấy" ngay khi dựng
+ *  thanh menu (useLaTrang404), và nối địa chỉ hai ngôn ngữ (useThamSoNgonNgu). */
+export function useMaChiTiet() {
+  const { data } = useNuxtData<{ duAn: MaChiTiet[], baiViet: MaChiTiet[] }>(KHOA_MA_CHI_TIET)
+  return computed(() => data.value ?? { duAn: [], baiViet: [] })
+}
+
+/** Một trang trong không gian /giai-phap/<mã>: nhóm, hạng mục hoặc trang AI. */
+export type TrangGiaiPhap =
+  | { loai: 'nhom', muc: NhomCollectionItem }
+  | { loai: 'hang-muc', muc: HangMucGon }
+  | { loai: 'trang-ai', muc: TrangAiGon }
+
+/** Tra trang /giai-phap/<mã> theo mã của ngôn ngữ `ngonNgu` (vi: mã nội bộ; en: ma_en). Không lọc trạng thái. */
+export function useTraTrangGiaiPhap() {
+  const nhom = useNhom()
+  const hangMuc = useHangMuc()
+  const trangAi = useTrangAi()
+  return (ma: string, ngonNgu: 'vi' | 'en'): TrangGiaiPhap | null => {
+    const khop = (x: { ma: string, ma_en: string }) => (ngonNgu === 'en' ? x.ma_en : x.ma) === ma
+    const n = nhom.value.find(khop)
+    if (n) return { loai: 'nhom', muc: n }
+    const h = hangMuc.value.find(khop)
+    if (h) return { loai: 'hang-muc', muc: h }
+    if (trangAi.value && khop(trangAi.value)) return { loai: 'trang-ai', muc: trangAi.value }
+    return null
+  }
+}
+
+/**
+ * Tham số địa chỉ của trang đang xem ở từng ngôn ngữ, nối qua mã nội bộ (DEC-57): /giai-phap/<ma> ↔ /en/solutions/<ma_en>,
+ * /kien-thuc/<ma> ↔ /en/knowledge/<ma_en>, /du-an/<ma> ↔ /en/projects/<ma_en>. app.vue đưa vào useSetI18nParams để nút đổi
+ * ngôn ngữ và thẻ hreflang trỏ đúng (đặt trước khi dựng thanh menu và thẻ head).
+ */
+export function useThamSoNgonNgu() {
+  const route = useRoute()
+  const getRouteBaseName = useRouteBaseName()
+  const { locale } = useI18n()
+  const tra = useTraTrangGiaiPhap()
+  const maChiTiet = useMaChiTiet()
+  return computed<Record<string, Record<string, string>>>(() => {
+    const ten = String(getRouteBaseName(route) ?? '')
+    const nn = locale.value === 'en' ? 'en' : 'vi'
+    const noi = (thamSo: string, x: { ma: string, ma_en: string } | null | undefined): Record<string, Record<string, string>> =>
+      (x ? { vi: { [thamSo]: x.ma }, en: { [thamSo]: x.ma_en } } : {})
+    if (ten === 'giai-phap-ma') return noi('ma', tra(String(route.params.ma), nn)?.muc)
+    const timChiTiet = (ds: MaChiTiet[]) => ds.find((x) => (nn === 'en' ? x.ma_en : x.ma) === String(route.params.ten))
+    if (ten === 'kien-thuc-ten') return noi('ten', timChiTiet(maChiTiet.value.baiViet))
+    if (ten === 'du-an-ten') return noi('ten', timChiTiet(maChiTiet.value.duAn))
+    return {}
+  })
 }
 
 /** Chọn bản theo ngôn ngữ đang xem; `chuKia` lấy bản ngôn ngữ kia (tên phụ dưới tiêu đề). */
@@ -47,42 +145,6 @@ export function useChu() {
   return { chu, chuKia, ngonNguKia, ngay, so }
 }
 
-// ===== Hạng mục con (bước 3) =====
-const KHOA_TRANG_RIENG = 'noi-dung:hang-muc-co-trang-rieng'
-
-/** Danh sách hạng mục có trang riêng (co_trang_rieng: true), chỉ mã và lĩnh vực: tải cùng nội dung chung để
- *  nhận biết trang "không tìm thấy" ngay khi dựng thanh menu (useLaTrang404). */
-export function taiHangMucCoTrangRieng() {
-  return useAsyncData(KHOA_TRANG_RIENG, () => queryCollection('hang_muc').where('co_trang_rieng', '=', true).select('ma', 'linh_vuc').all())
-}
-
-export function useHangMucCoTrangRieng() {
-  const { data } = useNuxtData<Array<{ ma: string, linh_vuc: string }>>(KHOA_TRANG_RIENG)
-  return computed(() => data.value ?? [])
-}
-
-/** Mọi hạng mục của một lĩnh vực, theo thu_tu. Thêm một file trong content/hang-muc/<lĩnh-vực>/ là hiện ở trang lĩnh vực. */
-export function taiHangMucCuaLinhVuc(ma: string) {
-  return useAsyncData(`noi-dung:hang-muc:${ma}`, () => queryCollection('hang_muc').where('linh_vuc', '=', ma).order('thu_tu', 'ASC').all())
-}
-
-// ===== Dự án, bài viết (bước 5) =====
-const KHOA_MA_CHI_TIET = 'noi-dung:ma-chi-tiet'
-
-/** Mã mọi dự án và bài viết (mỗi file content/du-an/<ma>.md, content/tin-tuc/<ma>.md là một trang chi tiết):
- *  tải cùng nội dung chung để biết địa chỉ chi tiết nào là "không tìm thấy" ngay khi dựng thanh menu (useLaTrang404). */
-export function taiMaChiTiet() {
-  return useAsyncData(KHOA_MA_CHI_TIET, async () => ({
-    duAn: (await queryCollection('du_an').select('ma').all()).map((x) => x.ma),
-    baiViet: (await queryCollection('bai_viet').select('ma').all()).map((x) => x.ma),
-  }))
-}
-
-export function useMaChiTiet() {
-  const { data } = useNuxtData<{ duAn: string[], baiViet: string[] }>(KHOA_MA_CHI_TIET)
-  return computed(() => data.value ?? { duAn: [], baiViet: [] })
-}
-
 /** Thứ tự bài viết: bài có ngày thật trước (mới → cũ), bài còn chờ ngày ([Ngày đăng]) sau, theo mã. */
 export function soSanhBaiViet(a: { ngay: unknown, ma: string }, b: { ngay: unknown, ma: string }) {
   const na = typeof a.ngay === 'string' ? a.ngay : ''
@@ -92,8 +154,15 @@ export function soSanhBaiViet(a: { ngay: unknown, ma: string }, b: { ngay: unkno
 }
 
 /** Thứ tự dự án: dự án thật (không phải bản mẫu) trước, năm mới trước, rồi theo mã. */
-export function soSanhDuAn(a: { ban_nhap: boolean, nam?: number, ma: string }, b: { ban_nhap: boolean, nam?: number, ma: string }) {
-  if (a.ban_nhap !== b.ban_nhap) return a.ban_nhap ? 1 : -1
+export function soSanhDuAn(a: { mau: boolean, nam?: number, ma: string }, b: { mau: boolean, nam?: number, ma: string }) {
+  if (a.mau !== b.mau) return a.mau ? 1 : -1
   if ((a.nam ?? 0) !== (b.nam ?? 0)) return (b.nam ?? 0) - (a.nam ?? 0)
   return a.ma.localeCompare(b.ma)
+}
+
+/** Địa chỉ trang /giai-phap/<mã> của nhóm, hạng mục, trang AI theo ngôn ngữ đang xem (en dùng ma_en, DEC-57). */
+export function useDuongDanGiaiPhap() {
+  const localePath = useLocalePath()
+  const { locale } = useI18n()
+  return (x: { ma: string, ma_en: string }) => localePath({ name: 'giai-phap-ma', params: { ma: locale.value === 'en' ? x.ma_en : x.ma } })
 }

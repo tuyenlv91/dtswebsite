@@ -1,0 +1,9 @@
+# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+ma: kien-thuc
+thong_bao_mau:
+  vi: Trang mẫu. Bài viết thật sẽ thay cho các ô dưới đây.
+  en: Sample page. Actual articles will replace the items below.
+  ma: tin-tuc-003
+trang_thai:
+  vi: da-duyet
+  en: nhap

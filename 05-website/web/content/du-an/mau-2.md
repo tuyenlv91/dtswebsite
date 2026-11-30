@@ -23,6 +23,9 @@ ket_qua:
 anh:
   - tep: /du-an/mau/anh-cho-1.svg
   - tep: /du-an/mau/anh-cho-2.svg
-ban_nhap: true
-en_da_duyet: false
+mau: true
+ma_en: mau-2
+trang_thai:
+  vi: nhap
+  en: nhap
 ---

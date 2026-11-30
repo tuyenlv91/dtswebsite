@@ -12,10 +12,10 @@ dau_trang:
   nhan_manh:
     vi: tối ưu năng lượng
     en: optimising energy
+  # Phase 2 (bước 2, vòng sửa 1): dòng phụ mục 1.2 bản quyết định (đã chốt); bản tiếng Anh chờ tiếng Việt được duyệt
   mo_ta:
-    vi: DTS cung cấp sản phẩm và dịch vụ phần mềm, hệ thống nhúng, an toàn thông tin và giải pháp năng lượng cho nhà máy, doanh nghiệp công nghiệp. Phạm vi thực hiện theo từng hạng mục hoặc trọn gói.
-    en: DTS delivers software products and services, embedded systems, information security and energy solutions for plants and industrial enterprises, either as individual work packages or as turnkey projects.
-    ma: home-003
+    vi: "DTS nghiên cứu và thiết kế phần cứng, phát triển phần mềm và triển khai trọn gói hệ thống đo lường, giám sát, điều khiển và tự động hóa. Từ đó, doanh nghiệp nắm rõ thực trạng vận hành và sử dụng năng lượng hiệu quả."
+    en: "[English draft pending Vietnamese approval]"
   nut_linh_vuc:
     vi: Lĩnh vực hoạt động
     en: Areas of expertise
@@ -28,9 +28,8 @@ linh_vuc:
     vi: Lĩnh vực hoạt động
     en: Areas of expertise
   mo_ta:
-    vi: Bốn lĩnh vực chuyên môn do cùng một đội ngũ kỹ sư thực hiện. Quý khách hàng có thể lựa chọn từng hạng mục riêng lẻ hoặc giải pháp tích hợp.
-    en: Four areas of expertise delivered by a single engineering team. Clients may select individual work packages or an integrated solution.
-    ma: home-005
+    vi: Các lĩnh vực chuyên môn do cùng một đội ngũ kỹ sư DTS thực hiện. Doanh nghiệp lựa chọn từng hạng mục riêng lẻ hoặc giải pháp tích hợp.
+    en: Areas of expertise delivered by a single DTS engineering team. Enterprises may select individual work packages or an integrated solution.
 giai_phap_tieu_bieu:
   nhan:
     vi: Giải pháp tiêu biểu
@@ -84,4 +83,6 @@ cap_nhat:
     vi: Xem tất cả →
     en: View all →
     ma: home-031
-en_da_duyet: false
+trang_thai:
+  vi: da-duyet
+  en: nhap

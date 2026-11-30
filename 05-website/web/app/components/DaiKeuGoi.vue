@@ -1,15 +1,15 @@
 <script setup lang="ts">
 // Dải kêu gọi cuối trang (lớp .cta của v9): có ở mọi trang trừ trang Liên hệ.
 // Câu chữ: content/cai-dat.yml, khối keu_goi (CSV dòng chung-lap-lai-040, 041, 016).
-// Trang lĩnh vực và trang hạng mục của lĩnh vực có thể đặt tiêu đề riêng (keu_goi_tieu_de, ví dụ Giải pháp năng lượng):
+// Trang nhóm và trang hạng mục của nhóm (Phase 2) có thể đặt tiêu đề riêng (keu_goi_tieu_de, ví dụ Giải pháp năng lượng):
 // suy ra từ địa chỉ (dải nằm trong layout, không nhận dữ liệu từ trang), hoặc truyền qua prop.
 const props = defineProps<{ tieuDe?: string }>()
 const caiDat = useCaiDat()
 const { chu } = useChu()
 const localePath = useLocalePath()
-const { linhVucDangXem } = useMucDangChon()
-const linhVuc = useLinhVuc()
-const tieuDeRieng = computed(() => chu(linhVuc.value.find((lv) => lv.ma === linhVucDangXem.value)?.keu_goi_tieu_de))
+const { nhomDangXem } = useMucDangChon()
+const nhom = useNhom()
+const tieuDeRieng = computed(() => chu(nhom.value.find((n) => n.ma === nhomDangXem.value)?.keu_goi_tieu_de))
 const dai = ref<HTMLElement | null>(null)
 useDungKhiAn(dai)
 </script>

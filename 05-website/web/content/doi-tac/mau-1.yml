@@ -1,0 +1,13 @@
+# Phase 2, bước 2: DỮ LIỆU MẪU để bày khối (nhãn MẪU, mục 6). Không phải thông tin thật; thay khi có dữ liệu thật.
+ma: mau-1
+thu_tu: 1
+ten:
+  vi: "[Tên đối tác]"
+  en: "[Partner name]"
+linh_vuc_hoat_dong:
+  vi: "[Lĩnh vực hợp tác]"
+  en: "[Field of cooperation]"
+mau: true
+trang_thai:
+  vi: nhap
+  en: nhap

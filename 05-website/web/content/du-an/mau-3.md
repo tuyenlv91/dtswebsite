@@ -20,6 +20,9 @@ pham_vi:
 ket_qua:
   vi: "[Kết quả có số liệu]"
   en: "[Results with figures]"
-ban_nhap: true
-en_da_duyet: false
+mau: true
+ma_en: mau-3
+trang_thai:
+  vi: nhap
+  en: nhap
 ---

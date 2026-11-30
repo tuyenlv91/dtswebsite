@@ -6,21 +6,25 @@
 const route = useRoute()
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
-const linhVuc = useLinhVuc()
+const nhom = useNhom()
 const caiDat = useCaiDat()
 const maChiTiet = useMaChiTiet()
+const { coHien } = useHienThi()
+const duongDanGiaiPhap = useDuongDanGiaiPhap()
 const { chu, chuKia, ngonNguKia } = useChu()
 
-const ma = String(route.params.ten)
-const coTrang = computed(() => maChiTiet.value.duAn.includes(ma))
-const { data: da } = await useAsyncData(`noi-dung:du-an:${ma}`, async () => (coTrang.value ? queryCollection('du_an').where('ma', '=', ma).first() : null))
-const { data: banEn } = await useAsyncData(`noi-dung:du-an-en:${ma}`, async () => (coTrang.value ? queryCollection('than_bai_en').path(`/du-an/${ma}.en`).first() : null))
+// Phase 2 (bước 2): tra theo mã của ngôn ngữ đang xem (vi: ma; en: ma_en); chạy thật mà chưa duyệt thì 404
+const maTrenDiaChi = String(route.params.ten)
+const muc = computed(() => maChiTiet.value.duAn.find((x) => (locale.value === 'en' ? x.ma_en : x.ma) === maTrenDiaChi) ?? null)
+const ma = muc.value && coHien(muc.value) ? muc.value.ma : null
+const { data: da } = await useAsyncData(`noi-dung:du-an:${locale.value}:${maTrenDiaChi}`, async () => (ma ? queryCollection('du_an').where('ma', '=', ma).first() : null))
+const { data: banEn } = await useAsyncData(`noi-dung:du-an-en:${locale.value}:${maTrenDiaChi}`, async () => (ma ? queryCollection('than_bai_en').path(`/du-an/${ma}.en`).first() : null))
 const { data: trang } = await useAsyncData('noi-dung:trang-du-an', () => queryCollection('du_an_trang').first())
 
 // Góp ý sau nâng cấp 1 (mục 3): ảnh đầu của bộ xem ảnh là phần tử lớn nhất màn đầu (LCP) — báo trình duyệt tải sớm
 const anhDau = computed(() => da.value?.anh?.[0]?.tep)
 useHead(() => ({ link: anhDau.value ? [{ rel: 'preload', as: 'image', href: anhDau.value, fetchpriority: 'high', tagPriority: 'critical' }] : [] }))
-const lv = computed(() => linhVuc.value.find((x) => x.ma === da.value?.linh_vuc) ?? null)
+const lv = computed(() => nhom.value.find((x) => x.ma === da.value?.nhom && coHien(x)) ?? null)
 const thanBai = computed(() => (locale.value === 'en' ? banEn.value : da.value))
 const coThanBai = computed(() => !!(thanBai.value?.body as { value?: unknown[] } | undefined)?.value?.length)
 
@@ -44,7 +48,7 @@ useSeoMeta({
     />
     <section class="sec" :aria-label="chu(da.ten)" data-khoi="du-an">
       <div class="khung">
-        <p v-if="da.ban_nhap" class="banner" role="note">{{ chu(trang.thong_bao_mau) }}</p>
+        <p v-if="da.mau" class="banner" role="note">{{ chu(trang.thong_bao_mau) }}</p>
         <div class="split">
           <div class="media">
             <ThuVienAnh v-if="da.anh?.length" :anh="da.anh" :ten="chu(da.ten)" />
@@ -57,7 +61,7 @@ useSeoMeta({
               <dd>{{ chu(da.khach_hang) }}</dd>
               <template v-if="lv">
                 <dt>{{ t('duAn.linhVuc') }}</dt>
-                <dd><NuxtLink :to="localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: lv.ma } })">{{ chu(lv.ten) }}</NuxtLink></dd>
+                <dd><NuxtLink :to="duongDanGiaiPhap(lv)">{{ chu(lv.ten) }}</NuxtLink></dd>
               </template>
               <template v-if="da.nam">
                 <dt>{{ t('duAn.nam') }}</dt>

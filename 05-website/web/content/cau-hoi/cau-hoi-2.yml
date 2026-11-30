@@ -1,0 +1,16 @@
+# Phase 2, bước 2: câu hỏi chuyển từ hạng mục Giám sát điện năng của Phase 1; câu trả lời chờ phương án kỹ thuật thật của DTS.
+ma: cau-hoi-2
+thu_tu: 2
+hoi:
+  vi: "Dữ liệu được lưu ở đâu?"
+  en: "Where is the data stored?"
+  ma: nang-luong-016
+dap:
+  vi: "[Câu trả lời: máy chủ đặt tại đâu, ai truy cập được.]"
+  en: "[Answer: server location and who has access.]"
+  ma: nang-luong-017
+gan_voi:
+  - do-dem-giam-sat-nang-luong
+trang_thai:
+  vi: nhap
+  en: nhap

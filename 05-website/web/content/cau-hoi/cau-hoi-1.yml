@@ -1,0 +1,16 @@
+# Phase 2, bước 2: câu hỏi chuyển từ hạng mục Giám sát điện năng của Phase 1; câu trả lời chờ phương án kỹ thuật thật của DTS.
+ma: cau-hoi-1
+thu_tu: 1
+hoi:
+  vi: "Lắp đặt có phải dừng máy không?"
+  en: "Does installation require stopping production?"
+  ma: nang-luong-012
+dap:
+  vi: "[Câu trả lời theo phương án kỹ thuật thật của DTS.]"
+  en: "[Answer based on the actual DTS technical approach.]"
+  ma: nang-luong-013
+gan_voi:
+  - do-dem-giam-sat-nang-luong
+trang_thai:
+  vi: nhap
+  en: nhap

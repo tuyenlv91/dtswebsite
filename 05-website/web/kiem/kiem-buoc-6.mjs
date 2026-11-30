@@ -555,7 +555,7 @@ export async function kiemTangTuongPhan(trinhDuyet) {
   const loi = []
   let soDong = 0
   let thapNhat = { tiSo: 99 }
-  const viec = [...MOI_TRANG.map((u) => ({ u, be: 1440 })), ...['/', '/gioi-thieu', '/giai-phap/phan-mem', '/lien-he', '/en/news', '/du-an/mau-1'].map((u) => ({ u, be: 390 }))]
+  const viec = [...MOI_TRANG.map((u) => ({ u, be: 1440 })), ...['/', '/gioi-thieu', '/giai-phap/phan-mem', '/lien-he', '/en/knowledge', '/du-an/mau-1'].map((u) => ({ u, be: 390 }))]
   await chaySongSong(viec, 3, async ({ u, be }) => {
     const ctx = await trinhDuyet.newContext({ viewport: { width: be, height: 900 }, reducedMotion: 'reduce', contrast: 'more' })
     const trang = await ctx.newPage()
@@ -739,11 +739,12 @@ export async function kiemFirefoxWebkit(chiLoai) {
         // bấm một lĩnh vực trong bảng: tới đúng trang
         await trang.hover('[data-muc-giai-phap]')
         await trang.waitForTimeout(400)
-        await trang.click('[data-bang-linh-vuc] a.mm >> nth=3')
-        await trang.waitForURL(/\/giai-phap\/nang-luong$/, { timeout: 5000 }).catch(() => bao(`bấm "Giải pháp năng lượng" trong bảng: tới ${trang.url()}`))
+        // Phase 2 (bước 2): nhóm Năng lượng đứng đầu bảng; địa chỉ tiếng Anh dùng mã tiếng Anh riêng (DEC-57)
+        await trang.click('[data-bang-linh-vuc] a.mm >> nth=0')
+        await trang.waitForURL(/\/giai-phap\/nang-luong$/, { timeout: 5000 }).catch(() => bao(`bấm nhóm Năng lượng trong bảng: tới ${trang.url()}`))
         // c. Đổi ngôn ngữ giữ trang đang xem
         await trang.click('a[data-doi-ngon-ngu][hreflang="en"]')
-        await trang.waitForURL(/\/en\/solutions\/nang-luong$/, { timeout: 5000 }).catch(() => bao(`đổi sang EN ở trang Năng lượng: tới ${trang.url()}`))
+        await trang.waitForURL(/\/en\/solutions\/energy-management$/, { timeout: 5000 }).catch(() => bao(`đổi sang EN ở trang Năng lượng: tới ${trang.url()}`))
         if ((await trang.evaluate(() => document.documentElement.lang)) !== 'en') bao('sau khi đổi sang EN, <html lang> không phải en')
         await trang.click('a[data-doi-ngon-ngu][hreflang^="vi"]')
         await trang.waitForURL(/\/giai-phap\/nang-luong$/, { timeout: 5000 }).catch(() => bao(`đổi về VI: tới ${trang.url()}`))

@@ -93,13 +93,14 @@ export async function kiemLienKet(trinhDuyet) {
       if (href !== den) loi.push(`đổi ngôn ngữ ở ${tu} trỏ tới ${href} (mong đợi ${den})`)
     }
   }
-  // Bấm thật một lần (điều hướng phía trình duyệt)
-  await trang.goto(GOC_URL + '/giai-phap/nang-luong', { waitUntil: 'networkidle' })
+  // Bấm thật một lần (điều hướng phía trình duyệt). Phase 2: mã tiếng Anh riêng (DEC-57), nối qua mã nội bộ
+  const nhomDau = docNoiDung().ban.filter((b) => b.bst === 'nhom').map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu)[0]
+  await trang.goto(GOC_URL + `/giai-phap/${nhomDau.ma}`, { waitUntil: 'networkidle' })
   await trang.click('[data-doi-ngon-ngu]')
-  await trang.waitForURL('**/en/solutions/nang-luong')
+  await trang.waitForURL(`**/en/solutions/${nhomDau.ma_en}`)
   const langSauBam = await trang.evaluate(() => document.documentElement.lang)
   const h1SauBam = await trang.textContent('h1')
-  if (!langSauBam.startsWith('en') || !/Energy Solutions/.test(h1SauBam || '')) loi.push(`bấm đổi ngôn ngữ: lang=${langSauBam}, h1="${h1SauBam}"`)
+  if (!langSauBam.startsWith('en') || !(h1SauBam || '').includes(nhomDau.ten.en)) loi.push(`bấm đổi ngôn ngữ: lang=${langSauBam}, h1="${h1SauBam}"`)
 
   // Trang 404 hai ngôn ngữ
   dangKiem404 = true
@@ -132,9 +133,10 @@ export async function kiemLienKet(trinhDuyet) {
 
 // ===== Khóa dịch hiện ra trên trang (không có khóa thô, không còn chữ của ngôn ngữ kia trong menu) =====
 export async function kiemDichTrenTrang(trinhDuyet) {
-  // Nội dung mong đợi đọc thẳng từ content/ (bước 2; soát vòng 1, N3: so cả bốn lĩnh vực, thông tin chung, dải kêu gọi)
+  // Nội dung mong đợi đọc thẳng từ content/ (bước 2; soát vòng 1, N3: so cả các nhóm, thông tin chung, dải kêu gọi)
+  // Phase 2 (bước 2): nhóm (content/nhom/) thay lĩnh vực; bản thử hiện mọi nhóm
   const { ban } = docNoiDung()
-  const LINH_VUC_ND = ban.filter((b) => b.bst === 'linh_vuc').map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu)
+  const LINH_VUC_ND = ban.filter((b) => b.bst === 'nhom').map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu)
   const CAI_DAT_ND = ban.find((b) => b.bst === 'cai_dat').du_lieu
   const loi = []
   const ctx = await trinhDuyet.newContext()
@@ -157,7 +159,7 @@ export async function kiemDichTrenTrang(trinhDuyet) {
     const nn = duongDan.startsWith('/en') ? 'en' : 'vi'
     const mongDoi = LINH_VUC_ND.map((lv) => lv.ten[nn])
     const mongDoiPhu = LINH_VUC_ND.map((lv) => lv.ten[nn === 'vi' ? 'en' : 'vi'])
-    if (JSON.stringify(bangLv) !== JSON.stringify(mongDoi)) loi.push(`${duongDan}: bảng lĩnh vực hiện ${JSON.stringify(bangLv)}, mong đợi ${JSON.stringify(mongDoi)} (content/linh-vuc, ${nn})`)
+    if (JSON.stringify(bangLv) !== JSON.stringify(mongDoi)) loi.push(`${duongDan}: bảng lĩnh vực hiện ${JSON.stringify(bangLv)}, mong đợi ${JSON.stringify(mongDoi)} (content/nhom, ${nn})`)
     if (JSON.stringify(bangLvPhu) !== JSON.stringify(mongDoiPhu)) loi.push(`${duongDan}: tên phụ bảng lĩnh vực ${JSON.stringify(bangLvPhu)}, mong đợi ${JSON.stringify(mongDoiPhu)}`)
     const chanLv = await trang.$$eval('[data-chan-trang] li a', (ds) => ds.map((x) => x.textContent?.trim()))
     for (const t of mongDoi) if (!chanLv.includes(t)) loi.push(`${duongDan}: chân trang thiếu lĩnh vực "${t}"`)
@@ -166,8 +168,12 @@ export async function kiemDichTrenTrang(trinhDuyet) {
     // Góp ý 4 (25/11/2026): chủ dự án bỏ mã số thuế khỏi website
     if (/0111191430|MST|Mã số thuế|Tax code/.test(chan)) loi.push(`${duongDan}: chân trang còn mã số thuế`)
     const keuGoi = (await trang.$('[data-keu-goi]')) ? ((await trang.textContent('[data-keu-goi]')) || '') : null
-    // Bước 3: trang lĩnh vực (và hạng mục của nó) có thể có tiêu đề kêu gọi riêng (keu_goi_tieu_de)
-    const lvTrang = LINH_VUC_ND.find((lv) => new RegExp(`/(giai-phap|solutions)/${lv.ma}(/|$)`).test(duongDan))
+    // Bước 3: trang nhóm (và hạng mục của nó) có thể có tiêu đề kêu gọi riêng (keu_goi_tieu_de). Phase 2: địa chỉ phẳng,
+    // tiếng Anh dùng ma_en; hạng mục lấy tiêu đề của nhóm (trường nhom)
+    const HANG_MUC_ND = ban.filter((b) => b.bst === 'hang_muc').map((b) => b.du_lieu)
+    const maTrang = duongDan.match(/^(?:\/en)?\/(?:giai-phap|solutions)\/([a-z0-9-]+)$/)?.[1]
+    const hmTrang = HANG_MUC_ND.find((h) => (nn === 'en' ? h.ma_en : h.ma) === maTrang)
+    const lvTrang = LINH_VUC_ND.find((lv) => (nn === 'en' ? lv.ma_en : lv.ma) === maTrang || lv.ma === hmTrang?.nhom)
     const tieuDeKg = lvTrang?.keu_goi_tieu_de?.[nn] ?? cd.keu_goi.tieu_de[nn]
     if (keuGoi !== null) for (const t of [tieuDeKg, cd.keu_goi.mo_ta[nn], cd.keu_goi.nut[nn]]) if (!keuGoi.includes(t)) loi.push(`${duongDan}: dải kêu gọi thiếu "${t}" (cai-dat.yml, ${nn})`)
     if (duongDan.startsWith('/en')) {
@@ -456,7 +462,7 @@ export async function kiemBanPhim(trinhDuyet) {
 export async function kiemBeRong(trinhDuyet) {
   const loi = []
   for (const be of [390, 768, 981, 1100, 1280, 1440, 1920]) {
-    for (const duongDan of ['/', '/en/solutions/an-toan-thong-tin']) {
+    for (const duongDan of ['/', '/en/solutions/energy-management']) {
       const { ctx, trang } = await moTrang(trinhDuyet, GOC_URL + duongDan, { viewport: { width: be, height: 900 } })
       const kq = await trang.evaluate(() => {
         const bar = document.querySelector('[data-thanh-menu] .bar').getBoundingClientRect()

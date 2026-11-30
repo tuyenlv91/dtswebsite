@@ -1,13 +1,30 @@
 // Máy chủ tĩnh nhỏ phục vụ bản dựng `.output/public` (sau `npm run generate`) để xem thử và để bộ kiểm chạy.
 // Không cần gói ngoài. /duong-dan → /duong-dan/index.html; không có file → 404.html với mã 404.
+// Phase 2 (bước 2): trả 301 theo bảng chuyển hướng dùng chung (chuyen-huong.mjs) như bản máy chủ Node (routeRules của Nitro),
+// trước khi tìm file (bản tĩnh có sẵn trang "meta refresh" Nitro dựng cho các dòng chuyển hướng). Bảng đã giải của chính bản
+// dựng đọc từ <thư mục ra>/chuyen-huong.json (nuxt.config.ts ghi lúc dựng); không có file thì giải theo DTS_CHE_DO.
+// Thư mục bản dựng: <DTS_THU_MUC_RA hoặc .output>/public (dựng thử vào thư mục riêng để không đè bản thử, DIEU-PHOI.md luật 8).
 // Dùng: node kiem/may-chu-tinh.mjs [cổng]   (mặc định 4173)
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
+import { giaiChuyenHuong, timDong } from '../chuyen-huong.mjs'
+import { cheDoTuBien } from '../trang-thai.mjs'
 
-const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.output', 'public')
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const THU_MUC_RA = process.env.DTS_THU_MUC_RA ? path.resolve(WEB, process.env.DTS_THU_MUC_RA) : path.join(WEB, '.output')
+const GOC = path.join(THU_MUC_RA, 'public')
+
+/** Bảng chuyển hướng đã giải của bản dựng đang phục vụ. */
+export function docBangChuyenHuong() {
+  const f = path.join(THU_MUC_RA, 'chuyen-huong.json')
+  if (fs.existsSync(f)) {
+    try { return JSON.parse(fs.readFileSync(f, 'utf8')).bang } catch { /* hỏng thì giải lại */ }
+  }
+  return giaiChuyenHuong(cheDoTuBien(process.env.DTS_CHE_DO))
+}
 
 const KIEU = {
   '.html': 'text/html; charset=utf-8',
@@ -40,7 +57,13 @@ function timFile(urlPath) {
 }
 
 export function taoMayChu() {
+  const bang = docBangChuyenHuong()
   return http.createServer((req, res) => {
+    const dong = timDong(bang, (req.url || '/').split('?')[0])
+    if (dong) {
+      res.writeHead(301, { Location: dong.dich, 'Cache-Control': 'no-cache' })
+      return res.end()
+    }
     const file = timFile(req.url || '/')
     const traVe = (f, ma) => {
       const kieu = KIEU[path.extname(f)] || 'application/octet-stream'

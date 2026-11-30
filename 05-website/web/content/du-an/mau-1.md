@@ -8,8 +8,11 @@ bai_toan:
   vi: '[Mô tả ngắn]'
   en: '[Brief description]'
   ma: du-an-010
-ban_nhap: true
-en_da_duyet: false
+mau: true
+ma_en: mau-1
+trang_thai:
+  vi: nhap
+  en: nhap
 ket_qua:
   vi: '[Kết quả có số liệu]'
   en: '[Results with figures]'

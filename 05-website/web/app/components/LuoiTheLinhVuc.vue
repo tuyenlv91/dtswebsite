@@ -1,9 +1,13 @@
 <script setup lang="ts">
-// LƯỚI THẺ LĨNH VỰC + dải "Yêu cầu khác" (DAC-TA mục 7; .gcards, .gask của v6–v8). Dùng ở trang /giai-phap (bước 3)
-// và trang chủ (bước 4). Bốn thẻ một hàng; 1100px: hai cột; 640px: một cột. Thẻ sinh từ content/linh-vuc/*.yml
-// (thêm lĩnh vực thứ năm phải xếp lại lưới — DAC-TA mục 5, không làm tự động).
+// LƯỚI THẺ NHÓM (LĨNH VỰC) + dải "Yêu cầu khác" (DAC-TA mục 7; .gcards, .gask của v6–v8). Dùng ở trang /giai-phap
+// và trang chủ. Phase 2 (bước 2): thẻ sinh từ content/nhom/*.yml (3–5 nhóm, bản quyết định mục 7 điểm 3); lưới co giãn theo
+// số nhóm (một hàng 3–5 cột); 1100px: hai cột; 640px: một cột. Ở chế độ chạy thật chỉ có nhóm đã duyệt (useHienThi).
+// Thẻ dùng kiểu Phase 2 ("Bừng sáng", TheLinhVuc phase2; chủ dự án chốt 30/11); quy tắc "thẻ khác lùi lại" (trước ở Bảng duyệt
+// hình) đặt ở đây: khi chọn một thẻ, các thẻ còn lại thu nhỏ nhẹ và nhạt màu.
 // Dải "Yêu cầu khác": nền tối, quầng sáng theo con trỏ (chỉ trên nền tối), dẫn sang Liên hệ (content/cai-dat.yml, yeu_cau_khac).
-const linhVuc = useLinhVuc()
+const nhom = useNhom()
+const { loc } = useHienThi()
+const nhomHien = computed(() => loc(nhom.value))
 const caiDat = useCaiDat()
 const { chu } = useChu()
 const localePath = useLocalePath()
@@ -19,8 +23,8 @@ function khiDiChuot(e: PointerEvent) {
 </script>
 
 <template>
-  <div class="gcards" data-luoi-linh-vuc>
-    <TheLinhVuc v-for="lv in linhVuc" :key="lv.ma" :linh-vuc="lv" />
+  <div class="gcards" :style="{ '--so-cot': Math.min(5, Math.max(3, nhomHien.length)) }" :data-so-nhom="nhomHien.length" data-luoi-linh-vuc>
+    <TheLinhVuc v-for="n in nhomHien" :key="n.ma" :nhom="n" phase2 />
     <NuxtLink v-if="caiDat" ref="dai" class="gask nen-toi" :to="localePath('lien-he')" data-yeu-cau-khac @pointermove="khiDiChuot">
       <div class="gtxt">
         <div>
@@ -37,13 +41,31 @@ function khiDiChuot(e: PointerEvent) {
 <style scoped>
 .gcards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(var(--so-cot), 1fr);
   gap: var(--k-5-5);
 }
 
-/* Rê chuột một thẻ: hình các thẻ còn lại tối đi, chữ giữ nguyên */
-.gcards:hover > :deep(.gcard:not(:hover) .gart) {
-  filter: var(--loc-hinh-the-mo);
+/* Kiểu "Bừng sáng" (TheLinhVuc, phase2): thẻ khác lùi lại, nhạt màu khi đang chọn một thẻ (Bảng duyệt hình, chủ dự án chốt 30/11) */
+.gcards > :deep(.gcard) {
+  transition:
+    transform .55s cubic-bezier(.2, .8, .2, 1),
+    box-shadow .55s cubic-bezier(.2, .8, .2, 1),
+    filter .45s ease,
+    opacity .45s ease;
+}
+
+@media (hover: hover) {
+  .gcards:has(> .gcard:hover) > :deep(.gcard:not(:hover)) {
+    transform: scale(.96);
+    filter: saturate(.6) brightness(.95);
+    opacity: .8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gcards > :deep(.gcard:not(:hover)) {
+    transform: none;
+  }
 }
 
 .gask {

@@ -1,0 +1,25 @@
+# Phase 2, bước 2 (KE-HOACH-PHASE-2.md; DTS-QUYET-DINH-PHASE-2.md mục 2). Nội dung do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+ma: phan-mem
+ma_en: software-digital-transformation
+thu_tu: 3
+ten:
+  vi: "Phần mềm và chuyển đổi số"
+  en: "Software and Digital Transformation"
+nhu_cau:
+  vi: "Số hóa quy trình, quản lý tập trung dữ liệu sản xuất"
+  en: "Digitalise processes and centralise production data"
+# Mô tả: câu chữ khối 2 trang chủ (mục 4, đã chốt); vẫn để nhap vì chủ dự án duyệt trang nhóm.
+tom_tat:
+  vi: "Hệ thống điều hành sản xuất (MES); tích hợp dữ liệu giữa tầng sản xuất và tầng quản trị; màn hình giám sát và báo cáo theo thời gian thực."
+  en: "[English draft pending Vietnamese approval]"
+bieu_tuong: luc-giac-soft.svg
+hinh_the: p2-linh-vuc-phan-mem.svg
+hinh_dau_trang: p2-dau-trang-phan-mem.svg
+lien_quan:
+  - ma: phat-trien-phan-mem
+    khac_biet:
+      vi: "Nhóm Phần mềm và chuyển đổi số gồm các hệ thống có chức năng xác định (MES, tích hợp dữ liệu, bản sao số, trợ lý AI); phát triển phần mềm là viết phần mềm theo đặt hàng riêng của doanh nghiệp."
+      en: "[English draft pending Vietnamese approval]"
+trang_thai:
+  vi: nhap
+  en: nhap

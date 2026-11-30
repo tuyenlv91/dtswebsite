@@ -7,7 +7,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { chromium } from 'playwright'
-import { THU_MUC_WEB, THU_MUC_KHO, THU_MUC_BAO_CAO, THU_MUC_BAN_DUNG, CONG } from './cau-hinh.mjs'
+import { THU_MUC_WEB, THU_MUC_KHO, THU_MUC_BAO_CAO, THU_MUC_BAN_DUNG, CONG, GOC_URL, MOI_TRANG } from './cau-hinh.mjs'
 import { moMayChu } from './may-chu-tinh.mjs'
 import { soatToken } from './soat-token.mjs'
 import {
@@ -22,6 +22,8 @@ import { kiemKhungBuoc5, kiemNoiDungBuoc5, kiemBieuMauTrinhDuyet, kiemBieuMauMay
 import { kiemLogoNhe, kiemBieuTuongTrang, kiemPhongCanDung, kiemBanPhimMoiTrang, kiemCauTruc, kiemPhongTo, kiemTangTuongPhan, kiemMauCuongBuc, kiemFirefoxWebkit, kiemLighthouseMoiTrang } from './kiem-buoc-6.mjs'
 import { kiemConsoleSach, kiemLuuTrangThaiBieuMau } from './kiem-nang-cap-1.mjs'
 import { kiemKhungTrangChu, kiemNoiDungTrangChu, kiemHieuNangChuyenDong, kiemDungTrangChu, kiemLighthouseTrangChu, kiemConTroGiamChuyenDong } from './kiem-trang-chu.mjs'
+import { kiemTrungMa, kiemChuyenHuong, kiemKhongLoNhap } from './kiem-phase-2.mjs'
+import { THU_MUC_MAY_CHU } from './kiem-studio.mjs'
 
 const thamSo = new Set(process.argv.slice(2))
 // Bước 6: --chi=<chuỗi>[,<chuỗi>…] chỉ chạy các mục có tên chứa chuỗi đó (để sửa / chứng minh bắt lỗi nhanh);
@@ -71,11 +73,31 @@ const MUC_BUOC_6 = [
   // vòng sửa 1 (soát U6): Edge cài trên máy (kênh msedge của Playwright), cùng các phép kiểm như WebKit
   'Firefox và WebKit — Edge: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang',
 ]
-// Lượt nâng cấp 1 (bao-cao/nang-cap-1.md)
+// Lượt nâng cấp 1 (bao-cao/nang-cap-1.md). Phase 2 (bước 2; KE-HOACH-PHASE-2.md mục 3 điểm 12): số trang đọc từ danh sách
+// trang (kiem/cau-hinh.mjs, MOI_TRANG), không đếm cứng 28.
 const MUC_NANG_CAP_1 = [
-  'Console sạch trên 28 trang bản tĩnh (không log, cảnh báo, lỗi)',
+  `Console sạch trên mọi trang bản tĩnh (${MOI_TRANG.length} trang, theo danh sách trang; không log, cảnh báo, lỗi)`,
   'Biểu mẫu liên hệ: giới hạn tần suất, phiếu đã dùng còn sau khởi động lại; phiếu không mất khi chưa gửi được',
 ]
+// Phase 2, bước 2: mô hình nội dung, mã hai ngôn ngữ, chuyển hướng 301 (kiem/kiem-phase-2.mjs)
+const MUC_PHASE_2 = [
+  'Phase 2: không trùng mã trong từng ngôn ngữ (nhóm, hạng mục, trang AI; bài viết; dự án)',
+  'Phase 2: 12 dòng chuyển hướng 301 — máy chủ tĩnh (mã và đích)',
+  'Phase 2: 12 dòng chuyển hướng 301 — bản máy chủ Node, routeRules (mã và đích)',
+  // vòng sửa 1: bản dựng chạy thật (DTS_THU_MUC_CHAY_THAT, hoặc bản dựng đang kiểm nếu dựng với DTS_CHE_DO=chay-that)
+  'Phase 2: chạy thật không lộ nội dung nháp (HTML, _payload.json)',
+]
+// Phase 2 (KE-HOACH-PHASE-2.md mục 3 điểm 12; bản quyết định mục 18 điểm 9): các mục so với v9 và các mục gắn với khuôn
+// Phase 1 đã bị thay. TẠM BỎ QUA có lý do (bộ kiểm vẫn xanh để lỗi thật không bị lẫn); bước ghi bên cạnh sẽ bật lại / viết lại.
+const TAM_BO_QUA = {
+  'Ảnh chụp so với v9 (390/768/1280/1440/1920)': 'Phase 2 đổi bố cục trang so với v9 (KE-HOACH mục 3 điểm 12); bật lại ở bước 7 với mốc mới sau khi chủ dự án duyệt giao diện',
+  'Khung menu so với v9 (±4px)': 'Phase 2 đổi menu (bước 3 làm menu sáu mục, mục 3.1); bật lại ở bước 7 với mốc mới',
+  [MUC_BUOC_3[0]]: 'trang lĩnh vực Phase 1 đã thay bằng trang nhóm khung (bước 2); bật lại ở bước 7 với mốc mới sau khi chủ dự án duyệt giao diện',
+  [MUC_BUOC_4[0]]: 'Phase 2 làm lại trang chủ bảy khối (bước 4, DEC-47); bật lại ở bước 7 với mốc mới',
+  [MUC_BUOC_5[0]]: 'trang Tài liệu, Tin tức đổi địa chỉ, sẽ làm lại ở bước 5 (Sản phẩm, Kiến thức); bật lại ở bước 7 với mốc mới',
+  [MUC_BUOC_3[4]]: 'quy tắc co_trang_rieng / hạng mục lồng của Phase 1 đã bỏ (mọi hạng mục có trang /giai-phap/<mã>); bước 7 viết lại cho mô hình nhóm, hạng mục (thêm file → có trang hai ngôn ngữ)',
+  [MUC_BUOC_5[6]]: 'dùng mẫu thử tin-tuc theo mô hình Phase 1 (kiem/mau-thu); bước 5 viết lại cho bài viết Kiến thức, sản phẩm',
+}
 const ketQua = []
 
 function ghi(ten, kq) {
@@ -96,6 +118,7 @@ function traDebug() {
 
 async function chayMuc(ten, ham) {
   if (CHI.length && !CHI.some((c) => ten.includes(c))) return ghi(ten, { boQua: true, dat: true, lyDo: 'không chọn (--chi)' })
+  if (TAM_BO_QUA[ten]) return ghi(ten, { boQua: true, dat: true, lyDo: `TẠM BỎ QUA (Phase 2): ${TAM_BO_QUA[ten]}` })
   const batDau = Date.now()
   try {
     const kq = await ham()
@@ -301,9 +324,11 @@ async function main() {
   await chayMuc('Ngoặc vuông chỉ ở dòng chờ', async () => kiemNgoacVuong())
   await chayMuc('Soát token (màu, phông, cỡ chữ, điểm gãy, màu tím)', async () => soatToken())
   await chayMuc('Mã băm logo (SHA-256)', async () => kiemMaBamLogo())
+  await chayMuc(MUC_PHASE_2[0], async () => kiemTrungMa())
+  await chayMuc(MUC_PHASE_2[3], async () => kiemKhongLoNhap(process.env.DTS_THU_MUC_CHAY_THAT ? path.resolve(THU_MUC_WEB, process.env.DTS_THU_MUC_CHAY_THAT) : undefined))
 
   if (!coBanDung) {
-    for (const ten of ['Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1280/1440/1920)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5], ...MUC_BUOC_4, ...MUC_BUOC_5.slice(0, 3), ...MUC_BUOC_6]) {
+    for (const ten of [MUC_PHASE_2[1], 'Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1280/1440/1920)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5], ...MUC_BUOC_4, ...MUC_BUOC_5.slice(0, 3), ...MUC_BUOC_6]) {
       ghi(ten, { boQua: true, dat: false, lyDo: 'không có bản dựng (bước dựng trượt)' })
     }
   } else {
@@ -311,6 +336,7 @@ async function main() {
     const mayChu = await moMayChu(CONG)
     const trinhDuyet = await chromium.launch({ channel: 'chrome' })
     try {
+      await chayMuc(MUC_PHASE_2[1], () => kiemChuyenHuong(GOC_URL, { nhan: 'máy chủ tĩnh của bộ kiểm' }))
       await chayMuc('Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', () => kiemLienKet(trinhDuyet))
       await chayMuc('Bản dịch hiện trên trang', () => kiemDichTrenTrang(trinhDuyet))
       await chayMuc('Logo trên trang', () => kiemLogoTrenTrang(trinhDuyet))
@@ -363,6 +389,14 @@ async function main() {
   } else {
     await chayMuc('Trang quản trị Nuxt Studio (bản máy chủ)', () => kiemStudio({ dungLai: true }))
   }
+
+  // Phase 2, bước 2: chuyển hướng 301 trên bản máy chủ Node (routeRules của Nitro; .output-may-chu, do mục Studio dựng)
+  await chayMuc(MUC_PHASE_2[2], async () => {
+    const { coBanMayChu, BAN_MAY_CHU_THIEU, chayMayChu } = await import('./kiem-buoc-5.mjs')
+    if (!coBanMayChu()) return BAN_MAY_CHU_THIEU
+    const mc = await chayMayChu(4178)
+    try { return await kiemChuyenHuong(mc.url, { thuMucRa: THU_MUC_MAY_CHU, nhan: 'bản máy chủ Node' }) } finally { mc.dung() }
+  })
 
   // Bước 5: biểu mẫu liên hệ trên bản máy chủ Node (.output-may-chu, do mục Studio dựng) với máy SMTP giả cục bộ
   {

@@ -25,9 +25,9 @@ quy_trinh:
     en: Implementation process
     ma: chung-lap-lai-023
   mo_ta:
-    vi: Mỗi giai đoạn có kết quả bàn giao xác định, được thống nhất với Quý khách hàng trước khi thực hiện.
-    en: Each phase has defined deliverables, agreed with the client before work begins.
-    ma: chung-lap-lai-024
+    vi: Mỗi giai đoạn có kết quả bàn giao xác định, được thống nhất với doanh nghiệp trước khi thực hiện.
+    en: Each phase has defined deliverables, agreed with the enterprise before work begins.
+  # Phase 2 (bước 2, vòng sửa 1): câu chữ khối 4 mục 4 bản quyết định (đã chốt; bỏ "dự toán", DEC-51)
   buoc:
     - so:
         vi: Bước 01
@@ -38,9 +38,8 @@ quy_trinh:
         en: Survey
         ma: chung-lap-lai-026
       ket_qua:
-        vi: Biên bản hiện trạng, danh mục thiết bị và yêu cầu kỹ thuật
-        en: Site assessment report, equipment inventory and technical requirements
-        ma: chung-lap-lai-027
+        vi: "Kỹ sư DTS khảo sát hiện trạng tại hiện trường, thống nhất yêu cầu kỹ thuật và phạm vi công việc."
+        en: "[English draft pending Vietnamese approval]"
     - so:
         vi: Bước 02
         en: Step 02
@@ -50,9 +49,8 @@ quy_trinh:
         en: Design
         ma: chung-lap-lai-029
       ket_qua:
-        vi: Hồ sơ thiết kế, phương án triển khai và dự toán
-        en: Design documentation, implementation plan and cost estimate
-        ma: chung-lap-lai-030
+        vi: "Lập hồ sơ thiết kế gồm sơ đồ hệ thống, danh mục thiết bị, vị trí lắp đặt, thông số đo và giao diện phần mềm."
+        en: "[English draft pending Vietnamese approval]"
     - so:
         vi: Bước 03
         en: Step 03
@@ -62,9 +60,8 @@ quy_trinh:
         en: Implementation
         ma: chung-lap-lai-032
       ket_qua:
-        vi: Xây dựng, lắp đặt, cấu hình và đưa hệ thống vào vận hành
-        en: Development, installation, configuration and commissioning of the system
-        ma: chung-lap-lai-033
+        vi: "Lắp đặt, đấu nối, cài đặt và chạy thử. Quy mô triển khai linh hoạt, từ một khu vực, một dây chuyền đến toàn nhà máy."
+        en: "[English draft pending Vietnamese approval]"
     - so:
         vi: Bước 04
         en: Step 04
@@ -74,9 +71,8 @@ quy_trinh:
         en: Acceptance
         ma: chung-lap-lai-035
       ket_qua:
-        vi: Biên bản thử nghiệm và tài liệu hướng dẫn sử dụng
-        en: Test reports and user documentation
-        ma: chung-lap-lai-036
+        vi: "Kiểm tra, hiệu chỉnh và nghiệm thu theo các tiêu chí kỹ thuật đã thống nhất trong hồ sơ thiết kế."
+        en: "[English draft pending Vietnamese approval]"
     - so:
         vi: Bước 05
         en: Step 05
@@ -86,9 +82,8 @@ quy_trinh:
         en: Operational support
         ma: chung-lap-lai-038
       ket_qua:
-        vi: Bảo hành, cập nhật và hỗ trợ kỹ thuật
-        en: Warranty, updates and technical support
-        ma: chung-lap-lai-039
+        vi: "Đào tạo, chuyển giao tài liệu vận hành, bảo hành và hỗ trợ kỹ thuật sau bàn giao. [cần bổ sung thời hạn bảo hành]"
+        en: "[English draft pending Vietnamese approval]"
 keu_goi:
   tieu_de:
     vi: Trao đổi yêu cầu kỹ thuật với DTS
@@ -168,23 +163,18 @@ nhan:
     vi: Ảnh dự án
     en: Project image
     ma: du-an-004
+  # Phase 2 (bước 2): chỗ chờ của các khối trong khuôn trang nhóm, hạng mục (mục 5); bước 3, 4, 8 điền nội dung thật
+  cho_noi_dung:
+    vi: "[cần bổ sung nội dung]"
+    en: "[content pending]"
 loai_bai_viet:
-  tin-tuc:
-    vi: Tin tức
-    en: News
-    ma: home-033
-    ma_trung:
-      - tin-tuc-005
-  su-kien:
-    vi: Sự kiện
-    en: Events
-    ma: home-037
-    ma_trung:
-      - tin-tuc-009
-  kien-thuc:
-    vi: Kiến thức
-    en: Insights
-    ma: home-039
-    ma_trung:
-      - tin-tuc-011
-en_da_duyet: false
+  # Phase 2 (bước 2; mục 3.2, DEC-67): Kiến thức có hai loại bài; câu hỏi thường gặp là bộ riêng (content/cau-hoi/)
+  bai-viet-ky-thuat:
+    vi: Bài viết kỹ thuật
+    en: Technical articles
+  tin-tuc-su-kien:
+    vi: Tin tức và sự kiện
+    en: News and events
+trang_thai:
+  vi: da-duyet
+  en: nhap

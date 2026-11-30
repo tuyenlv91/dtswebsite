@@ -16,7 +16,9 @@ export async function kiemConsoleSach(trinhDuyet) {
     const ngu = await trinhDuyet.newContext({ viewport: { width: 1440, height: 900 } })
     const trang = await ngu.newPage()
     const dong = []
-    trang.on('console', (m) => dong.push(`${m.type()}: ${m.text().slice(0, 200)}`))
+    // Phase 2 (bước 2): bỏ dòng console của khung nhúng bên thứ ba (bản đồ Google trên trang Liên hệ ghi "debug: Search endpoint
+    // requested!" từ maps.gstatic.com) — không phải mã của website; dòng từ trang của website vẫn làm trượt như cũ.
+    trang.on('console', (m) => { if (/^https:\/\/([a-z0-9-]+\.)*(google|gstatic)\.com\//.test(m.location()?.url || '')) return; dong.push(`${m.type()}: ${m.text().slice(0, 200)}`) })
     trang.on('pageerror', (e) => dong.push(`pageerror: ${String(e?.message || e).slice(0, 200)}`))
     try {
       await trang.goto(GOC_URL + u, { waitUntil: 'networkidle' })

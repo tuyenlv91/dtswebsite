@@ -1,5 +1,5 @@
 {
-  "_ghiChu": "BẢN NHÁP TIẾNG ANH DO CLAUDE SOẠN NGÀY 23/11/2026, CHỜ CHỦ DỰ ÁN DUYỆT. Tiêu đề trang tiếng Anh (trang.*.tieuDe) lấy từ CSV (dòng div.en). Chuỗi chờ duyệt của nội dung nằm trong content/ với cờ en_da_duyet: false.",
+  "_ghiChu": "BẢN NHÁP TIẾNG ANH DO CLAUDE SOẠN NGÀY 23/11/2026, CHỜ CHỦ DỰ ÁN DUYỆT. Tiêu đề trang tiếng Anh (trang.*.tieuDe) lấy từ CSV (dòng div.en). Chuỗi chờ duyệt của nội dung nằm trong content/ với trạng thái trang_thai.en: nhap (Phase 2, DEC-62).",
   "_nguon": "Cùng cấu trúc khóa với vi.json. Bộ kiểm báo lỗi nếu thiếu khóa ở một trong hai file.",
   "chung": {
     "tenNgan": "DTS",
@@ -22,7 +22,8 @@
     "tatCaLinhVuc": "All areas of expertise",
     "moBangLinhVuc": "Open the list of areas of expertise",
     "moMenu": "Open menu",
-    "dongMenu": "Close menu"
+    "dongMenu": "Close menu",
+    "kienThuc": "Knowledge"
   },
   "ngonNgu": {
     "nhan": "Choose language",
@@ -66,6 +67,10 @@
     "chinhSach": {
       "tieuDe": "Privacy Policy",
       "tenPhu": "Chính sách bảo mật"
+    },
+    "kienThuc": {
+      "tieuDe": "Knowledge",
+      "tenPhu": "Kiến thức"
     }
   },
   "loi": {
@@ -134,5 +139,22 @@
       "mo": "Open in Google Maps",
       "tabMoi": "opens in a new tab"
     }
+  },
+  "khuonGiaiPhap": {
+    "nhuCau": "Business needs",
+    "giaiPhapSoDo": "Solution and architecture",
+    "ungDungAi": "AI applications",
+    "sanPhamLienQuan": "Related DTS products",
+    "cacHangMuc": "Solutions in this area",
+    "duAnBaiViet": "Related projects and articles",
+    "lienQuan": "Related solutions",
+    "congNghe": "Technologies",
+    "hangMucAi": "Solutions with AI applications",
+    "baiVietAi": "Articles on AI"
+  },
+  "congNghe": {
+    "ai": "AI",
+    "iot": "Industrial IoT",
+    "ban-sao-so": "Digital twin"
   }
 }

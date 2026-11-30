@@ -1,13 +1,14 @@
 <script setup lang="ts">
-// THẺ LĨNH VỰC (DAC-TA mục 7; lớp .gcard của v6–v8): hình nền tối, số thứ tự, tên hai ngôn ngữ, tóm tắt,
-// ba dòng nổi bật (noi_bat), "Xem chi tiết →". Cả thẻ là một liên kết tới trang lĩnh vực.
+// THẺ NHÓM / LĨNH VỰC (DAC-TA mục 7; lớp .gcard của v6–v8): hình nền tối, số thứ tự, tên hai ngôn ngữ, nhu cầu của
+// doanh nghiệp, mô tả, "Xem chi tiết →". Cả thẻ là một liên kết tới trang nhóm /giai-phap/<mã> (/en/solutions/<ma_en>).
+// Phase 2 (bước 2): dữ liệu từ content/nhom/<ma>.yml; bỏ ba dòng nổi bật của Phase 1 (mục 4 khối 2: mỗi thẻ mở bằng nhu cầu).
 // Rê chuột / chọn bằng bàn phím: thẻ nhấc lên, viền sáng xanh, vạch chuyển sắc chạy dưới đáy, số thứ tự đổi hổ phách,
 // tên đổi màu, mũi tên trượt; hình các thẻ khác tối đi (đặt ở lưới cha, LuoiTheLinhVuc).
 // Quầng sáng theo con trỏ chỉ nằm trên phần hình nền tối (bài học v7), không phủ lên chữ nền trắng.
-import type { LinhVucCollectionItem } from '@nuxt/content'
+import type { NhomCollectionItem } from '@nuxt/content'
 
 const props = defineProps<{
-  linhVuc: LinhVucCollectionItem
+  nhom: NhomCollectionItem
   /** Phase 2 (chủ dự án chốt 30/11): khi chọn vào thẻ dùng hiệu ứng "Bừng sáng" (thẻ nhấc lên và lớn hơn, viền phát sáng,
    *  vệt sáng quét qua hình, số thứ tự tỏa vòng sáng; hình không phóng riêng để khỏi bị cắt); bỏ viền năng lượng chạy quanh (VienNangLuong).
    *  Chuyển động trong hình: máy có chuột chạy liên tục; điện thoại đứng yên, chạy một chu kỳ khi cuộn tới (usePhatKhiCuonToi). Thẻ không đặt thuộc tính này giữ nguyên kiểu Phase 1. */
@@ -16,7 +17,9 @@ const props = defineProps<{
 const { chu, chuKia, ngonNguKia } = useChu()
 const caiDat = useCaiDat()
 const localePath = useLocalePath()
-const lv = computed(() => props.linhVuc)
+const lv = computed(() => props.nhom)
+const { locale } = useI18n()
+const den = computed(() => localePath({ name: 'giai-phap-ma', params: { ma: locale.value === 'en' ? lv.value.ma_en : lv.value.ma } }))
 const hinh = ref<HTMLElement | null>(null)
 useDungKhiAn(hinh)
 usePhatKhiCuonToi(hinh, toRef(() => props.phase2 === true))
@@ -30,7 +33,7 @@ function khiDiChuot(e: PointerEvent) {
 </script>
 
 <template>
-  <NuxtLink class="gcard" :to="localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: lv.ma } })" :data-the-linh-vuc="lv.ma" :data-phase-2="props.phase2 ? '' : undefined" @pointermove="khiDiChuot">
+  <NuxtLink class="gcard" :to="den" :data-the-linh-vuc="lv.ma" :data-phase-2="props.phase2 ? '' : undefined" @pointermove="khiDiChuot">
     <VienNangLuong v-if="!props.phase2" />
     <div ref="hinh" class="gart" aria-hidden="true">
       <HinhSvg :ten="lv.hinh_the" />
@@ -39,10 +42,8 @@ function khiDiChuot(e: PointerEvent) {
     <div class="gtxt">
       <h3>{{ chu(lv.ten) }}</h3>
       <div class="ten-phu-nho" :lang="ngonNguKia">{{ chuKia(lv.ten) }}</div>
+      <p v-if="lv.nhu_cau" class="nhu-cau">{{ chu(lv.nhu_cau) }}</p>
       <p>{{ chu(lv.tom_tat) }}</p>
-      <ul v-if="lv.noi_bat?.length">
-        <li v-for="(nb, i) in lv.noi_bat" :key="i">{{ chu(nb) }}</li>
-      </ul>
       <span class="lien-ket-them more">{{ chu(caiDat?.nhan.xem_chi_tiet) }}</span>
     </div>
   </NuxtLink>
@@ -188,27 +189,9 @@ h3 {
   color: var(--mau-xanh-chu-dao);
 }
 
-ul {
-  margin: var(--k-1-5) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-li {
-  padding-left: var(--k-4-5);
-  position: relative;
-  font-size: var(--co-chu-bang);
-  margin-bottom: var(--k-1-25);
-}
-
-li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: var(--k-3);
-  width: 8px;
-  height: 2px;
-  background: var(--chuyen-sac-gach-ngang);
+.nhu-cau {
+  font-weight: var(--do-dam-dam-vua);
+  color: var(--mau-nen-dam);
 }
 
 .more {
@@ -237,10 +220,7 @@ li::before {
 .gcard[data-phase-2]:is(:hover, :focus-visible) {
   transform: translateY(-14px) scale(1.035);
   border-color: transparent;
-  box-shadow:
-    0 0 0 2px var(--mau-xanh-sang),
-    0 0 34px rgba(53, 194, 240, .55),
-    0 34px 60px -22px rgba(11, 27, 63, .55);
+  box-shadow: var(--bong-the-bung-sang);
   z-index: 2;
 }
 
@@ -260,7 +240,7 @@ li::before {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .32) 48%, rgba(110, 231, 168, .18) 54%, transparent 70%);
+  background: var(--chuyen-sac-quet-sang);
   transform: translateX(-130%);
 }
 
@@ -285,11 +265,11 @@ li::before {
 
 @keyframes vong-so {
   from {
-    box-shadow: 0 0 0 0 rgba(255, 194, 26, .75);
+    box-shadow: 0 0 0 0 var(--mau-vong-so-dau);
   }
 
   to {
-    box-shadow: 0 0 0 12px rgba(255, 194, 26, 0);
+    box-shadow: 0 0 0 12px var(--mau-vong-so-cuoi);
   }
 }
 

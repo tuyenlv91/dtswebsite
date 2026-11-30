@@ -1,0 +1,16 @@
+# Phase 2, bước 2: DỮ LIỆU MẪU để bày khối (nhãn MẪU, mục 6). Không phải thông tin thật; thay khi có dữ liệu thật.
+ma: mau-1
+thu_tu: 1
+ten:
+  vi: "[Tên chứng chỉ]"
+  en: "[Certificate name]"
+don_vi_cap:
+  vi: "[Đơn vị cấp]"
+  en: "[Issuing body]"
+nam:
+  vi: "[Năm cấp]"
+  en: "[Year issued]"
+mau: true
+trang_thai:
+  vi: nhap
+  en: nhap

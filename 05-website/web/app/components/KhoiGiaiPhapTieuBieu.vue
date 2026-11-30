@@ -9,6 +9,14 @@ import { duongDanBieuTuong } from '~/utils/linh-vuc'
 defineProps<{ khoi: TrangChuCollectionItem['giai_phap_tieu_bieu'] }>()
 const { chu } = useChu()
 const localePath = useLocalePath()
+// Phase 2 (bước 2): nút dẫn sang nhóm Năng lượng; nhóm chưa hiện (chạy thật, chưa duyệt) thì về trang Giải pháp. Bước 4 bỏ khối này (DEC-47).
+const nhom = useNhom()
+const { coHien } = useHienThi()
+const duongDanGiaiPhap = useDuongDanGiaiPhap()
+const den = computed(() => {
+  const n = nhom.value.find((x) => x.ma === 'nang-luong')
+  return n && coHien(n) ? duongDanGiaiPhap(n) : localePath('giai-phap')
+})
 </script>
 
 <template>
@@ -26,7 +34,7 @@ const localePath = useLocalePath()
         </li>
       </ul>
       <div class="center">
-        <NuxtLink class="nut nut-xanh" :to="localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: 'nang-luong' } })" data-nut-giai-phap-tieu-bieu>
+        <NuxtLink class="nut nut-xanh" :to="den" data-nut-giai-phap-tieu-bieu>
           <VienNangLuong kieu="nut" />
           <span class="nut-nhan">{{ chu(khoi.nut) }}</span><MuiTen />
         </NuxtLink>

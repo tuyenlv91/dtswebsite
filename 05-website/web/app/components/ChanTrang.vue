@@ -2,9 +2,12 @@
 // Chân trang (DAC-TA mục 7), theo v9 (lớp .foot, .fgrid, .fplate, .copy):
 // vạch chuyển sắc trên đỉnh; hai tiêu đề có hình thoi phát sáng và vạch chuyển sắc;
 // mục con thụt vào có mũi tên nhỏ, trượt nhẹ khi rê chuột.
-// Tên công ty, mã số thuế, địa chỉ, điện thoại, email, tên lĩnh vực: content/ (bước 2); tiêu đề cột: i18n.
+// Tên công ty, mã số thuế, địa chỉ, điện thoại, email, tên nhóm: content/nhom/ (Phase 2); tiêu đề cột: i18n.
 const { t } = useI18n()
-const linhVuc = useLinhVuc()
+const nhom = useNhom()
+const { loc } = useHienThi()
+const nhomHien = computed(() => loc(nhom.value))
+const duongDanGiaiPhap = useDuongDanGiaiPhap()
 const caiDat = useCaiDat()
 const { chu } = useChu()
 const localePath = useLocalePath()
@@ -12,8 +15,9 @@ const localePath = useLocalePath()
 const cacMucCongTy = computed(() => [
   { ten: t('menu.gioiThieu'), den: localePath('gioi-thieu') },
   { ten: t('menu.duAn'), den: localePath('du-an') },
-  { ten: t('menu.taiLieu'), den: localePath('tai-lieu') },
-  { ten: t('menu.tinTuc'), den: localePath('tin-tuc') },
+  // Phase 2 (bước 2): địa chỉ mới; chân trang đầy đủ theo mục 3.2 làm ở bước 3
+  { ten: t('menu.taiLieu'), den: localePath('san-pham-tai-lieu') },
+  { ten: t('menu.kienThuc'), den: localePath('kien-thuc') },
   { ten: t('menu.lienHe'), den: localePath('lien-he') },
 ])
 </script>
@@ -32,8 +36,8 @@ const cacMucCongTy = computed(() => [
       <div>
         <h2 class="tieu-de">{{ t('chanTrang.tieuDeGiaiPhap') }}</h2>
         <ul>
-          <li v-for="lv in linhVuc" :key="lv.ma">
-            <NuxtLink :to="localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: lv.ma } })">
+          <li v-for="lv in nhomHien" :key="lv.ma">
+            <NuxtLink :to="duongDanGiaiPhap(lv)">
               {{ chu(lv.ten) }}
             </NuxtLink>
           </li>

@@ -62,4 +62,6 @@ van_hoa:
       mo_ta:
         vi: "[Mô tả ngắn.]"
         en: "[Short description.]"
-en_da_duyet: false
+trang_thai:
+  vi: da-duyet
+  en: nhap

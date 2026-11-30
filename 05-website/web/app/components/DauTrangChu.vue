@@ -10,7 +10,7 @@
 //   bằng transform) — bước 4, khác v9 (v9 vẽ lại nền mỗi lần).
 // - Tắt hết khi giảm chuyển động (goc.css; lưới hạt chỉ vẽ một khung tĩnh); dừng khi đầu trang ra khỏi màn hình hoặc thẻ
 //   ẩn (useDungKhiAn: data-dang-dung dừng mọi hoạt ảnh CSS kể cả trong SVG; lưới hạt dừng requestAnimationFrame).
-// Câu chữ: content/trang/trang-chu.yml (dau_trang), content/linh-vuc/*.yml, content/cai-dat.yml (nút Liên hệ).
+// Câu chữ: content/trang/trang-chu.yml (dau_trang), content/nhom/*.yml, content/cai-dat.yml (nút Liên hệ).
 import type { TrangChuCollectionItem } from '@nuxt/content'
 import { duongDanBieuTuong } from '~/utils/linh-vuc'
 
@@ -18,7 +18,10 @@ const props = defineProps<{ dauTrang: TrangChuCollectionItem['dau_trang'] }>()
 const { t } = useI18n()
 const { chu, chuKia, ngonNguKia } = useChu()
 const caiDat = useCaiDat()
-const linhVuc = useLinhVuc()
+const nhom = useNhom()
+const { coHien, loc } = useHienThi()
+const nhomHien = computed(() => loc(nhom.value))
+const duongDanGiaiPhap = useDuongDanGiaiPhap()
 const localePath = useLocalePath()
 
 // Câu chủ đề tách ba phần quanh cụm nhấn mạnh (nhan_manh); không có hoặc không khớp thì cả câu một màu.
@@ -36,11 +39,16 @@ const { dangDung } = useDungKhiAn(vung)
 // Số đo lưới hạt của đầu trang chủ theo script v9 (.hnet): 18–64 hạt, một hạt mỗi 26 000px², nối khi cách < 140px
 useLuoiHat(vung, canvas, dangDung, { toiThieu: 18, toiDa: 64, dienTich: 26000, khoangNoi: 140, tocDo: 0.28, banKinh: 1.6 })
 
-// Nhãn ba tầng trong hình là liên kết như v9 (Phần cứng → Hệ thống nhúng, Phần mềm → Phần mềm, Giải pháp → trang Giải pháp);
-// tai-san ghi href="#<mã trang>" của bản demo, ở đây thay bằng địa chỉ thật theo ngôn ngữ.
+// Nhãn ba tầng trong hình là liên kết như v9 (Phần cứng → nhóm Thiết kế và phát triển theo yêu cầu, Phần mềm → nhóm Phần mềm,
+// Giải pháp → trang Giải pháp); tai-san ghi href="#<mã trang>" của bản demo, ở đây thay bằng địa chỉ thật theo ngôn ngữ.
+// Phase 2 (bước 2): Hệ thống nhúng thuộc nhóm thiet-ke-theo-yeu-cau; nhóm chưa hiện (chế độ chạy thật, chưa duyệt) thì về trang Giải pháp.
+const denNhom = (ma: string) => {
+  const n = nhom.value.find((x) => x.ma === ma)
+  return n && coHien(n) ? duongDanGiaiPhap(n) : localePath('giai-phap')
+}
 const lienKetTang = computed(() => ({
-  'he-thong-nhung': { den: localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: 'he-thong-nhung' } }), nhan: t('hinh.tangPhanCung') },
-  'phan-mem': { den: localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: 'phan-mem' } }), nhan: t('hinh.tangPhanMem') },
+  'he-thong-nhung': { den: denNhom('thiet-ke-theo-yeu-cau'), nhan: t('hinh.tangPhanCung') },
+  'phan-mem': { den: denNhom('phan-mem'), nhan: t('hinh.tangPhanMem') },
   'giai-phap': { den: localePath('giai-phap'), nhan: t('hinh.tangGiaiPhap') },
 }))
 
@@ -85,7 +93,7 @@ function khiDiChuot(e: PointerEvent) {
     </div>
     <div class="khung">
       <nav v-hien-dan class="caps" :aria-label="t('trangChu.linhVuc')" data-dai-linh-vuc>
-        <NuxtLink v-for="lv in linhVuc" :key="lv.ma" :to="localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: lv.ma } })">
+        <NuxtLink v-for="lv in nhomHien" :key="lv.ma" :to="duongDanGiaiPhap(lv)">
           <VienNangLuong kieu="quay" />
           <img class="hx" :src="duongDanBieuTuong(lv.bieu_tuong)" width="44" height="44" alt="">
           <b>{{ chu(lv.ten) }}</b>

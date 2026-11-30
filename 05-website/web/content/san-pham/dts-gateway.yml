@@ -1,0 +1,30 @@
+# Phase 2, bước 2 (KE-HOACH-PHASE-2.md; DTS-QUYET-DINH-PHASE-2.md mục 2). Nội dung do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+ma: dts-gateway
+ma_en: dts-gateway
+thu_tu: 1
+loai: thiet-bi
+ten:
+  vi: "DTS Gateway"
+  en: "DTS Gateway"
+tom_tat:
+  vi: "Thiết bị phần cứng kết nối với điểm đo, truyền dữ liệu về máy chủ."
+  en: "[English draft pending Vietnamese approval]"
+thong_so:
+  - ten:
+      vi: "Giao thức"
+      en: "Protocols"
+    gia_tri:
+      vi: "[cần kỹ sư DTS xác nhận]"
+      en: "[pending confirmation by DTS engineers]"
+  - ten:
+      vi: "Kết nối"
+      en: "Connectivity"
+    gia_tri:
+      vi: "[cần kỹ sư DTS xác nhận]"
+      en: "[pending confirmation by DTS engineers]"
+mo_rong:
+  vi: "Mở rộng theo yêu cầu: [cần kỹ sư DTS xác nhận]"
+  en: "Extensions on request: [pending confirmation by DTS engineers]"
+trang_thai:
+  vi: nhap
+  en: nhap

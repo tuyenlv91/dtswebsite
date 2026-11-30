@@ -1,7 +1,14 @@
 <script setup lang="ts">
 // Thẻ <html lang>, hreflang, canonical theo ngôn ngữ (DAC-TA mục 3, 9).
-// Nội dung dùng chung (lĩnh vực, thông tin chung) tải trước khi dựng thanh menu, chân trang (bước 2).
+// Nội dung dùng chung (nhóm, chỉ mục hạng mục, thông tin chung) tải trước khi dựng thanh menu, chân trang (bước 2).
 await taiNoiDungChung()
+// Phase 2 (DEC-57): trang chi tiết có mã tiếng Anh riêng. Đặt tham số địa chỉ của hai ngôn ngữ (nối qua mã nội bộ) trước khi
+// dựng thanh menu và thẻ head, để nút đổi ngôn ngữ và hreflang trỏ đúng ngay trong HTML dựng sẵn. Thẻ hreflang, canonical chỉ
+// do useLocaleHead bên dưới đặt (trang 404 không có, soát vòng 2 N5): useSetI18nParams gọi với seo = false (thư viện nhận giá trị
+// này lúc chạy — `seo ?? seoSettings.seo` — dù kiểu khai báo chỉ ghi đối tượng tùy chọn) để không tự thêm bộ thẻ thứ hai.
+const datThamSoNgonNgu = useSetI18nParams(false as unknown as Parameters<typeof useSetI18nParams>[0])
+const thamSoNgonNgu = useThamSoNgonNgu()
+watch(thamSoNgonNgu, (ts) => datThamSoNgonNgu(ts), { immediate: true })
 const head = useLocaleHead({ seo: true })
 const caiDat = useCaiDat()
 const { chu } = useChu()

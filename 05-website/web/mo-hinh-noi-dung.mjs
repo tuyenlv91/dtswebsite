@@ -10,7 +10,11 @@
 //   `ma_en` (dòng nguồn của bản tiếng Anh, khi CSV đã có câu tiếng Anh — các dòng div.en, i),
 //   `ma_trung` (các dòng CSV khác có đúng câu này, gộp về đây để một câu chỉ nằm một nơi).
 //   Khối chữ không có mã là câu lặp lại của một dòng đã có ở chỗ khác, hoặc câu chưa có trong CSV.
-// - Mỗi bản ghi (mỗi file) có cờ `en_da_duyet`: false khi còn bản tiếng Anh do Claude soạn nháp chưa được chủ dự án duyệt.
+// - Phase 2 (bước 2; DEC-62): mỗi bản ghi (mỗi file) có `trang_thai: { vi, en }` ('nhap' | 'da-duyet'), thay cờ
+//   `en_da_duyet` của Phase 1. Chế độ chạy thật chỉ hiện bản đã duyệt (trang-thai.mjs). Bản ghi có trang riêng có mã nội bộ
+//   `ma` (tiếng Việt, là tên file, dùng cho địa chỉ tiếng Việt) và mã tiếng Anh `ma_en` (địa chỉ tiếng Anh, DEC-57).
+// - Dữ liệu mẫu để bày khối có `mau: true` (nhãn "MẪU" trên thẻ; mục 6).
+// - Bản tiếng Anh của nội dung dài chờ tiếng Việt được duyệt thì ghi đúng câu CHO_BAN_EN (DIEU-PHOI.md luật 7).
 // - Chỗ chờ nội dung thật viết trong ngoặc vuông ở cả hai ngôn ngữ (DEC-20, DEC-34).
 import { z } from 'zod'
 
@@ -34,7 +38,16 @@ export const chu = z.object({
 
 const dsChu = z.array(chu)
 const tepSvg = z.string().regex(/^[a-z0-9-]+\.svg$/, 'tên file SVG trong tai-san/')
-const enDaDuyet = z.boolean().describe('false: còn bản tiếng Anh nháp chờ chủ dự án duyệt')
+/** Câu giữ chỗ cho bản tiếng Anh của nội dung dài khi tiếng Việt chưa được duyệt (bản quyết định mục 7 điểm 8). */
+export const CHO_BAN_EN = '[English draft pending Vietnamese approval]'
+// Trạng thái từng ngôn ngữ (DEC-62). Giá trị và ý nghĩa: trang-thai.mjs.
+const motTrangThai = z.enum(['nhap', 'da-duyet'])
+export const trangThai = z.object({
+  vi: motTrangThai.describe('Tiếng Việt: nhap (nháp) hoặc da-duyet (đã duyệt)'),
+  en: motTrangThai.describe('English: nhap hoặc da-duyet'),
+}).strict().describe('trạng thái duyệt từng ngôn ngữ; chế độ chạy thật chỉ hiện bản da-duyet')
+const maEn = z.string().regex(MA, 'mã tiếng Anh viết thường, không dấu, nối bằng gạch ngang').describe('mã tiếng Anh (địa chỉ /en/...)')
+const mau = z.boolean().describe('true: dữ liệu mẫu, hiện nhãn "MẪU" trên thẻ')
 
 /** Liên kết nội bộ: tên trang Nuxt (như trong nuxt.config.ts, i18n.pages) và tham số, để đổi được theo ngôn ngữ. */
 const lienKet = z.object({
@@ -43,58 +56,71 @@ const lienKet = z.object({
   tham_so: z.record(z.string(), z.string()).optional(),
 }).strict()
 
-export const LINH_VUC = ['phan-mem', 'he-thong-nhung', 'an-toan-thong-tin', 'nang-luong']
-export const LOAI_HANG_MUC = ['san-pham', 'dich-vu', 'giai-phap']
-export const LOAI_BAI_VIET = ['tin-tuc', 'su-kien', 'kien-thuc']
+// Phase 2: không còn danh sách mã lĩnh vực viết cứng; mã nhóm đọc từ content/nhom/ (3–5 nhóm, bản quyết định mục 7 điểm 3).
+// Bộ kiểm soát trường `nhom` của hạng mục, dự án trỏ tới nhóm có thật.
+export const LOAI_BAI_VIET = ['bai-viet-ky-thuat', 'tin-tuc-su-kien']
+// Nhãn công nghệ dùng chung (mục 2.5): không hiện thành mục menu; trang "AI trong công nghiệp" gom theo nhãn ai.
+export const CONG_NGHE = ['ai', 'iot', 'ban-sao-so']
 
-// ---------- Lĩnh vực: content/linh-vuc/<ma>.yml ----------
-export const linhVuc = z.object({
+// Liên quan chéo (mục 2.6): mỗi trang trong cặp dễ nhầm có một câu nói rõ khác biệt và một liên kết sang trang kia.
+const lienQuan = z.array(z.object({
+  ma: maTep.describe('mã nội bộ của nhóm hoặc hạng mục liên quan'),
+  khac_biet: chu.describe('một câu nói rõ khác biệt (mục 2.6)'),
+}).strict())
+
+// ---------- Nhóm (lĩnh vực): content/nhom/<ma>.yml ----------
+// Ba lĩnh vực và nhóm Thiết kế và phát triển theo yêu cầu (bản quyết định mục 2). Trang /giai-phap/<ma>, /en/solutions/<ma_en>.
+export const nhom = z.object({
   ma: maTep,
+  ma_en: maEn,
   thu_tu: z.number().int().positive(),
   ten: chu,
-  tom_tat: chu.describe('câu dưới tên trên thẻ lĩnh vực (trang chủ, trang Giải pháp)'),
-  tong_quan: chu.optional().describe('khối Tổng quan của trang lĩnh vực'),
-  bieu_tuong: tepSvg.describe('biểu tượng lục giác trong tai-san/bieu-tuong/'),
-  hinh_the: tepSvg.describe('hình thẻ lĩnh vực trong tai-san/hinh/'),
-  hinh_dau_trang: tepSvg.describe('hình đầu trang trong tai-san/hinh/'),
-  noi_bat: dsChu.max(3).describe('ba dòng nổi bật trên thẻ'),
-  nhan_pham_vi: chu.optional().describe('nhãn khối danh sách hạng mục, nếu khác nhãn chung "Phạm vi cung cấp"'),
-  thong_bao: chu.optional().describe('dải thông báo trên trang (ví dụ nội dung chờ xác nhận)'),
+  nhu_cau: chu.describe('nhu cầu của doanh nghiệp mở đầu thẻ (khối 2 trang chủ, mục 4)'),
+  tom_tat: chu.describe('mô tả trên thẻ nhóm (khối 2 trang chủ, trang Giải pháp)'),
+  tong_quan: chu.optional().describe('khối Tổng quan của trang nhóm (cho người quyết định, mục 5)'),
+  bieu_tuong: tepSvg.describe('biểu tượng lục giác trong public/bieu-tuong/'),
+  hinh_the: tepSvg.describe('hình thẻ nhóm trong app/assets/hinh/'),
+  hinh_dau_trang: tepSvg.describe('hình đầu trang nhóm trong app/assets/hinh/'),
   keu_goi_tieu_de: chu.optional().describe('tiêu đề dải kêu gọi riêng của trang, nếu khác câu chung'),
-  en_da_duyet: enDaDuyet,
+  lien_quan: lienQuan.optional().describe('nhóm, hạng mục dễ nhầm (mục 2.6)'),
+  trang_thai: trangThai,
 })
 
-// ---------- Hạng mục con: content/hang-muc/<linh-vuc>/<ma>.md ----------
+// ---------- Hạng mục: content/hang-muc/<ma>.md ----------
+// 15 hạng mục (mục 2.1–2.4). Địa chỉ không chứa tên nhóm: /giai-phap/<ma>, /en/solutions/<ma_en> (mục 7 điểm 1).
+// Thân bài Markdown (bước 8): tiếng Việt trong <ma>.md, tiếng Anh trong <ma>.en.md.
 export const hangMuc = z.object({
   ma: maTep,
-  linh_vuc: z.enum(LINH_VUC),
-  thu_tu: z.number().int().positive(),
-  loai: z.enum(LOAI_HANG_MUC),
+  ma_en: maEn,
+  nhom: maTep.describe('mã nhóm (content/nhom/<ma>.yml)'),
+  thu_tu: z.number().int().positive().describe('thứ tự trong nhóm, đúng thứ tự của bản quyết định'),
+  so_hieu: z.string().regex(/^\d\.\d$/).describe('số hiệu trong bản quyết định, ví dụ 1.1'),
   ten: chu,
-  nhan: chu.optional().describe('dòng nhỏ trên tên (ví dụ "Giải pháp 01")'),
+  pham_vi: chu.describe('phạm vi (nháp của Claude theo mục 2, chờ chủ dự án và kỹ sư DTS soát)'),
+  cong_nghe: z.array(z.enum(CONG_NGHE)).optional().describe('nhãn công nghệ: ai, iot, ban-sao-so'),
+  lien_quan: lienQuan.optional().describe('nhóm, hạng mục liên quan (hiện chéo; mục 2.6)'),
+  bieu_tuong: tepSvg.optional().describe('biểu tượng lục giác (bước 6 vẽ đủ 15)'),
+  cau_hoi: z.array(z.object({ hoi: chu, dap: chu }).strict()).optional().describe('câu hỏi thường gặp riêng của hạng mục'),
+  trang_thai: trangThai,
+})
+
+// ---------- Trang "AI trong công nghiệp": content/trang/ai-trong-cong-nghiep.yml ----------
+// Dùng chung không gian địa chỉ /giai-phap/<ma> với nhóm và hạng mục (bộ kiểm chặn trùng mã). Bước 3 làm đủ trang.
+export const trangAi = z.object({
+  ma: z.literal('ai-trong-cong-nghiep'),
+  ma_en: z.literal('ai-in-industry'),
+  ten: chu,
   mo_ta: chu,
-  diem_chinh: dsChu.optional().describe('tính năng (sản phẩm) hoặc các việc chính (giải pháp)'),
-  ket_qua_ban_giao: dsChu.optional(),
-  thong_so: z.array(z.object({ ten: chu, gia_tri: chu }).strict()).optional().describe('bảng thông số (sản phẩm)'),
-  thanh_phan: z.array(z.object({ tieu_de: chu, mo_ta: chu, lien_ket: lienKet.optional() }).strict()).optional(),
-  cau_hoi: z.array(z.object({ hoi: chu, dap: chu }).strict()).optional().describe('câu hỏi thường gặp'),
-  ghi_chu: chu.optional(),
-  nut: chu.optional().describe('nhãn nút dẫn sang Liên hệ, nếu khác nút chung'),
-  bieu_tuong: tepSvg,
-  hinh: tepSvg.optional(),
-  hinh_ben: z.enum(['trai', 'phai']).optional().describe('bên đặt hình ở khối sản phẩm; không ghi thì xen kẽ theo thứ tự khối trên trang'),
-  chu_thich_hinh: chu.optional().describe('chữ trên ô ảnh chờ ảnh thật'),
-  tieu_bieu: z.boolean().describe('hiện trên trang chủ'),
-  co_trang_rieng: z.boolean().describe('bật trang chi tiết khi đủ nội dung'),
-  en_da_duyet: enDaDuyet,
+  trang_thai: trangThai,
 })
 
 // ---------- Dự án: content/du-an/<ma>.md ----------
 export const duAn = z.object({
   ma: maTep,
   ten: chu,
+  ma_en: maEn,
   the: chu.optional().describe('nhãn nhóm giải pháp trên thẻ'),
-  linh_vuc: z.enum(LINH_VUC).optional(),
+  nhom: maTep.optional().describe('mã nhóm (content/nhom/<ma>.yml)'),
   khach_hang: chu.describe('tên hoặc loại hình khách hàng'),
   bai_toan: chu,
   pham_vi: chu.describe('DTS thực hiện'),
@@ -107,8 +133,8 @@ export const duAn = z.object({
     tep: z.string().regex(/^\/du-an\/[a-z0-9-]+\/[a-z0-9._-]+\.(jpe?g|png|webp|avif|svg)$/).describe('ví dụ /du-an/<mã>/anh-1.jpg'),
     mo_ta: chu.optional().describe('chú thích ảnh, đồng thời là mô tả cho trình đọc màn hình'),
   })).optional().describe('ảnh dự án theo thứ tự hiện'),
-  ban_nhap: z.boolean().describe('true: bản mẫu hoặc chưa công bố'),
-  en_da_duyet: enDaDuyet,
+  mau,
+  trang_thai: trangThai,
 })
 
 // Chỗ chờ của trường không theo ngôn ngữ (ngày, số trang): khối chữ hai bản, cả hai trong ngoặc vuông,
@@ -122,16 +148,89 @@ const choCho = z.object({
 // Ngày: YYYY-MM-DD, hoặc chỗ chờ hai ngôn ngữ.
 const ngay = z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD'), choCho])
 
-// ---------- Bài viết: content/tin-tuc/<ma>.md ----------
+// ---------- Bài viết (mục Kiến thức): content/bai-viet/<ma>.md ----------
+// Phase 2: hai loại (Bài viết kỹ thuật, Tin tức và sự kiện; câu hỏi thường gặp là bộ riêng `cau_hoi`). Địa chỉ
+// /kien-thuc/<ma>, /en/knowledge/<ma_en>. Sáu bài mẫu Phase 1 đã bỏ; bước 5 tạo tám bài (mục 13).
 export const baiViet = z.object({
   ma: maTep,
+  ma_en: maEn,
   tieu_de: chu,
   ngay,
   loai: z.enum(LOAI_BAI_VIET),
   tom_tat: chu,
+  tac_gia: chu.optional().describe('mục 13: "Ban kỹ thuật DTS"'),
+  lien_quan: z.array(maTep).optional().describe('mã nhóm, hạng mục cùng chủ đề (liên kết nội bộ)'),
+  cong_nghe: z.array(z.enum(CONG_NGHE)).optional(),
   hinh: z.string().optional(),
-  ban_nhap: z.boolean(),
-  en_da_duyet: enDaDuyet,
+  mau,
+  trang_thai: trangThai,
+})
+
+// ---------- Sản phẩm: content/san-pham/<ma>.yml ----------
+// DTS Gateway, DTS Monitor (mục 12.1; tên giữ nguyên ở hai ngôn ngữ). Bảng thông số chỉ khung `[cần kỹ sư DTS xác nhận]`
+// (mục 12.2: chữ "hỗ trợ" kèm giao thức chỉ dùng trong bảng này). Bước 5 làm trang.
+export const sanPham = z.object({
+  ma: maTep,
+  ma_en: maEn,
+  thu_tu: z.number().int().positive(),
+  loai: z.enum(['thiet-bi', 'phan-mem']),
+  ten: chu,
+  tom_tat: chu,
+  thong_so: z.array(z.object({ ten: chu, gia_tri: chu }).strict()).optional().describe('bảng thông số'),
+  mo_rong: chu.optional().describe('dòng "Mở rộng theo yêu cầu"'),
+  nhom: z.array(maTep).optional().describe('mã nhóm, hạng mục dùng sản phẩm này'),
+  trang_thai: trangThai,
+})
+
+// ---------- Đối tác, khách hàng: content/doi-tac/<ma>.yml, content/khach-hang/<ma>.yml ----------
+// Không bịa: chưa có thì dữ liệu mẫu nhãn MẪU, tên trong ngoặc vuông. Không trưng logo hãng khi chưa có quan hệ chính thức (12.2).
+const toChuc = z.object({
+  ma: maTep,
+  thu_tu: z.number().int().positive(),
+  ten: chu,
+  linh_vuc_hoat_dong: chu.optional(),
+  logo: z.string().regex(/^\/[a-z0-9/._-]+\.(svg|png|webp)$/).optional().describe('đường dẫn logo trong public/'),
+  website: z.string().url().optional(),
+  mau,
+  trang_thai: trangThai,
+})
+export const doiTac = toChuc
+export const khachHang = toChuc
+
+// ---------- Chứng chỉ: content/chung-chi/<ma>.yml ----------
+export const chungChi = z.object({
+  ma: maTep,
+  thu_tu: z.number().int().positive(),
+  ten: chu,
+  don_vi_cap: chu,
+  nam: z.union([z.number().int(), choCho]),
+  mau,
+  trang_thai: trangThai,
+})
+
+// ---------- Đội ngũ: content/doi-ngu/<ma>.yml ----------
+// Tạm trình bày ẩn danh theo nhóm chuyên môn (DEC-50); khuôn vẫn có họ tên, ảnh (để trống) để nâng cấp về sau.
+export const doiNgu = z.object({
+  ma: maTep,
+  thu_tu: z.number().int().positive(),
+  nhom_chuyen_mon: chu,
+  vai_tro: chu,
+  kinh_nghiem: chu.describe('ví dụ "[số năm] năm kinh nghiệm"'),
+  ho_ten: chu.optional().describe('để trống khi còn trình bày ẩn danh'),
+  anh: z.string().regex(/^\/[a-z0-9/._-]+\.(jpe?g|png|webp|avif)$/).optional().describe('ảnh trong public/; để trống khi ẩn danh'),
+  mau,
+  trang_thai: trangThai,
+})
+
+// ---------- Câu hỏi thường gặp: content/cau-hoi/<ma>.yml ----------
+// Bộ riêng (mục 3.2, DEC-67): trang Kiến thức / Câu hỏi thường gặp (bước 5) và trang nhóm, hạng mục, sản phẩm có mã trong `gan_voi`.
+export const cauHoi = z.object({
+  ma: maTep,
+  thu_tu: z.number().int().positive(),
+  hoi: chu,
+  dap: chu,
+  gan_voi: z.array(maTep).optional().describe('mã nhóm, hạng mục, sản phẩm hiện câu hỏi này'),
+  trang_thai: trangThai,
 })
 
 // ---------- Tài liệu: content/tai-lieu/<ma>.yml ----------
@@ -147,7 +246,7 @@ export const taiLieu = z.object({
   tep: z.string().regex(/^[a-z0-9][a-z0-9._-]*\.pdf$/, 'tên file .pdf trong public/tai-lieu/ (chữ thường, không dấu)').optional()
     .describe('tên file PDF trong public/tai-lieu/ (ví dụ ho-so-nang-luc.pdf); chưa có file thì để trống, trang hiện "Sắp có"'),
   ngon_ngu: z.array(z.enum(['vi', 'en'])),
-  en_da_duyet: enDaDuyet,
+  trang_thai: trangThai,
 })
 
 // ---------- Thông tin chung: content/cai-dat.yml ----------
@@ -169,8 +268,8 @@ export const caiDat = z.object({
   keu_goi: z.object({ tieu_de: chu, mo_ta: chu, nut: chu }).strict(),
   yeu_cau_khac: z.object({ nhan: chu, tieu_de: chu, mo_ta: chu, lien_ket: chu }).strict(),
   nhan: z.record(z.string(), chu).describe('nhãn dùng chung giữa nhiều trang (Tổng quan, Kết quả bàn giao...)'),
-  loai_bai_viet: z.object({ 'tin-tuc': chu, 'su-kien': chu, 'kien-thuc': chu }).strict(),
-  en_da_duyet: enDaDuyet,
+  loai_bai_viet: z.object({ 'bai-viet-ky-thuat': chu, 'tin-tuc-su-kien': chu }).strict().describe('nhãn hai loại bài của mục Kiến thức'),
+  trang_thai: trangThai,
 })
 
 // ---------- Trang đơn: content/trang/<ma>.yml (các khối chữ riêng của trang) ----------
@@ -188,7 +287,7 @@ export const trangChu = z.object({
     nut: chu,
   }).strict(),
   cap_nhat: z.object({ nhan: chu, lien_ket: chu }).strict(),
-  en_da_duyet: enDaDuyet,
+  trang_thai: trangThai,
 })
 
 export const gioiThieu = z.object({
@@ -199,33 +298,34 @@ export const gioiThieu = z.object({
     nhan: chu, tieu_de: chu, mo_ta: chu,
     gia_tri: z.array(z.object({ ten: chu, mo_ta: chu }).strict()),
   }).strict(),
-  en_da_duyet: enDaDuyet,
+  trang_thai: trangThai,
 })
 
 export const giaiPhapTrang = z.object({
   ma: z.literal('giai-phap'),
   linh_vuc: khoiTieuDe,
-  en_da_duyet: enDaDuyet,
+  trang_thai: trangThai,
 })
 
 export const duAnTrang = z.object({
   ma: z.literal('du-an'),
   thong_bao_mau: chu.describe('hiện khi chỉ có dự án mẫu'),
   nhan: z.object({ khach_hang: chu, bai_toan: chu, pham_vi: chu, ket_qua: chu }).strict(),
-  en_da_duyet: enDaDuyet,
+  trang_thai: trangThai,
 })
 
 export const taiLieuTrang = z.object({
   ma: z.literal('tai-lieu'),
   dau_muc: khoiTieuDe,
   nhan: z.object({ sap_co: chu }).strict(),
-  en_da_duyet: enDaDuyet,
+  trang_thai: trangThai,
 })
 
-export const tinTucTrang = z.object({
-  ma: z.literal('tin-tuc'),
+// Phase 2: trang Kiến thức (thay trang Tin tức của Phase 1; bước 5 làm đủ ba nhóm)
+export const kienThucTrang = z.object({
+  ma: z.literal('kien-thuc'),
   thong_bao_mau: chu,
-  en_da_duyet: enDaDuyet,
+  trang_thai: trangThai,
 })
 
 export const lienHeTrang = z.object({
@@ -240,14 +340,14 @@ export const lienHeTrang = z.object({
     cho_dien_thoai: chu, cho_email: chu,
   }).strict(),
   ban_do: chu.describe('chữ trên ô chờ bản đồ'),
-  en_da_duyet: enDaDuyet,
+  trang_thai: trangThai,
 })
 
 // Bước 5: trang chính sách bảo mật (DAC-TA mục 9). Văn bản do chủ dự án cung cấp; mỗi phần tử là một đoạn.
 export const chinhSachTrang = z.object({
   ma: z.literal('chinh-sach-bao-mat'),
   noi_dung: dsChu.min(1).describe('các đoạn văn của chính sách bảo mật'),
-  en_da_duyet: enDaDuyet,
+  trang_thai: trangThai,
 })
 
 /** Thân bài tiếng Anh của một file Markdown: `<ma>.en.md` đặt cạnh `<ma>.md` (thân bài của `<ma>.md` là tiếng Việt). */
@@ -258,14 +358,23 @@ export const thanBaiEn = z.object({})
  * content.config.ts và bộ kiểm cùng đọc bảng này.
  */
 export const BO_SUU_TAP = {
-  linh_vuc: { type: 'data', include: 'linh-vuc/*.yml', schema: linhVuc },
-  hang_muc: { type: 'page', include: 'hang-muc/**/*.md', exclude: ['**/*.en.md'], schema: hangMuc },
+  // Phase 2 (bước 2): nhóm thay lĩnh vực; hạng mục một tầng (content/hang-muc/<ma>.md, nhóm là trường `nhom`)
+  nhom: { type: 'data', include: 'nhom/*.yml', schema: nhom },
+  hang_muc: { type: 'page', include: 'hang-muc/*.md', exclude: ['**/*.en.md'], schema: hangMuc },
+  trang_ai: { type: 'data', include: 'trang/ai-trong-cong-nghiep.yml', schema: trangAi },
   du_an: { type: 'page', include: 'du-an/*.md', exclude: ['**/*.en.md'], schema: duAn },
-  bai_viet: { type: 'page', include: 'tin-tuc/*.md', exclude: ['**/*.en.md'], schema: baiViet },
+  bai_viet: { type: 'page', include: 'bai-viet/*.md', exclude: ['**/*.en.md'], schema: baiViet },
   // Bước 3: mẫu cũ '{hang-muc,du-an,tin-tuc}/**/*.en.md' làm Nuxt Content 3.17 tính sai thư mục gốc và bỏ file
   // ("…/{hang-muc,du-an,tin-tuc}/-muc-thu-kiem.en.md is ignored"), nên thân bài tiếng Anh không bao giờ được đọc.
-  // Chỉ có hang-muc, du-an, tin-tuc là bộ sưu tập Markdown nên '**/*.en.md' cùng phạm vi.
+  // Chỉ có hang-muc, du-an, bai-viet là bộ sưu tập Markdown nên '**/*.en.md' cùng phạm vi.
   than_bai_en: { type: 'page', include: '**/*.en.md', schema: thanBaiEn },
+  // Phase 2 (bước 2): các bộ mới (bản quyết định mục 7 điểm 4); trang dùng chúng làm ở bước 4, 5
+  san_pham: { type: 'data', include: 'san-pham/*.yml', schema: sanPham },
+  doi_tac: { type: 'data', include: 'doi-tac/*.yml', schema: doiTac },
+  khach_hang: { type: 'data', include: 'khach-hang/*.yml', schema: khachHang },
+  chung_chi: { type: 'data', include: 'chung-chi/*.yml', schema: chungChi },
+  doi_ngu: { type: 'data', include: 'doi-ngu/*.yml', schema: doiNgu },
+  cau_hoi: { type: 'data', include: 'cau-hoi/*.yml', schema: cauHoi },
   tai_lieu: { type: 'data', include: 'tai-lieu/*.yml', schema: taiLieu },
   cai_dat: { type: 'data', include: 'cai-dat.yml', schema: caiDat },
   trang_chu: { type: 'data', include: 'trang/trang-chu.yml', schema: trangChu },
@@ -273,7 +382,7 @@ export const BO_SUU_TAP = {
   giai_phap_trang: { type: 'data', include: 'trang/giai-phap.yml', schema: giaiPhapTrang },
   du_an_trang: { type: 'data', include: 'trang/du-an.yml', schema: duAnTrang },
   tai_lieu_trang: { type: 'data', include: 'trang/tai-lieu.yml', schema: taiLieuTrang },
-  tin_tuc_trang: { type: 'data', include: 'trang/tin-tuc.yml', schema: tinTucTrang },
+  kien_thuc_trang: { type: 'data', include: 'trang/kien-thuc.yml', schema: kienThucTrang },
   lien_he_trang: { type: 'data', include: 'trang/lien-he.yml', schema: lienHeTrang },
   chinh_sach_trang: { type: 'data', include: 'trang/chinh-sach-bao-mat.yml', schema: chinhSachTrang },
 }

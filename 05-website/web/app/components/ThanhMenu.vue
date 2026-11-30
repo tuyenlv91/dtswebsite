@@ -2,17 +2,21 @@
 // Thanh menu nổi (DAC-TA mục 7), số đo lấy từ v9 (lớp .top, .bar, nav, .dd, .ddm, .mm, .burger).
 // - Bo góc, bám đầu trang, vạch tiến độ cuộn ở đáy thanh. Góp ý sau nâng cấp 1 (mục 6): dải menu nền tối kính mờ cùng tông
 //   nền tối của trang (thanh trắng đứng một mình trên nền tối); logo giữ trên ô nền trắng riêng (DEC-01, DEC-12).
-// - "Giải pháp và sản phẩm" mở bảng bốn lĩnh vực có biểu tượng lục giác: rê chuột, hoặc bàn phím
+// - "Giải pháp và sản phẩm" mở bảng các nhóm (content/nhom/, 3–5 nhóm; chế độ chạy thật chỉ nhóm đã duyệt) có biểu tượng
+//   lục giác: rê chuột, hoặc bàn phím
 //   (Tab vào mục là mở, mũi tên xuống đi vào bảng, Esc đóng và trả focus về mục).
 // - Điện thoại (≤ 980px): nút ba gạch mở menu thành thẻ nổi; Esc đóng.
 import { duongDanBieuTuong } from '~/utils/linh-vuc'
 
 const { t } = useI18n()
-const linhVuc = useLinhVuc()
+const nhom = useNhom()
+const { loc } = useHienThi()
+const nhomHien = computed(() => loc(nhom.value))
+const duongDanGiaiPhap = useDuongDanGiaiPhap()
 const { chu, chuKia, ngonNguKia } = useChu()
 const localePath = useLocalePath()
 const route = useRoute()
-const { mucDangChon, linhVucDangXem } = useMucDangChon()
+const { mucDangChon, nhomDangXem } = useMucDangChon()
 
 const cacMuc = computed(() => [
   { ma: 'trang-chu', ten: t('menu.trangChu'), den: localePath('index') },
@@ -20,8 +24,9 @@ const cacMuc = computed(() => [
 ] as const)
 const cacMucSau = computed(() => [
   { ma: 'du-an', ten: t('menu.duAn'), den: localePath('du-an') },
-  { ma: 'tai-lieu', ten: t('menu.taiLieu'), den: localePath('tai-lieu') },
-  { ma: 'tin-tuc', ten: t('menu.tinTuc'), den: localePath('tin-tuc') },
+  // Phase 2 (bước 2): Tài liệu nằm dưới Sản phẩm, Tin tức thành Kiến thức (menu sáu mục làm ở bước 3)
+  { ma: 'san-pham', ten: t('menu.taiLieu'), den: localePath('san-pham-tai-lieu') },
+  { ma: 'kien-thuc', ten: t('menu.kienThuc'), den: localePath('kien-thuc') },
 ] as const)
 
 const daCuon = ref(false)
@@ -205,12 +210,12 @@ onBeforeUnmount(() => {
           </NuxtLink>
           <div id="bang-linh-vuc" ref="bang" class="ddm" data-bang-linh-vuc @keydown="phimTrongBang">
             <NuxtLink
-              v-for="lv in linhVuc"
+              v-for="lv in nhomHien"
               :key="lv.ma"
               class="mm"
-              :class="{ act: linhVucDangXem === lv.ma }"
-              :aria-current="linhVucDangXem === lv.ma ? 'page' : undefined"
-              :to="localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: lv.ma } })"
+              :class="{ act: nhomDangXem === lv.ma }"
+              :aria-current="nhomDangXem === lv.ma ? 'page' : undefined"
+              :to="duongDanGiaiPhap(lv)"
             >
               <img class="hx" :src="duongDanBieuTuong(lv.bieu_tuong)" width="48" height="48" alt="">
               <span><b>{{ chu(lv.ten) }}</b><i :lang="ngonNguKia">{{ chuKia(lv.ten) }}</i></span>

@@ -5,7 +5,7 @@ import path from 'node:path'
 import YAML from 'yaml'
 import { minimatch } from 'minimatch'
 import { THU_MUC_WEB, SO_DONG_CSV, SO_DONG_CHO, NOI_DUNG_THEO_CSV } from './cau-hinh.mjs'
-import { BO_SUU_TAP } from '../mo-hinh-noi-dung.mjs'
+import { BO_SUU_TAP, CHO_BAN_EN } from '../mo-hinh-noi-dung.mjs'
 import { sinh, noiDungTep, sinhI18n, docCsv, laDongCho, chuViCuaDong, DONG_KHAC, THU_MUC_NOI_DUNG } from '../scripts/nhap-csv.mjs'
 
 const NGOAC = /[[\]]/
@@ -54,7 +54,8 @@ function duyetKhoi(o, duong, ham) {
   if (Array.isArray(o)) return o.forEach((x, i) => duyetKhoi(x, `${duong}[${i}]`, ham))
   if (o && typeof o === 'object') {
     if ('vi' in o || 'en' in o) return ham(o, duong)
-    for (const [k, v] of Object.entries(o)) duyetKhoi(v, duong ? `${duong}.${k}` : k, ham)
+    // Phase 2: trang_thai { vi, en } là trạng thái duyệt, không phải khối chữ
+    for (const [k, v] of Object.entries(o)) if (k !== 'trang_thai') duyetKhoi(v, duong ? `${duong}.${k}` : k, ham)
   }
 }
 
@@ -63,30 +64,37 @@ const layTheoDuong = (o, duong) => duong.split('.').reduce((x, k) => (x == null 
 // ===== 1. Hợp kiểu =====
 export function kiemHopKieu() {
   const { ban, loi } = docNoiDung()
+  const ghiChu = []
   const dem = {}
   for (const b of ban) {
     dem[b.bst] = (dem[b.bst] || 0) + 1
-    const kq = b.schema.strict().safeParse(b.du_lieu)
+    // Bộ sưu tập kiểu page của Nuxt Content có sẵn trường title, description (trang quản trị Nuxt Studio tự ghi title khi lưu,
+    // ví dụ du-an/mau-1.md lưu ngày 29/11): bỏ hai trường này trước khi soát chặt.
+    const { title: _t, description: _d, ...duLieuRieng } = BO_SUU_TAP[b.bst].type === 'page' ? (b.du_lieu ?? {}) : {}
+    const kq = b.schema.strict().safeParse(BO_SUU_TAP[b.bst].type === 'page' ? duLieuRieng : b.du_lieu)
     if (!kq.success) for (const v of kq.error.issues.slice(0, 5)) loi.push(`${b.tep}: ${v.path.join('.') || '(gốc)'}: ${v.message}`)
     // mã trong file trùng tên file
     if (b.du_lieu?.ma && !b.tep.endsWith(`${b.du_lieu.ma}.md`) && !b.tep.endsWith(`${b.du_lieu.ma}.yml`)) loi.push(`${b.tep}: ma "${b.du_lieu.ma}" khác tên file`)
-    if (b.bst === 'hang_muc' && b.du_lieu?.linh_vuc && !b.tep.startsWith(`hang-muc/${b.du_lieu.linh_vuc}/`)) loi.push(`${b.tep}: linh_vuc "${b.du_lieu.linh_vuc}" khác thư mục`)
   }
-  // Tham chiếu: biểu tượng, hình có trong tai-san; hạng mục trỏ tới lĩnh vực có thật
+  // Tham chiếu: biểu tượng, hình có trong tai-san (hoặc hình Phase 2 đã duyệt p2-*, trong app/assets/hinh/); hạng mục, dự án trỏ tới nhóm có thật
   const TAI_SAN = path.resolve(THU_MUC_WEB, '..', 'tai-san')
-  const maLinhVuc = new Set(ban.filter((b) => b.bst === 'linh_vuc').map((b) => b.du_lieu.ma))
+  const HINH_DU_AN = path.join(THU_MUC_WEB, 'app', 'assets', 'hinh')
+  const maNhom = new Set(ban.filter((b) => b.bst === 'nhom').map((b) => b.du_lieu.ma))
   for (const b of ban) {
     for (const k of ['bieu_tuong']) if (b.du_lieu?.[k] && !fs.existsSync(path.join(TAI_SAN, 'bieu-tuong', b.du_lieu[k]))) loi.push(`${b.tep}: ${k} "${b.du_lieu[k]}" không có trong tai-san/bieu-tuong/`)
-    for (const k of ['hinh_the', 'hinh_dau_trang', 'hinh']) if (b.du_lieu?.[k]?.endsWith('.svg') && !fs.existsSync(path.join(TAI_SAN, 'hinh', b.du_lieu[k])) && !fs.existsSync(path.join(THU_MUC_WEB, 'hinh-rieng', b.du_lieu[k]))) loi.push(`${b.tep}: ${k} "${b.du_lieu[k]}" không có trong tai-san/hinh/ hay hinh-rieng/`)
-    if (b.bst === 'hang_muc' && !maLinhVuc.has(b.du_lieu?.linh_vuc)) loi.push(`${b.tep}: lĩnh vực "${b.du_lieu?.linh_vuc}" không có file trong linh-vuc/`)
+    for (const k of ['hinh_the', 'hinh_dau_trang', 'hinh']) if (b.du_lieu?.[k]?.endsWith('.svg') && !fs.existsSync(path.join(TAI_SAN, 'hinh', b.du_lieu[k])) && !fs.existsSync(path.join(THU_MUC_WEB, 'hinh-rieng', b.du_lieu[k])) && !(b.du_lieu[k].startsWith('p2-') && fs.existsSync(path.join(HINH_DU_AN, b.du_lieu[k])))) loi.push(`${b.tep}: ${k} "${b.du_lieu[k]}" không có trong tai-san/hinh/, hinh-rieng/ hay (hình Phase 2) app/assets/hinh/`)
+    if (b.bst === 'hang_muc' && !maNhom.has(b.du_lieu?.nhom)) loi.push(`${b.tep}: nhóm "${b.du_lieu?.nhom}" không có file trong nhom/`)
     // Bước 5: tài liệu có `tep` thì file PDF phải nằm trong kho của website (public/tai-lieu/, DAC-TA mục 9)
     // Góp ý sau nâng cấp 1: ảnh dự án phải có file trong public/
     if (b.bst === 'du_an') for (const a of b.du_lieu?.anh ?? []) if (!fs.existsSync(path.join(THU_MUC_WEB, 'public', a.tep))) loi.push(`${b.tep}: ảnh "${a.tep}" không có trong public/`)
     if (b.bst === 'tai_lieu' && b.du_lieu?.tep && !fs.existsSync(path.join(THU_MUC_WEB, 'public', 'tai-lieu', b.du_lieu.tep))) loi.push(`${b.tep}: tep "${b.du_lieu.tep}" không có trong public/tai-lieu/`)
-    if (b.bst === 'du_an' && b.du_lieu?.linh_vuc && !maLinhVuc.has(b.du_lieu.linh_vuc)) loi.push(`${b.tep}: lĩnh vực "${b.du_lieu.linh_vuc}" không có file trong linh-vuc/`)
+    if (b.bst === 'du_an' && b.du_lieu?.nhom && !maNhom.has(b.du_lieu.nhom)) loi.push(`${b.tep}: nhóm "${b.du_lieu.nhom}" không có file trong nhom/`)
   }
-  for (const [ten] of Object.entries(BO_SUU_TAP)) if (!dem[ten] && ten !== 'than_bai_en') loi.push(`bộ sưu tập ${ten} không có file nào`)
-  return { dat: loi.length === 0, loi, ghiChu: [`${ban.length} file, ${Object.keys(dem).length} bộ sưu tập: ` + Object.entries(dem).map(([k, v]) => `${k} ${v}`).join(', '), 'soát chặt (không cho khóa lạ) theo mo-hinh-noi-dung.mjs'] }
+  // Phase 2 (bước 2): bai_viet được phép trống (sáu bài mẫu Phase 1 đã bỏ; bước 5 tạo tám bài, mục 13)
+  const DUOC_TRONG = new Set(['than_bai_en', 'bai_viet'])
+  for (const [ten] of Object.entries(BO_SUU_TAP)) if (!dem[ten] && !DUOC_TRONG.has(ten)) loi.push(`bộ sưu tập ${ten} không có file nào`)
+  if (!dem.bai_viet) ghiChu.push('bai_viet trống (bước 5 tạo tám bài)')
+  return { dat: loi.length === 0, loi, ghiChu: [`${ban.length} file, ${Object.keys(dem).length} bộ sưu tập: ` + Object.entries(dem).map(([k, v]) => `${k} ${v}`).join(', '), 'soát chặt (không cho khóa lạ) theo mo-hinh-noi-dung.mjs', ...ghiChu] }
 }
 
 // ===== 2. Đủ vi và en =====
@@ -94,10 +102,18 @@ export function kiemDuHaiNgonNgu() {
   const { ban, loi } = docNoiDung()
   let soKhoi = 0
   const choDuyet = []
+  const choDuyetEn = []
+  let soChoEn = 0
   for (const b of ban) {
     if (b.bst === 'than_bai_en') continue
-    if (typeof b.du_lieu?.en_da_duyet !== 'boolean') loi.push(`${b.tep}: thiếu cờ en_da_duyet`)
-    else if (!b.du_lieu.en_da_duyet) choDuyet.push(b.tep)
+    // Phase 2 (DEC-62): trạng thái duyệt từng ngôn ngữ thay cờ en_da_duyet (giá trị đã soát theo mô hình)
+    const tt = b.du_lieu?.trang_thai
+    if (!tt || typeof tt !== 'object') loi.push(`${b.tep}: thiếu trang_thai { vi, en }`)
+    else {
+      if (tt.vi !== 'da-duyet') choDuyet.push(b.tep)
+      if (tt.en !== 'da-duyet') choDuyetEn.push(b.tep)
+      if (tt.en === 'da-duyet' && tt.vi !== 'da-duyet') loi.push(`${b.tep}: bản en đã duyệt mà bản vi còn nháp (tiếng Anh soạn sau khi tiếng Việt được duyệt, mục 7 điểm 8)`)
+    }
     duyetKhoi(b.du_lieu, '', (k, duong) => {
       soKhoi++
       for (const n of ['vi', 'en']) if (typeof k[n] !== 'string' || !k[n].trim()) loi.push(`${b.tep}: ${duong}: thiếu bản ${n}`)
@@ -105,6 +121,8 @@ export function kiemDuHaiNgonNgu() {
       if (/[ăâđêôơưàáạảãèéẹẻẽìíịỉĩòóọỏõùúụủũỳýỵỷỹ]/i.test(k.en || '') && !EN_CO_DAU.has(k.en)) loi.push(`${b.tep}: ${duong}: bản en có chữ tiếng Việt: "${k.en}"`)
       const dv = (k.vi || '').match(/\[[^\]]*\]/g)?.length || 0
       const de = (k.en || '').match(/\[[^\]]*\]/g)?.length || 0
+      // Bản tiếng Anh giữ chỗ chờ tiếng Việt được duyệt (CHO_BAN_EN): không so số chỗ chờ
+      if (k.en === CHO_BAN_EN) { soChoEn++; return }
       if (dv !== de) loi.push(`${b.tep}: ${duong}: số chỗ chờ [..] lệch (vi ${dv}, en ${de})`)
     })
     // Thân bài Markdown (tiếng Việt) phải có bản tiếng Anh <ma>.en.md
@@ -116,7 +134,7 @@ export function kiemDuHaiNgonNgu() {
   const en = JSON.parse(fs.readFileSync(path.join(THU_MUC_WEB, 'i18n', 'locales', 'en.json'), 'utf8'))
   return {
     dat: loi.length === 0, loi,
-    ghiChu: [`${soKhoi} khối chữ đủ vi và en`, `${choDuyet.length}/${ban.filter((b) => b.bst !== 'than_bai_en').length} file còn tiếng Anh nháp chờ duyệt (en_da_duyet: false)`, `i18n/locales/en.json: _enDaDuyet = ${en._enDaDuyet}`],
+    ghiChu: [`${soKhoi} khối chữ đủ vi và en`, `${soChoEn} khối tiếng Anh giữ chỗ "${CHO_BAN_EN}"`, `${choDuyet.length}/${ban.filter((b) => b.bst !== 'than_bai_en').length} file còn tiếng Việt nháp, ${choDuyetEn.length} file còn tiếng Anh nháp (trang_thai)`, `i18n/locales/en.json: _enDaDuyet = ${en._enDaDuyet}`],
   }
 }
 
@@ -147,6 +165,7 @@ export function kiemNhapCsv() {
   const i18n = Object.fromEntries(['vi', 'en'].map((m) => [m, JSON.parse(fs.readFileSync(path.join(THU_MUC_WEB, 'i18n', 'locales', `${m}.json`), 'utf8'))]))
   const dem = { 'noi-dung': 0 }
   const boKhoiNoiDung = []
+  const dichMat = []
   for (const r of dong) {
     const o = noi.get(r.ma) || []
     const k = DONG_KHAC[r.ma]
@@ -163,19 +182,22 @@ export function kiemNhapCsv() {
     dem[k.loai] = (dem[k.loai] || 0) + 1
     if (k.loai === 'i18n') {
       const gt = layTheoDuong(i18n[k.tep], k.khoa)
-      if (typeof gt !== 'string') loi.push(`dòng ${r.ma}: khóa ${k.khoa} không có trong ${k.tep}.json`)
+      if (typeof gt !== 'string') { if (NOI_DUNG_THEO_CSV) loi.push(`dòng ${r.ma}: khóa ${k.khoa} không có trong ${k.tep}.json`); else dichMat.push(`${r.ma} → i18n ${k.khoa}`) }
       else if (!k.khac_csv && gt !== chuViCuaDong(r)) loi.push(`dòng ${r.ma}: ${k.tep}.json ${k.khoa} = "${gt}", CSV là "${chuViCuaDong(r)}"`)
     } else if (k.loai === 'gop') {
       for (const d of k.dich) {
-        if (d.startsWith('i18n:')) { if (typeof layTheoDuong(i18n.vi, d.slice(5)) !== 'string') loi.push(`dòng ${r.ma}: đích ${d} không có`); continue }
+        // Sửa bằng trang quản trị (Phase 2 đổi mô hình): đích đã xóa / viết lại chỉ ghi chú
+        const baoMat = () => (NOI_DUNG_THEO_CSV ? loi.push(`dòng ${r.ma}: đích ${d} không có`) : dichMat.push(`${r.ma} → ${d}`))
+        if (d.startsWith('i18n:')) { if (typeof layTheoDuong(i18n.vi, d.slice(5)) !== 'string') baoMat(); continue }
         const [tep, duong] = d.split('#')
         const b = ban.find((x) => x.tep === tep)
-        if (!b || layTheoDuong(b.du_lieu, duong) === undefined) loi.push(`dòng ${r.ma}: đích ${d} không có`)
+        if (!b || layTheoDuong(b.du_lieu, duong) === undefined) baoMat()
       }
     } else if (!k.ly_do) loi.push(`dòng ${r.ma}: loại ${k.loai} thiếu lý do`)
   }
   for (const ma of noi.keys()) if (!dong.some((r) => r.ma === ma)) loi.push(`content/ có mã ${ma} không có trong CSV`)
   if (boKhoiNoiDung.length) ghiChu.push(`${boKhoiNoiDung.length} dòng CSV không còn trong content/ (đã xóa / viết lại bằng trang quản trị): ${boKhoiNoiDung.slice(0, 12).join(', ')}${boKhoiNoiDung.length > 12 ? ', …' : ''}`)
+  if (dichMat.length) ghiChu.push(`${dichMat.length} đích không còn (Phase 2 đổi mô hình): ${dichMat.slice(0, 8).join(', ')}${dichMat.length > 8 ? ', …' : ''}`)
   ghiChu.push('xếp: ' + Object.entries(dem).map(([a, b]) => `${b} ${a}`).join(', ') + ` = ${Object.values(dem).reduce((a, b) => a + b, 0)}`)
 
   // Chạy lại script nhập: phải ra đúng các file đang có (chạy lại được, không lệch)
@@ -211,6 +233,7 @@ export function kiemNgoacVuong() {
   for (const [ma, k] of Object.entries(DONG_KHAC)) if (k.loai === 'gop' && choMa.has(ma)) for (const d of k.dich) dichCho.add(d)
   const daThay = new Set()
   const daDien = new Set()
+  let choPhase2 = 0
   for (const b of ban) {
     duyetKhoi(b.du_lieu, '', (k, duong) => {
       const co = NGOAC.test(k.vi) || NGOAC.test(k.en)
@@ -220,6 +243,9 @@ export function kiemNgoacVuong() {
         if (!NOI_DUNG_THEO_CSV && !NGOAC.test(k.vi) && !NGOAC.test(k.en)) { daDien.add(k.ma); return }
         if (!NGOAC.test(k.vi) || !NGOAC.test(k.en)) loi.push(`${b.tep} ${duong}: dòng chờ ${k.ma} mất ngoặc vuông (vi "${k.vi}", en "${k.en}")`)
       } else if (co) {
+        // Phase 2 (bước 2): nội dung mới không có trong CSV đóng băng. Chỗ chờ không mang mã dòng hợp lệ khi có ngoặc vuông ở cả
+        // hai ngôn ngữ, hoặc bản tiếng Anh là câu giữ chỗ CHO_BAN_EN (bản tiếng Việt là nội dung nháp hoặc chỗ chờ).
+        if (!NOI_DUNG_THEO_CSV && !k.ma && ((NGOAC.test(k.vi) && NGOAC.test(k.en)) || k.en === CHO_BAN_EN)) { choPhase2++; return }
         if (k.ma) loi.push(`${b.tep} ${duong}: dòng ${k.ma} không phải dòng chờ nhưng có ngoặc vuông`)
         else if (dichCho.has(`${b.tep}#${duong}`)) { if (!NGOAC.test(k.vi) || !NGOAC.test(k.en)) loi.push(`${b.tep} ${duong}: chỗ chờ phải giữ ngoặc vuông ở cả hai ngôn ngữ`) }
         else if (!choVi.has(k.vi) || !(choEn.has(k.en) || NGOAC.test(k.en))) loi.push(`${b.tep} ${duong}: "${k.vi}" có ngoặc vuông nhưng không phải câu của dòng chờ nào`)
@@ -255,5 +281,5 @@ export function kiemNgoacVuong() {
   }
   for (const m of choMa) if (!daThay.has(m) && NOI_DUNG_THEO_CSV) loi.push(`dòng chờ ${m} không thấy trong nội dung`)
   const conCho = [...daThay].filter((m) => !daDien.has(m)).length
-  return { dat: loi.length === 0, loi, ghiChu: [`${conCho}/${choMa.size} dòng chờ còn ngoặc vuông ở cả hai ngôn ngữ${NOI_DUNG_THEO_CSV ? '' : `; ${daDien.size} đã điền nội dung thật bằng trang quản trị`}; không chỗ nào khác có ngoặc vuông`] }
+  return { dat: loi.length === 0, loi, ghiChu: [`${conCho}/${choMa.size} dòng chờ còn ngoặc vuông ở cả hai ngôn ngữ${NOI_DUNG_THEO_CSV ? '' : `; ${daDien.size} đã điền nội dung thật bằng trang quản trị`}; ${choPhase2} chỗ chờ Phase 2 (không mã CSV: ngoặc vuông ở cả hai ngôn ngữ, hoặc bản en giữ chỗ); không chỗ nào khác có ngoặc vuông`] }
 }

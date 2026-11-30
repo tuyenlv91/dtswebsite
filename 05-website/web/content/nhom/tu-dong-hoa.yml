@@ -1,0 +1,20 @@
+# Phase 2, bước 2 (KE-HOACH-PHASE-2.md; DTS-QUYET-DINH-PHASE-2.md mục 2). Nội dung do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+ma: tu-dong-hoa
+ma_en: industrial-automation
+thu_tu: 2
+ten:
+  vi: "Tự động hóa công nghiệp"
+  en: "Industrial Automation"
+nhu_cau:
+  vi: "Nâng cao năng suất và độ ổn định của dây chuyền"
+  en: "Improve line productivity and stability"
+# Mô tả: câu chữ khối 2 trang chủ (mục 4, đã chốt); vẫn để nhap vì chủ dự án duyệt trang nhóm.
+tom_tat:
+  vi: "Thiết kế, tích hợp hệ thống điều khiển PLC, HMI, SCADA; tự động hóa máy và dây chuyền; kiểm tra chất lượng bằng thị giác máy."
+  en: "[English draft pending Vietnamese approval]"
+bieu_tuong: luc-giac-gear.svg
+hinh_the: p2-linh-vuc-tu-dong-hoa.svg
+hinh_dau_trang: p2-dau-trang-tu-dong-hoa.svg
+trang_thai:
+  vi: nhap
+  en: nhap

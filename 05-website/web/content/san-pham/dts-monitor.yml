@@ -1,0 +1,30 @@
+# Phase 2, bước 2 (KE-HOACH-PHASE-2.md; DTS-QUYET-DINH-PHASE-2.md mục 2). Nội dung do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+ma: dts-monitor
+ma_en: dts-monitor
+thu_tu: 2
+loai: phan-mem
+ten:
+  vi: "DTS Monitor"
+  en: "DTS Monitor"
+tom_tat:
+  vi: "Phần mềm trên nền web để giám sát, quản lý, theo dõi dữ liệu; ứng dụng đầu tiên là năng lượng."
+  en: "[English draft pending Vietnamese approval]"
+thong_so:
+  - ten:
+      vi: "Giao thức"
+      en: "Protocols"
+    gia_tri:
+      vi: "[cần kỹ sư DTS xác nhận]"
+      en: "[pending confirmation by DTS engineers]"
+  - ten:
+      vi: "Kết nối"
+      en: "Connectivity"
+    gia_tri:
+      vi: "[cần kỹ sư DTS xác nhận]"
+      en: "[pending confirmation by DTS engineers]"
+mo_rong:
+  vi: "Mở rộng theo yêu cầu: [cần kỹ sư DTS xác nhận]"
+  en: "Extensions on request: [pending confirmation by DTS engineers]"
+trang_thai:
+  vi: nhap
+  en: nhap

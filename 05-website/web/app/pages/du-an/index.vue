@@ -7,9 +7,12 @@ const { t, locale } = useI18n()
 const { chu } = useChu()
 const localePath = useLocalePath()
 const { data: trang } = await useAsyncData('noi-dung:trang-du-an', () => queryCollection('du_an_trang').first())
-const { data: duAn } = await useAsyncData('noi-dung:du-an', () => queryCollection('du_an').all())
-const danhSach = computed(() => [...(duAn.value ?? [])].sort(soSanhDuAn))
-const coMau = computed(() => danhSach.value.some((d) => d.ban_nhap))
+const { locDuLieu } = useHienThi()
+const { data: duAn } = await useAsyncData('noi-dung:du-an', async () => locDuLieu(await queryCollection('du_an').all()))
+// Phase 2 (bước 2): chế độ chạy thật chỉ hiện dự án đã duyệt ở ngôn ngữ đang xem; địa chỉ tiếng Anh dùng ma_en
+const { loc } = useHienThi()
+const danhSach = computed(() => loc([...(duAn.value ?? [])].sort(soSanhDuAn)))
+const coMau = computed(() => danhSach.value.some((d) => d.mau))
 // Góp ý sau nâng cấp 1 (mục 3): ảnh của thẻ đầu tiên là phần tử lớn nhất màn đầu (LCP) — báo trình duyệt tải sớm
 const anhDau = computed(() => danhSach.value[0]?.anh?.[0]?.tep)
 useHead(() => ({ link: anhDau.value ? [{ rel: 'preload', as: 'image', href: anhDau.value, fetchpriority: 'high', tagPriority: 'critical' }] : [] }))
@@ -42,7 +45,7 @@ useSeoMeta({
             :du-an="da"
             :cap-tieu-de="2"
             :nhan="trang.nhan"
-            :den="localePath({ name: 'du-an-ten', params: { ten: da.ma } })"
+            :den="localePath({ name: 'du-an-ten', params: { ten: locale === 'en' ? da.ma_en : da.ma } })"
           />
         </div>
       </div>

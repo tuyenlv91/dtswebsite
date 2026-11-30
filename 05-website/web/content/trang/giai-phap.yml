@@ -6,7 +6,8 @@ linh_vuc:
     en: Areas of expertise
     ma: giai-phap-003
   mo_ta:
-    vi: Quý khách hàng vui lòng chọn lĩnh vực quan tâm để xem phạm vi cung cấp và kết quả bàn giao.
-    en: Please select a field of interest to view the scope of supply and deliverables.
-    ma: giai-phap-004
-en_da_duyet: false
+    vi: Doanh nghiệp chọn lĩnh vực quan tâm để xem phạm vi cung cấp và kết quả bàn giao.
+    en: Select a field of interest to view the scope of supply and deliverables.
+trang_thai:
+  vi: da-duyet
+  en: nhap

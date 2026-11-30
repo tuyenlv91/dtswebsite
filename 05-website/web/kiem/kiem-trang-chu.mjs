@@ -153,7 +153,8 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
   const { ban } = docNoiDung()
   const tc = ban.find((b) => b.bst === 'trang_chu')?.du_lieu
   const cd = ban.find((b) => b.bst === 'cai_dat')?.du_lieu
-  const lvs = ban.filter((b) => b.bst === 'linh_vuc').map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu)
+  // Phase 2 (bước 2): nhóm (content/nhom/) thay lĩnh vực; bước 4 làm lại trang chủ bảy khối và mục kiểm này
+  const lvs = ban.filter((b) => b.bst === 'nhom').map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu)
   const bai = ban.filter((b) => b.bst === 'bai_viet').map((b) => b.du_lieu)
   const i18n = Object.fromEntries(['vi', 'en'].map((m) => [m, JSON.parse(fs.readFileSync(path.join(THU_MUC_WEB, 'i18n', 'locales', `${m}.json`), 'utf8'))]))
   if (!tc) return ketQua(['không đọc được content/trang/trang-chu.yml'])
@@ -206,14 +207,15 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
     bang('dải bốn lĩnh vực, tên ngôn ngữ kia', d.capsPhu, lvs.map((lv) => lv.ten[nn === 'vi' ? 'en' : 'vi']))
     bang('bốn thẻ lĩnh vực', d.the, lvs.map((lv) => lv.ten[nn]))
     bang('dải "Yêu cầu khác"', d.gask, cd.yeu_cau_khac.tieu_de[nn])
-    bang('tiêu đề các khối', d.tieuDeKhoi, [tc.linh_vuc.tieu_de[nn], tc.giai_phap_tieu_bieu.tieu_de[nn], cd.quy_trinh.tieu_de[nn], i18n[nn].trang.tinTuc.tieuDe])
+    // Phase 2 (bước 2): khối Cập nhật chỉ hiện khi có bài viết (sáu bài mẫu Phase 1 đã bỏ; bước 5 tạo tám bài)
+    bang('tiêu đề các khối', d.tieuDeKhoi, [tc.linh_vuc.tieu_de[nn], tc.giai_phap_tieu_bieu.tieu_de[nn], cd.quy_trinh.tieu_de[nn], ...(bai.length ? [i18n[nn].trang.kienThuc.tieuDe] : [])])
     bang('ba lợi ích', d.loiIch, tc.giai_phap_tieu_bieu.loi_ich.map((x) => x.tieu_de[nn]))
     bang('sơ đồ giám sát điện năng', d.coSoDo, true)
     bang('nút giải pháp tiêu biểu', d.nutGp, tc.giai_phap_tieu_bieu.nut[nn])
     bang('năm bước quy trình', d.buoc, cd.quy_trinh.buoc.map((b) => b.ten[nn]))
     bang('số thẻ tin', d.tin.length, Math.min(3, bai.length))
-    for (const t of d.tin) if (!bai.some((b) => b.tieu_de[nn] === t)) loi.push(`${u}: thẻ tin "${t}" không khớp bài nào trong content/tin-tuc (${nn})`)
-    bang('liên kết "Xem tất cả"', d.xemTatCa, tc.cap_nhat.lien_ket[nn])
+    for (const t of d.tin) if (!bai.some((b) => b.tieu_de[nn] === t)) loi.push(`${u}: thẻ tin "${t}" không khớp bài nào trong content/bai-viet (${nn})`)
+    bang('liên kết "Xem tất cả"', d.xemTatCa, bai.length ? tc.cap_nhat.lien_ket[nn] : null)
     bang('dải kêu gọi', d.keuGoi, cd.keu_goi.tieu_de[nn])
     bang('<title>', d.title, `DTS – ${tc.dau_trang.tieu_de[nn].replace(/\.$/, '')}`)
     bang('mô tả trang (meta description)', d.moTa, tc.dau_trang.mo_ta[nn])

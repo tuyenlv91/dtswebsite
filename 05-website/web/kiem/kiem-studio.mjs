@@ -10,7 +10,8 @@ import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
 import { THU_MUC_WEB, THU_MUC_BAN_DUNG } from './cau-hinh.mjs'
 
-export const THU_MUC_MAY_CHU = path.join(THU_MUC_WEB, '.output-may-chu')
+// Phase 2 (bước 2): đặt được thư mục khác bằng DTS_THU_MUC_MAY_CHU (chạy riêng mục kiểm trên một bản máy chủ dựng thử)
+export const THU_MUC_MAY_CHU = process.env.DTS_THU_MUC_MAY_CHU ? path.resolve(THU_MUC_WEB, process.env.DTS_THU_MUC_MAY_CHU) : path.join(THU_MUC_WEB, '.output-may-chu')
 const KHOA_THU = 'kiem-thu-khong-phai-khoa-that'
 
 function dungBanMayChu() {

@@ -20,17 +20,16 @@ bieu_mau:
   nhu_cau:
     vi: Nhu cầu
     en: Area of interest
+  # Phase 2 (bước 2, vòng sửa 1): bốn nhóm (content/nhom/) và Hợp tác; bỏ "Kiểm toán năng lượng" (DEC-52), "An toàn thông tin" (DEC-40)
   lua_chon_nhu_cau:
-    - vi: Xem thử giải pháp giám sát điện năng
-      en: Power monitoring solution demonstration
+    - vi: Quản lý và tối ưu năng lượng
+      en: Energy Management and Optimization
+    - vi: Tự động hóa công nghiệp
+      en: Industrial Automation
     - vi: Phần mềm và chuyển đổi số
       en: Software and Digital Transformation
-    - vi: Hệ thống nhúng và tự động hóa
-      en: Embedded Systems and Automation
-    - vi: An toàn thông tin
-      en: Information Security
-    - vi: Kiểm toán năng lượng
-      en: Energy audit
+    - vi: Thiết kế và phát triển theo yêu cầu
+      en: Custom Engineering
     - vi: Hợp tác
       en: Partnership
   noi_dung:
@@ -69,4 +68,6 @@ ban_do:
   vi: Bản đồ vị trí văn phòng
   en: Office location map
   ma: lien-he-017
-en_da_duyet: false
+trang_thai:
+  vi: da-duyet
+  en: nhap

@@ -21,4 +21,6 @@ nhan:
     vi: Kết quả
     en: Results
     ma: du-an-013
-en_da_duyet: false
+trang_thai:
+  vi: da-duyet
+  en: nhap

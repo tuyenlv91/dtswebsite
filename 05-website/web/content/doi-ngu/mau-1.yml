@@ -1,0 +1,17 @@
+# Phase 2, bước 2: DỮ LIỆU MẪU để bày khối (nhãn MẪU, mục 6). Không phải thông tin thật; thay khi có dữ liệu thật.
+# Đội ngũ trình bày ẩn danh theo nhóm chuyên môn (DEC-50); ho_ten, anh để trống.
+ma: mau-1
+thu_tu: 1
+nhom_chuyen_mon:
+  vi: "Hệ thống nhúng"
+  en: "Embedded systems"
+vai_tro:
+  vi: "Kỹ sư trưởng hệ thống nhúng"
+  en: "Lead embedded systems engineer"
+kinh_nghiem:
+  vi: "[số năm] năm kinh nghiệm"
+  en: "[number of years] years of experience"
+mau: true
+trang_thai:
+  vi: nhap
+  en: nhap

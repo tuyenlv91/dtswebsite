@@ -1,52 +1,18 @@
-import { copyFileSync, existsSync, readdirSync, readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { parse as docYaml } from 'yaml'
+import { copyFileSync, existsSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { docChiMuc, diaChiChiTiet } from './chi-muc-noi-dung.mjs'
+import { giaiChuyenHuong, routeRulesChuyenHuong } from './chuyen-huong.mjs'
+import { cheDoTuBien } from './trang-thai.mjs'
 
-// Thư mục chứa file cấu hình này (05-website/web): đọc content/ theo đường dẫn tuyệt đối, không theo thư mục đang đứng
-// (soát bước 3, L6: chạy `npx nuxt generate 05-website/web` từ gốc kho thì process.cwd() là gốc kho).
-const THU_MUC_DU_AN = dirname(fileURLToPath(import.meta.url))
-
-// Trang hạng mục con có co_trang_rieng: true (DAC-TA mục 4, 5): khai báo thẳng cho bộ dựng sẵn từ content/,
-// không dựa vào việc bò theo liên kết (soát bước 3, N1). Cả hai ngôn ngữ. Lĩnh vực lấy theo trường linh_vuc của
-// hạng mục (soát bước 3, L6), không theo tên thư mục; duyệt mọi thư mục con.
-function trangHangMucRieng(): string[] {
-  const goc = join(THU_MUC_DU_AN, 'content', 'hang-muc')
-  if (!existsSync(goc)) return []
-  const ra: string[] = []
-  const duyet = (thuMuc: string) => {
-    for (const muc of readdirSync(thuMuc, { withFileTypes: true })) {
-      const p = join(thuMuc, muc.name)
-      if (muc.isDirectory()) { duyet(p); continue }
-      if (!muc.name.endsWith('.md') || muc.name.endsWith('.en.md')) continue
-      const dau = readFileSync(p, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)
-      try {
-        const d = dau ? docYaml(dau[1]!) : null
-        if (d?.co_trang_rieng === true && typeof d.ma === 'string' && typeof d.linh_vuc === 'string') {
-          ra.push(`/giai-phap/${d.linh_vuc}/${d.ma}`, `/en/solutions/${d.linh_vuc}/${d.ma}`)
-        }
-      } catch { /* file lỗi YAML: bộ kiểm nội dung báo */ }
-    }
-  }
-  duyet(goc)
-  return ra
-}
-
-// Bước 5: trang chi tiết dự án và bài viết (DAC-TA mục 4, 5): mỗi file content/du-an/<ma>.md, content/tin-tuc/<ma>.md
-// có một trang ở cả hai ngôn ngữ. Khai báo thẳng cho bộ dựng sẵn (như trang hạng mục), không dựa vào bò liên kết.
-function trangChiTiet(): string[] {
-  const ra: string[] = []
-  for (const [thuMuc, vi, en] of [['du-an', '/du-an', '/en/projects'], ['tin-tuc', '/tin-tuc', '/en/news']] as const) {
-    const goc = join(THU_MUC_DU_AN, 'content', thuMuc)
-    if (!existsSync(goc)) continue
-    for (const f of readdirSync(goc)) {
-      if (!f.endsWith('.md') || f.endsWith('.en.md')) continue
-      const ma = f.slice(0, -3)
-      if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(ma)) ra.push(`${vi}/${ma}`, `${en}/${ma}`)
-    }
-  }
-  return ra
-}
+// Phase 2 (bước 2): chế độ dựng 'ban-thu' | 'chay-that' (DTS_CHE_DO lúc dựng; trang-thai.mjs).
+const CHE_DO = cheDoTuBien(process.env.DTS_CHE_DO)
+// Chỉ mục nội dung đọc thẳng từ content/ (chi-muc-noi-dung.mjs): trang chi tiết phải dựng sẵn và bảng chuyển hướng.
+const CHI_MUC = docChiMuc()
+// Trang chi tiết (nhóm, hạng mục, trang AI: /giai-phap/<ma>, /en/solutions/<ma_en>; bài viết; dự án) khai báo thẳng cho bộ
+// dựng sẵn, không dựa vào bò liên kết (soát bước 3 Phase 1, N1). Chế độ chạy thật: bản chưa duyệt không có trong danh sách.
+const TRANG_CHI_TIET = diaChiChiTiet(CHI_MUC, CHE_DO)
+// Bảng chuyển hướng 301 (KE-HOACH-PHASE-2.md mục 2.2) đã giải đích theo chế độ: đích chưa có / chưa duyệt lùi về trang cha.
+const CHUYEN_HUONG = giaiChuyenHuong(CHE_DO, CHI_MUC)
 
 // Cấu hình Nuxt cho website DTS (bước 1: khung, giao diện chung, song ngữ; bước 2: nội dung, trang quản trị).
 // Xem 05-website/DAC-TA-WEBSITE.md mục 3, 4, 5; cách chạy trang quản trị: QUAN-TRI.md.
@@ -142,17 +108,20 @@ export default defineNuxtConfig({
     // Không tự chuyển ngôn ngữ theo trình duyệt: địa chỉ quyết định ngôn ngữ (dễ cho công cụ tìm kiếm).
     detectBrowserLanguage: false,
     customRoutes: 'config',
-    // Địa chỉ tiếng Anh theo mục 4. Mã lĩnh vực, mã hạng mục, mã bài giữ nguyên ở cả hai ngôn ngữ.
+    // Địa chỉ tiếng Anh theo mục 4 (Phase 1) và KE-HOACH-PHASE-2.md mục 2.1. Phase 2 (DEC-57): trang chi tiết có mã tiếng Anh
+    // riêng (trường ma_en); trang tra theo mã của ngôn ngữ đang xem, nút đổi ngôn ngữ và hreflang nối hai địa chỉ qua mã
+    // nội bộ (app.vue: useSetI18nParams với useThamSoNgonNgu).
     pages: {
       'gioi-thieu': { vi: '/gioi-thieu', en: '/about' },
       'giai-phap': { vi: '/giai-phap', en: '/solutions' },
-      'giai-phap-linhVuc': { vi: '/giai-phap/[linhVuc]', en: '/solutions/[linhVuc]' },
-      'giai-phap-linhVuc-hangMuc': { vi: '/giai-phap/[linhVuc]/[hangMuc]', en: '/solutions/[linhVuc]/[hangMuc]' },
+      // Phase 2: một trang phẳng cho nhóm, hạng mục và trang AI (KE-HOACH-PHASE-2.md mục 3 điểm 1)
+      'giai-phap-ma': { vi: '/giai-phap/[ma]', en: '/solutions/[ma]' },
       'du-an': { vi: '/du-an', en: '/projects' },
       'du-an-ten': { vi: '/du-an/[ten]', en: '/projects/[ten]' },
-      'tai-lieu': { vi: '/tai-lieu', en: '/literature' },
-      'tin-tuc': { vi: '/tin-tuc', en: '/news' },
-      'tin-tuc-ten': { vi: '/tin-tuc/[ten]', en: '/news/[ten]' },
+      // Phase 2: Tài liệu chuyển vào Sản phẩm; Tin tức thành Kiến thức (chuyển hướng 301: chuyen-huong.mjs)
+      'san-pham-tai-lieu': { vi: '/san-pham/tai-lieu', en: '/products/downloads' },
+      'kien-thuc': { vi: '/kien-thuc', en: '/knowledge' },
+      'kien-thuc-ten': { vi: '/kien-thuc/[ten]', en: '/knowledge/[ten]' },
       'lien-he': { vi: '/lien-he', en: '/contact' },
       // Bước 5: trang chính sách bảo mật (DAC-TA mục 9; mục 4 chưa ghi địa chỉ — chọn theo cách đặt tên của mục 4)
       'chinh-sach-bao-mat': { vi: '/chinh-sach-bao-mat', en: '/privacy-policy' },
@@ -175,7 +144,7 @@ export default defineNuxtConfig({
       // Trang không tìm thấy dựng sẵn có nội dung (hiện được cả khi không có JS — soát vòng 2, N2):
       // /khong-tim-thay và /en/khong-tim-thay đi qua trang bắt mọi địa chỉ; móc 'close' bên dưới chép chúng
       // thành 404.html và en/404.html. Máy chủ phục vụ en/404.html cho địa chỉ /en/... (kiem/may-chu-tinh.mjs; bước 7).
-      routes: ['/', '/en', '/khong-tim-thay', '/en/khong-tim-thay', '/chinh-sach-bao-mat', '/en/privacy-policy', ...trangHangMucRieng(), ...trangChiTiet()],
+      routes: ['/', '/en', '/khong-tim-thay', '/en/khong-tim-thay', '/chinh-sach-bao-mat', '/en/privacy-policy', ...TRANG_CHI_TIET],
       failOnError: true,
     },
   },
@@ -190,6 +159,13 @@ export default defineNuxtConfig({
     },
     'nitro:init'(nitro) {
       nitro.hooks.hook('close', () => {
+        // Phase 2: bảng chuyển hướng đã giải của bản dựng này, đặt cạnh thư mục public (không phục vụ ra ngoài):
+        // máy chủ tĩnh của bộ kiểm (kiem/may-chu-tinh.mjs) đọc để trả 301 đúng như bản máy chủ Node.
+        // Không ghi khi chạy máy chủ phát triển, và không ghi từ phiên Nitro phụ dùng để dựng sẵn trang (preset nitro-prerender):
+        // phiên đó có thư mục ra mặc định .output/ nên từng ghi file thừa vào .output/ của bản thử (vòng sửa 1).
+        if (!nitro.options.dev && nitro.options.preset !== 'nitro-prerender' && nitro.options.output.dir && existsSync(nitro.options.output.dir)) {
+          writeFileSync(join(nitro.options.output.dir, 'chuyen-huong.json'), JSON.stringify({ cheDo: CHE_DO, bang: CHUYEN_HUONG }, null, 2))
+        }
         const thuMuc = nitro.options.output.publicDir
         if (!thuMuc) return
         const cacCap: Array<[string, string]> = [['khong-tim-thay/index.html', '404.html'], ['en/khong-tim-thay/index.html', 'en/404.html']]
@@ -206,13 +182,15 @@ export default defineNuxtConfig({
   // Phase 2 (KE-HOACH-PHASE-2.md, quyết định mục 6, 16): trang nội bộ không cho máy tìm kiếm lập chỉ mục.
   routeRules: {
     '/noi-bo/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    // Phase 2 (bước 2): 12 dòng chuyển hướng 301 (chuyen-huong.mjs), đích đã giải theo chế độ dựng
+    ...routeRulesChuyenHuong(CHUYEN_HUONG),
   },
 
   runtimeConfig: {
     public: {
-      // Chế độ dựng: 'ban-thu' (mặc định, hiện mọi thứ) hoặc 'chay-that' (DTS_CHE_DO=chay-that; trang nội bộ trả 404).
-      // Phase 2 bước 7 mở rộng: chỉ hiện mục đã duyệt.
-      cheDo: process.env.DTS_CHE_DO === 'chay-that' ? 'chay-that' : 'ban-thu',
+      // Chế độ dựng: 'ban-thu' (mặc định, hiện mọi thứ) hoặc 'chay-that' (DTS_CHE_DO=chay-that): trang nội bộ trả 404;
+      // nhóm, hạng mục, bài viết, dự án chỉ hiện bản đã duyệt của ngôn ngữ đang xem (useHienThi, trang-thai.mjs).
+      cheDo: CHE_DO,
     },
     lienHe: {
       smtpHost: '',

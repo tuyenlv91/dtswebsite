@@ -6,9 +6,13 @@ import { chromium } from 'playwright'
 import { docNoiDung, kiemHopKieu } from './kiem-noi-dung.mjs'
 import { moMayChu } from './may-chu-tinh.mjs'
 import { GOC_URL, V9_URL, MOI_TRANG, BE_RONG_ANH, THU_MUC_ANH, THU_MUC_WEB, THU_MUC_BAN_DUNG, CONG } from './cau-hinh.mjs'
+import { docChiMuc } from '../chi-muc-noi-dung.mjs'
 
 const ketQua = (loi, ghiChu = []) => ({ dat: loi.length === 0, loi, ghiChu })
-const LINH_VUC = ['phan-mem', 'he-thong-nhung', 'an-toan-thong-tin', 'nang-luong']
+// Phase 2 (bước 2): mã nhóm đọc từ content/nhom/, không viết cứng (bỏ danh sách bốn lĩnh vực Phase 1, kể cả An toàn thông tin).
+// Hai mục còn dùng LINH_VUC (so ảnh v9 trang lĩnh vực, quy tắc mở rộng) đang tạm bỏ qua (chay-kiem.mjs, TAM_BO_QUA).
+const NHOM_ND = docChiMuc(THU_MUC_WEB).nhom
+const LINH_VUC = NHOM_ND.map((n) => n.ma)
 const AN_V9 = '.demo{display:none!important}'
 
 // Chỗ khác v9 có chủ ý (ghi trong phiếu bước 3). Mục kiểm chỉ chấp nhận đúng các chỗ này.
@@ -151,9 +155,10 @@ export async function kiemChuyenDongHinh(trinhDuyet) {
   ghiChu.push(`${soFile} file trong bản dựng không có thẻ <animate>/<animateTransform>/<set>; app/assets/hinh khớp tai-san`)
 
   // Bước 4: thêm trang chủ hai ngôn ngữ (đầu trang chủ có lưới hạt, hình ba tầng, sơ đồ, quy trình)
-  const trangMoi = ['/', '/en', '/giai-phap', ...LINH_VUC.map((m) => `/giai-phap/${m}`), '/en/solutions/nang-luong',
+  // Phase 2 (bước 2): nhóm đọc từ content/nhom/; địa chỉ mới của Tài liệu, Kiến thức
+  const trangMoi = ['/', '/en', '/giai-phap', ...NHOM_ND.map((n) => `/giai-phap/${n.ma}`), `/en/solutions/${NHOM_ND[0].ma_en}`,
     // Bước 5: các trang còn lại (đầu trang con có lưới hạt)
-    '/gioi-thieu', '/du-an', '/du-an/mau-1', '/tai-lieu', '/tin-tuc', '/en/news/mau-1', '/lien-he', '/chinh-sach-bao-mat']
+    '/gioi-thieu', '/du-an', '/du-an/mau-1', '/san-pham/tai-lieu', '/kien-thuc', '/en/projects/mau-1', '/lien-he', '/chinh-sach-bao-mat']
   // 2. Giảm chuyển động: không SMIL trong DOM, không hoạt ảnh, không requestAnimationFrame lặp
   {
     const ctx = await trinhDuyet.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
@@ -249,7 +254,8 @@ const CHON_KHOI_CHU = ['.gcard', '.svc', '.ben > li', '.ncard', '.faq .muc', '.s
   // Bước 5: đoạn mở đầu, thông tin doanh nghiệp (Giới thiệu), thẻ dự án, dòng tài liệu, ô biểu mẫu, thông tin liên hệ
   '.ab', '.facts', '.pcard', '.drow', '.form .o', '.cinfo']
 const SONG_SONG_8_1 = Number(process.env.KIEM_SONG_SONG || 4)
-const TRANG_8_1 = ['/', '/giai-phap', ...LINH_VUC.map((m) => `/giai-phap/${m}`), '/gioi-thieu', '/du-an', '/du-an/mau-1', '/tai-lieu', '/tin-tuc', '/lien-he']
+// Phase 2 (bước 2): nhóm đọc từ content/nhom/, thêm một trang hạng mục; địa chỉ mới của Tài liệu, Kiến thức
+const TRANG_8_1 = ['/', '/giai-phap', ...NHOM_ND.map((n) => `/giai-phap/${n.ma}`), '/giai-phap/do-dem-giam-sat-nang-luong', '/gioi-thieu', '/du-an', '/du-an/mau-1', '/san-pham/tai-lieu', '/kien-thuc', '/lien-he']
 
 export async function kiemKhongPhuChu(trinhDuyet) {
   const loi = []
@@ -382,10 +388,14 @@ export async function kiemCauHoi(trinhDuyet) {
   const loi = []
   const ctx = await trinhDuyet.newContext({ viewport: { width: 1440, height: 900 } })
   const trang = await ctx.newPage()
-  for (const u of ['/giai-phap/nang-luong', '/en/solutions/nang-luong']) {
+  // Phase 2 (bước 2): câu hỏi thường gặp là bộ riêng (content/cau-hoi/), hiện ở hạng mục có mã trong gan_voi
+  const { ban } = docNoiDung()
+  const hm = ban.find((b) => b.bst === 'hang_muc' && b.du_lieu.ma === 'do-dem-giam-sat-nang-luong').du_lieu
+  const soCau = ban.filter((b) => b.bst === 'cau_hoi' && b.du_lieu.gan_voi?.includes(hm.ma)).length
+  for (const u of [`/giai-phap/${hm.ma}`, `/en/solutions/${hm.ma_en}`]) {
     await trang.goto(GOC_URL + u, { waitUntil: 'networkidle' })
     const nut = await trang.$$('[data-cau-hoi] button[aria-controls]')
-    if (nut.length !== 3) loi.push(`${u}: có ${nut.length} câu hỏi (mong đợi 3)`)
+    if (nut.length !== soCau || !soCau) loi.push(`${u}: có ${nut.length} câu hỏi (mong đợi ${soCau}, content/cau-hoi/)`)
     for (let i = 0; i < nut.length; i++) {
       const tt = await nut[i].evaluate((b) => {
         const vung = document.getElementById(b.getAttribute('aria-controls'))
@@ -411,7 +421,7 @@ export async function kiemCauHoi(trinhDuyet) {
     if (tt.exp !== 'false' || tt.hien) loi.push(`${u}: Space không đóng câu trả lời ${JSON.stringify(tt)}`)
   }
   await ctx.close()
-  return ketQua(loi, ['2 trang × 3 câu hỏi: nút trong tiêu đề, aria-expanded, aria-controls → role="region" + aria-labelledby, hidden khi đóng; Tab tới, Enter mở, Space đóng, có viền focus'])
+  return ketQua(loi, [`2 trang × ${soCau} câu hỏi (content/cau-hoi/, gan_voi ${hm.ma}): nút trong tiêu đề, aria-expanded, aria-controls → role="region" + aria-labelledby, hidden khi đóng; Tab tới, Enter mở, Space đóng, có viền focus`])
 }
 
 // ===== SEO từng trang: tiêu đề, mô tả theo ngôn ngữ =====
@@ -419,7 +429,10 @@ export async function kiemSeo() {
   const loi = []
   const ghiChu = []
   const { ban } = docNoiDung()
-  const lvs = Object.fromEntries(ban.filter((b) => b.bst === 'linh_vuc').map((b) => [b.du_lieu.ma, b.du_lieu]))
+  // Phase 2 (bước 2): nhóm, hạng mục, trang AI dùng chung /giai-phap/<mã>; tiếng Anh tra theo ma_en
+  const lvs = Object.fromEntries(ban.filter((b) => b.bst === 'nhom').flatMap((b) => [[`vi:${b.du_lieu.ma}`, b.du_lieu], [`en:${b.du_lieu.ma_en}`, b.du_lieu]]))
+  const hms = Object.fromEntries(ban.filter((b) => b.bst === 'hang_muc').flatMap((b) => [[`vi:${b.du_lieu.ma}`, b.du_lieu], [`en:${b.du_lieu.ma_en}`, b.du_lieu]]))
+  const tai = ban.find((b) => b.bst === 'trang_ai')?.du_lieu
   const gp = ban.find((b) => b.bst === 'giai_phap_trang').du_lieu
   const tc = ban.find((b) => b.bst === 'trang_chu').du_lieu
   const i18n = Object.fromEntries(['vi', 'en'].map((m) => [m, JSON.parse(fs.readFileSync(path.join(THU_MUC_WEB, 'i18n', 'locales', `${m}.json`), 'utf8'))]))
@@ -430,18 +443,20 @@ export async function kiemSeo() {
   const TRANG_5 = {
     '/gioi-thieu': (nn) => [i18n[nn].trang.gioiThieu.tieuDe, lay('gioi_thieu').mo_dau[0][nn]], '/about': (nn) => TRANG_5['/gioi-thieu'](nn),
     '/du-an': (nn) => [i18n[nn].trang.duAn.tieuDe, lay('du_an_trang').thong_bao_mau[nn]], '/projects': (nn) => TRANG_5['/du-an'](nn),
-    '/tai-lieu': (nn) => [i18n[nn].trang.taiLieu.tieuDe, lay('tai_lieu_trang').dau_muc.mo_ta[nn]], '/literature': (nn) => TRANG_5['/tai-lieu'](nn),
-    '/tin-tuc': (nn) => [i18n[nn].trang.tinTuc.tieuDe, lay('tin_tuc_trang').thong_bao_mau[nn]], '/news': (nn) => TRANG_5['/tin-tuc'](nn),
+    '/san-pham/tai-lieu': (nn) => [i18n[nn].trang.taiLieu.tieuDe, lay('tai_lieu_trang').dau_muc.mo_ta[nn]], '/products/downloads': (nn) => TRANG_5['/san-pham/tai-lieu'](nn),
+    '/kien-thuc': (nn) => [i18n[nn].trang.kienThuc.tieuDe, lay('kien_thuc_trang').thong_bao_mau[nn]], '/knowledge': (nn) => TRANG_5['/kien-thuc'](nn),
     '/lien-he': (nn) => [i18n[nn].trang.lienHe.tieuDe, `${cd.ten_cong_ty[nn]} · ${cd.dia_chi[nn]}`], '/contact': (nn) => TRANG_5['/lien-he'](nn),
     '/chinh-sach-bao-mat': (nn) => [i18n[nn].trang.chinhSach.tieuDe, lay('chinh_sach_trang').noi_dung[0][nn]], '/privacy-policy': (nn) => TRANG_5['/chinh-sach-bao-mat'](nn),
   }
   for (const u of MOI_TRANG) {
-    const m = u.match(/^(?:\/en)?\/(du-an|projects|tin-tuc|news)\/([a-z0-9-]+)$/)
+    const m = u.match(/^(?:\/en)?\/(du-an|projects|kien-thuc|knowledge)\/([a-z0-9-]+)$/)
     if (!m) continue
     const key = u.replace(/^\/en/, '')
+    // Phase 2: tiếng Anh tra theo ma_en
+    const timTheo = (bst, nn) => ban.find((b) => b.bst === bst && b.du_lieu[nn === 'en' ? 'ma_en' : 'ma'] === m[2])?.du_lieu
     TRANG_5[key] = ['du-an', 'projects'].includes(m[1])
-      ? (nn) => { const d = tim('du_an', m[2]); return [d.ten[nn], d.bai_toan[nn]] }
-      : (nn) => { const d = tim('bai_viet', m[2]); return [d.tieu_de[nn], d.tom_tat[nn]] }
+      ? (nn) => { const d = timTheo('du_an', nn); return [d.ten[nn], d.bai_toan[nn]] }
+      : (nn) => { const d = timTheo('bai_viet', nn); return [d.tieu_de[nn], d.tom_tat[nn]] }
   }
   const chuaCo = []
   for (const u of MOI_TRANG) {
@@ -450,9 +465,11 @@ export async function kiemSeo() {
     const moTa = giaiMa(html.match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/)?.[1] ?? html.match(/<meta[^>]*content="([^"]*)"[^>]*name="description"/)?.[1] ?? '')
     const nn = u.startsWith('/en') ? 'en' : 'vi'
     if (!tieuDe.trim()) loi.push(`${u}: thiếu <title>`)
-    const ma = u.match(/\/(?:giai-phap|solutions)\/([a-z-]+)$/)?.[1]
+    const ma = u.match(/\/(?:giai-phap|solutions)\/([a-z0-9-]+)$/)?.[1]
     let mong = null
-    if (ma && lvs[ma]) mong = { tieuDe: `${lvs[ma].ten[nn]} – DTS`, moTa: lvs[ma].tom_tat[nn] }
+    if (ma && lvs[`${nn}:${ma}`]) mong = { tieuDe: `${lvs[`${nn}:${ma}`].ten[nn]} – DTS`, moTa: lvs[`${nn}:${ma}`].tom_tat[nn] }
+    else if (ma && hms[`${nn}:${ma}`]) mong = { tieuDe: `${hms[`${nn}:${ma}`].ten[nn]} – DTS`, moTa: hms[`${nn}:${ma}`].pham_vi[nn] }
+    else if (ma && tai && (nn === 'en' ? tai.ma_en : tai.ma) === ma) mong = { tieuDe: `${tai.ten[nn]} – DTS`, moTa: tai.mo_ta[nn] }
     else if (/^\/(en\/solutions|giai-phap)$/.test(u)) mong = { tieuDe: `${i18n[nn].trang.giaiPhap.tieuDe} – DTS`, moTa: gp.linh_vuc.mo_ta[nn] }
     // Bước 4: trang chủ — "DTS – <câu chủ đề>", mô tả là đoạn năng lực chung của đầu trang
     else if (u === '/' || u === '/en') mong = { tieuDe: `DTS – ${tc.dau_trang.tieu_de[nn].replace(/\.$/, '')}`, moTa: tc.dau_trang.mo_ta[nn] }

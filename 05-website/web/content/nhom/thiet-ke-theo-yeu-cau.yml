@@ -1,0 +1,20 @@
+# Phase 2, bước 2 (KE-HOACH-PHASE-2.md; DTS-QUYET-DINH-PHASE-2.md mục 2). Nội dung do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+ma: thiet-ke-theo-yeu-cau
+ma_en: custom-engineering
+thu_tu: 4
+ten:
+  vi: "Thiết kế và phát triển theo yêu cầu"
+  en: "Custom Engineering"
+nhu_cau:
+  vi: "Thiết bị, phần mềm chuyên dụng theo yêu cầu riêng"
+  en: "Dedicated hardware and software to specific requirements"
+# Mô tả: câu chữ khối 2 trang chủ (mục 4, đã chốt); vẫn để nhap vì chủ dự án duyệt trang nhóm.
+tom_tat:
+  vi: "Thiết kế mạch điện tử, điện tử công suất, phần mềm nhúng và phần mềm ứng dụng; thực hiện trọn gói hoặc từng phần, bao gồm tùy biến trên nền sản phẩm sẵn có."
+  en: "[English draft pending Vietnamese approval]"
+bieu_tuong: luc-giac-chip.svg
+hinh_the: p2-linh-vuc-thiet-ke-theo-yeu-cau.svg
+hinh_dau_trang: p2-dau-trang-thiet-ke-theo-yeu-cau.svg
+trang_thai:
+  vi: nhap
+  en: nhap

@@ -1,5 +1,9 @@
 // Trang hiện tại có phải trang "không tìm thấy" không, suy ra từ địa chỉ (không dùng trạng thái do trang đặt,
 // vì thanh menu dựng trước nội dung trang khi dựng phía máy chủ — soát vòng 2, N5).
+// Phase 2 (bước 2): trang chi tiết tra theo mã của ngôn ngữ đang xem (vi: mã nội bộ; en: ma_en); ở chế độ chạy thật,
+// mục chưa duyệt ở ngôn ngữ này cũng là "không tìm thấy" (useHienThi).
+
+import type { MaChiTiet } from './useNoiDungChung'
 
 // Trang bắt mọi địa chỉ lạ: luôn là "không tìm thấy"
 const TRANG_CHI_TIET_CHUA_CO = new Set(['duongDan'])
@@ -7,18 +11,18 @@ const TRANG_CHI_TIET_CHUA_CO = new Set(['duongDan'])
 export function useLaTrang404() {
   const route = useRoute()
   const getRouteBaseName = useRouteBaseName()
-  const linhVuc = useLinhVuc()
-  const coTrangRieng = useHangMucCoTrangRieng()
+  const { locale } = useI18n()
+  const tra = useTraTrangGiaiPhap()
   const maChiTiet = useMaChiTiet()
+  const { coHien } = useHienThi()
   return computed(() => {
     const ten = String(getRouteBaseName(route) ?? '')
+    const nn = locale.value === 'en' ? 'en' : 'vi'
     if (!ten || TRANG_CHI_TIET_CHUA_CO.has(ten)) return true
-    if (ten === 'giai-phap-linhVuc') return !linhVuc.value.some((lv) => lv.ma === route.params.linhVuc)
-    // Bước 3: trang hạng mục con chỉ có khi hạng mục bật co_trang_rieng
-    if (ten === 'giai-phap-linhVuc-hangMuc') return !coTrangRieng.value.some((h) => h.linh_vuc === route.params.linhVuc && h.ma === route.params.hangMuc)
-    // Bước 5: trang chi tiết dự án, bài viết chỉ có khi có file nội dung cùng mã
-    if (ten === 'du-an-ten') return !maChiTiet.value.duAn.includes(String(route.params.ten))
-    if (ten === 'tin-tuc-ten') return !maChiTiet.value.baiViet.includes(String(route.params.ten))
+    if (ten === 'giai-phap-ma') return !coHien(tra(String(route.params.ma), nn)?.muc)
+    const tim = (ds: MaChiTiet[]) => ds.find((x) => (nn === 'en' ? x.ma_en : x.ma) === String(route.params.ten))
+    if (ten === 'du-an-ten') return !coHien(tim(maChiTiet.value.duAn))
+    if (ten === 'kien-thuc-ten') return !coHien(tim(maChiTiet.value.baiViet))
     return false
   })
 }

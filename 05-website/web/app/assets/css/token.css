@@ -205,6 +205,11 @@
   --mau-quang-xanh-sang-18: rgba(53, 194, 240, .18); /* .gask::after */
   --mau-quang-xanh-sang-50: rgba(53, 194, 240, .5);  /* .snode::before */
   --mau-the-so-nen: rgba(11, 27, 63, .55);           /* .gno */
+  /* Phase 2 (bước 1 chốt, bước 2 chuyển vào token): hiệu ứng "Bừng sáng" của thẻ nhóm (TheLinhVuc, thuộc tính phase2) */
+  --bong-the-bung-sang: 0 0 0 2px var(--mau-xanh-sang), 0 0 34px rgba(53, 194, 240, .55), 0 34px 60px -22px rgba(11, 27, 63, .55);
+  --chuyen-sac-quet-sang: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .32) 48%, rgba(110, 231, 168, .18) 54%, transparent 70%);
+  --mau-vong-so-dau: rgba(255, 194, 26, .75);
+  --mau-vong-so-cuoi: rgba(255, 194, 26, 0);
   --mau-trang-30: rgba(255, 255, 255, .3);           /* .gno viền */
   --mau-chu-anh-cho: #3A4356;          /* .ph span (ô chờ ảnh thật) */
   --mau-vien-anh-cho: #8C99B3;

@@ -1,12 +1,15 @@
 // Cấu hình chung của bộ kiểm: đường dẫn, danh sách trang, ngưỡng.
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { docChiMuc } from '../chi-muc-noi-dung.mjs'
 
 export const THU_MUC_WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export const THU_MUC_KHO = path.resolve(THU_MUC_WEB, '..', '..')
 export const THU_MUC_BAO_CAO = path.join(THU_MUC_WEB, 'bao-cao', 'kiem')
 export const THU_MUC_ANH = path.join(THU_MUC_BAO_CAO, 'anh')
-export const THU_MUC_BAN_DUNG = path.join(THU_MUC_WEB, '.output', 'public')
+// Phase 2 (bước 2): bản dựng thử đặt được ở thư mục riêng (DTS_THU_MUC_RA) để không đè .output/ của bản thử (DIEU-PHOI.md luật 8)
+export const THU_MUC_RA = process.env.DTS_THU_MUC_RA ? path.resolve(THU_MUC_WEB, process.env.DTS_THU_MUC_RA) : path.join(THU_MUC_WEB, '.output')
+export const THU_MUC_BAN_DUNG = path.join(THU_MUC_RA, 'public')
 
 export const CONG = 4173
 export const GOC_URL = `http://127.0.0.1:${CONG}`
@@ -14,22 +17,30 @@ export const V9_URL = 'file:///' + path.join(THU_MUC_KHO, '05-website', 'demo', 
 
 export const CHROME = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 
-const LINH_VUC = ['phan-mem', 'he-thong-nhung', 'an-toan-thong-tin', 'nang-luong']
+// Phase 2 (bước 2): danh sách trang đọc từ content/ (chi-muc-noi-dung.mjs), không đếm cứng. Không gian /giai-phap/<mã>:
+// mọi nhóm (3–5), hạng mục đầu tiên của mỗi nhóm (cùng một khuôn, không cần đủ 15 trang cho các mục kiểm chạy từng trang)
+// và trang "AI trong công nghiệp"; mỗi trang theo cặp mã tiếng Việt ↔ mã tiếng Anh (DEC-57).
+const CHI_MUC = docChiMuc(THU_MUC_WEB)
+const capGiaiPhap = (x) => [`/giai-phap/${x.ma}`, `/en/solutions/${x.ma_en}`]
+const HANG_MUC_DAU = CHI_MUC.nhom.map((n) => CHI_MUC.hangMuc.find((h) => h.nhom === n.ma)).filter(Boolean)
 
-// Các trang đã dựng ở bước 1 (DAC-TA mục 4), theo cặp vi ↔ en để kiểm đổi ngôn ngữ.
+// Các trang theo cặp vi ↔ en để kiểm đổi ngôn ngữ.
 export const CAP_TRANG = [
   ['/', '/en'],
   ['/gioi-thieu', '/en/about'],
   ['/giai-phap', '/en/solutions'],
-  ...LINH_VUC.map((ma) => [`/giai-phap/${ma}`, `/en/solutions/${ma}`]),
+  ...CHI_MUC.nhom.map(capGiaiPhap),
+  ...HANG_MUC_DAU.map(capGiaiPhap),
+  ...(CHI_MUC.trangAi ? [capGiaiPhap(CHI_MUC.trangAi)] : []),
   ['/du-an', '/en/projects'],
-  ['/tai-lieu', '/en/literature'],
-  ['/tin-tuc', '/en/news'],
+  // Phase 2: Tài liệu chuyển vào Sản phẩm, Tin tức thành Kiến thức (chuyển hướng 301: chuyen-huong.mjs, mục kiểm riêng)
+  ['/san-pham/tai-lieu', '/en/products/downloads'],
+  ['/kien-thuc', '/en/knowledge'],
   ['/lien-he', '/en/contact'],
-  // Bước 5: trang chính sách bảo mật, một trang chi tiết dự án và một bài viết (mẫu) để mọi mục kiểm chung chạy trên khuôn chi tiết
+  // Bước 5: trang chính sách bảo mật, một trang chi tiết dự án và một bài viết (nếu có) để mọi mục kiểm chung chạy trên khuôn chi tiết
   ['/chinh-sach-bao-mat', '/en/privacy-policy'],
-  ['/du-an/mau-1', '/en/projects/mau-1'],
-  ['/tin-tuc/mau-1', '/en/news/mau-1'],
+  ...CHI_MUC.duAn.slice(0, 1).map((x) => [`/du-an/${x.ma}`, `/en/projects/${x.ma_en}`]),
+  ...CHI_MUC.baiViet.slice(0, 1).map((x) => [`/kien-thuc/${x.ma}`, `/en/knowledge/${x.ma_en}`]),
 ]
 export const MOI_TRANG = CAP_TRANG.flat()
 
@@ -38,13 +49,13 @@ export const TRANG_404 = [
   { url: '/khong-co-trang-nay', lang: 'vi' },
   { url: '/en/no-such-page', lang: 'en' },
   { url: '/giai-phap/khong-co-linh-vuc', lang: 'vi' },
-  { url: '/en/solutions/phan-mem/khong-co-hang-muc', lang: 'en' },
-  // Bước 3: hạng mục có thật nhưng co_trang_rieng: false → không có trang riêng
-  { url: '/giai-phap/phan-mem/phat-trien-phan-mem-theo-yeu-cau', lang: 'vi' },
-  { url: '/en/solutions/nang-luong/giam-sat-dien-nang', lang: 'en' },
+  { url: '/en/solutions/phan-mem-x/khong-co-hang-muc', lang: 'en' },
+  // Phase 2 (bước 2): trang tra theo mã của ngôn ngữ đang xem — mã tiếng Việt trên địa chỉ tiếng Anh và ngược lại là 404
+  { url: '/en/solutions/do-dem-giam-sat-nang-luong', lang: 'en' },
+  { url: '/giai-phap/energy-management', lang: 'vi' },
   // Bước 5: mã dự án, bài viết không có file nội dung
   { url: '/du-an/khong-co-du-an', lang: 'vi' },
-  { url: '/en/news/no-such-article', lang: 'en' },
+  { url: '/en/knowledge/no-such-article', lang: 'en' },
 ]
 
 // Trang dùng cho Lighthouse (tốn thời gian, chỉ chạy vài trang tiêu biểu).

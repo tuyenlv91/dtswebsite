@@ -130,17 +130,19 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
   const lay = (bst) => ban.find((b) => b.bst === bst)?.du_lieu
   const tat = (bst) => ban.filter((b) => b.bst === bst).map((b) => b.du_lieu)
   const gt = lay('gioi_thieu'); const cd = lay('cai_dat'); const daT = lay('du_an_trang'); const tlT = lay('tai_lieu_trang')
-  const ttT = lay('tin_tuc_trang'); const lhT = lay('lien_he_trang'); const cs = lay('chinh_sach_trang')
-  const duAn = tat('du_an'); const bai = tat('bai_viet'); const tl = tat('tai_lieu').sort((a, b) => a.thu_tu - b.thu_tu)
+  const lhT = lay('lien_he_trang'); const cs = lay('chinh_sach_trang')
+  // Phase 2 (bước 2, vòng sửa 1): bỏ phần Tin tức (sáu bài mẫu đã bỏ; bước 5 làm Kiến thức); Tài liệu ở /san-pham/tai-lieu;
+  // dự án: trường MẪU là `mau`, địa chỉ tiếng Anh theo ma_en
+  const duAn = tat('du_an'); const tl = tat('tai_lieu').sort((a, b) => a.thu_tu - b.thu_tu)
   const i18n = { vi: doc18n('vi'), en: doc18n('en') }
   const ngay = (g, nn) => (typeof g === 'string' ? new Intl.DateTimeFormat(nn === 'vi' ? 'vi-VN' : 'en-GB', { day: nn === 'vi' ? '2-digit' : 'numeric', month: nn === 'vi' ? '2-digit' : 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${g}T00:00:00Z`)) : g[nn])
   const so = (g, nn) => (typeof g === 'number' ? g.toLocaleString(nn === 'vi' ? 'vi-VN' : 'en-GB') : g[nn])
-  const sxBai = [...bai].sort((a, b) => { const na = typeof a.ngay === 'string' ? a.ngay : ''; const nb = typeof b.ngay === 'string' ? b.ngay : ''; if (na !== nb) return na && nb ? nb.localeCompare(na) : na ? -1 : 1; return a.ma.localeCompare(b.ma) })
-  const sxDa = [...duAn].sort((a, b) => (a.ban_nhap !== b.ban_nhap ? (a.ban_nhap ? 1 : -1) : ((b.nam ?? 0) - (a.nam ?? 0)) || a.ma.localeCompare(b.ma)))
-  const da1 = sxDa[0]; const bv1 = sxBai[0]
+  const sxDa = [...duAn].sort((a, b) => (a.mau !== b.mau ? (a.mau ? 1 : -1) : ((b.nam ?? 0) - (a.nam ?? 0)) || a.ma.localeCompare(b.ma)))
+  const da1 = sxDa[0]
+  const maTheo = (x, nn) => (nn === 'en' ? x.ma_en : x.ma)
   const P = {
-    vi: { gt: '/gioi-thieu', da: '/du-an', tl: '/tai-lieu', tt: '/tin-tuc', lh: '/lien-he', cs: '/chinh-sach-bao-mat' },
-    en: { gt: '/en/about', da: '/en/projects', tl: '/en/literature', tt: '/en/news', lh: '/en/contact', cs: '/en/privacy-policy' },
+    vi: { gt: '/gioi-thieu', da: '/du-an', tl: '/san-pham/tai-lieu', lh: '/lien-he', cs: '/chinh-sach-bao-mat' },
+    en: { gt: '/en/about', da: '/en/projects', tl: '/en/products/downloads', lh: '/en/contact', cs: '/en/privacy-policy' },
   }
   const ctx = await trinhDuyet.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   const trang = await ctx.newPage()
@@ -167,6 +169,7 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
         chinhSach: [...goc.querySelectorAll('[data-lien-ket-chinh-sach] a')].map((a) => [t(a), a.getAttribute('href')]),
         duongDan: [...document.querySelectorAll('.crumb a')].map((a) => [t(a), a.getAttribute('href')]),
         doan: ts('[data-trang-chinh-sach] .van-ban p'), lead: ts('.cau-dan'),
+        banDo: goc.querySelector('[data-ban-do] iframe')?.getAttribute('title') ?? null,
       }
     })
   }
@@ -193,29 +196,16 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
     u = p.da; d = await doc(u); chung(u, d)
     bang(u, 'h1', d.h1, [i18n[nn].trang.duAn.tieuDe])
     bang(u, 'tên các thẻ dự án (dự án thật trước, rồi bản mẫu)', d.theDa, sxDa.map((x) => x.ten[nn]))
-    bang(u, 'liên kết thẻ dự án', d.theDaHref, sxDa.map((x) => `${p.da}/${x.ma}`))
-    bang(u, 'dải "Trang mẫu"', d.banner, duAn.some((x) => x.ban_nhap) ? [daT.thong_bao_mau[nn]] : [])
+    bang(u, 'liên kết thẻ dự án', d.theDaHref, sxDa.map((x) => `${p.da}/${maTheo(x, nn)}`))
+    bang(u, 'dải "Trang mẫu"', d.banner, duAn.some((x) => x.mau) ? [daT.thong_bao_mau[nn]] : [])
     for (const x of duAn) co(u, d, [x.khach_hang[nn], x.bai_toan[nn], x.pham_vi[nn], x.ket_qua[nn], x.the?.[nn]])
     co(u, d, [daT.nhan.khach_hang[nn], daT.nhan.bai_toan[nn], daT.nhan.pham_vi[nn], daT.nhan.ket_qua[nn], cd.nhan.anh_du_an[nn]])
     // Chi tiết dự án
-    u = `${p.da}/${da1.ma}`; d = await doc(u); chung(u, d)
+    u = `${p.da}/${maTheo(da1, nn)}`; d = await doc(u); chung(u, d)
     bang(u, 'h1', d.h1, [da1.ten[nn]])
     bang(u, 'đường dẫn', d.duongDan, [[i18n[nn].chung.trangChuNgan, nn === 'vi' ? '/' : '/en'], [i18n[nn].trang.duAn.tieuDe, p.da]])
-    co(u, d, [da1.khach_hang[nn], da1.bai_toan[nn], da1.pham_vi[nn], da1.ket_qua[nn], daT.nhan.ket_qua[nn], ...(da1.ban_nhap ? [daT.thong_bao_mau[nn]] : [])])
-    if (!da1.ban_nhap && d.banner.length) loi.push(`${u}: dự án thật mà vẫn có dải "Trang mẫu"`)
-    // Tin tức
-    u = p.tt; d = await doc(u); chung(u, d)
-    bang(u, 'h1', d.h1, [i18n[nn].trang.tinTuc.tieuDe])
-    bang(u, 'tiêu đề các thẻ tin (mới trước)', d.theTin, sxBai.map((x) => x.tieu_de[nn]))
-    bang(u, 'liên kết thẻ tin', d.theTinHref, sxBai.map((x) => `${p.tt}/${x.ma}`))
-    bang(u, 'dải "Trang mẫu"', d.banner, bai.some((x) => x.ban_nhap) ? [ttT.thong_bao_mau[nn]] : [])
-    for (const x of bai) co(u, d, [x.tom_tat[nn], cd.loai_bai_viet[x.loai][nn], ngay(x.ngay, nn)])
-    // Bài viết
-    u = `${p.tt}/${bv1.ma}`; d = await doc(u); chung(u, d)
-    bang(u, 'h1', d.h1, [bv1.tieu_de[nn]])
-    bang(u, 'câu dẫn (tóm tắt)', d.lead, [bv1.tom_tat[nn]])
-    bang(u, 'đường dẫn', d.duongDan, [[i18n[nn].chung.trangChuNgan, nn === 'vi' ? '/' : '/en'], [i18n[nn].trang.tinTuc.tieuDe, p.tt]])
-    co(u, d, [cd.loai_bai_viet[bv1.loai][nn], ngay(bv1.ngay, nn), ...(bv1.ban_nhap ? [ttT.thong_bao_mau[nn]] : [])])
+    co(u, d, [da1.khach_hang[nn], da1.bai_toan[nn], da1.pham_vi[nn], da1.ket_qua[nn], daT.nhan.ket_qua[nn], ...(da1.mau ? [daT.thong_bao_mau[nn]] : [])])
+    if (!da1.mau && d.banner.length) loi.push(`${u}: dự án thật mà vẫn có dải "Trang mẫu"`)
     // Tài liệu
     u = p.tl; d = await doc(u); chung(u, d)
     bang(u, 'h1', d.h1, [i18n[nn].trang.taiLieu.tieuDe])
@@ -234,7 +224,9 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
     const choHayThat = (g, cho) => (/\[[^\]]+\]/.test(g[nn]) ? cho[nn] : g[nn])
     bang(u, 'thông tin liên hệ', d.dd, [cd.ten_cong_ty[nn], cd.dia_chi[nn], choHayThat(cd.dien_thoai, lhT.thong_tin.cho_dien_thoai), choHayThat(cd.email, lhT.thong_tin.cho_email)])
     bang(u, 'liên kết Chính sách bảo mật trên biểu mẫu', d.chinhSach, [[i18n[nn].trang.chinhSach.tieuDe, p.cs]])
-    co(u, d, [lhT.ban_do[nn], i18n[nn].lienHe.batBuocGhiChu])
+    // Vòng sửa 1 bước 2: từ góp ý 5 (25/11) bản đồ là khung Google nhúng; câu ban_do là tên (title) của khung, không còn là chữ trên ô chờ
+    bang(u, 'tên khung bản đồ', d.banDo, lhT.ban_do[nn])
+    co(u, d, [i18n[nn].lienHe.batBuocGhiChu])
     // Chính sách bảo mật
     u = p.cs; d = await doc(u); chung(u, d)
     bang(u, 'h1', d.h1, [i18n[nn].trang.chinhSach.tieuDe])
@@ -242,7 +234,7 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
     for (const x of cs.noi_dung) if (!/\[[^\]]+\]/.test(x[nn]) && !x[kia]) loi.push(`${u}: đoạn thiếu bản ${kia}`)
   }
   await ctx.close()
-  return ketQua(loi, [`2 ngôn ngữ × 8 trang (Giới thiệu, Dự án, chi tiết dự án ${da1.ma}, Tin tức, bài viết ${bv1.ma}, Tài liệu, Liên hệ, Chính sách bảo mật): h1, đoạn văn, nhãn, thẻ (thứ tự, liên kết chi tiết đúng ngôn ngữ), dải "Trang mẫu" khi còn bản mẫu, thông tin doanh nghiệp từ cai-dat.yml, ngày theo ngôn ngữ, nhãn ô nhập, lựa chọn, liên kết Chính sách bảo mật — đúng câu trong content/ và i18n; /en không còn chữ tiếng Việt ngoài phần tử lang="vi" (soát cả aria-label, alt, title, placeholder)`])
+  return ketQua(loi, [`2 ngôn ngữ × 6 trang (Giới thiệu, Dự án, chi tiết dự án ${da1.ma}, Tài liệu ở /san-pham/tai-lieu, Liên hệ, Chính sách bảo mật; Phase 2 bước 2 bỏ phần Tin tức, bước 5 thêm Kiến thức): h1, đoạn văn, nhãn, thẻ (thứ tự, liên kết chi tiết đúng ngôn ngữ), dải "Trang mẫu" khi còn bản mẫu, thông tin doanh nghiệp từ cai-dat.yml, ngày theo ngôn ngữ, nhãn ô nhập, lựa chọn, liên kết Chính sách bảo mật — đúng câu trong content/ và i18n; /en không còn chữ tiếng Việt ngoài phần tử lang="vi" (soát cả aria-label, alt, title, placeholder)`])
 }
 
 // ===================================================================== 3. Biểu mẫu ở trình duyệt (bản tĩnh)

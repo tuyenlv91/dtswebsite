@@ -1,0 +1,24 @@
+# Phase 2, bước 2 (KE-HOACH-PHASE-2.md; DTS-QUYET-DINH-PHASE-2.md mục 2). Nội dung do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+ma: nang-luong
+ma_en: energy-management
+thu_tu: 1
+ten:
+  vi: "Quản lý và tối ưu năng lượng"
+  en: "Energy Management and Optimization"
+nhu_cau:
+  vi: "Kiểm soát chi phí năng lượng theo từng khu vực, từng phụ tải"
+  en: "Control energy costs by area and by load"
+# Mô tả: câu chữ khối 2 trang chủ (mục 4, đã chốt); vẫn để nhap vì chủ dự án duyệt trang nhóm.
+tom_tat:
+  vi: "Hệ thống đo đếm và giám sát năng lượng đến từng khu vực, từng phụ tải; theo dõi suất tiêu hao năng lượng; cung cấp số liệu cho mô hình quản lý năng lượng và báo cáo theo quy định."
+  en: "[English draft pending Vietnamese approval]"
+bieu_tuong: luc-giac-bolt.svg
+hinh_the: p2-linh-vuc-nang-luong.svg
+hinh_dau_trang: p2-dau-trang-nang-luong.svg
+keu_goi_tieu_de:
+  vi: "Yêu cầu khảo sát hiện trạng sử dụng năng lượng"
+  en: "Request a survey of your current energy use"
+  ma: nang-luong-031
+trang_thai:
+  vi: nhap
+  en: nhap

@@ -120,7 +120,7 @@ const tenCheDo: Record<CheDo, string> = {
             v-for="h in cacHinh"
             :key="h.ma"
             phase2
-            :linh-vuc="({ ma: h.ma, thu_tu: h.so, ten: h.ten, tom_tat: { vi: h.moTa, en: h.moTa }, noi_bat: [], hinh_the: `p2-linh-vuc-${h.ma}.svg` } as any)"
+            :nhom="({ ma: h.ma, ma_en: h.ma, thu_tu: h.so, ten: h.ten, tom_tat: { vi: h.moTa, en: h.moTa }, hinh_the: `p2-linh-vuc-${h.ma}.svg` } as any)"
           />
         </div>
       </div>
@@ -252,7 +252,7 @@ h2 {
 }
 
 .mot-hinh + .mot-hinh {
-  margin-top: var(--k-10, 40px);
+  margin-top: var(--k-10);
 }
 
 .ghi-chu dl {
