@@ -6,13 +6,20 @@
 // Quầng sáng theo con trỏ chỉ nằm trên phần hình nền tối (bài học v7), không phủ lên chữ nền trắng.
 import type { LinhVucCollectionItem } from '@nuxt/content'
 
-const props = defineProps<{ linhVuc: LinhVucCollectionItem }>()
+const props = defineProps<{
+  linhVuc: LinhVucCollectionItem
+  /** Phase 2 (chủ dự án chốt 30/11): khi chọn vào thẻ dùng hiệu ứng "Bừng sáng" (thẻ nhấc lên và lớn hơn, viền phát sáng,
+   *  vệt sáng quét qua hình, số thứ tự tỏa vòng sáng; hình không phóng riêng để khỏi bị cắt); bỏ viền năng lượng chạy quanh (VienNangLuong).
+   *  Chuyển động trong hình: máy có chuột chạy liên tục; điện thoại đứng yên, chạy một chu kỳ khi cuộn tới (usePhatKhiCuonToi). Thẻ không đặt thuộc tính này giữ nguyên kiểu Phase 1. */
+  phase2?: boolean
+}>()
 const { chu, chuKia, ngonNguKia } = useChu()
 const caiDat = useCaiDat()
 const localePath = useLocalePath()
 const lv = computed(() => props.linhVuc)
 const hinh = ref<HTMLElement | null>(null)
 useDungKhiAn(hinh)
+usePhatKhiCuonToi(hinh, toRef(() => props.phase2 === true))
 
 function khiDiChuot(e: PointerEvent) {
   if (!hinh.value || giamChuyenDong() || !window.matchMedia('(hover: hover)').matches) return
@@ -23,8 +30,8 @@ function khiDiChuot(e: PointerEvent) {
 </script>
 
 <template>
-  <NuxtLink class="gcard" :to="localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: lv.ma } })" :data-the-linh-vuc="lv.ma" @pointermove="khiDiChuot">
-    <VienNangLuong />
+  <NuxtLink class="gcard" :to="localePath({ name: 'giai-phap-linhVuc', params: { linhVuc: lv.ma } })" :data-the-linh-vuc="lv.ma" :data-phase-2="props.phase2 ? '' : undefined" @pointermove="khiDiChuot">
+    <VienNangLuong v-if="!props.phase2" />
     <div ref="hinh" class="gart" aria-hidden="true">
       <HinhSvg :ten="lv.hinh_the" />
       <span class="gno">{{ String(lv.thu_tu).padStart(2, '0') }}</span>
@@ -218,5 +225,85 @@ li::before {
 .gcard:hover .more::after,
 .gcard:focus-visible .more::after {
   transform: scaleX(1);
+}
+/* ===== Phase 2: hiệu ứng "Bừng sáng" khi chọn vào thẻ (data-phase-2) ===== */
+.gcard[data-phase-2] {
+  transition:
+    transform .55s cubic-bezier(.2, .8, .2, 1),
+    box-shadow .55s cubic-bezier(.2, .8, .2, 1),
+    border-color .3s;
+}
+
+.gcard[data-phase-2]:is(:hover, :focus-visible) {
+  transform: translateY(-14px) scale(1.035);
+  border-color: transparent;
+  box-shadow:
+    0 0 0 2px var(--mau-xanh-sang),
+    0 0 34px rgba(53, 194, 240, .55),
+    0 34px 60px -22px rgba(11, 27, 63, .55);
+  z-index: 2;
+}
+
+.gcard[data-phase-2]:active {
+  transform: translateY(-8px) scale(1.02);
+}
+
+/* Không phóng hình khi chọn (chủ dự án 30/11: phóng làm khung thẻ cắt mất chi tiết trong hình); thẻ đã nhấc và lớn lên cả khối */
+.gcard[data-phase-2]:hover .gart :deep(svg) {
+  transform: none;
+}
+
+/* Vệt sáng quét qua hình một lần mỗi lần chọn */
+.gcard[data-phase-2] .gart::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .32) 48%, rgba(110, 231, 168, .18) 54%, transparent 70%);
+  transform: translateX(-130%);
+}
+
+.gcard[data-phase-2]:is(:hover, :focus-visible) .gart::before {
+  animation: quet-sang 1.1s cubic-bezier(.3, .7, .3, 1) .05s both;
+}
+
+/* Số thứ tự tỏa vòng sáng hổ phách */
+.gcard[data-phase-2]:is(:hover, :focus-visible) .gno {
+  animation: vong-so 1.4s ease-out .1s 2;
+}
+
+@keyframes quet-sang {
+  from {
+    transform: translateX(-130%);
+  }
+
+  to {
+    transform: translateX(130%);
+  }
+}
+
+@keyframes vong-so {
+  from {
+    box-shadow: 0 0 0 0 rgba(255, 194, 26, .75);
+  }
+
+  to {
+    box-shadow: 0 0 0 12px rgba(255, 194, 26, 0);
+  }
+}
+
+/* Điện thoại, máy cảm ứng: hình đứng yên trừ lúc đang chạy một chu kỳ (data-dang-phat, usePhatKhiCuonToi) */
+@media (hover: none) {
+  .gcard[data-phase-2] .gart:not([data-dang-phat]) :deep(svg *) {
+    animation: none !important;
+  }
+}
+
+/* Giảm chuyển động: chỉ đổi viền sáng, không nhấc, không phóng */
+@media (prefers-reduced-motion: reduce) {
+  .gcard[data-phase-2]:is(:hover, :focus-visible) {
+    transform: none;
+  }
 }
 </style>

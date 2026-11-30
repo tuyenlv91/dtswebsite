@@ -4,7 +4,7 @@ Cập nhật 30/11/2026 (website Phase 2: ghi DEC-39 đến DEC-56, kế hoạch
 
 > **30/11/2026 – Website Phase 2.** Chủ dự án đã cho triển khai bản `05-website/DTS-QUYET-DINH-PHASE-2.md`; mục 11 của file đó đã ghi vào sổ thành DEC-39 đến DEC-56. Thay đổi chính: ba lĩnh vực và nhóm Thiết kế theo yêu cầu, 15 hạng mục, bỏ An toàn thông tin (DEC-40, DEC-41); câu chủ đề mới (DEC-44); menu sáu mục và nút Liên hệ (DEC-46); trang chủ bảy khối (DEC-47); không nói chi phí (DEC-51); hình lĩnh vực vẽ mới, duyệt qua "Bảng duyệt hình" (DEC-56). Phạm vi dựng lượt này: mục 2, 3, 4, 7, 12, 13, 14 của bản quyết định; mục [CÒN MỞ] chỉ dựng khung, giữ ngoặc vuông.
 >
-> **Đang ở:** Kế hoạch `05-website/KE-HOACH-PHASE-2.md` đã sửa theo mười yêu cầu ở mục 18 của bản quyết định (DEC-57 đến DEC-67); **chờ chủ dự án duyệt bản sửa** trước bước 2. Bước 1 đã làm trên nhánh `phase-2` (chưa commit): trang nội bộ `/noi-bo/duyet-hinh` với bốn hình lĩnh vực mới (mục 14.1), chờ chủ dự án duyệt từng hình bằng mắt. Lên bản thử dev.dts-tech.vn khi bật lại `dev-bat.cmd`.
+> **Đang ở:** Kế hoạch `05-website/KE-HOACH-PHASE-2.md` đã sửa theo mười yêu cầu ở mục 18 của bản quyết định (DEC-57 đến DEC-67); **chờ chủ dự án duyệt bản sửa** trước bước 2. Bước 1 đã làm trên nhánh `phase-2` (chưa commit): trang nội bộ `/noi-bo/duyet-hinh` với bốn hình lĩnh vực mới (mục 14.1), chủ dự án đã duyệt cả bốn hình (30/11), và chốt kiểu thẻ lĩnh vực: hình chạy liên tục trên máy tính (điện thoại: chạy một chu kỳ khi cuộn tới, đỡ tốn cho máy yếu), khi chọn vào thẻ dùng hiệu ứng "Bừng sáng", bỏ viền năng lượng. Lên bản thử dev.dts-tech.vn khi bật lại `dev-bat.cmd`.
 >
 > Các mô tả bên dưới về bốn lĩnh vực (DEC-28), menu bảy mục, câu chủ đề DEC-24 là của Phase 1 và đã bị thay.
 

@@ -75,7 +75,7 @@ const cacHinh: HinhDuyet[] = [
 ]
 
 const tenCheDo: Record<CheDo, string> = {
-  'lien-tuc': 'Chạy liên tục',
+  'lien-tuc': 'Như trang thật',
   'mot-chu-ky': 'Một chu kỳ (như khi rê chuột)',
   'dung-yen': 'Đứng yên (như khi giảm chuyển động)',
 }
@@ -89,8 +89,12 @@ const tenCheDo: Record<CheDo, string> = {
         <h1>Bảng duyệt hình – đợt 1: bốn hình lĩnh vực</h1>
         <p class="dan">
           Mỗi hình bày ở hai cỡ thật: thẻ lĩnh vực (trang chủ, trang Giải pháp) và đầu trang nhóm. Chữ trên thẻ là câu chữ khối 2
-          trang chủ đã duyệt, chỉ để xem hình trong bối cảnh. Theo mục 14.3, thẻ lĩnh vực bình thường đứng yên và chỉ phát
-          một chu kỳ khi rê chuột; chế độ "Đứng yên" cho thấy khung hình lúc đó, cũng là khung hình khi máy đặt giảm chuyển động.
+          trang chủ đã duyệt, chỉ để xem hình trong bối cảnh. Bốn hình đã được chủ dự án duyệt (30/11).
+        </p>
+        <p class="dan">
+          Chủ dự án chốt (30/11): chuyển động trong bốn hình chạy liên tục trên máy tính; trên điện thoại hình đứng yên và chạy một chu kỳ khi thẻ cuộn tới (đỡ tốn cho máy yếu); khi chọn vào thẻ (rê chuột, hoặc phím Tab) dùng hiệu ứng
+          "Bừng sáng": thẻ nhấc lên và lớn hơn, viền phát sáng, vệt sáng quét qua hình, hình phóng lớn, số thứ tự tỏa vòng sáng,
+          các thẻ khác lùi lại; bỏ viền năng lượng chạy quanh thẻ. Hai chế độ còn lại để soi kỹ chuyển động.
         </p>
         <div class="dieu-khien" role="group" aria-label="Chế độ chuyển động">
           <button
@@ -115,6 +119,7 @@ const tenCheDo: Record<CheDo, string> = {
           <TheLinhVuc
             v-for="h in cacHinh"
             :key="h.ma"
+            phase2
             :linh-vuc="({ ma: h.ma, thu_tu: h.so, ten: h.ten, tom_tat: { vi: h.moTa, en: h.moTa }, noi_bat: [], hinh_the: `p2-linh-vuc-${h.ma}.svg` } as any)"
           />
         </div>
@@ -220,6 +225,30 @@ h2 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--k-5-5);
+}
+
+/* Kiểu "Bừng sáng" (TheLinhVuc, phase2): thẻ khác lùi lại, nhạt màu khi đang chọn một thẻ. Bước 4 đưa quy tắc này vào
+   LuoiTheLinhVuc.vue cho trang chủ và trang Giải pháp. */
+.luoi-the :deep(.gcard) {
+  transition:
+    transform .55s cubic-bezier(.2, .8, .2, 1),
+    box-shadow .55s cubic-bezier(.2, .8, .2, 1),
+    filter .45s ease,
+    opacity .45s ease;
+}
+
+@media (hover: hover) {
+  .luoi-the:has(.gcard:hover) :deep(.gcard:not(:hover)) {
+    transform: scale(.96);
+    filter: saturate(.6) brightness(.95);
+    opacity: .8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luoi-the :deep(.gcard:not(:hover)) {
+    transform: none;
+  }
 }
 
 .mot-hinh + .mot-hinh {

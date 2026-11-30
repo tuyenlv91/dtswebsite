@@ -330,9 +330,10 @@ function vePhanMem(v) {
     return `<circle r="2.4" fill="#6EE7A8" class="${goi}" style="animation-delay:-${tre}s" transform="translate(${vt[0]} ${vt[1]})"/>`
   }).join('')
 
-  // Cửa sổ mã nguồn (nổi, góc trên trái)
-  s += '<rect x="16" y="20" width="108" height="62" rx="5" fill="#0A1F52" fill-opacity=".95" stroke="#35C2F0" stroke-width=".8"/>'
-    + '<line x1="16" y1="31" x2="124" y2="31" stroke="#35C2F0" stroke-opacity=".35" stroke-width=".8"/>'
+  // Cửa sổ mã nguồn (nổi, phía trên). Dời sang phải (x 66–166) để số thứ tự góc trên trái của thẻ lĩnh vực không che
+  // (chủ dự án góp ý 30/11), và hạ xuống để khi thẻ phóng hình lúc được chọn, mép trên cửa sổ không bị cắt; vẽ theo tọa độ cũ rồi dịch cả nhóm.
+  s += '<g transform="translate(50 6)"><rect x="16" y="20" width="100" height="58" rx="5" fill="#0A1F52" fill-opacity=".95" stroke="#35C2F0" stroke-width=".8"/>'
+    + '<line x1="16" y1="31" x2="116" y2="31" stroke="#35C2F0" stroke-opacity=".35" stroke-width=".8"/>'
     + '<circle cx="23" cy="25.5" r="2" fill="#E25563"/><circle cx="30" cy="25.5" r="2" fill="#FFC21A"/><circle cx="37" cy="25.5" r="2" fill="#6EE7A8"/>'
   // Mỗi dòng: thụt lề, các đoạn [độ dài, màu]
   const dong = [
@@ -362,7 +363,7 @@ function vePhanMem(v) {
     cuoi = [x0 + x - 1, y]
   })
   const nhay = hoatAnh('con-tro', '0%,49%{opacity:1}50%,100%{opacity:0}', '.9s', 'steps(1,end) infinite')
-  s += `<rect x="${f(cuoi[0])}" y="${f(cuoi[1] - 2.8)}" width="1.8" height="5.6" fill="#E4FFF8" class="${nhay}"/>`
+  s += `<rect x="${f(cuoi[0])}" y="${f(cuoi[1] - 2.8)}" width="1.8" height="5.6" fill="#E4FFF8" class="${nhay}"/></g>`
   return s
 }
 
