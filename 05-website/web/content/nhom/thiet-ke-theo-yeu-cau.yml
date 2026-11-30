@@ -15,6 +15,8 @@ tom_tat:
 bieu_tuong: luc-giac-chip.svg
 hinh_the: p2-linh-vuc-thiet-ke-theo-yeu-cau.svg
 hinh_dau_trang: p2-dau-trang-thiet-ke-theo-yeu-cau.svg
+# Phase 2, bước 4 (mục 4 khối 2): trang chủ trình bày nhóm này thành dải riêng dưới ba thẻ lĩnh vực
+dai_rieng: true
 trang_thai:
   vi: nhap
   en: nhap

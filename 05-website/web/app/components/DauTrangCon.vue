@@ -233,9 +233,12 @@ h1::after {
   }
 }
 
+/* Vòng sửa 2 bước 4 Phase 2: bắt đầu từ opacity .01 thay cho 0, như đầu trang chủ (bước 4 Phase 1). Chữ opacity 0 lúc vẽ đầu tiên
+   không được tính là "nội dung lớn nhất" (LCP) và không được tính lại khi hoạt ảnh chạy trên lớp riêng; ở trang hạng mục tiêu đề
+   ngắn (ví dụ /en/solutions/control-scada-systems) phần tử LCP là đường dẫn, Lighthouse đo 3,2 s. Nhìn bằng mắt không khác. */
 @keyframes troi-len {
   from {
-    opacity: 0;
+    opacity: .01;
     transform: translateY(22px);
   }
 

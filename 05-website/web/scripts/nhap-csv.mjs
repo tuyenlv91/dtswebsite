@@ -125,6 +125,14 @@ export const DONG_KHAC = {
   'chung-lap-lai-015': I('menu.lienHe'),
   // góp ý 4 của chủ dự án, 25/11/2026: bỏ mã số thuế khỏi website; dòng chân trang chỉ còn địa chỉ
   'chung-chan-trang-001': G(['cai-dat.yml#dia_chi'], 'dòng ghép "MST … · địa chỉ": tách thành mã số thuế và địa chỉ (thông tin chung), nhãn "MST" là chuỗi giao diện'),
+  'home-017': { loai: 'bo', ly_do: "dải 'Yêu cầu khác' (trang chủ, trang Giải pháp): bỏ ở Phase 2 bước 3–4 vì trùng nhóm Thiết kế và phát triển theo yêu cầu (bản quyết định mục 4 khối 2)" },
+  'home-018': { loai: 'bo', ly_do: "dải 'Yêu cầu khác' (trang chủ, trang Giải pháp): bỏ ở Phase 2 bước 3–4 vì trùng nhóm Thiết kế và phát triển theo yêu cầu (bản quyết định mục 4 khối 2)" },
+  'home-019': { loai: 'bo', ly_do: "dải 'Yêu cầu khác' (trang chủ, trang Giải pháp): bỏ ở Phase 2 bước 3–4 vì trùng nhóm Thiết kế và phát triển theo yêu cầu (bản quyết định mục 4 khối 2)" },
+  'home-020': { loai: 'bo', ly_do: "dải 'Yêu cầu khác' (trang chủ, trang Giải pháp): bỏ ở Phase 2 bước 3–4 vì trùng nhóm Thiết kế và phát triển theo yêu cầu (bản quyết định mục 4 khối 2)" },
+  'giai-phap-016': { loai: 'bo', ly_do: "dải 'Yêu cầu khác' (trang chủ, trang Giải pháp): bỏ ở Phase 2 bước 3–4 vì trùng nhóm Thiết kế và phát triển theo yêu cầu (bản quyết định mục 4 khối 2)" },
+  'giai-phap-017': { loai: 'bo', ly_do: "dải 'Yêu cầu khác' (trang chủ, trang Giải pháp): bỏ ở Phase 2 bước 3–4 vì trùng nhóm Thiết kế và phát triển theo yêu cầu (bản quyết định mục 4 khối 2)" },
+  'giai-phap-018': { loai: 'bo', ly_do: "dải 'Yêu cầu khác' (trang chủ, trang Giải pháp): bỏ ở Phase 2 bước 3–4 vì trùng nhóm Thiết kế và phát triển theo yêu cầu (bản quyết định mục 4 khối 2)" },
+  'giai-phap-019': { loai: 'bo', ly_do: "dải 'Yêu cầu khác' (trang chủ, trang Giải pháp): bỏ ở Phase 2 bước 3–4 vì trùng nhóm Thiết kế và phát triển theo yêu cầu (bản quyết định mục 4 khối 2)" },
   'gioi-thieu-008': { loai: 'bo', ly_do: 'nhãn "Mã số thuế" ở trang Giới thiệu: chủ dự án bỏ mã số thuế khỏi website (góp ý 4 của chủ dự án, 25/11/2026)' },
   'lien-he-016': { loai: 'bo', ly_do: 'nhãn "Mã số thuế" ở trang Liên hệ: chủ dự án bỏ mã số thuế khỏi website (góp ý 4 của chủ dự án, 25/11/2026)' },
   'chung-chan-trang-002': G(['cai-dat.yml#dien_thoai', 'cai-dat.yml#email'], 'dòng ghép "[Điện thoại] · [Email]": tách thành hai trường của thông tin chung'),
@@ -202,12 +210,7 @@ function sinhNoiDung() {
       mo_ta: C('chung-lap-lai-041', 'DTS engineers review your requirements, survey the existing site and propose a suitable technical solution.'),
       nut: C('chung-lap-lai-016', 'Contact DTS'),
     },
-    yeu_cau_khac: {
-      nhan: C('home-017', 'Other requirements', { trung: ['giai-phap-016'] }),
-      tieu_de: C('home-018', 'Engineering challenges beyond the fields above', { trung: ['giai-phap-017'] }),
-      mo_ta: C('home-019', 'DTS engineers review your request, assess its feasibility and respond with a proposed approach.', { trung: ['giai-phap-018'] }),
-      lien_ket: C('home-020', 'Contact DTS →', { trung: ['giai-phap-019'] }),
-    },
+    // Phase 2, bước 4: bỏ khối yeu_cau_khac (dòng CSV home-017…020) — mô hình nội dung không còn khối này
     nhan: {
       tong_quan: C('chung-lap-lai-043', 'Overview'),
       ket_qua_ban_giao: C('chung-lap-lai-044', 'Deliverables'),

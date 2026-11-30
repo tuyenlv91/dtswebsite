@@ -120,7 +120,11 @@ button {
 [data-dang-dung]::after,
 [data-dang-dung] *,
 [data-dang-dung] *::before,
-[data-dang-dung] *::after {
+[data-dang-dung] *::after,
+/* Phase 2, bước 4: tạm dừng có chủ ý để nhường điểm động chính (SoDoGiamSat khi màn hình giám sát minh họa đang chạy) */
+[data-tam-dung] *,
+[data-tam-dung] *::before,
+[data-tam-dung] *::after {
   animation-play-state: paused !important;
 }
 

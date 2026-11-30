@@ -7,7 +7,9 @@
     "boQuaMenu": "Bỏ qua menu, đến nội dung chính",
     "duongDan": "Đường dẫn",
     "trangChuNgan": "Trang chủ",
-    "thongSo": "Thông số kỹ thuật: {ten}"
+    "thongSo": "Thông số kỹ thuật: {ten}",
+    "mau": "MẪU",
+    "mauNhan": "Dữ liệu mẫu, không phải thông tin thật"
   },
   "menu": {
     "nhan": "Menu chính",
@@ -97,7 +99,38 @@
     "tangGiaiPhap": "Giải pháp"
   },
   "trangChu": {
-    "linhVuc": "Bốn lĩnh vực hoạt động"
+    "chuoiNenTang": "Từ đo lường đến tối ưu",
+    "doiNguTheoNhom": "Đội ngũ theo nhóm chuyên môn",
+    "khachHang": "Khách hàng",
+    "doiTac": "Đối tác",
+    "oChoLogo": "Ô chờ logo",
+    "manHinh": {
+      "ten": "Màn hình giám sát năng lượng minh họa, sử dụng dữ liệu mô phỏng",
+      "tieuDe": "Giám sát năng lượng",
+      "moPhong": "Dữ liệu mô phỏng",
+      "capNhat": "Cập nhật {gio}",
+      "tongTieuThu": "Tổng tiêu thụ từ 00:00",
+      "congSuat": "Công suất hiện tại",
+      "suatTieuHao": "Suất tiêu hao năng lượng (24 giờ)",
+      "donViSuat": "kWh/sản phẩm",
+      "duongCoSo": "Đường cơ sở {so} kWh/sản phẩm",
+      "canhBaoMo": "Cảnh báo đang mở",
+      "phuTai": "Biểu đồ phụ tải theo giờ (24 giờ gần nhất)",
+      "nguong": "Ngưỡng {so} kW",
+      "theoKhuVuc": "Tiêu thụ theo khu vực từ 00:00",
+      "canhBao": "Cảnh báo vượt ngưỡng",
+      "moi": "Mới",
+      "daXuLy": "Đã xử lý",
+      "khongCo": "Không có cảnh báo trong 6 giờ gần nhất",
+      "noiDungCanhBao": "{khu}: {gt} kW, vượt ngưỡng {nguong} kW",
+      "khuVuc": {
+        "giaCong": "Xưởng gia công",
+        "lapRap": "Dây chuyền lắp ráp",
+        "khiNen": "Trạm khí nén",
+        "lanh": "Hệ thống lạnh",
+        "chieuSang": "Chiếu sáng, văn phòng"
+      }
+    }
   },
   "duAn": {
     "linhVuc": "Lĩnh vực",

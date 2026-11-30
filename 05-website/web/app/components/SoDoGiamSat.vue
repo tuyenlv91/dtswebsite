@@ -3,10 +3,13 @@
 // gói tin chạy theo chiều mũi tên. Hình: app/assets/hinh/so-do-giam-sat-diem-do.svg (vẽ ở hinh-rieng/, góp ý: "Điểm đo" thay "Công tơ điện").
 // Dưới 640px sơ đồ cuộn ngang được (v9 dùng 700px; bảng thông số chỉ cho điểm gãy 640/980/1100).
 // Chuyển động dừng khi sơ đồ ra khỏi màn hình (useDungKhiAn), tắt khi giảm chuyển động.
-withDefaults(defineProps<{ hinh?: string }>(), { hinh: 'so-do-giam-sat-diem-do.svg' })
+// Phase 2, bước 4: trang chủ đặt sơ đồ trong khối 3 cùng màn hình giám sát minh họa; khi màn hình đó đang "sống" thì sơ đồ
+// tạm dừng (tamDung → data-tam-dung, goc.css) để mỗi màn hình chỉ có một điểm động chính (mục 14.4).
+const props = withDefaults(defineProps<{ hinh?: string, tamDung?: boolean }>(), { hinh: 'so-do-giam-sat-diem-do.svg', tamDung: false })
 const { t } = useI18n()
 const vung = ref<HTMLElement | null>(null)
 useDungKhiAn(vung)
+watch(() => props.tamDung, (d) => vung.value?.toggleAttribute('data-tam-dung', d))
 </script>
 
 <template>

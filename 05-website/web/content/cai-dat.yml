@@ -97,31 +97,7 @@ keu_goi:
     vi: Liên hệ DTS
     en: Contact DTS
     ma: chung-lap-lai-016
-yeu_cau_khac:
-  nhan:
-    vi: Yêu cầu khác
-    en: Other requirements
-    ma: home-017
-    ma_trung:
-      - giai-phap-016
-  tieu_de:
-    vi: Bài toán kỹ thuật chưa thuộc các lĩnh vực trên
-    en: Engineering challenges beyond the fields above
-    ma: home-018
-    ma_trung:
-      - giai-phap-017
-  mo_ta:
-    vi: Đội ngũ kỹ sư DTS tiếp nhận yêu cầu, đánh giá tính khả thi và phản hồi phương án thực hiện.
-    en: DTS engineers review your request, assess its feasibility and respond with a proposed approach.
-    ma: home-019
-    ma_trung:
-      - giai-phap-018
-  lien_ket:
-    vi: Liên hệ DTS →
-    en: Contact DTS →
-    ma: home-020
-    ma_trung:
-      - giai-phap-019
+# Phase 2, bước 4: bỏ khối yeu_cau_khac ("Yêu cầu khác"): trùng dải nhóm Thiết kế và phát triển theo yêu cầu (mục 4 khối 2)
 nhan:
   tong_quan:
     vi: Tổng quan

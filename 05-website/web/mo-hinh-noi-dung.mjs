@@ -81,6 +81,8 @@ export const nhom = z.object({
   bieu_tuong: tepSvg.describe('biểu tượng lục giác trong public/bieu-tuong/'),
   hinh_the: tepSvg.describe('hình thẻ nhóm trong app/assets/hinh/'),
   hinh_dau_trang: tepSvg.describe('hình đầu trang nhóm trong app/assets/hinh/'),
+  // Phase 2, bước 4 (mục 4 khối 2): trang chủ trình bày nhóm này thành dải riêng dưới các thẻ lĩnh vực, không phải thẻ thứ tư
+  dai_rieng: z.boolean().optional().describe('true: trang chủ trình bày nhóm thành dải riêng dưới các thẻ lĩnh vực (nhóm Thiết kế và phát triển theo yêu cầu)'),
   keu_goi_tieu_de: chu.optional().describe('tiêu đề dải kêu gọi riêng của trang, nếu khác câu chung'),
   lien_quan: lienQuan.optional().describe('nhóm, hạng mục dễ nhầm (mục 2.6)'),
   trang_thai: trangThai,
@@ -269,7 +271,7 @@ export const caiDat = z.object({
     buoc: z.array(z.object({ so: chu, ten: chu, ket_qua: chu }).strict()).length(5),
   }).strict(),
   keu_goi: z.object({ tieu_de: chu, mo_ta: chu, nut: chu }).strict(),
-  yeu_cau_khac: z.object({ nhan: chu, tieu_de: chu, mo_ta: chu, lien_ket: chu }).strict(),
+  // Phase 2, bước 4: bỏ khối yeu_cau_khac (dải "Yêu cầu khác" trùng dải nhóm Thiết kế và phát triển theo yêu cầu)
   nhan: z.record(z.string(), chu).describe('nhãn dùng chung giữa nhiều trang (Tổng quan, Kết quả bàn giao...)'),
   loai_bai_viet: z.object({ 'bai-viet-ky-thuat': chu, 'tin-tuc-su-kien': chu }).strict().describe('nhãn hai loại bài của mục Kiến thức'),
   trang_thai: trangThai,
@@ -282,14 +284,33 @@ export const trangChu = z.object({
   ma: z.literal('trang-chu'),
   // nhan_manh: cụm chữ nằm trong tieu_de được tô chuyển sắc (câu chủ đề, DEC-24; v9 <em>). Không có hoặc không khớp thì
   // cả câu hiện một màu. Bộ kiểm soát cụm này phải nằm trong tiêu đề ở cả hai ngôn ngữ (bước 4).
-  dau_trang: z.object({ nhan: chu, tieu_de: chu, nhan_manh: chu.optional(), mo_ta: chu, nut_linh_vuc: chu }).strict(),
+  // Phase 2, bước 4 (bản quyết định mục 4, DEC-47): trang chủ bảy khối. Khối 1 có MỘT nút kêu gọi (chữ nút: cai-dat.yml
+  // keu_goi.nut) nên bỏ nut_linh_vuc; bỏ khối "Giải pháp tiêu biểu" (mục 3 điểm 8 bản kế hoạch) và khối "Cập nhật" (bài viết
+  // mới chuyển vào khối 6). Khối 4 (Quy trình) đọc cai-dat.yml quy_trinh; khối 7 dùng tiêu đề, nút của cai-dat.yml keu_goi.
+  dau_trang: z.object({ nhan: chu, tieu_de: chu, nhan_manh: chu.optional(), mo_ta: chu }).strict(),
+  // Khối 2: Lĩnh vực hoạt động (thẻ và dải đọc content/nhom/)
   linh_vuc: khoiTieuDe,
-  giai_phap_tieu_bieu: z.object({
-    nhan: chu, tieu_de: chu, mo_ta: chu,
-    loi_ich: z.array(z.object({ tieu_de: chu, mo_ta: chu, bieu_tuong: tepSvg }).strict()),
-    nut: chu,
+  // Khối 3: Nền tảng công nghệ (mục 1.2 luận điểm phụ, mục 4 khối 3, DEC-66, mục 12.3)
+  nen_tang: z.object({
+    nhan: chu,
+    tieu_de: chu.describe('"Tối ưu bắt đầu từ đo lường chính xác" (mục 1.2)'),
+    mo_ta: chu.describe('câu khối 3 mục 4: "thu thập dữ liệu từ các điểm đo…" (DEC-66), danh mục giao thức giữ ngoặc vuông'),
+    chuoi: z.array(chu).length(4).describe('chuỗi Đo → Kết nối → Phân tích → Tối ưu'),
+    chu_thich_man_hinh: chu.describe('dòng dưới màn hình giám sát minh họa: "…sử dụng dữ liệu mô phỏng" (mục 4, 12.3)'),
   }).strict(),
-  cap_nhat: z.object({ nhan: chu, lien_ket: chu }).strict(),
+  // Khối 5: Dự án tiêu biểu (thẻ dự án: content/du-an/; dải logo: content/khach-hang/, content/doi-tac/)
+  du_an: z.object({ nhan: chu, tieu_de: chu, mo_ta: chu, lien_ket: chu, khach_hang_doi_tac: chu }).strict(),
+  // Khối 6: Đội ngũ và kiến thức chuyên môn (dải đội ngũ: content/doi-ngu/; ba bài mới: content/bai-viet/)
+  doi_ngu: z.object({
+    nhan: chu, tieu_de: chu,
+    mo_ta: chu.describe('câu đội ngũ khối 6 (ngoặc vuông như bản quyết định)'),
+    bai_viet_tieu_de: chu, bai_viet_mo_ta: chu, lien_ket: chu,
+  }).strict(),
+  // Khối 7: Liên hệ — lời mời (thay câu mô tả của dải kêu gọi chung) và liên kết công cụ tự kiểm tra (trang khung)
+  lien_he: z.object({
+    mo_ta: chu.describe('câu khối 7: bộ phận chăm sóc khách hàng…'),
+    tu_kiem_tra: z.object({ cau_hoi: chu, lien_ket: chu, ghi_chu: chu }).strict(),
+  }).strict(),
   trang_thai: trangThai,
 })
 

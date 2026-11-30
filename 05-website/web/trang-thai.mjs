@@ -31,13 +31,15 @@ export function cheDoTuBien(giaTri) {
  * Mục này có được hiện ở ngôn ngữ `ngonNgu` theo chế độ `cheDo` không.
  * - Bản thử: luôn hiện (kể cả nháp, để chủ dự án xem tổng thể — mục 6).
  * - Chạy thật: chỉ hiện khi bản của ngôn ngữ đó đã duyệt. Mục không có trường trạng thái coi như nháp.
- * @param {{ trang_thai?: Partial<TrangThai> | null } | null | undefined} muc
+ *   Phase 2, bước 4 (mục 6): dữ liệu mẫu (`mau: true`, nhãn MẪU) không bao giờ hiện ở chế độ chạy thật, kể cả khi lỡ đặt da-duyet.
+ * @param {{ trang_thai?: Partial<TrangThai> | null, mau?: boolean | null } | null | undefined} muc
  * @param {'vi' | 'en'} ngonNgu
  * @param {CheDo} cheDo
  */
 export function coHien(muc, ngonNgu, cheDo) {
   if (!muc) return false
   if (cheDo !== 'chay-that') return true
+  if (muc.mau === true) return false
   return muc.trang_thai?.[ngonNgu] === 'da-duyet'
 }
 

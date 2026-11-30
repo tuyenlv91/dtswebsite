@@ -3,7 +3,9 @@
 // Câu chữ: content/cai-dat.yml, khối keu_goi (CSV dòng chung-lap-lai-040, 041, 016).
 // Trang nhóm và trang hạng mục của nhóm (Phase 2) có thể đặt tiêu đề riêng (keu_goi_tieu_de, ví dụ Giải pháp năng lượng):
 // suy ra từ địa chỉ (dải nằm trong layout, không nhận dữ liệu từ trang), hoặc truyền qua prop.
-const props = defineProps<{ tieuDe?: string }>()
+// Phase 2, bước 4: trang chủ dùng dải này làm khối 7 (KhoiLienHeTrangChu): câu mô tả riêng (moTa) và một dòng thêm (slot)
+// dưới câu mô tả; layout không đặt dải chung ở trang chủ.
+const props = defineProps<{ tieuDe?: string, moTa?: string }>()
 const caiDat = useCaiDat()
 const { chu } = useChu()
 const localePath = useLocalePath()
@@ -19,7 +21,8 @@ useDungKhiAn(dai)
     <div class="khung ctag">
       <div>
         <h2 id="keu-goi-tieu-de">{{ props.tieuDe || tieuDeRieng || chu(caiDat?.keu_goi.tieu_de) }}</h2>
-        <p>{{ chu(caiDat?.keu_goi.mo_ta) }}</p>
+        <p>{{ props.moTa || chu(caiDat?.keu_goi.mo_ta) }}</p>
+        <slot />
       </div>
       <NuxtLink class="nut nut-ho-phach" :to="localePath('lien-he')">
         <VienNangLuong kieu="nut" />

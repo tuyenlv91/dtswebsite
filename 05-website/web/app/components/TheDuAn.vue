@@ -57,6 +57,8 @@ onBeforeUnmount(dungXoay)
     </div>
     <OChoAnh v-else :nhan="chu(caiDat?.nhan.anh_du_an)" />
     <div class="pt">
+      <!-- Phase 2, bước 4: dữ liệu mẫu mang nhãn MẪU trên từng thẻ (mục 6) -->
+      <NhanMau v-if="da.mau" />
       <span v-if="da.the" class="tag">{{ chu(da.the) }}</span>
       <component :is="`h${capTieuDe ?? 3}`" class="ten-the">{{ chu(da.ten) }}</component>
       <dl class="bang-dl">

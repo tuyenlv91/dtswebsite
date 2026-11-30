@@ -145,6 +145,8 @@ export default defineNuxtConfig({
       'so-do-trang': { vi: '/so-do-trang', en: '/sitemap' },
       'kien-thuc': { vi: '/kien-thuc', en: '/knowledge' },
       'kien-thuc-ten': { vi: '/kien-thuc/[ten]', en: '/knowledge/[ten]' },
+      // Phase 2, bước 4: trang khung công cụ tự kiểm tra (liên kết ở khối 7 trang chủ; mục 2.1 KE-HOACH-PHASE-2.md)
+      'kien-thuc-cong-cu-tu-kiem-tra': { vi: '/kien-thuc/cong-cu-tu-kiem-tra', en: '/knowledge/self-check' },
       'lien-he': { vi: '/lien-he', en: '/contact' },
       // Bước 5: trang chính sách bảo mật (DAC-TA mục 9; mục 4 chưa ghi địa chỉ — chọn theo cách đặt tên của mục 4)
       'chinh-sach-bao-mat': { vi: '/chinh-sach-bao-mat', en: '/privacy-policy' },

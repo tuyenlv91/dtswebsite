@@ -48,7 +48,7 @@ useSeoMeta({
           :tieu-de="chu(trang?.linh_vuc.tieu_de)"
           :mo-ta="chu(trang?.linh_vuc.mo_ta)"
         />
-        <LuoiTheLinhVuc :yeu-cau-khac="false" />
+        <LuoiTheLinhVuc />
       </div>
     </section>
 

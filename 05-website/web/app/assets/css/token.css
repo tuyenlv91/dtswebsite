@@ -224,9 +224,6 @@
   --nen-so-do:
     radial-gradient(600px 240px at 50% 0%, var(--mau-quang-xanh-sang-22), transparent 70%),
     linear-gradient(120deg, var(--mau-nen-so-do-1), var(--mau-nen-dam) 50%, var(--mau-nen-so-do-3)); /* .arch */
-  --nen-the-yeu-cau-khac:
-    radial-gradient(360px 240px at 80% 10%, rgba(53, 194, 240, .32), transparent 70%),
-    linear-gradient(135deg, var(--mau-nen-toi-nhat), var(--mau-nen-dam) 55%, var(--mau-nen-so-do-3)); /* .gask */
   --chuyen-sac-gach-ngang: linear-gradient(90deg, var(--mau-xanh-phu), var(--mau-xanh-ngoc));  /* .gtxt li::before */
   --vach-quy-trinh-ngang: repeating-linear-gradient(90deg, var(--mau-xanh-phu) 0 10px, transparent 10px 18px);  /* .step::before */
   --vach-quy-trinh-doc: repeating-linear-gradient(180deg, var(--mau-xanh-phu) 0 10px, transparent 10px 18px);
@@ -308,7 +305,6 @@
 
   /* ===== Bước 4: trang chủ (đầu trang chủ .hero, .caps; giải pháp tiêu biểu .ben .bi; thẻ tin .ncard) — đo từ v9 ===== */
   --mau-chu-de-1: #9AF5C0;             /* .hero h1 em: điểm cuối dải chuyển sắc của câu chủ đề */
-  --mau-chu-ten-phu-dai: #CFE0FF;      /* .caps span (tên lĩnh vực ở ngôn ngữ kia); v9 #A9C4F5 chỉ 3,8–4,3:1 khi quầng theo con trỏ nằm dưới (bước 4) */
   --mau-chu-ngay: #5B5F7A;             /* .ncard .date */
   --mau-nen-the-tin-1: #E6F0FF;        /* .ncard .tag */
   --mau-nen-bieu-tuong-1: #E6F3FF;     /* .ben .bi */
@@ -337,17 +333,12 @@
      hòa vào nhau bằng opacity, cùng ba màu, nên chữ vẫn chuyển sắc mà chỉ dùng opacity */
   --chuyen-sac-chu-de-cuoi: linear-gradient(90deg, var(--mau-xanh-ngoc), var(--mau-chu-de-1) 45%, var(--mau-xanh-sang));
   --chuyen-sac-the-tin: linear-gradient(120deg, var(--mau-nen-the-tin-1), var(--mau-nen-the-tin-2));    /* .ncard .tag */
-  --chuyen-sac-bieu-tuong-loi-ich: linear-gradient(135deg, var(--mau-nen-bieu-tuong-1), var(--mau-nen-the-tin-2)); /* .ben .bi */
-  --loc-bieu-tuong-dai-re: drop-shadow(0 0 10px var(--mau-quang-xanh-sang-90)); /* .caps a:hover .hx */
 
   --co-chu-chu-de: clamp(30px, 3.05vw, 43px); /* .hero h1 */
   --gian-dong-chu-de: 1.2;
   --khoang-chu-chu-de: -.025em;
   --co-chu-nhan-chu-de: 15px;       /* .eyebrow */
   --co-chu-mo-ta-chu-de: 18px;      /* .hero p */
-  --co-chu-ten-dai: 16px;           /* .caps b */
-  --gian-dong-ten-dai: 1.3;
-  --co-chu-ten-phu-dai: 13px;       /* .caps span */
   --co-chu-nhan-the-tin: 12px;      /* .ncard .tag */
   --co-chu-ngay-the-tin: 13px;      /* .ncard .date */
   --co-chu-tieu-de-the-tin: 18px;   /* .ncard h3 */
@@ -359,13 +350,11 @@
   --rong-chu-de: 540px;             /* .hero p max-width */
   --rong-hinh-ba-tang: 700px;       /* .hart svg max-width */
   --bo-vien-thuoc: 99px;            /* .eyebrow, .ncard .tag (viên thuốc) */
-  --bo-bieu-tuong-loi-ich: 12px;    /* .ben .bi */
   --co-quang-con-tro: 840px;        /* .hglow: vòng 420px */
   --tg-hien-chu-de: .8s;            /* .hero .eyebrow, h1, p, .btns (rise) */
   --tg-hien-ba-tang: 1.1s;          /* .hart (pop) */
   --tg-chuyen-sac-chu-de: 7s;       /* .hero h1 em (shim) */
   --tg-quang-con-tro: .2s;          /* .hglow */
-  --nen-dai-linh-vuc: linear-gradient(var(--mau-trang-07), var(--mau-trang-07)), rgba(5, 13, 32, .45); /* .caps: kính mờ có lót tối (bước 4) */
   --bong-the-tin-re: 0 18px 42px rgba(22, 104, 214, .18), 0 0 24px rgba(45, 212, 191, .26); /* .ncard:hover */
 
   /* ===== Bước 5: Giới thiệu (.abgrid .tagx .facts), Dự án (.pcard), Tài liệu (.drow), Liên hệ (.form .cinfo) — đo từ v9 ===== */
@@ -450,6 +439,20 @@
   --tg-tva-tu-chuyen: 5s;           /* thời gian mỗi ảnh khi tự chuyển */
   --tg-the-anh-xoay: 1.6s;          /* thẻ dự án: đổi ảnh khi rê chuột */
   --bong-o-logo: 0 0 0 1px var(--mau-trang-20), 0 4px 14px rgba(5, 13, 32, .25);
+  /* Phase 2, bước 4: trang chủ bảy khối — màn hình giám sát minh họa (ManHinhGiamSatMinhHoa), chuỗi nền tảng, nhãn MẪU.
+     Không thêm màu mới: chỉ dùng màu đã có. Nền màn hình là hai màu tối của sơ đồ, không có quầng sáng (chữ nhỏ trên nền đều
+     màu, đạt 7:1 ở chế độ tăng tương phản). */
+  --nen-man-hinh-gs: linear-gradient(160deg, var(--mau-nen-so-do-1), var(--mau-nen-dam));
+  --bo-man-hinh-gs: 12px;
+  --co-chu-mh-tieu-de: 15px;        /* tên màn hình, tên ô */
+  --co-chu-mh-nhan: 13px;           /* nhãn ô số, tên khu vực */
+  --co-chu-mh-so: 26px;             /* số chính của ô */
+  --co-chu-mh-nho: 12px;            /* trục biểu đồ, thời gian cảnh báo, nhãn trạng thái */
+  --tg-mh-nhip: 2s;                 /* một nhịp cập nhật số liệu (5 phút mô phỏng); ManHinhGiamSatMinhHoa đọc biến này */
+  --tg-mh-ve: 1.8s;                 /* biểu đồ phụ tải vẽ dần khi cuộn tới */
+  --tg-mh-thanh: .8s;               /* thanh tiêu thụ theo khu vực đổi độ dài */
+  --tg-mh-canh-bao: .5s;            /* cảnh báo bật lên */
+  --co-chu-nhan-mau: 11.5px;        /* nhãn MẪU trên thẻ dữ liệu mẫu */
 }
 
 /* ===== Bước 6: người dùng đặt "tăng tương phản" (prefers-contrast: more) =====
@@ -475,7 +478,6 @@
     --mau-chu-keu-goi: var(--mau-trang);
     --mau-chu-the-toi: var(--mau-trang);
     --mau-nhan-the-toi: var(--mau-trang);
-    --mau-chu-ten-phu-dai: var(--mau-trang);
     --mau-vien: var(--mau-vien-anh-cho);
     --mau-vien-o-nhap: var(--mau-chu-phu);
     /* chữ và nút xanh: xanh phụ, các điểm dải nút Liên hệ về xanh chủ đạo (chữ trắng trên nút 9,6:1, chữ xanh trên nền sáng ≥ 8:1) */

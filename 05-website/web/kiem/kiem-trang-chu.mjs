@@ -5,6 +5,25 @@ import lighthouse from 'lighthouse'
 import * as chromeLauncher from 'chrome-launcher'
 import { doTrungVi, NGUONG_LCP } from './lighthouse-do.mjs'
 import { docNoiDung } from './kiem-noi-dung.mjs'
+// Vòng sửa 1 bước 4 (soát): payload Nuxt mã hóa bằng devalue (khóa trỏ chỉ số, không có chuỗi "mau": true) — giải mã rồi mới dò
+import { parse as giaiDevalue } from 'devalue'
+
+// Bộ giải các kiểu riêng của Nuxt trong payload (giữ nguyên giá trị bên trong)
+const KIEU_NUXT = Object.fromEntries(['ShallowReactive', 'Reactive', 'Ref', 'ShallowRef', 'EmptyRef', 'EmptyShallowRef', 'NuxtError', 'Island', 'Skip'].map((k) => [k, (v) => v]))
+/** Đếm bản ghi có mau === true trong payload Nuxt (chuỗi JSON devalue). */
+export function demBanGhiMau(chuoi) {
+  const goc = giaiDevalue(chuoi, KIEU_NUXT)
+  let dem = 0
+  const daXem = new Set()
+  const duyet = (x) => {
+    if (!x || typeof x !== 'object' || daXem.has(x)) return
+    daXem.add(x)
+    if (x.mau === true) dem++
+    for (const v of Object.values(x)) duyet(v)
+  }
+  duyet(goc)
+  return dem
+}
 import { GOC_URL, V9_URL, BE_RONG_ANH, THU_MUC_ANH, THU_MUC_BAO_CAO, THU_MUC_WEB, CHROME, NGUONG } from './cau-hinh.mjs'
 
 const ketQua = (loi, ghiChu = []) => ({ dat: loi.length === 0, loi, ghiChu })
@@ -153,13 +172,21 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
   const { ban } = docNoiDung()
   const tc = ban.find((b) => b.bst === 'trang_chu')?.du_lieu
   const cd = ban.find((b) => b.bst === 'cai_dat')?.du_lieu
-  // Phase 2 (bước 2): nhóm (content/nhom/) thay lĩnh vực; bước 4 làm lại trang chủ bảy khối và mục kiểm này
-  const lvs = ban.filter((b) => b.bst === 'nhom').map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu)
+  // Phase 2, bước 4: trang chủ bảy khối (bản quyết định mục 4). Mục kiểm này chạy trên bản thử (mọi mục đều hiện); ở bản dựng
+  // chạy thật các khối không còn mục tự ẩn — hai mục "bảy khối" và "chạy thật không có nhãn MẪU" soát phần đó.
+  const nhom = ban.filter((b) => b.bst === 'nhom').map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu)
+  const the = nhom.filter((n) => !n.dai_rieng)
+  const dai = nhom.filter((n) => n.dai_rieng)
+  const duAn = ban.filter((b) => b.bst === 'du_an').map((b) => b.du_lieu)
+  const doiNgu = ban.filter((b) => b.bst === 'doi_ngu').map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu)
   const bai = ban.filter((b) => b.bst === 'bai_viet').map((b) => b.du_lieu)
-  const i18n = Object.fromEntries(['vi', 'en'].map((m) => [m, JSON.parse(fs.readFileSync(path.join(THU_MUC_WEB, 'i18n', 'locales', `${m}.json`), 'utf8'))]))
   if (!tc) return ketQua(['không đọc được content/trang/trang-chu.yml'])
   // Cụm chuyển sắc phải là một đoạn của câu chủ đề ở cả hai ngôn ngữ
   for (const nn of ['vi', 'en']) if (tc.dau_trang.nhan_manh && !tc.dau_trang.tieu_de[nn].includes(tc.dau_trang.nhan_manh[nn])) loi.push(`content: nhan_manh.${nn} "${tc.dau_trang.nhan_manh[nn]}" không nằm trong tieu_de.${nn}`)
+  // Câu chữ đã chốt: câu chủ đề (mục 1.2, DEC-44), tiêu đề khối 3 (mục 1.2), câu khối 3 "từ các điểm đo" (DEC-66)
+  if (tc.dau_trang.tieu_de.vi !== 'Kiến tạo giải pháp số, tối ưu vận hành và năng lượng cho công nghiệp Việt Nam.') loi.push(`content: câu chủ đề khác mục 1.2: "${tc.dau_trang.tieu_de.vi}"`)
+  if (tc.nen_tang.tieu_de.vi !== 'Tối ưu bắt đầu từ đo lường chính xác') loi.push(`content: tiêu đề khối 3 khác mục 1.2: "${tc.nen_tang.tieu_de.vi}"`)
+  if (!tc.nen_tang.mo_ta.vi.includes('thu thập dữ liệu từ các điểm đo')) loi.push('content: câu khối 3 phải có "thu thập dữ liệu từ các điểm đo" (DEC-66)')
   const ctx = await trinhDuyet.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   const trang = await ctx.newPage()
   for (const [u, nn] of [['/', 'vi'], ['/en', 'en']]) {
@@ -179,51 +206,275 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
         .flatMap((x) => ['aria-label', 'alt', 'title'].map((a) => x.getAttribute(a)).filter(Boolean)) : []
       ban?.querySelectorAll('[lang]').forEach((x) => { if (x.getAttribute('lang').slice(0, 2) !== nnTrang) x.remove() })
       if (ban) ban.append(` ${thuocTinh.join(' ')}`)
+      const k = (ten) => `[data-khoi-trang-chu="${ten}"]`
+      const den = (s) => [...document.querySelectorAll(s)].map((a) => new URL(a.href).pathname)
       return {
         lang: document.documentElement.lang, title: document.title,
         moTa: document.querySelector('meta[name="description"]')?.content ?? '', og: document.querySelector('meta[property="og:description"]')?.content ?? '',
         h1: t('[data-dau-trang-chu] h1'), soH1: document.querySelectorAll('h1').length, em: t('[data-dau-trang-chu] h1 em'), nhan: t('.eyebrow'), moTaDau: t('[data-dau-trang-chu] .chu p'),
-        nut: ts('[data-dau-trang-chu] .btns a'), caps: ts('.caps a b'), capsPhu: ts('.caps a > span:not([data-vien-nang-luong])'),
-        the: ts('[data-luoi-linh-vuc] .gcard h3'), gask: t('[data-yeu-cau-khac] h3'), tieuDeKhoi: ts('main h2'),
-        loiIch: ts('[data-loi-ich] h3'), coSoDo: !!document.querySelector('[data-giai-phap-tieu-bieu] [data-so-do] svg'), nutGp: t('[data-nut-giai-phap-tieu-bieu]'),
-        buoc: ts('[data-quy-trinh] .step b'), tin: ts('[data-khoi-cap-nhat] .ncard h3'), xemTatCa: t('[data-khoi-cap-nhat] .shead a'),
-        keuGoi: t('[data-keu-goi] h2'), chuKhoi: ban?.textContent ?? '',
+        nut: ts('[data-dau-trang-chu] .btns a'), nutDen: den('[data-dau-trang-chu] .btns a'),
+        the: ts(`${k('linh-vuc')} .gcard h3`), dai: ts(`${k('linh-vuc')} .gband h3`), nhuCau: ts(`${k('linh-vuc')} :is(.gcard, .gband) .nhu-cau`),
+        tieuDeKhoi: ts('main h2'),
+        moTaNenTang: t(`${k('nen-tang')} .shead p`), chuoi: ts(`${k('nen-tang')} [data-chuoi-nen-tang] li b`),
+        coSoDo: !!document.querySelector(`${k('nen-tang')} [data-so-do] svg`), coManHinh: !!document.querySelector(`${k('nen-tang')} [data-man-hinh-giam-sat]`),
+        nhanMoPhong: t(`${k('nen-tang')} [data-nhan-mo-phong]`), chuThich: t(`${k('nen-tang')} figcaption`),
+        buoc: ts('[data-quy-trinh] .step b'), moTaBuoc: ts('[data-quy-trinh] .step .mo-ta'),
+        duAn: ts(`${k('du-an')} .pcard .ten-the`), mauDuAn: document.querySelectorAll(`${k('du-an')} .pcard [data-nhan-mau]`).length,
+        logo: document.querySelectorAll(`${k('du-an')} [data-dai-logo] li`).length, mauLogo: document.querySelectorAll(`${k('du-an')} [data-dai-logo] [data-nhan-mau]`).length,
+        moTaDuAn: t(`${k('du-an')} .shead p`),
+        doiNgu: ts(`${k('doi-ngu')} [data-dai-doi-ngu] li .vai-tro`), mauDoiNgu: document.querySelectorAll(`${k('doi-ngu')} [data-dai-doi-ngu] [data-nhan-mau]`).length,
+        moTaDoiNgu: t(`${k('doi-ngu')} .shead p`), tin: ts('[data-khoi-cap-nhat] .ncard h3'), xemTatCa: t('[data-khoi-cap-nhat] .bai-moi-dau a'),
+        soKeuGoi: document.querySelectorAll('[data-keu-goi]').length, keuGoi: t('[data-keu-goi] h2'), moTaKeuGoi: t('[data-keu-goi] h2 + p'),
+        tuKiemTra: t('[data-tu-kiem-tra]'), tuKiemTraDen: den('[data-tu-kiem-tra] a')[0] ?? null,
+        chuKhoi: ban?.textContent ?? '',
       }
     })
     const bang = (nhan, x, y) => { if (JSON.stringify(x) !== JSON.stringify(y)) loi.push(`${u}: ${nhan} hiện ${JSON.stringify(x)}, mong đợi ${JSON.stringify(y)}`) }
+    const mo = (x) => x.replace(/\s+/g, ' ').trim()
     // Tên h1 trình đọc màn hình đọc (lớp chữ chuyển sắc thứ hai là nội dung CSS ::after: không được đọc lặp)
     // dòng đầu của ảnh chụp cây trợ năng: - heading "<tên>" [level=1]: (các dòng sau là phần con)
     const dongDau = (await trang.getByRole('heading', { level: 1 }).ariaSnapshot()).split('\n')[0]
     const tenH1 = (dongDau.match(/^- heading "(.*)" \[level=1\]/)?.[1] ?? dongDau).replace(/\\"/g, '"').replace(/\s+/g, ' ').trim()
     bang('câu chủ đề trình đọc màn hình đọc', tenH1, tc.dau_trang.tieu_de[nn])
     bang('lang', d.lang.slice(0, 2), nn)
-    bang('câu chủ đề h1', d.h1, tc.dau_trang.tieu_de[nn])
+    // Khối 1: câu chủ đề, dòng phụ, một nút kêu gọi
+    bang('câu chủ đề h1 (mục 1.2)', d.h1, tc.dau_trang.tieu_de[nn])
     bang('số h1 trên trang', d.soH1, 1)
     bang('cụm chuyển sắc', d.em, tc.dau_trang.nhan_manh?.[nn] ?? null)
     bang('nhãn đầu trang', d.nhan, tc.dau_trang.nhan[nn])
-    bang('mô tả năng lực chung (DEC-22)', d.moTaDau, tc.dau_trang.mo_ta[nn])
-    bang('hai nút đầu trang', d.nut, [tc.dau_trang.nut_linh_vuc[nn], cd.keu_goi.nut[nn]])
-    bang('dải bốn lĩnh vực', d.caps, lvs.map((lv) => lv.ten[nn]))
-    bang('dải bốn lĩnh vực, tên ngôn ngữ kia', d.capsPhu, lvs.map((lv) => lv.ten[nn === 'vi' ? 'en' : 'vi']))
-    bang('bốn thẻ lĩnh vực', d.the, lvs.map((lv) => lv.ten[nn]))
-    bang('dải "Yêu cầu khác"', d.gask, cd.yeu_cau_khac.tieu_de[nn])
-    // Phase 2 (bước 2): khối Cập nhật chỉ hiện khi có bài viết (sáu bài mẫu Phase 1 đã bỏ; bước 5 tạo tám bài)
-    bang('tiêu đề các khối', d.tieuDeKhoi, [tc.linh_vuc.tieu_de[nn], tc.giai_phap_tieu_bieu.tieu_de[nn], cd.quy_trinh.tieu_de[nn], ...(bai.length ? [i18n[nn].trang.kienThuc.tieuDe] : [])])
-    bang('ba lợi ích', d.loiIch, tc.giai_phap_tieu_bieu.loi_ich.map((x) => x.tieu_de[nn]))
-    bang('sơ đồ giám sát điện năng', d.coSoDo, true)
-    bang('nút giải pháp tiêu biểu', d.nutGp, tc.giai_phap_tieu_bieu.nut[nn])
+    bang('dòng phụ (mục 1.2)', d.moTaDau, tc.dau_trang.mo_ta[nn])
+    bang('MỘT nút kêu gọi ở màn đầu', d.nut, [cd.keu_goi.nut[nn]])
+    bang('nút kêu gọi dẫn tới Liên hệ', d.nutDen, [nn === 'vi' ? '/lien-he' : '/en/contact'])
+    // Khối 2: thẻ lĩnh vực và dải nhóm, mỗi thẻ mở bằng nhu cầu
+    bang('thẻ lĩnh vực (không gồm nhóm dải riêng)', d.the, the.map((n) => n.ten[nn]))
+    bang('dải nhóm Thiết kế và phát triển theo yêu cầu', d.dai, dai.map((n) => n.ten[nn]))
+    bang('mỗi thẻ mở bằng nhu cầu của doanh nghiệp', d.nhuCau, [...the, ...dai].map((n) => n.nhu_cau[nn]))
+    // Tiêu đề các khối (h2) theo thứ tự; khối 6 chỉ khi có đội ngũ hoặc bài viết
+    bang('tiêu đề các khối', d.tieuDeKhoi, [tc.linh_vuc.tieu_de[nn], tc.nen_tang.tieu_de[nn], cd.quy_trinh.tieu_de[nn], tc.du_an.tieu_de[nn], ...(doiNgu.length || bai.length ? [tc.doi_ngu.tieu_de[nn]] : []), cd.keu_goi.tieu_de[nn]])
+    // Khối 3
+    bang('câu khối 3 (DEC-66)', d.moTaNenTang, mo(tc.nen_tang.mo_ta[nn]))
+    bang('chuỗi Đo → Kết nối → Phân tích → Tối ưu', d.chuoi, tc.nen_tang.chuoi.map((x) => x[nn]))
+    bang('sơ đồ giám sát trong khối 3', d.coSoDo, true)
+    bang('màn hình giám sát minh họa trong khối 3', d.coManHinh, true)
+    bang('chú thích màn hình giám sát', d.chuThich, tc.nen_tang.chu_thich_man_hinh[nn])
+    if (!d.nhanMoPhong) loi.push(`${u}: màn hình giám sát không có nhãn "dữ liệu mô phỏng" ([data-nhan-mo-phong])`)
+    // Khối 4: năm bước, câu chữ khối 4 (cai-dat.yml)
     bang('năm bước quy trình', d.buoc, cd.quy_trinh.buoc.map((b) => b.ten[nn]))
-    bang('số thẻ tin', d.tin.length, Math.min(3, bai.length))
-    for (const t of d.tin) if (!bai.some((b) => b.tieu_de[nn] === t)) loi.push(`${u}: thẻ tin "${t}" không khớp bài nào trong content/bai-viet (${nn})`)
-    bang('liên kết "Xem tất cả"', d.xemTatCa, bai.length ? tc.cap_nhat.lien_ket[nn] : null)
+    // vòng sửa 1 bước 4: nguyên văn năm câu khối 4 (mục 4 bản quyết định; bản en là câu giữ chỗ)
+    bang('năm câu khối 4', d.moTaBuoc, cd.quy_trinh.buoc.map((b) => mo(b.ket_qua[nn])))
+    if (nn === 'vi') {
+      const KHOI_4 = [
+        'Kỹ sư DTS khảo sát hiện trạng tại hiện trường, thống nhất yêu cầu kỹ thuật và phạm vi công việc.',
+        'Lập hồ sơ thiết kế gồm sơ đồ hệ thống, danh mục thiết bị, vị trí lắp đặt, thông số đo và giao diện phần mềm.',
+        'Lắp đặt, đấu nối, cài đặt và chạy thử. Quy mô triển khai linh hoạt, từ một khu vực, một dây chuyền đến toàn nhà máy.',
+        'Kiểm tra, hiệu chỉnh và nghiệm thu theo các tiêu chí kỹ thuật đã thống nhất trong hồ sơ thiết kế.',
+        'Đào tạo, chuyển giao tài liệu vận hành, bảo hành và hỗ trợ kỹ thuật sau bàn giao. [cần bổ sung thời hạn bảo hành]',
+      ]
+      bang('năm câu khối 4 đúng nguyên văn bản quyết định', d.moTaBuoc, KHOI_4)
+    }
+    // Khối 5: ba dự án (dữ liệu mẫu: mỗi thẻ một nhãn MẪU), câu chờ, dải logo
+    bang('số thẻ dự án', d.duAn.length, Math.min(3, duAn.length))
+    const mauHien = [...duAn].sort((a, b) => Number(!!a.mau) - Number(!!b.mau) || a.ma.localeCompare(b.ma)).slice(0, 3).filter((x) => x.mau).length
+    bang('nhãn MẪU trên thẻ dự án', d.mauDuAn, mauHien)
+    bang('câu khối 5', d.moTaDuAn, tc.du_an.mo_ta[nn])
+    if (d.logo && d.mauLogo !== d.logo) loi.push(`${u}: dải logo có ${d.logo} ô, ${d.mauLogo} nhãn MẪU (dữ liệu mẫu phải mang nhãn)`)
+    // Khối 6
+    bang('dải đội ngũ (vai trò, ẩn danh)', d.doiNgu, doiNgu.map((x) => x.vai_tro[nn]))
+    bang('nhãn MẪU trên dải đội ngũ', d.mauDoiNgu, doiNgu.filter((x) => x.mau).length)
+    if (doiNgu.length) bang('câu khối 6', d.moTaDoiNgu, mo(tc.doi_ngu.mo_ta[nn]))
+    bang('số thẻ bài viết mới', d.tin.length, Math.min(3, bai.length))
+    for (const t of d.tin) if (!bai.some((b) => b.tieu_de[nn] === t)) loi.push(`${u}: thẻ bài "${t}" không khớp bài nào trong content/bai-viet (${nn})`)
+    // vòng sửa 1 bước 4: liên kết "Xem tất cả" của khối con bài viết (khi có bài)
+    bang('liên kết "Xem tất cả" bài viết', d.xemTatCa, bai.length ? tc.doi_ngu.lien_ket[nn] : null)
+    // Khối 7: một dải kêu gọi (layout không thêm), lời mời khối 7, liên kết công cụ tự kiểm tra
+    bang('số dải kêu gọi', d.soKeuGoi, 1)
     bang('dải kêu gọi', d.keuGoi, cd.keu_goi.tieu_de[nn])
+    bang('lời mời khối 7', d.moTaKeuGoi, tc.lien_he.mo_ta[nn])
+    bang('liên kết công cụ tự kiểm tra', d.tuKiemTraDen, nn === 'vi' ? '/kien-thuc/cong-cu-tu-kiem-tra' : '/en/knowledge/self-check')
+    if (d.tuKiemTra && !d.tuKiemTra.includes(tc.lien_he.tu_kiem_tra.ghi_chu[nn])) loi.push(`${u}: dòng công cụ tự kiểm tra thiếu "${tc.lien_he.tu_kiem_tra.ghi_chu[nn]}"`)
     bang('<title>', d.title, `DTS – ${tc.dau_trang.tieu_de[nn].replace(/\.$/, '')}`)
     bang('mô tả trang (meta description)', d.moTa, tc.dau_trang.mo_ta[nn])
     bang('og:description', d.og, tc.dau_trang.mo_ta[nn])
     if (nn === 'en' && CHU_VIET.test(d.chuKhoi)) loi.push(`/en: các khối trang chủ còn chữ tiếng Việt: "${d.chuKhoi.match(new RegExp(`.{0,30}${CHU_VIET.source}.{0,30}`, 'i'))?.[0]}"`)
   }
   await ctx.close()
-  return ketQua(loi, ['/ và /en: câu chủ đề (DEC-24) và cụm chuyển sắc, nhãn, mô tả năng lực chung (DEC-22), hai nút, dải bốn lĩnh vực (tên hai ngôn ngữ), bốn thẻ, "Yêu cầu khác", tiêu đề bốn khối, ba lợi ích, sơ đồ, năm bước, ba thẻ tin, "Xem tất cả", dải kêu gọi, <title>, mô tả, og — đúng câu trong content/ theo ngôn ngữ; /en không còn chữ tiếng Việt ngoài phần tử có lang="vi" (tên phụ, nhãn tiếng Việt trong hình SVG); soát cả aria-label, alt, title không bị ẩn'])
+  return ketQua(loi, ['/ và /en (bước 4, bảy khối): câu chủ đề, dòng phụ mục 1.2, cụm chuyển sắc, một nút kêu gọi tới Liên hệ; thẻ lĩnh vực và dải nhóm theo yêu cầu, mỗi thẻ mở bằng nhu cầu; câu khối 3 "từ các điểm đo", chuỗi bốn bước, sơ đồ, màn hình giám sát có nhãn dữ liệu mô phỏng và chú thích; năm bước; thẻ dự án, câu chờ, dải logo, nhãn MẪU; dải đội ngũ, câu khối 6, bài viết mới; một dải kêu gọi với lời mời khối 7 và liên kết công cụ tự kiểm tra; <title>, mô tả, og — đúng content/ theo ngôn ngữ; /en không còn chữ tiếng Việt ngoài phần tử có lang="vi"'])
+}
+
+// ===== 2b. Phase 2, bước 4: bảy khối theo thứ tự (mục 4), khối 3 có nhãn "dữ liệu mô phỏng", không còn khối Giải pháp tiêu biểu,
+// không có chữ "kiểm toán năng lượng" =====
+// Chạy trên bản dựng đang kiểm. Bản thử: đủ bảy khối đúng thứ tự. Bản chạy thật: các khối có mặt vẫn đúng thứ tự, khối 1, 3, 4, 7
+// luôn có (không phụ thuộc trạng thái mục). Cả hai ngôn ngữ, 1440 và 390px.
+export const BAY_KHOI = ['man-dau', 'linh-vuc', 'nen-tang', 'quy-trinh', 'du-an', 'doi-ngu', 'lien-he']
+const KHOI_LUON_CO = ['man-dau', 'nen-tang', 'quy-trinh', 'lien-he']
+
+export async function kiemBayKhoiTrangChu(trinhDuyet, { cheDo = 'ban-thu', gocUrl = GOC_URL } = {}) {
+  const loi = []
+  const ghiChu = []
+  for (const be of [1440, 390]) {
+    const ctx = await trinhDuyet.newContext({ viewport: { width: be, height: 900 }, reducedMotion: 'reduce' })
+    const trang = await ctx.newPage()
+    for (const u of ['/', '/en']) {
+      await trang.goto(gocUrl + u, { waitUntil: 'networkidle' })
+      const d = await trang.evaluate(() => ({
+        khoi: [...document.querySelectorAll('[data-trang-chu] > *')].map((x) => x.getAttribute('data-khoi-trang-chu')),
+        nenTang: document.querySelector('[data-khoi-trang-chu="nen-tang"]')?.textContent.replace(/\s+/g, ' ') ?? '',
+        nhanMoPhong: !!document.querySelector('[data-khoi-trang-chu="nen-tang"] [data-man-hinh-giam-sat] [data-nhan-mo-phong]'),
+        giaiPhapTieuBieu: document.querySelectorAll('[data-giai-phap-tieu-bieu], [data-yeu-cau-khac], [data-loi-ich]').length,
+        toanVan: `${document.title} ${document.querySelector('meta[name="description"]')?.content ?? ''} ${document.body.textContent}`,
+      }))
+      const ten = `${be}px ${u}`
+      if (cheDo === 'ban-thu') {
+        if (JSON.stringify(d.khoi) !== JSON.stringify(BAY_KHOI)) loi.push(`${ten}: các khối trang chủ ${JSON.stringify(d.khoi)}, mong đợi đúng bảy khối theo thứ tự ${JSON.stringify(BAY_KHOI)}`)
+      } else {
+        const vt = d.khoi.map((k) => BAY_KHOI.indexOf(k))
+        if (vt.some((x, i) => x < 0 || (i && x <= vt[i - 1]))) loi.push(`${ten}: các khối ${JSON.stringify(d.khoi)} sai thứ tự hoặc có khối lạ`)
+        for (const k of KHOI_LUON_CO) if (!d.khoi.includes(k)) loi.push(`${ten}: chạy thật thiếu khối ${k} (khối này không phụ thuộc trạng thái mục)`)
+      }
+      const moPhong = u === '/' ? /dữ liệu mô phỏng/i : /simulated data/i
+      if (!moPhong.test(d.nenTang)) loi.push(`${ten}: khối 3 không có chữ "${u === '/' ? 'dữ liệu mô phỏng' : 'simulated data'}"`)
+      if (!d.nhanMoPhong) loi.push(`${ten}: màn hình giám sát minh họa không có nhãn dữ liệu mô phỏng`)
+      if (d.giaiPhapTieuBieu) loi.push(`${ten}: còn khối "Giải pháp tiêu biểu" / dải "Yêu cầu khác" (${d.giaiPhapTieuBieu} phần tử)`)
+      if (/giải pháp tiêu biểu|featured solution/i.test(d.toanVan)) loi.push(`${ten}: còn chữ "Giải pháp tiêu biểu" / "Featured solution"`)
+      if (/kiểm toán năng lượng|energy audit/i.test(d.toanVan)) loi.push(`${ten}: trang chủ có chữ "kiểm toán năng lượng" / "energy audit" (mục 3 điểm 8 bản kế hoạch, DEC-52)`)
+      if (be === 1440) ghiChu.push(`${u}: ${d.khoi.join(' → ')}`)
+    }
+    await ctx.close()
+  }
+  return ketQua(loi, [`bản ${cheDo}`, ...ghiChu, 'khối 3 có nhãn dữ liệu mô phỏng; không còn khối Giải pháp tiêu biểu, dải Yêu cầu khác; không có chữ "kiểm toán năng lượng" (kể cả <title>, mô tả) — 1440 và 390px'])
+}
+
+// ===== 2c. Phase 2, bước 4: chạy thật — trang chủ không có nhãn MẪU, không có dữ liệu mẫu (mục 6) =====
+// Đọc HTML dựng sẵn và _payload.json của trang chủ vi/en ở bản chạy thật (DTS_THU_MUC_CHAY_THAT, hoặc bản đang kiểm nếu dựng
+// với DTS_CHE_DO=chay-that): không có thuộc tính data-nhan-mau, không bản ghi "mau": true, không câu nào của dữ liệu mẫu
+// (tên dự án, khách hàng, đối tác, vai trò đội ngũ mẫu).
+export function kiemKhongMauChayThat(thuMucRa, cheDo) {
+  if (cheDo !== 'chay-that') return ketQua([], [`bản dựng ở chế độ ${cheDo}: mục này chỉ áp cho bản dựng chạy thật (DTS_CHE_DO=chay-that hoặc DTS_THU_MUC_CHAY_THAT)`])
+  const loi = []
+  const { ban } = docNoiDung()
+  const cau = new Set()
+  for (const b of ban) {
+    if (!b.du_lieu?.mau) continue
+    for (const k of ['ten', 'vai_tro', 'khach_hang']) for (const nn of ['vi', 'en']) { const s = b.du_lieu[k]?.[nn]; if (s) cau.add(s) }
+  }
+  let soTep = 0
+  let soPayload = 0
+  for (const thuMuc of ['', 'en']) {
+    for (const f of ['index.html', '_payload.json']) {
+      const p = path.join(thuMucRa, 'public', thuMuc, f)
+      if (!fs.existsSync(p)) continue
+      soTep++
+      const nd = fs.readFileSync(p, 'utf8')
+      const ten = `/${thuMuc ? thuMuc + '/' : ''}${f}`
+      if (nd.includes('data-nhan-mau')) loi.push(`${ten}: có nhãn MẪU (data-nhan-mau)`)
+      // payload: _payload.json, hoặc dữ liệu nhúng __NUXT_DATA__ trong HTML (khi không tách ra file)
+      const chuoiPayload = f === '_payload.json' ? nd : (nd.match(/<script[^>]*id="__NUXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? '').trim()
+      if (chuoiPayload) {
+        try {
+          const n = demBanGhiMau(chuoiPayload)
+          if (n) loi.push(`${ten}: payload có ${n} bản ghi dữ liệu mẫu (mau: true)`)
+          soPayload++
+        } catch (e) { loi.push(`${ten}: không giải mã được payload (devalue): ${e.message}`) }
+      }
+      for (const c of cau) if (nd.includes(c) || nd.includes(JSON.stringify(c).slice(1, -1))) { loi.push(`${ten}: chứa câu của dữ liệu mẫu "${c}"`); break }
+    }
+  }
+  if (!soTep) loi.push(`không thấy trang chủ dựng sẵn trong ${thuMucRa}/public`)
+  return ketQua(loi, [`chạy thật: ${soTep} file trang chủ (HTML, _payload.json vi/en; ${soPayload} payload giải mã bằng devalue, dò bản ghi mau: true), ${cau.size} câu của dữ liệu mẫu — không có nhãn MẪU, không có dữ liệu mẫu`])
+}
+
+// ===== 2d. Vòng sửa 1 bước 4: bộ đếm giờ của màn hình giám sát minh họa =====
+// Bản sống chỉ bày ở Bảng duyệt hình (/noi-bo/duyet-hinh, Đợt 2) tới khi chủ dự án duyệt; trang chủ dùng bản tĩnh.
+// Đếm setInterval / clearInterval bằng mã chèn trước khi trang chạy:
+//   - trang duyệt, bản sống đang thấy: đúng 1 bộ đếm còn sống, đồng hồ mô phỏng chạy;
+//   - cuộn ra khỏi màn hình, và thẻ ẩn: 0 bộ đếm, đồng hồ đứng;
+//   - giảm chuyển động: không gọi setInterval lần nào;
+//   - trang chủ (bản tĩnh), cuộn tới màn hình giám sát và chờ: không gọi setInterval, đồng hồ đứng ở 14:30.
+const DEM_BO_DEM = `(() => {
+  window.__dem = { si: 0, song: new Set() }
+  const si = window.setInterval.bind(window); const ci = window.clearInterval.bind(window)
+  window.setInterval = (f, ms, ...a) => { const id = si(f, ms, ...a); window.__dem.si++; window.__dem.song.add(id); return id }
+  window.clearInterval = (id) => { window.__dem.song.delete(id); return ci(id) }
+})()`
+
+export async function kiemBoDemManHinh(trinhDuyet, { cheDo = 'ban-thu', gocUrl = GOC_URL } = {}) {
+  const loi = []
+  const ghiChu = []
+  const moTrang = async (u, giam) => {
+    const ctx = await trinhDuyet.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: giam ? 'reduce' : 'no-preference' })
+    await ctx.addInitScript(DEM_BO_DEM)
+    const trang = await ctx.newPage()
+    await trang.goto(gocUrl + u, { waitUntil: 'networkidle' })
+    return { ctx, trang }
+  }
+  const dem = (trang) => trang.evaluate(() => ({ si: window.__dem.si, song: window.__dem.song.size }))
+  // Trang chủ: bản tĩnh
+  {
+    const { ctx, trang } = await moTrang('/', false)
+    const mh = trang.locator('[data-trang-chu] [data-man-hinh-giam-sat]')
+    if (await mh.getAttribute('data-ban') !== 'tinh') loi.push('trang chủ: màn hình giám sát không phải bản tĩnh (data-ban)')
+    await mh.scrollIntoViewIfNeeded()
+    await trang.waitForTimeout(3000)
+    const d = await dem(trang)
+    const gio = (await mh.locator('.mh-gio').textContent())?.trim()
+    if (d.si) loi.push(`trang chủ: màn hình giám sát (bản tĩnh) mà trang gọi setInterval ${d.si} lần`)
+    if (!/14:30/.test(gio ?? '')) loi.push(`trang chủ: đồng hồ màn hình tĩnh là "${gio}" (mong đợi 14:30)`)
+    ghiChu.push(`trang chủ: bản tĩnh, ${d.si} lần setInterval, đồng hồ "${gio}"`)
+    await ctx.close()
+  }
+  if (cheDo === 'chay-that') return ketQua(loi, [...ghiChu, 'bản chạy thật không có Bảng duyệt hình: bỏ phần bản sống'])
+  // Trang duyệt: bản sống
+  {
+    const { ctx, trang } = await moTrang('/noi-bo/duyet-hinh', false)
+    const mh = trang.locator('[data-duyet-man-hinh="song"] [data-man-hinh-giam-sat]')
+    const gio = async () => (await mh.locator('.mh-gio').textContent())?.trim()
+    await mh.scrollIntoViewIfNeeded()
+    await trang.waitForTimeout(600)
+    const g0 = await gio()
+    const d1 = await dem(trang)
+    if (d1.song !== 1) loi.push(`bản sống đang thấy: ${d1.song} bộ đếm còn sống (mong đợi 1)`)
+    await trang.waitForTimeout(4500)
+    const g1 = await gio()
+    if (g1 === g0) loi.push(`bản sống đang thấy mà đồng hồ không chạy ("${g0}" sau 4,5 s)`)
+    // ra khỏi màn hình
+    await trang.evaluate(() => window.scrollTo(0, 0))
+    await trang.waitForTimeout(800)
+    const g2 = await gio()
+    const d2 = await dem(trang)
+    await trang.waitForTimeout(4000)
+    const g3 = await gio()
+    if (d2.song) loi.push(`bản sống ra khỏi màn hình mà còn ${d2.song} bộ đếm`)
+    if (g3 !== g2) loi.push(`bản sống ra khỏi màn hình mà đồng hồ vẫn chạy (${g2} → ${g3})`)
+    // quay lại rồi thẻ ẩn
+    await mh.scrollIntoViewIfNeeded()
+    await trang.waitForTimeout(2500)
+    await trang.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await trang.waitForTimeout(300)
+    const g4 = await gio()
+    const d4 = await dem(trang)
+    await trang.waitForTimeout(4000)
+    const g5 = await gio()
+    if (d4.song) loi.push(`thẻ ẩn mà còn ${d4.song} bộ đếm`)
+    if (g5 !== g4) loi.push(`thẻ ẩn mà đồng hồ vẫn chạy (${g4} → ${g5})`)
+    ghiChu.push(`bản sống (trang duyệt): đang thấy ${d1.song} bộ đếm, ${g0} → ${g1}; ra khỏi màn hình ${d2.song} bộ đếm, đồng hồ ${g2} → ${g3}; thẻ ẩn ${d4.song} bộ đếm, ${g4} → ${g5}`)
+    await ctx.close()
+  }
+  // Giảm chuyển động: không gọi setInterval
+  {
+    const { ctx, trang } = await moTrang('/noi-bo/duyet-hinh', true)
+    const mh = trang.locator('[data-duyet-man-hinh="song"] [data-man-hinh-giam-sat]')
+    await mh.scrollIntoViewIfNeeded()
+    await trang.waitForTimeout(3000)
+    const d = await dem(trang)
+    if (d.si) loi.push(`giảm chuyển động: bản sống vẫn gọi setInterval ${d.si} lần`)
+    ghiChu.push(`giảm chuyển động: ${d.si} lần setInterval`)
+    await ctx.close()
+  }
+  return ketQua(loi, ghiChu)
 }
 
 // ===== 3. Độ nặng chuyển động trang chủ =====
@@ -447,7 +698,7 @@ export async function kiemConTroGiamChuyenDong(trinhDuyet) {
         soDiem++
       }
       // rê lên từng thẻ / dải có quầng theo con trỏ trong vùng
-      for (const the of await vung.locator('.gcard, .gask').all()) {
+      for (const the of await vung.locator('.gcard, .gband, .gask').all()) {
         const b = await the.boundingBox()
         if (b) { await trang.mouse.move(b.x + b.width * 0.3, b.y + Math.min(b.height * 0.3, 120), { steps: 3 }); soDiem++ }
       }

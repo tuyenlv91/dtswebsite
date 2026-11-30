@@ -8,7 +8,9 @@ import type { MaChiTiet } from './useNoiDungChung'
 // Trang bắt mọi địa chỉ lạ: luôn là "không tìm thấy"
 const TRANG_CHI_TIET_CHUA_CO = new Set(['duongDan'])
 // Trang khung của bước 3 (tên trang Nuxt = mã trong content/trang-khung/)
-const TRANG_KHUNG = new Set(['san-pham', 'san-pham-ho-tro-bao-hanh', 'nang-luc', 'doi-ngu', 'doi-tac', 'dieu-khoan-su-dung', 'so-do-trang'])
+const TRANG_KHUNG = new Set(['san-pham', 'san-pham-ho-tro-bao-hanh', 'nang-luc', 'doi-ngu', 'doi-tac', 'dieu-khoan-su-dung', 'so-do-trang',
+  // Phase 2, bước 4
+  'kien-thuc-cong-cu-tu-kiem-tra'])
 
 export function useLaTrang404() {
   const route = useRoute()

@@ -6,7 +6,7 @@
 import { coHien as coHienTheoCheDo, locDuLieu as locDuLieuTheoCheDo } from '~~/trang-thai.mjs'
 import type { TrangThai } from './useNoiDungChung'
 
-type CoTrangThai = { trang_thai?: Partial<TrangThai> | null } | null | undefined
+type CoTrangThai = { trang_thai?: Partial<TrangThai> | null, mau?: boolean | null } | null | undefined
 
 export function useHienThi() {
   const { locale } = useI18n()

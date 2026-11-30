@@ -9,6 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
 import { THU_MUC_WEB, THU_MUC_BAN_DUNG } from './cau-hinh.mjs'
+import { parse as parseYaml } from 'yaml'
 
 // Phase 2 (bước 2): đặt được thư mục khác bằng DTS_THU_MUC_MAY_CHU (chạy riêng mục kiểm trên một bản máy chủ dựng thử)
 export const THU_MUC_MAY_CHU = process.env.DTS_THU_MUC_MAY_CHU ? path.resolve(THU_MUC_WEB, process.env.DTS_THU_MUC_MAY_CHU) : path.join(THU_MUC_WEB, '.output-may-chu')
@@ -62,7 +63,10 @@ export async function kiemStudio({ dungLai = true } = {}) {
     if (r.status !== 404 || !/No authentication provider/i.test(s)) loi.push(`không khóa: /_studio trả ${r.status}, mong đợi 404 "No authentication provider found"`)
     else ghiChu.push('không khóa: /_studio có, trả 404 "chưa cấu hình đăng nhập"')
     // 3. Trang công khai
-    for (const [u, chu] of [['/', 'Trang chủ'], ['/en/solutions/nang-luong', 'Energy Solutions']]) {
+    // Phase 2 (vòng sửa 2 bước 4): trang nhóm tiếng Anh dùng mã tiếng Anh riêng (DEC-57; /en/solutions/nang-luong nay là 301) và tên
+    // nhóm Phase 2; đọc từ content/nhom/nang-luong.yml thay vì viết cứng
+    const nl = parseYaml(fs.readFileSync(path.join(THU_MUC_WEB, 'content', 'nhom', 'nang-luong.yml'), 'utf8'))
+    for (const [u, chu] of [['/', 'Trang chủ'], [`/en/solutions/${nl.ma_en}`, nl.ten.en]]) {
       const t = await goi(`http://127.0.0.1:${cong1}${u}`)
       const h = await t.text()
       if (t.status !== 200 || !h.includes(chu)) loi.push(`bản máy chủ: ${u} trả ${t.status} hoặc thiếu "${chu}"`)

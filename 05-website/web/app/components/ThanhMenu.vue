@@ -841,6 +841,26 @@ onBeforeUnmount(() => {
   }
 }
 
+/* ===== Màn hình hẹp hơn 360px (phóng to 400% = 320px; vòng sửa 2 bước 4) =====
+   Thanh menu Phase 2 (logo, ☎, VI/EN, nút ba gạch) rộng hơn 320px 25px: cuộn ngang, nút ba gạch lọt ra ngoài. Bảng điểm gãy chỉ có
+   640/980/1100 nên co theo bề rộng bằng clamp(): từ 360px trở lên giữ nguyên số đo cũ; 320px: logo cao khoảng 32,6px (thay 44px), ☎ khoảng 33px,
+   nút ba gạch khoảng 39px. */
+@media (max-width: 640px) {
+  .lg {
+    --cao-logo-menu: clamp(32px, calc(44px - (360px - 100vw) / 3.5), 44px);
+  }
+
+  .nut-goi {
+    width: clamp(33px, calc(40px - (360px - 100vw) / 5.5), 40px);
+    height: clamp(33px, calc(40px - (360px - 100vw) / 5.5), 40px);
+  }
+
+  .burger {
+    width: clamp(39px, calc(46px - (360px - 100vw) / 5.5), 46px);
+    height: clamp(39px, calc(46px - (360px - 100vw) / 5.5), 46px);
+  }
+}
+
 /* ===== Điện thoại, máy tính bảng ===== */
 @media (max-width: 980px) {
   .burger {

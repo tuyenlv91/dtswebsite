@@ -17,7 +17,7 @@
 //   Các lớp fl, pl, gz, trc, flow trong hình giữ nguyên; định nghĩa nằm ở app/assets/css/chuyen-dong-hinh.css (lấy từ CSS của v9).
 //
 // Biểu tượng lục giác (tĩnh, không chuyển động) chép nguyên byte: tai-san/bieu-tuong/luc-giac-*.svg → public/bieu-tuong/ (dùng bằng <img>).
-// Bước 4: ba biểu tượng lợi ích (loi-ich-*.svg, trang chủ) chép cùng cách.
+// Bước 4 (Phase 1): ba biểu tượng lợi ích (loi-ich-*.svg) từng chép cùng cách; Phase 2 bước 4 bỏ khối Giải pháp tiêu biểu nên không chép nữa.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -163,7 +163,7 @@ export function sinhTatCa() {
       ra.set(dich, chuyenMotHinh(f, fs.readFileSync(path.join(THU_MUC_HINH_RIENG, f), 'utf8')))
     }
   }
-  for (const f of fs.readdirSync(path.join(TAI_SAN, 'bieu-tuong')).filter((x) => /^(luc-giac|loi-ich)-.*.svg$/.test(x)).sort()) {
+  for (const f of fs.readdirSync(path.join(TAI_SAN, 'bieu-tuong')).filter((x) => /^luc-giac-.*.svg$/.test(x)).sort()) {
     ra.set(path.join(THU_MUC_BIEU_TUONG_RA, f), fs.readFileSync(path.join(TAI_SAN, 'bieu-tuong', f), 'utf8'))
   }
   return ra

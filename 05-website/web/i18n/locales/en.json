@@ -8,7 +8,9 @@
     "boQuaMenu": "Skip to main content",
     "duongDan": "Breadcrumb",
     "trangChuNgan": "Home",
-    "thongSo": "Technical specifications: {ten}"
+    "thongSo": "Technical specifications: {ten}",
+    "mau": "SAMPLE",
+    "mauNhan": "Sample data, not actual information"
   },
   "menu": {
     "nhan": "Main menu",
@@ -99,7 +101,38 @@
     "tangGiaiPhap": "Solutions"
   },
   "trangChu": {
-    "linhVuc": "Four areas of expertise"
+    "chuoiNenTang": "From measurement to optimization",
+    "doiNguTheoNhom": "Team by area of expertise",
+    "khachHang": "Clients",
+    "doiTac": "Partners",
+    "oChoLogo": "Logo placeholder",
+    "manHinh": {
+      "ten": "Illustrative energy monitoring screen using simulated data",
+      "tieuDe": "Energy monitoring",
+      "moPhong": "Simulated data",
+      "capNhat": "Updated {gio}",
+      "tongTieuThu": "Total consumption since 00:00",
+      "congSuat": "Current demand",
+      "suatTieuHao": "Specific energy consumption (24 h)",
+      "donViSuat": "kWh/unit",
+      "duongCoSo": "Baseline {so} kWh/unit",
+      "canhBaoMo": "Open alerts",
+      "phuTai": "Hourly load profile (last 24 hours)",
+      "nguong": "Threshold {so} kW",
+      "theoKhuVuc": "Consumption by area since 00:00",
+      "canhBao": "Threshold alerts",
+      "moi": "New",
+      "daXuLy": "Resolved",
+      "khongCo": "No alerts in the last 6 hours",
+      "noiDungCanhBao": "{khu}: {gt} kW, above the {nguong} kW threshold",
+      "khuVuc": {
+        "giaCong": "Machining shop",
+        "lapRap": "Assembly line",
+        "khiNen": "Compressed air station",
+        "lanh": "Cooling system",
+        "chieuSang": "Lighting and offices"
+      }
+    }
   },
   "duAn": {
     "linhVuc": "Field",

@@ -257,6 +257,25 @@ const SONG_SONG_8_1 = Number(process.env.KIEM_SONG_SONG || 4)
 // Phase 2 (bước 2): nhóm đọc từ content/nhom/, thêm một trang hạng mục; địa chỉ mới của Tài liệu, Kiến thức
 const TRANG_8_1 = ['/', '/giai-phap', ...NHOM_ND.map((n) => `/giai-phap/${n.ma}`), '/giai-phap/do-dem-giam-sat-nang-luong', '/gioi-thieu', '/du-an', '/du-an/mau-1', '/san-pham/tai-lieu', '/kien-thuc', '/lien-he']
 
+// Phép đo nghiêng / xoay / phối cảnh của chữ khi rê (điểm 4 ở trên), tách thành hàm để thử cố ý được (vòng sửa 2 bước 4).
+// Bỏ qua chữ nằm trong hình trang trí (phần tử svg hoặc vùng aria-hidden, ví dụ hình p2 trong .gart của thẻ lĩnh vực): các nhóm
+// trong hình dùng phép chiếu đẳng cự matrix(1, 0.5, 0, 1, …) để vẽ khối, không phải chữ trên nền trắng. Chữ của thẻ (.gtxt) và mọi
+// tổ tiên của nó (kể cả chính thẻ) vẫn được soát.
+export const DO_NGHIENG = (el) => {
+  const ra = new Set()
+  const di = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  for (let n = di.nextNode(); n; n = di.nextNode()) {
+    if (!n.textContent.trim() || n.parentElement.closest('svg, [aria-hidden="true"]')) continue
+    for (let a = n.parentElement; a && a !== document.body; a = a.parentElement) {
+      const st = getComputedStyle(a)
+      const m = st.transform
+      const coNghieng = m.startsWith('matrix3d') || (m.startsWith('matrix(') && (() => { const [, b, c] = m.slice(7, -1).split(',').map(Number); return Math.abs(b) > 1e-3 || Math.abs(c) > 1e-3 })())
+      if (coNghieng || (st.rotate && st.rotate !== 'none') || st.perspective !== 'none') ra.add(`<${a.tagName.toLowerCase()} class="${a.className?.baseVal ?? a.className}"> ${m} ${st.rotate ?? ''}`)
+    }
+  }
+  return [...ra]
+}
+
 export async function kiemKhongPhuChu(trinhDuyet) {
   const loi = []
   const ghiChu = []
@@ -318,20 +337,7 @@ export async function kiemKhongPhuChu(trinhDuyet) {
             tk.soLanRe++
             if (j === 0 || j === dongRe.length - 1) {
               // Nghiêng / xoay / phối cảnh của chữ và tổ tiên khi đang rê
-              const nghieng = await loc.evaluate((el) => {
-                const ra = new Set()
-                const di = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
-                for (let n = di.nextNode(); n; n = di.nextNode()) {
-                  if (!n.textContent.trim()) continue
-                  for (let a = n.parentElement; a && a !== document.body; a = a.parentElement) {
-                    const st = getComputedStyle(a)
-                    const m = st.transform
-                    const coNghieng = m.startsWith('matrix3d') || (m.startsWith('matrix(') && (() => { const [, b, c] = m.slice(7, -1).split(',').map(Number); return Math.abs(b) > 1e-3 || Math.abs(c) > 1e-3 })())
-                    if (coNghieng || (st.rotate && st.rotate !== 'none') || st.perspective !== 'none') ra.add(`<${a.tagName.toLowerCase()} class="${a.className?.baseVal ?? a.className}"> ${m} ${st.rotate ?? ''}`)
-                  }
-                }
-                return [...ra]
-              })
+              const nghieng = await loc.evaluate(DO_NGHIENG)
               for (const x of nghieng) baoLoi.add(`${be}px ${u} ${chon}[${i}] khi rê chuột: chữ bị xoay/nghiêng/phối cảnh: ${x}`)
             }
             const sau = await doDong()

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // ĐẦU TRANG CHỦ (DAC-TA mục 7, 8; lớp .hero của v9): nền tối có lưới điểm và mảng chéo, lưới hạt nối nhau (canvas .hnet),
 // quầng sáng theo con trỏ (.hglow — chỉ trên nền tối này), vạch quét dưới đáy, nhãn "Industrial Digital", câu chủ đề
-// (DEC-24) có cụm chữ chuyển sắc, đoạn mô tả năng lực chung (DEC-22), hai nút, hình ba tầng (ba-tang.svg) và dải bốn
-// lĩnh vực (.caps).
+// có cụm chữ chuyển sắc, dòng phụ, MỘT nút kêu gọi, hình ba tầng (ba-tang.svg).
+// Phase 2, bước 4 (khối 1 mục 4 bản quyết định; DEC-44): câu chủ đề và dòng phụ mục 1.2; một nút kêu gọi (Liên hệ DTS) thay
+// hai nút; bỏ dải bốn lĩnh vực (.caps) vì khối 2 ngay dưới đã có thẻ lĩnh vực (phép thử 2 "trùng lặp", mục 15.1) — bỏ luôn
+// chỗ đo tương phản chập chờn của dải này (phiếu bước 3: 4,32:1 ở 390px khi quầng theo con trỏ và hạt nằm dưới chữ).
 // Chuyển động (mục 8, không thêm): trong hình ba tầng — xung sáng chạy từ tầng Phần cứng lên Giải pháp, vòng đo quét,
 // vi mạch nhấp sáng, dòng chạy trên đường mạch, ba tầng nhấp nhô (lớp trong SVG, chuyen-dong-hinh.css); chữ đầu trang
 // trồi lên, hình hiện ra; câu chủ đề chuyển sắc; lưới hạt; quầng theo con trỏ.
@@ -10,17 +12,15 @@
 //   bằng transform) — bước 4, khác v9 (v9 vẽ lại nền mỗi lần).
 // - Tắt hết khi giảm chuyển động (goc.css; lưới hạt chỉ vẽ một khung tĩnh); dừng khi đầu trang ra khỏi màn hình hoặc thẻ
 //   ẩn (useDungKhiAn: data-dang-dung dừng mọi hoạt ảnh CSS kể cả trong SVG; lưới hạt dừng requestAnimationFrame).
-// Câu chữ: content/trang/trang-chu.yml (dau_trang), content/nhom/*.yml, content/cai-dat.yml (nút Liên hệ).
+// Câu chữ: content/trang/trang-chu.yml (dau_trang), content/cai-dat.yml (nút Liên hệ).
 import type { TrangChuCollectionItem } from '@nuxt/content'
-import { duongDanBieuTuong } from '~/utils/linh-vuc'
 
 const props = defineProps<{ dauTrang: TrangChuCollectionItem['dau_trang'] }>()
 const { t } = useI18n()
-const { chu, chuKia, ngonNguKia } = useChu()
+const { chu } = useChu()
 const caiDat = useCaiDat()
 const nhom = useNhom()
-const { coHien, loc } = useHienThi()
-const nhomHien = computed(() => loc(nhom.value))
+const { coHien } = useHienThi()
 const duongDanGiaiPhap = useDuongDanGiaiPhap()
 const localePath = useLocalePath()
 
@@ -77,11 +77,7 @@ function khiDiChuot(e: PointerEvent) {
         </h1>
         <p>{{ chu(dauTrang.mo_ta) }}</p>
         <div class="btns">
-          <NuxtLink class="nut nut-ho-phach" :to="localePath('giai-phap')" data-nut-linh-vuc>
-            <VienNangLuong kieu="nut" />
-            <span class="nut-nhan">{{ chu(dauTrang.nut_linh_vuc) }}</span><MuiTen />
-          </NuxtLink>
-          <NuxtLink class="nut nut-kinh" :to="localePath('lien-he')" data-nut-lien-he-dau>
+          <NuxtLink class="nut nut-ho-phach" :to="localePath('lien-he')" data-nut-lien-he-dau>
             <VienNangLuong kieu="nut" />
             <span class="nut-nhan">{{ chu(caiDat?.keu_goi.nut) }}</span><MuiTen />
           </NuxtLink>
@@ -90,16 +86,6 @@ function khiDiChuot(e: PointerEvent) {
       <div class="hart" data-ba-tang>
         <HinhSvg ten="ba-tang.svg" :ten-nhom="t('hinh.baTang')" :lien-ket="lienKetTang" />
       </div>
-    </div>
-    <div class="khung">
-      <nav v-hien-dan class="caps" :aria-label="t('trangChu.linhVuc')" data-dai-linh-vuc>
-        <NuxtLink v-for="lv in nhomHien" :key="lv.ma" :to="duongDanGiaiPhap(lv)">
-          <VienNangLuong kieu="quay" />
-          <img class="hx" :src="duongDanBieuTuong(lv.bieu_tuong)" width="44" height="44" alt="">
-          <b>{{ chu(lv.ten) }}</b>
-          <span :lang="ngonNguKia">{{ chuKia(lv.ten) }}</span>
-        </NuxtLink>
-      </nav>
     </div>
   </section>
 </template>
@@ -165,8 +151,7 @@ function khiDiChuot(e: PointerEvent) {
   will-change: transform;
 }
 
-.hgrid,
-.hero > .khung {
+.hgrid {
   position: relative;
   z-index: 1;
 }
@@ -177,7 +162,8 @@ function khiDiChuot(e: PointerEvent) {
   gap: var(--k-9);
   align-items: center;
   padding-top: var(--dem-tren-dau-trang-chu);
-  padding-bottom: var(--k-10);
+  /* bước 4: không còn dải bốn lĩnh vực ở đáy (trước: --k-10 + dải + --k-11) */
+  padding-bottom: var(--k-16);
 }
 
 .hgrid > * {
@@ -227,6 +213,8 @@ h1 {
   background: var(--chuyen-sac-chu-de);
   -webkit-background-clip: text;
   background-clip: text;
+  /* bước 4 Phase 2: cụm dài hơn một dòng thì chia đều hai dòng (không để một chữ lẻ) */
+  text-wrap: balance;
 }
 
 .nhan-manh::after {
@@ -257,20 +245,6 @@ h1 {
   margin-top: var(--k-7-5);
 }
 
-/* Nút viền kính mờ trên nền tối (.hero .btn.ghost) */
-.nut-kinh {
-  color: var(--mau-trang);
-  background: var(--mau-trang-07);
-  border: 1.5px solid var(--mau-trang-45);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-
-.nut-kinh:hover {
-  background: var(--mau-trang);
-  color: var(--mau-nen-dam);
-}
-
 /* Chữ trồi lên, hình hiện ra (rise, pop của v9) */
 .eyebrow,
 h1,
@@ -298,86 +272,6 @@ h1 {
 .hart :deep(svg) {
   max-width: var(--rong-hinh-ba-tang);
   margin-left: auto;
-}
-
-/* Dải bốn lĩnh vực (.caps) */
-.caps {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin: var(--k-1-5) 0 var(--k-11);
-  border: 1px solid var(--mau-trang-20);
-  border-radius: var(--bo-the);
-  /* v9: chỉ trắng 7%. Bước 4 lót thêm lớp tối dưới lớp kính: khi quầng theo con trỏ và hạt sáng nằm ngay dưới dải,
-     tên lĩnh vực ở ngôn ngữ kia (13px, nghiêng) chỉ còn 2,8–3,9:1 (mục kiểm tương phản bắt được). */
-  background: var(--nen-dai-linh-vuc);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  overflow: hidden;
-}
-
-.caps a {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 2px var(--k-3-5);
-  align-items: center;
-  padding: var(--k-4-5) var(--k-5-5);
-  border-left: 1px solid var(--mau-trang-14);
-  text-decoration: none;
-  transition: background var(--tg-vua);
-}
-
-.caps a:first-child {
-  border-left: 0;
-}
-
-.caps a:hover {
-  background: var(--mau-trang-14);
-}
-
-.caps .hx {
-  grid-row: 1 / 3;
-  width: 44px;
-  height: 44px;
-  transition: transform var(--tg-vua), filter var(--tg-vua);
-}
-
-.caps a:hover .hx {
-  transform: scale(1.14);
-  filter: var(--loc-bieu-tuong-dai-re);
-}
-
-.caps a::after {
-  content: '';
-  position: absolute;
-  left: var(--k-5-5);
-  right: var(--k-5-5);
-  bottom: 0;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--chuyen-sac-sang);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--tg-vua);
-}
-
-.caps a:hover::after {
-  transform: scaleX(1);
-}
-
-.caps b {
-  align-self: end;
-  font-weight: var(--do-dam-dam-vua);
-  font-size: var(--co-chu-ten-dai);
-  line-height: var(--gian-dong-ten-dai);
-  color: var(--mau-trang);
-}
-
-.caps span {
-  align-self: start;
-  font-size: var(--co-chu-ten-phu-dai);
-  font-style: italic;
-  color: var(--mau-chu-ten-phu-dai);
 }
 
 @keyframes chuyen-sac {
@@ -417,11 +311,16 @@ h1 {
   }
 }
 
-@media (min-width: 981px) {
-  .nhan-manh {
-    white-space: nowrap;
+/* Bước 4 Phase 2: tăng tương phản — bỏ quầng theo con trỏ (trang trí). Màn đầu thấp hơn khi bỏ dải bốn lĩnh vực nên vị trí mặc
+   định của quầng (42% chiều cao) rơi dưới dòng phụ ở 390px: chữ trắng chỉ còn 6,8:1 (< 7:1). */
+@media (prefers-contrast: more) {
+  .hglow {
+    display: none;
   }
 }
+
+/* Bước 4 Phase 2: bỏ white-space: nowrap của Phase 1 — cụm nhấn mạnh mới ("tối ưu vận hành và năng lượng") dài hơn cột chữ ở
+   1440px nên tràn sang hình; cụm vẫn đứng riêng một dòng (display: block) và tự xuống dòng khi cần. */
 
 /* Như v9: dưới 980px đầu trang xếp dọc, khung chữ co theo nội dung (đoạn mô tả rộng tối đa 540px) */
 @media (max-width: 980px) {
@@ -433,43 +332,13 @@ h1 {
   .hgrid {
     grid-template-columns: 1fr;
     padding-top: var(--dem-tren-dau-trang-chu-hep);
-    padding-bottom: var(--k-5);
+    padding-bottom: var(--k-12);
   }
 
   .hart :deep(svg) {
     margin: 0 auto;
   }
 
-  .caps {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .caps a {
-    border-left: 0;
-    border-top: 1px solid var(--mau-trang-14);
-  }
-
-  .caps a:nth-child(-n+2) {
-    border-top: 0;
-  }
-
-  .caps a:nth-child(2n) {
-    border-left: 1px solid var(--mau-trang-14);
-  }
 }
 
-@media (max-width: 640px) {
-  .caps {
-    grid-template-columns: 1fr;
-  }
-
-  .caps a,
-  .caps a:nth-child(2n) {
-    border-left: 0;
-  }
-
-  .caps a:nth-child(2) {
-    border-top: 1px solid var(--mau-trang-14);
-  }
-}
 </style>

@@ -74,6 +74,15 @@ const cacHinh: HinhDuyet[] = [
   },
 ]
 
+// Đợt 2 (vòng sửa 1 bước 4): màn hình giám sát minh họa "sống" (mục 12.3, 14.3 điểm 2) chờ duyệt; trang chủ dùng bản tĩnh.
+const soDoTamDung = ref(false)
+const manHinh = {
+  vatThe: 'Màn hình giám sát năng lượng dựng bằng mã: thanh đầu có nhãn "Dữ liệu mô phỏng"; bốn ô số (tổng tiêu thụ từ 00:00, công suất hiện tại, suất tiêu hao năng lượng 24 giờ, cảnh báo đang mở); biểu đồ phụ tải 24 giờ gần nhất có đường ngưỡng; thanh tiêu thụ theo năm khu vực; danh sách cảnh báo vượt ngưỡng.',
+  chuyenDong: 'Đồng hồ mô phỏng tăng 5 phút mỗi 2 giây, số liệu, biểu đồ và thanh khu vực cập nhật theo; biểu đồ vẽ dần một lần khi cuộn tới; cảnh báo mới bật lên (viền hổ phách, "Mới"), 15 phút mô phỏng sau khi hết sự cố chuyển "Đã xử lý". Chỉ chạy khi thấy ít nhất 35% màn hình; dừng khi ra khỏi màn hình hoặc thẻ ẩn; đứng yên khi giảm chuyển động. Khi màn hình chạy, sơ đồ giám sát phía trên tạm dừng (một điểm động chính).',
+  giaiThich: 'Số liệu từ các điểm đo được thu thập liên tục, hiện thành biểu đồ phụ tải, phân bổ theo khu vực và cảnh báo khi vượt ngưỡng để bộ phận vận hành xử lý.',
+  xuLy: 'Mới (bước 4). Số liệu sinh bằng mô hình tất định, công thức ở bao-cao/phase-2/buoc-4.md; không số liệu thật của khách hàng.',
+}
+
 const tenCheDo: Record<CheDo, string> = {
   'lien-tuc': 'Như trang thật',
   'mot-chu-ky': 'Một chu kỳ (như khi rê chuột)',
@@ -149,10 +158,48 @@ const tenCheDo: Record<CheDo, string> = {
         </div>
       </div>
     </section>
+
+    <section class="sec sec-xam" aria-labelledby="dot-2" data-duyet-dot-2>
+      <div class="khung">
+        <h2 id="dot-2">Đợt 2: màn hình giám sát minh họa</h2>
+        <p class="dan">
+          Khối 3 trang chủ (Nền tảng công nghệ). Trang chủ đang dùng bản tĩnh (khung 14:30, như khi giảm chuyển động); bản sống chỉ
+          bày ở đây tới khi chủ dự án duyệt. Cuộn để màn hình hiện ít nhất một phần ba thì bản sống bắt đầu chạy.
+        </p>
+        <h3 class="tieu-de-ban">Bản sống (chờ duyệt), cùng sơ đồ giám sát như trong khối 3</h3>
+        <SoDoGiamSat :tam-dung="soDoTamDung" />
+        <div :key="`mh-${lanPhat}`" class="ban-man-hinh" data-duyet-man-hinh="song">
+          <ManHinhGiamSatMinhHoa song chu-thich="Màn hình giám sát minh họa, sử dụng dữ liệu mô phỏng." @song="soDoTamDung = $event" />
+        </div>
+        <h3 class="tieu-de-ban">Bản tĩnh (đang dùng ở trang chủ)</h3>
+        <div class="ban-man-hinh" data-duyet-man-hinh="tinh">
+          <ManHinhGiamSatMinhHoa chu-thich="Màn hình giám sát minh họa, sử dụng dữ liệu mô phỏng." />
+        </div>
+        <div class="ghi-chu">
+          <dl>
+            <div><dt>Màn hình giám sát</dt><dd>{{ manHinh.xuLy }}</dd></div>
+            <div><dt>Vật thể</dt><dd>{{ manHinh.vatThe }}</dd></div>
+            <div><dt>Chuyển động</dt><dd>{{ manHinh.chuyenDong }}</dd></div>
+            <div><dt>Giải thích điều gì</dt><dd>{{ manHinh.giaiThich }}</dd></div>
+            <div><dt>Duyệt</dt><dd /></div>
+          </dl>
+        </div>
+      </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
+/* Đợt 2: màn hình giám sát */
+.tieu-de-ban {
+  margin: var(--k-10) 0 var(--k-4);
+  color: var(--mau-nen-dam);
+}
+
+.ban-man-hinh {
+  margin-top: var(--k-6);
+}
+
 /* Thanh menu nổi đè lên đầu trang: chừa chỗ như đầu trang con */
 .sec.dau {
   padding-top: var(--dem-tren-dau-trang);

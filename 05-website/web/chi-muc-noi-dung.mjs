@@ -129,6 +129,8 @@ const KHUNG = {
   '/doi-tac': 'doi-tac', '/en/partners': 'doi-tac',
   '/dieu-khoan-su-dung': 'dieu-khoan-su-dung', '/en/terms-of-use': 'dieu-khoan-su-dung',
   '/so-do-trang': 'so-do-trang', '/en/sitemap': 'so-do-trang',
+  // Phase 2, bước 4: công cụ tự kiểm tra (khung; liên kết ở khối 7 trang chủ)
+  '/kien-thuc/cong-cu-tu-kiem-tra': 'kien-thuc-cong-cu-tu-kiem-tra', '/en/knowledge/self-check': 'kien-thuc-cong-cu-tu-kiem-tra',
 }
 
 /** Mọi địa chỉ trang đã biết (hai ngôn ngữ): trang đơn, trang khung, nhóm, hạng mục, trang AI, sản phẩm, dự án, bài viết. */

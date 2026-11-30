@@ -176,7 +176,9 @@ export async function kiemDichTrenTrang(trinhDuyet) {
     const hmTrang = HANG_MUC_ND.find((h) => (nn === 'en' ? h.ma_en : h.ma) === maTrang)
     const lvTrang = LINH_VUC_ND.find((lv) => (nn === 'en' ? lv.ma_en : lv.ma) === maTrang || lv.ma === hmTrang?.nhom)
     const tieuDeKg = lvTrang?.keu_goi_tieu_de?.[nn] ?? cd.keu_goi.tieu_de[nn]
-    if (keuGoi !== null) for (const t of [tieuDeKg, cd.keu_goi.mo_ta[nn], cd.keu_goi.nut[nn]]) if (!keuGoi.includes(t)) loi.push(`${duongDan}: dải kêu gọi thiếu "${t}" (cai-dat.yml, ${nn})`)
+    // Phase 2, bước 4: trang chủ dùng dải kêu gọi làm khối 7, câu mô tả là lời mời khối 7 (trang/trang-chu.yml lien_he.mo_ta)
+    const moTaKg = ['/', '/en'].includes(duongDan) ? ban.find((b) => b.bst === 'trang_chu').du_lieu.lien_he.mo_ta[nn] : cd.keu_goi.mo_ta[nn]
+    if (keuGoi !== null) for (const t of [tieuDeKg, moTaKg, cd.keu_goi.nut[nn]]) if (!keuGoi.includes(t)) loi.push(`${duongDan}: dải kêu gọi thiếu "${t}" (cai-dat.yml, ${nn})`)
     if (duongDan.startsWith('/en')) {
       // Góp ý 4: bỏ mã số thuế; chân trang tiếng Anh có tên công ty tiếng Anh do chủ dự án cung cấp
       if (/Công ty Cổ phần|Phường/.test(chan) || !/Joint Stock Company/.test(chan)) loi.push(`${duongDan}: chân trang tiếng Anh hiện thông tin công ty tiếng Việt hoặc thiếu (cai-dat.yml)`)
@@ -764,7 +766,10 @@ export async function kiemTuongPhanDiemAnh(trinhDuyet) {
     await ctx.close()
   }
   // Bước 4: đầu trang chủ khi chuyển động bình thường — lưới hạt đang chạy và quầng theo con trỏ nằm ngay dưới chữ
-  // (con trỏ đặt lên giữa câu chủ đề, rồi giữa đoạn mô tả, rồi giữa dải bốn lĩnh vực): chữ trên nền tối vẫn ≥ 4,5:1.
+  // (con trỏ đặt lên giữa câu chủ đề, rồi giữa đoạn mô tả, rồi giữa nút kêu gọi): chữ trên nền tối vẫn ≥ 4,5:1.
+  // Phase 2, bước 4: dải bốn lĩnh vực (.caps) đã bỏ khỏi màn đầu (khối 2 có thẻ lĩnh vực) — đó cũng là chỗ phép đo chập chờn
+  // ở 390px (4,32:1 khi quầng theo con trỏ và hạt ngẫu nhiên nằm dưới tên phụ 13px nghiêng, phiếu bước 3); điểm đo thứ ba
+  // chuyển sang nút kêu gọi duy nhất (chữ đậm trên nền hổ phách đặc, không phụ thuộc hạt).
   for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     const ctx = await trinhDuyet.newContext({ viewport: vp, reducedMotion: 'no-preference' })
     const trang = await ctx.newPage()
@@ -772,7 +777,7 @@ export async function kiemTuongPhanDiemAnh(trinhDuyet) {
       await trang.goto(GOC_URL + duongDan, { waitUntil: 'networkidle' })
       await trang.evaluate(() => document.fonts.ready)
       await trang.waitForTimeout(1400) // chữ đầu trang trồi lên xong
-      for (const [ten, chon] of [['câu chủ đề', '[data-dau-trang-chu] h1'], ['đoạn mô tả', '[data-dau-trang-chu] .chu p'], ['dải lĩnh vực', '[data-dau-trang-chu] .caps']]) {
+      for (const [ten, chon] of [['câu chủ đề', '[data-dau-trang-chu] h1'], ['đoạn mô tả', '[data-dau-trang-chu] .chu p'], ['nút kêu gọi', '[data-dau-trang-chu] .btns']]) {
         const o = trang.locator(chon)
         await o.scrollIntoViewIfNeeded()
         const h = await o.boundingBox()
@@ -785,7 +790,7 @@ export async function kiemTuongPhanDiemAnh(trinhDuyet) {
     await ctx.close()
   }
   return ketQua(loi, [
-    `${soDong} dòng chữ đo bằng điểm ảnh nền thật (22 trang × 2 bề rộng + bảng lĩnh vực, menu điện thoại, nút Liên hệ khi rê chuột; bước 4: đầu trang chủ khi chuyển động bình thường, quầng theo con trỏ dưới câu chủ đề / đoạn mô tả / dải lĩnh vực; chữ chuyển sắc đo từng màu của dải)`,
+    `${soDong} dòng chữ đo bằng điểm ảnh nền thật (22 trang × 2 bề rộng + bảng lĩnh vực, menu điện thoại, nút Liên hệ khi rê chuột; bước 4: đầu trang chủ khi chuyển động bình thường, quầng theo con trỏ dưới câu chủ đề / đoạn mô tả / nút kêu gọi; chữ chuyển sắc đo từng màu của dải)`,
     `thấp nhất ${thapNhat.tiSo?.toFixed(2)}:1 — "${thapNhat.chu}" (${thapNhat.nhan})`,
   ])
 }

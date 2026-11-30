@@ -1,25 +1,24 @@
-# Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+# Trang chủ bảy khối (Phase 2, bước 4; DTS-QUYET-DINH-PHASE-2.md mục 4, DEC-47). Câu chữ đã chốt ở mục 1.2 và mục 4.
+# Bảng CSV đóng băng (QUAN-TRI.md): sửa thẳng file này. Khối chữ viết lại không còn mã dòng CSV.
+# Tiếng Anh: tiêu đề, nhãn soạn nháp; câu dài giữ "[English draft pending Vietnamese approval]" tới khi tiếng Việt được duyệt.
 ma: trang-chu
+# Khối 1: Màn đầu — câu chủ đề và dòng phụ mục 1.2 (DEC-44); một nút kêu gọi (cai-dat.yml keu_goi.nut); hình ba tầng
 dau_trang:
   nhan:
     vi: Industrial Digital
     en: Industrial Digital
     ma: home-001
   tieu_de:
-    vi: Kiến tạo giải pháp số, tối ưu năng lượng cho công nghiệp Việt Nam.
-    en: Building digital solutions and optimising energy for Vietnamese industry.
-    ma: home-002
+    vi: Kiến tạo giải pháp số, tối ưu vận hành và năng lượng cho công nghiệp Việt Nam.
+    # bản tiếng Anh nháp của câu chủ đề ghi ở mục 1.2 bản quyết định (còn mở, chờ duyệt)
+    en: Engineering digital solutions that optimize operations and energy for Vietnamese industry.
   nhan_manh:
-    vi: tối ưu năng lượng
-    en: optimising energy
-  # Phase 2 (bước 2, vòng sửa 1): dòng phụ mục 1.2 bản quyết định (đã chốt); bản tiếng Anh chờ tiếng Việt được duyệt
+    vi: tối ưu vận hành và năng lượng
+    en: optimize operations and energy
   mo_ta:
     vi: "DTS nghiên cứu và thiết kế phần cứng, phát triển phần mềm và triển khai trọn gói hệ thống đo lường, giám sát, điều khiển và tự động hóa. Từ đó, doanh nghiệp nắm rõ thực trạng vận hành và sử dụng năng lượng hiệu quả."
     en: "[English draft pending Vietnamese approval]"
-  nut_linh_vuc:
-    vi: Lĩnh vực hoạt động
-    en: Areas of expertise
-    ma: home-004
+# Khối 2: Lĩnh vực hoạt động — thẻ lĩnh vực và dải nhóm Thiết kế và phát triển theo yêu cầu đọc content/nhom/
 linh_vuc:
   nhan:
     vi: Giải pháp và sản phẩm
@@ -30,59 +29,82 @@ linh_vuc:
   mo_ta:
     vi: Các lĩnh vực chuyên môn do cùng một đội ngũ kỹ sư DTS thực hiện. Doanh nghiệp lựa chọn từng hạng mục riêng lẻ hoặc giải pháp tích hợp.
     en: Areas of expertise delivered by a single DTS engineering team. Enterprises may select individual work packages or an integrated solution.
-giai_phap_tieu_bieu:
+# Khối 3: Nền tảng công nghệ — tiêu đề là luận điểm phụ mục 1.2; câu khối 3 mục 4 (DEC-66: "từ các điểm đo")
+nen_tang:
   nhan:
-    vi: Giải pháp tiêu biểu
-    en: Featured solution
-    ma: home-021
+    vi: Nền tảng công nghệ
+    en: Technology platform
   tieu_de:
-    vi: Hệ thống giám sát điện năng
-    en: Power monitoring system
+    vi: Tối ưu bắt đầu từ đo lường chính xác
+    en: Optimization starts with accurate measurement
   mo_ta:
-    vi: Gateway do DTS thiết kế thu thập dữ liệu từ công tơ đo đếm và truyền về máy chủ. Số liệu điện năng của từng khu vực được hiển thị, lưu trữ và lập báo cáo trên nền web.
-    en: A DTS-designed gateway acquires data from energy meters and transmits it to the server. Energy data for each area is displayed, stored and reported on a web platform.
-    ma: home-022
-  loi_ich:
-    - tieu_de:
-        vi: Phân tách điện năng tiêu thụ
-        en: Breakdown of energy consumption
-        ma: home-023
-      mo_ta:
-        vi: Số liệu được phân tách theo khu vực, dây chuyền và ca làm việc, thay cho một chỉ số tổng cuối tháng.
-        en: Data is broken down by area, production line and shift, instead of a single total reading at the end of the month.
-        ma: home-024
-      bieu_tuong: loi-ich-phan-tach.svg
-    - tieu_de:
-        vi: Cảnh báo vượt ngưỡng
-        en: Threshold alerts
-        ma: home-025
-      mo_ta:
-        vi: Hệ thống tự động cảnh báo khi công suất hoặc điện năng vượt ngưỡng đã thiết lập.
-        en: The system raises automatic alerts when power or energy exceeds the configured thresholds.
-        ma: home-026
-      bieu_tuong: loi-ich-canh-bao.svg
-    - tieu_de:
-        vi: Báo cáo định kỳ
-        en: Periodic reports
-        ma: home-027
-      mo_ta:
-        vi: Số liệu theo ca, ngày, tháng phục vụ công tác quản lý và kiểm toán năng lượng.
-        en: Data by shift, day and month to support management and energy auditing.
-        ma: home-028
-      bieu_tuong: loi-ich-bao-cao.svg
-  nut:
-    vi: Xem giải pháp giám sát điện năng
-    en: View the power monitoring solution
-    ma: home-029
-cap_nhat:
+    vi: "Nền tảng DTS thu thập dữ liệu từ các điểm đo qua các giao thức truyền thông công nghiệp [danh mục giao thức theo mục 12.2, sau khi kỹ sư DTS xác nhận phiên bản hiện hành], lưu trữ tập trung và hiển thị thành biểu đồ, cảnh báo, báo cáo cho bộ phận vận hành và lãnh đạo doanh nghiệp."
+    en: "[English draft pending Vietnamese approval]"
+  chuoi:
+    - vi: Đo
+      en: Measure
+    - vi: Kết nối
+      en: Connect
+    - vi: Phân tích
+      en: Analyze
+    - vi: Tối ưu
+      en: Optimize
+  chu_thich_man_hinh:
+    vi: Màn hình giám sát minh họa, sử dụng dữ liệu mô phỏng.
+    en: Illustrative monitoring screen using simulated data.
+# Khối 5: Dự án tiêu biểu — mỗi thẻ: tên dự án, khách hàng, phạm vi công việc, kết quả (mục 4 khối 5)
+du_an:
   nhan:
-    vi: Cập nhật
-    en: Updates
-    ma: home-030
+    vi: Dự án
+    en: Projects
+  tieu_de:
+    vi: Dự án tiêu biểu
+    en: Featured projects
+  mo_ta:
+    vi: "[cần bổ sung khi có dự án thật]"
+    en: "[to be added when actual projects are available]"
+  lien_ket:
+    vi: Xem tất cả dự án →
+    en: View all projects →
+  khach_hang_doi_tac:
+    vi: Khách hàng và đối tác
+    en: Clients and partners
+# Khối 6: Đội ngũ và kiến thức chuyên môn (mục 4 khối 6; DEC-50: đội ngũ ẩn danh theo nhóm chuyên môn)
+doi_ngu:
+  nhan:
+    vi: Đội ngũ
+    en: Team
+  tieu_de:
+    vi: Đội ngũ và kiến thức chuyên môn
+    en: Team and expertise
+  mo_ta:
+    vi: "Đội ngũ kỹ sư DTS có [số năm] kinh nghiệm trong [các lĩnh vực]. [cần bổ sung khi chốt nhân sự: vai trò, chuyên môn, số năm kinh nghiệm theo từng nhóm]"
+    en: "[English draft pending Vietnamese approval]"
+  bai_viet_tieu_de:
+    vi: Bài viết mới
+    en: Latest articles
+  bai_viet_mo_ta:
+    vi: Các bài viết kỹ thuật do kỹ sư DTS biên soạn, từ lựa chọn điểm đo đến phân tích biểu đồ phụ tải.
+    en: "[English draft pending Vietnamese approval]"
   lien_ket:
     vi: Xem tất cả →
     en: View all →
     ma: home-031
+# Khối 7: Liên hệ (mục 4 khối 7). Tiêu đề và nút dùng chung với dải kêu gọi (cai-dat.yml keu_goi).
+lien_he:
+  mo_ta:
+    vi: Bộ phận chăm sóc khách hàng của DTS tiếp nhận yêu cầu và sắp xếp buổi làm việc với kỹ sư phụ trách. Sau buổi làm việc, doanh nghiệp nắm được hướng giải quyết và thời gian thực hiện dự kiến.
+    en: "[English draft pending Vietnamese approval]"
+  tu_kiem_tra:
+    cau_hoi:
+      vi: Doanh nghiệp có thuộc diện cơ sở sử dụng năng lượng trọng điểm?
+      en: "[English draft pending Vietnamese approval]"
+    lien_ket:
+      vi: Kiểm tra tại đây.
+      en: Check here.
+    ghi_chu:
+      vi: "[cần đối chiếu luật trước khi làm công cụ]"
+      en: "[legal review required before building the tool]"
 trang_thai:
   vi: da-duyet
   en: nhap

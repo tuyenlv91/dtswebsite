@@ -28,15 +28,32 @@ async function docThan(event: H3Event): Promise<Record<string, unknown>> {
   const req = event.node.req
   const manh: Buffer[] = []
   let tong = 0
+  // Vòng sửa 2 bước 4 (bộ kiểm đầy đủ: thân 1 MB chunked → ECONNRESET thay vì 413): trước đây vượt ngưỡng là trả lời ngay kèm
+  // "Connection: close" trong khi người gửi còn đang gửi phần sau của thân; Node đóng kết nối sau khi trả lời nên phía gửi (undici)
+  // có lúc nhận ECONNRESET trước khi đọc được 413 (chập chờn theo thời điểm). Nay vượt ngưỡng thì bỏ phần đã nhận, đọc tiếp và bỏ
+  // phần còn lại (không giữ trong bộ nhớ) tới hết thân rồi mới trả 413; người gửi cố tình gửi mãi thì tới DOC_BO_TOI_DA byte
+  // hoặc hết THOI_GIAN_DOC_BO ms là ngắt kết nối.
+  const DOC_BO_TOI_DA = 16 * 1024 * 1024
+  const THOI_GIAN_DOC_BO = 10_000
+  let quaLon = false
   await new Promise<void>((xong, loi) => {
+    let hen: ReturnType<typeof setTimeout> | undefined
     req.on('data', (m: Buffer) => {
       tong += m.length
-      // vượt ngưỡng: bỏ phần đã nhận, phần còn lại đọc rồi bỏ (không giữ trong bộ nhớ) để người gửi nhận được mã 413
-      if (tong > KICH_THUOC_TOI_DA) { req.removeAllListeners('data'); manh.length = 0; req.on('data', () => {}); loi(new QuaLon()); return }
+      if (quaLon) {
+        if (tong > DOC_BO_TOI_DA) { clearTimeout(hen); req.destroy(); loi(new QuaLon()) }
+        return
+      }
+      if (tong > KICH_THUOC_TOI_DA) {
+        quaLon = true
+        manh.length = 0
+        hen = setTimeout(() => { req.destroy(); loi(new QuaLon()) }, THOI_GIAN_DOC_BO)
+        return
+      }
       manh.push(m)
     })
-    req.on('end', () => xong())
-    req.on('error', loi)
+    req.on('end', () => { clearTimeout(hen); if (quaLon) loi(new QuaLon()); else xong() })
+    req.on('error', (e) => { clearTimeout(hen); loi(quaLon ? new QuaLon() : e) })
   })
   const chu = Buffer.concat(manh).toString('utf8')
   if (!chu.trim()) return {}
