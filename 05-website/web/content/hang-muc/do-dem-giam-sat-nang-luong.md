@@ -79,6 +79,52 @@ so_do:
     - tu: may-chu
       den: canh-bao
   duong_goi: [diem-do-dien, thu-thap, may-chu, man-hinh]
+# --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
+nhu_cau:
+  - vi: "Doanh nghiệp cần số liệu tiêu thụ điện, nước, khí nén và hơi theo từng khu vực, từng phụ tải, cập nhật liên tục, để biết năng lượng được dùng ở đâu và vào thời điểm nào."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Số liệu này là đầu vào cho việc tính suất tiêu hao năng lượng, phân bổ tiêu thụ cho từng bộ phận, phát hiện tiêu thụ bất thường và lập báo cáo năng lượng định kỳ."
+    en: "[English draft pending Vietnamese approval]"
+giai_phap:
+  - vi: "DTS lắp đặt thiết bị đo tại các điểm đo được chọn trong bước khảo sát, thu thập dữ liệu đo về máy chủ qua thiết bị thu thập dữ liệu và hiển thị trên màn hình giám sát theo sơ đồ nhà máy, khu vực, phụ tải."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "DTS thiết kế và tích hợp hệ thống sử dụng các giao thức Modbus RTU, Modbus TCP, DLMS/COSEM, OPC UA và MQTT. Thiết bị tại hiện trường kết nối qua RS-485, Ethernet, Wi-Fi hoặc 4G tùy điều kiện lắp đặt."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Màn hình giám sát hiển thị tiêu thụ theo thời gian thực, biểu đồ phụ tải theo giờ, ngày, tháng và cảnh báo khi thông số vượt ngưỡng do doanh nghiệp đặt. Với hệ thống điện, DTS giám sát thêm chất lượng điện năng (điện áp, dòng điện, hệ số công suất, sóng hài) tại các điểm đo cần theo dõi."
+    en: "[English draft pending Vietnamese approval]"
+pham_vi_cung_cap:
+  - vi: "Khảo sát hệ thống điện, nước, khí nén, hơi; lập danh mục và sơ đồ điểm đo."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Cung cấp, lắp đặt thiết bị đo và thiết bị thu thập dữ liệu tại điểm đo."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Cài đặt phần mềm giám sát: màn hình giám sát, cảnh báo, báo cáo tiêu thụ."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Phân bổ tiêu thụ theo khu vực, dây chuyền, phụ tải và theo ca sản xuất."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Giám sát chất lượng điện năng tại các điểm đo điện được chọn."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Kết nối dữ liệu với phần mềm khác của doanh nghiệp qua giao diện lập trình ứng dụng (HTTPS/REST API)."
+    en: "[English draft pending Vietnamese approval]"
+ket_qua_ban_giao:
+  - vi: "Hồ sơ thiết kế gồm sơ đồ hệ thống, danh mục thiết bị, vị trí lắp đặt, thông số đo và giao diện phần mềm."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Hệ thống đã lắp đặt, đấu nối, cài đặt, chạy thử và nghiệm thu theo các tiêu chí kỹ thuật đã thống nhất."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Tài liệu vận hành và đào tạo cho bộ phận vận hành của doanh nghiệp."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao [cần bổ sung thời hạn bảo hành]."
+    en: "[English draft pending Vietnamese approval]"
+ung_dung_ai:
+  - vi: "Trên dữ liệu đo đếm thu thập liên tục, DTS xây dựng mô hình học máy để dự báo phụ tải theo giờ, theo ngày và phát hiện tiêu thụ bất thường so với mức thường gặp của cùng phụ tải, cùng ca sản xuất. Kết quả hiện trên màn hình giám sát cùng với cảnh báo theo ngưỡng."
+    en: "[English draft pending Vietnamese approval]"
+seo:
+  tieu_de:
+    vi: "Đo đếm và giám sát năng lượng cho nhà máy"
+    en: "Energy Metering and Monitoring for Factories"
+  mo_ta:
+    vi: "DTS đo đếm và giám sát năng lượng: thu thập số liệu điện, nước, khí nén, hơi tại điểm đo; màn hình giám sát, cảnh báo, phân bổ theo khu vực, phụ tải."
+    en: "DTS energy metering and monitoring: electricity, water, compressed air and steam data from metering points, monitoring screens, alerts and allocation by area."
+# --- hết nội dung bước 8 ---
 trang_thai:
   vi: nhap
   en: nhap

@@ -47,6 +47,11 @@ const { data: hm } = await useAsyncData(`noi-dung:hang-muc-trang:${maNoiBo}`, as
 const { data: hangMucCuaNhom } = await useAsyncData(`noi-dung:hang-muc-cua-nhom:${maNoiBo}`, async () => (loai === 'nhom' ? locDuLieu(await queryCollection('hang_muc').where('nhom', '=', maNoiBo).order('thu_tu', 'ASC').all()) : []))
 const { data: trangNhan } = await useAsyncData(`noi-dung:trang-nhan:${maNoiBo}`, async () => (loai === 'trang-nhan' ? queryCollection('trang_nhan').where('ma', '=', maNoiBo).first() : null))
 const { data: cauHoiTatCa } = await useAsyncData(`noi-dung:cau-hoi-gan:${maNoiBo}`, async () => (loai ? locDuLieu(await queryCollection('cau_hoi').order('thu_tu', 'ASC').all()) : []))
+// Bước 8: khối "Sản phẩm DTS liên quan" đọc trường `nhom` của sản phẩm (mã nhóm hoặc hạng mục dùng sản phẩm; content/san-pham/) —
+// cùng trường trang sản phẩm dùng cho dòng "Dùng trong giải pháp", nên liên kết hai chiều không phải ghi hai lần.
+const { data: sanPhamTatCa } = await useAsyncData(`noi-dung:san-pham-gan:${maNoiBo}`, async () => (loai === 'nhom' || loai === 'hang-muc'
+  ? locDuLieu(await queryCollection('san_pham').select('ma', 'ma_en', 'thu_tu', 'ten', 'tom_tat', 'nhom', 'trang_thai').order('thu_tu', 'ASC').all())
+  : []))
 
 // Phase 2, bước 5 (mục 16): bài viết cùng chủ đề (trường nhom, lien_quan của bài) và dự án của nhóm — liên kết nội bộ hai chiều
 const { data: baiDuAn } = await useAsyncData(`noi-dung:bai-du-an-gan:${maNoiBo}`, async () => {
@@ -70,6 +75,23 @@ const nhomCha = computed(() => (hm.value ? nhom.value.find((x) => x.ma === hm.va
 
 const cauHoi = computed(() => loc((cauHoiTatCa.value ?? []).filter((c: CauHoiCollectionItem) => c.gan_voi?.includes(maNoiBo))))
 const dsHangMuc = computed(() => loc(hangMucCuaNhom.value ?? []))
+// Sản phẩm của trang: hạng mục — sản phẩm có mã hạng mục trong `nhom`; nhóm — có mã nhóm hoặc mã một hạng mục của nhóm
+const sanPhamLienQuan = computed(() => {
+  const ma = new Set([maNoiBo, ...(loai === 'nhom' ? hangMuc.value.filter((h) => h.nhom === maNoiBo).map((h) => h.ma) : [])])
+  return loc((sanPhamTatCa.value ?? []).filter((sp) => (sp.nhom ?? []).some((m: string) => ma.has(m))))
+})
+// Bước 8: đoạn / dòng của một khối nội dung (danh sách khối chữ) ở ngôn ngữ đang xem. Câu giữ chỗ (cả câu trong ngoặc vuông, ví dụ bản
+// tiếng Anh "[English draft pending Vietnamese approval]") lặp lại thì chỉ hiện một lần; đoạn có nội dung không bị gộp dù trùng chữ.
+const cacDoan = (ds?: ({ vi: string, en: string } | undefined)[]) => (ds ?? []).reduce<string[]>((ra, x) => {
+  if (!x) return ra
+  const d = chu(x)
+  if (!(laChuCho(d) && ra.includes(d))) ra.push(d)
+  return ra
+}, [])
+// Trang nhóm: tong_quan và tong_quan_chi_tiet là một chuỗi đoạn (loại câu giữ chỗ trùng giữa hai trường, và trùng câu tom_tat hiện ngay trên)
+const doanTongQuan = computed(() => (n.value?.tong_quan
+  ? cacDoan([n.value.tom_tat, n.value.tong_quan, ...(n.value.tong_quan_chi_tiet ?? [])]).slice(1)
+  : []))
 
 // Liên quan (mục 2.6): nhóm hoặc hạng mục khác, kèm câu nói rõ khác biệt; chỉ mục đang hiện
 const lienQuan = computed(() => {
@@ -95,7 +117,10 @@ const nhanCongNghe = computed(() => (hm.value?.cong_nghe ?? []).map((cn) => {
 }))
 
 const tieuDe = computed(() => chu(n.value?.ten ?? hm.value?.ten ?? trangNhan.value?.ten))
-const moTa = computed(() => chu(n.value?.tom_tat ?? hm.value?.pham_vi ?? trangNhan.value?.mo_ta))
+// Bước 8 (mục 16): tiêu đề, mô tả riêng cho kết quả tìm kiếm (trường seo); không có thì tên và câu tóm tắt như trước
+const seoTrang = computed(() => n.value?.seo ?? hm.value?.seo ?? trangNhan.value?.seo)
+const tieuDeSeo = computed(() => (seoTrang.value ? chu(seoTrang.value.tieu_de) : tieuDe.value))
+const moTa = computed(() => (seoTrang.value ? chu(seoTrang.value.mo_ta) : chu(n.value?.tom_tat ?? hm.value?.pham_vi ?? trangNhan.value?.mo_ta)))
 const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
 const tuyetDoi = useDiaChiTuyetDoi()
 const hinhDauTrang = computed(() => n.value?.hinh_dau_trang ?? nhomCha.value?.hinh_dau_trang ?? 'dau-trang-giai-phap.svg')
@@ -106,9 +131,9 @@ const duongDanTren = computed(() => [
 ])
 
 useSeoMeta({
-  title: () => (loai ? tieuDe.value : undefined),
+  title: () => (loai ? tieuDeSeo.value : undefined),
   description: () => (loai ? moTa.value : undefined),
-  ogTitle: () => (loai ? `${tieuDe.value} – DTS` : undefined),
+  ogTitle: () => (loai ? `${tieuDeSeo.value} – DTS` : undefined),
   ogDescription: () => (loai ? moTa.value : undefined),
   // Bước 7 (mục 16): ảnh chia sẻ của nhóm (trang nhóm và hạng mục của nhóm; public/chia-se/, npm run tao-anh-chia-se)
   ogImage: () => ((n.value ?? nhomCha.value) ? tuyetDoi(`/chia-se/${(n.value ?? nhomCha.value)!.ma}-${ngonNgu}.png`) : undefined),
@@ -127,7 +152,9 @@ useSeoMeta({
         <h2 id="khoi-tong-quan" class="nhan-khoi">{{ chu(caiDat?.nhan.tong_quan) }}</h2>
         <p class="nhu-cau">{{ chu(n.nhu_cau) }}</p>
         <p class="ovl">{{ chu(n.tom_tat) }}</p>
-        <p v-if="n.tong_quan" class="ovl">{{ chu(n.tong_quan) }}</p>
+        <template v-if="n.tong_quan">
+          <p v-for="(d, i) in doanTongQuan" :key="i" :class="[i ? 'doan' : 'ovl', { 'cho-noi-dung': laChuCho(d) }]">{{ d }}</p>
+        </template>
         <p v-else class="cho" data-cho>{{ cho }}</p>
       </div>
     </section>
@@ -150,13 +177,7 @@ useSeoMeta({
     </section>
 
     <!-- Vòng sửa 1 bước 5 (soát S4): khối chỉ có chỗ chờ trình bày gọn (.chi-cho, gộp với khối chờ liền kề), chạy thật tự ẩn -->
-    <section v-if="bat('khuon_giai_phap', 'san-pham') && (!laChayThat)" class="sec chi-cho" data-khoi="san-pham" aria-labelledby="khoi-san-pham">
-      <div class="khung">
-        <p class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
-        <h2 id="khoi-san-pham" class="nhan-khoi">{{ t('khuonGiaiPhap.sanPhamLienQuan') }}</h2>
-        <p class="cho" data-cho>{{ cho }}</p>
-      </div>
-    </section>
+    <KhoiSanPhamLienQuan v-if="bat('khuon_giai_phap', 'san-pham') && (sanPhamLienQuan.length || !laChayThat)" :san-pham="sanPhamLienQuan" :cho="cho" />
 
     <section v-if="bat('khuon_giai_phap', 'du-an-bai-viet') && (duAnLienQuan.length || baiLienQuan.length || !laChayThat)" class="sec" :class="duAnLienQuan.length || baiLienQuan.length ? 'nhat' : 'chi-cho'" data-khoi="du-an-bai-viet" aria-labelledby="khoi-du-an-bai-viet">
       <div class="khung">
@@ -202,7 +223,10 @@ useSeoMeta({
     <section v-if="bat('khuon_giai_phap', 'nhu-cau')" class="sec" data-khoi="nhu-cau" aria-labelledby="khoi-nhu-cau">
       <div class="khung">
         <h2 id="khoi-nhu-cau" class="nhan-khoi">{{ t('khuonGiaiPhap.nhuCau') }}</h2>
-        <p class="cho" data-cho>{{ cho }}</p>
+        <template v-if="hm.nhu_cau?.length">
+          <p v-for="(d, i) in cacDoan(hm.nhu_cau)" :key="i" :class="[i ? 'doan' : 'ovl', { 'cho-noi-dung': laChuCho(d) }]">{{ d }}</p>
+        </template>
+        <p v-else class="cho" data-cho>{{ cho }}</p>
         <p v-if="nhanCongNghe.length" class="nhan-cong-nghe" data-nhan-cong-nghe>
           <span class="an-cho-trinh-doc">{{ t('khuonGiaiPhap.congNghe') }}:</span>
           <template v-for="nh in nhanCongNghe" :key="nh.ma">
@@ -216,11 +240,14 @@ useSeoMeta({
     <!-- Bước 6: sơ đồ kiến trúc động (khuôn SoDoKienTruc) chỉ hiện khi chủ dự án đã duyệt sơ đồ (so_do.da_duyet, mặc định false);
          nạp lười (Lazy…): trang không có sơ đồ không tải mã vẽ sơ đồ -->
 
-    <section v-if="bat('khuon_giai_phap', 'giai-phap-so-do') && (hm.so_do?.da_duyet)" class="sec" data-khoi="giai-phap-so-do" aria-labelledby="khoi-giai-phap">
+    <section v-if="bat('khuon_giai_phap', 'giai-phap-so-do') && (hm.so_do?.da_duyet || hm.giai_phap?.length)" class="sec" data-khoi="giai-phap-so-do" aria-labelledby="khoi-giai-phap">
       <div class="khung">
         <h2 id="khoi-giai-phap" class="nhan-khoi">{{ t('khuonGiaiPhap.giaiPhapSoDo') }}</h2>
-        <p v-if="!laChayThat" class="cho" data-cho>{{ cho }}</p>
-        <LazySoDoKienTruc :so-do="hm.so_do" :ma="hm.ma" :tieu-de="t('khuonGiaiPhap.giaiPhapSoDo')" />
+        <template v-if="hm.giai_phap?.length">
+          <p v-for="(d, i) in cacDoan(hm.giai_phap)" :key="i" :class="[i ? 'doan' : 'ovl', { 'cho-noi-dung': laChuCho(d) }]">{{ d }}</p>
+        </template>
+        <p v-else-if="!laChayThat" class="cho" data-cho>{{ cho }}</p>
+        <LazySoDoKienTruc v-if="hm.so_do?.da_duyet" :so-do="hm.so_do" :ma="hm.ma" :tieu-de="t('khuonGiaiPhap.giaiPhapSoDo')" />
       </div>
     </section>
     <section v-else-if="bat('khuon_giai_phap', 'giai-phap-so-do') && (!laChayThat)" class="sec chi-cho" data-khoi="giai-phap-so-do" aria-labelledby="khoi-giai-phap">
@@ -235,10 +262,21 @@ useSeoMeta({
       <div class="khung">
         <h2 id="khoi-pham-vi" class="nhan-khoi">{{ chu(caiDat?.nhan.pham_vi_cung_cap) }}</h2>
         <p class="ovl">{{ chu(hm.pham_vi) }}</p>
+        <ul v-if="hm.pham_vi_cung_cap?.length" class="ds-dong" data-pham-vi-cung-cap>
+          <li v-for="(d, i) in cacDoan(hm.pham_vi_cung_cap)" :key="i" :class="{ 'cho-noi-dung': laChuCho(d) }">{{ d }}</li>
+        </ul>
       </div>
     </section>
 
-    <section v-if="bat('khuon_giai_phap', 'ket-qua') && (!laChayThat)" class="sec chi-cho" data-khoi="ket-qua" aria-labelledby="khoi-ket-qua">
+    <section v-if="bat('khuon_giai_phap', 'ket-qua') && hm.ket_qua_ban_giao?.length" class="sec" data-khoi="ket-qua" aria-labelledby="khoi-ket-qua">
+      <div class="khung">
+        <h2 id="khoi-ket-qua" class="nhan-khoi">{{ chu(caiDat?.nhan.ket_qua_ban_giao) }}</h2>
+        <ul class="ds-dong" data-ket-qua-ban-giao>
+          <li v-for="(d, i) in cacDoan(hm.ket_qua_ban_giao)" :key="i" :class="{ 'cho-noi-dung': laChuCho(d) }">{{ d }}</li>
+        </ul>
+      </div>
+    </section>
+    <section v-else-if="bat('khuon_giai_phap', 'ket-qua') && (!laChayThat)" class="sec chi-cho" data-khoi="ket-qua" aria-labelledby="khoi-ket-qua">
       <div class="khung">
         <p class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-ket-qua" class="nhan-khoi">{{ chu(caiDat?.nhan.ket_qua_ban_giao) }}</h2>
@@ -246,7 +284,13 @@ useSeoMeta({
       </div>
     </section>
 
-    <section v-if="bat('khuon_giai_phap', 'ung-dung-ai') && (hm.cong_nghe?.includes('ai') && !laChayThat)" class="sec chi-cho" data-khoi="ung-dung-ai" aria-labelledby="khoi-ung-dung-ai">
+    <section v-if="bat('khuon_giai_phap', 'ung-dung-ai') && hm.cong_nghe?.includes('ai') && hm.ung_dung_ai?.length" class="sec" data-khoi="ung-dung-ai" aria-labelledby="khoi-ung-dung-ai">
+      <div class="khung">
+        <h2 id="khoi-ung-dung-ai" class="nhan-khoi">{{ t('khuonGiaiPhap.ungDungAi') }}</h2>
+        <p v-for="(d, i) in cacDoan(hm.ung_dung_ai)" :key="i" :class="[i ? 'doan' : 'ovl', { 'cho-noi-dung': laChuCho(d) }]">{{ d }}</p>
+      </div>
+    </section>
+    <section v-else-if="bat('khuon_giai_phap', 'ung-dung-ai') && (hm.cong_nghe?.includes('ai') && !laChayThat)" class="sec chi-cho" data-khoi="ung-dung-ai" aria-labelledby="khoi-ung-dung-ai">
       <div class="khung">
         <p class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-ung-dung-ai" class="nhan-khoi">{{ t('khuonGiaiPhap.ungDungAi') }}</h2>
@@ -254,13 +298,7 @@ useSeoMeta({
       </div>
     </section>
 
-    <section v-if="bat('khuon_giai_phap', 'san-pham') && (!laChayThat)" class="sec chi-cho" data-khoi="san-pham" aria-labelledby="khoi-san-pham">
-      <div class="khung">
-        <p class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
-        <h2 id="khoi-san-pham" class="nhan-khoi">{{ t('khuonGiaiPhap.sanPhamLienQuan') }}</h2>
-        <p class="cho" data-cho>{{ cho }}</p>
-      </div>
-    </section>
+    <KhoiSanPhamLienQuan v-if="bat('khuon_giai_phap', 'san-pham') && (sanPhamLienQuan.length || !laChayThat)" :san-pham="sanPhamLienQuan" :cho="cho" />
 
     <section v-if="bat('khuon_giai_phap', 'cau-hoi') && (cauHoi.length || !laChayThat)" class="sec" :class="cauHoi.length ? 'nhat' : 'chi-cho'" data-khoi="cau-hoi">
       <div class="khung">
@@ -309,6 +347,21 @@ useSeoMeta({
   line-height: var(--gian-dong-tong-quan);
   color: var(--mau-chu);
   margin: var(--k-3-5) 0 0;
+}
+
+.doan {
+  max-width: 860px;
+  margin: var(--k-3) 0 0;
+}
+
+.ds-dong {
+  max-width: 860px;
+  margin: var(--k-4) 0 0;
+  padding-left: var(--k-5);
+}
+
+.ds-dong li + li {
+  margin-top: var(--k-2);
 }
 
 .nhu-cau {

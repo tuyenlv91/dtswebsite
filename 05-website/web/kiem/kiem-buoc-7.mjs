@@ -408,11 +408,16 @@ export function kiemLienKetNoiBo({ thuMucRa = THU_MUC_RA } = {}) {
       }
       // Bài viết cùng chủ đề (bài có mã hạng mục trong lien_quan)
       for (const b of cm.baiViet) if ((b.lien_quan ?? []).includes(h.ma) && coHien(b, nn, cheDo)) can(u, dc(b, nn, '/kien-thuc', '/en/knowledge'), 'bài viết cùng chủ đề')
+      // Bước 8: khối "Sản phẩm DTS liên quan" — sản phẩm có mã hạng mục trong trường nhom
+      for (const sp of cm.sanPham ?? []) if ((sp.nhom ?? []).includes(h.ma) && coHien(sp, nn, cheDo)) can(u, dc(sp, nn, '/san-pham', '/en/products'), 'sản phẩm dùng trong hạng mục')
     }
     for (const n of cm.nhom) {
       const u = dcGp(n, nn)
       if (!coTrang(u)) continue
       for (const h of cm.hangMuc.filter((x) => x.nhom === n.ma)) can(u, dcGp(h, nn), 'hạng mục của nhóm')
+      // Bước 8: sản phẩm dùng trong nhóm hoặc một hạng mục của nhóm
+      const maNhom = new Set([n.ma, ...cm.hangMuc.filter((x) => x.nhom === n.ma).map((x) => x.ma)])
+      for (const sp of cm.sanPham ?? []) if ((sp.nhom ?? []).some((m) => maNhom.has(m)) && coHien(sp, nn, cheDo)) can(u, dc(sp, nn, '/san-pham', '/en/products'), 'sản phẩm dùng trong nhóm')
       for (const lq of n.lien_quan ?? []) { const x = gp.find((y) => y.ma === lq.ma); if (x) can(u, dcGp(x, nn), 'lien_quan') }
     }
     for (const b of cm.baiViet) {
@@ -421,7 +426,7 @@ export function kiemLienKetNoiBo({ thuMucRa = THU_MUC_RA } = {}) {
       for (const ma of b.lien_quan ?? []) { const x = gp.find((y) => y.ma === ma); if (x) can(u, dcGp(x, nn), 'hạng mục liên quan của bài') }
     }
   }
-  return ketQua(loi, [`chế độ ${cheDo}: ${soKiem} liên kết mong đợi (nhóm ↔ hạng mục, lien_quan, nhãn công nghệ, bài viết ↔ hạng mục) đều có trong nội dung trang`])
+  return ketQua(loi, [`chế độ ${cheDo}: ${soKiem} liên kết mong đợi (nhóm ↔ hạng mục, lien_quan, nhãn công nghệ, bài viết ↔ hạng mục, sản phẩm liên quan) đều có trong nội dung trang`])
 }
 
 // ===== 7. Lighthouse trên bản máy chủ Node (bản triển khai; vòng sửa 1, soát N4) =====

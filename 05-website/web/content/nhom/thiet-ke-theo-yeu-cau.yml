@@ -17,6 +17,23 @@ hinh_the: p2-linh-vuc-thiet-ke-theo-yeu-cau.svg
 hinh_dau_trang: p2-dau-trang-thiet-ke-theo-yeu-cau.svg
 # Phase 2, bước 4 (mục 4 khối 2): trang chủ trình bày nhóm này thành dải riêng dưới ba thẻ lĩnh vực
 dai_rieng: true
+# --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
+tong_quan:
+  vi: "Khi bài toán cần phần cứng hoặc phần mềm chuyên dụng, DTS phát triển theo đặc tả của doanh nghiệp ở ba chuyên ngành: phần mềm, hệ thống nhúng và thiết bị IoT (Internet vạn vật), điện tử công suất."
+  en: "[English draft pending Vietnamese approval]"
+tong_quan_chi_tiet:
+  - vi: "Công việc đi qua các giai đoạn phân tích yêu cầu, thiết kế, chế tạo mẫu, thử nghiệm và hoàn thiện; doanh nghiệp xem xét và nghiệm thu kết quả ở cuối mỗi giai đoạn."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Nền tảng DTS, gồm thiết bị DTS Gateway và phần mềm DTS Monitor dùng trong các giải pháp đo đếm và giám sát, do DTS thiết kế phần cứng và phát triển phần mềm trên cùng năng lực này."
+    en: "[English draft pending Vietnamese approval]"
+seo:
+  tieu_de:
+    vi: "Thiết kế và phát triển theo yêu cầu: phần mềm, nhúng, IoT"
+    en: "Custom Engineering: Software, Embedded Systems and IoT"
+  mo_ta:
+    vi: "DTS phát triển theo đặc tả của doanh nghiệp: phần mềm web, di động, công nghiệp; phần cứng nhúng, IoT; điện tử công suất, mạch in, mẫu thử."
+    en: "DTS designs and develops to customer specifications: web, mobile and industrial software, embedded systems and IoT devices, power electronics and prototypes."
+# --- hết nội dung bước 8 ---
 trang_thai:
   vi: nhap
   en: nhap

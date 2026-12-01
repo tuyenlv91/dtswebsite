@@ -19,6 +19,25 @@ keu_goi_tieu_de:
   vi: "Yêu cầu khảo sát hiện trạng sử dụng năng lượng"
   en: "Request a survey of your current energy use"
   ma: nang-luong-031
+# --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
+tong_quan:
+  vi: "Các hạng mục của lĩnh vực đi theo chu trình Đo → Quản lý → Tiết kiệm → Tuân thủ: đo đếm để có số liệu, quản lý năng lượng theo hệ thống, thực hiện giải pháp tiết kiệm tại các phụ tải tiêu thụ lớn, và lập hồ sơ đáp ứng quy định đối với cơ sở sử dụng năng lượng trọng điểm. Doanh nghiệp bắt đầu được từ bất kỳ hạng mục nào; số liệu đo đếm là nền chung cho các bước sau."
+  en: "[English draft pending Vietnamese approval]"
+tong_quan_chi_tiet:
+  - vi: "Với người quản lý, hệ thống cho thấy tiêu thụ năng lượng theo khu vực, dây chuyền và ca sản xuất, suất tiêu hao năng lượng trên mỗi đơn vị sản phẩm và các phụ tải tiêu thụ bất thường. Đây là căn cứ để xếp thứ tự ưu tiên các giải pháp tiết kiệm và kiểm chứng kết quả sau khi thực hiện."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Đối với cơ sở sử dụng năng lượng trọng điểm, số liệu đo đếm và mô hình quản lý năng lượng là đầu vào cho hồ sơ báo cáo và kế hoạch sử dụng năng lượng theo quy định [cần đối chiếu Luật 77/2025/QH15 và văn bản hướng dẫn]."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "DTS triển khai theo quy mô linh hoạt, từ một khu vực, một dây chuyền đến toàn nhà máy, và mở rộng hệ thống khi doanh nghiệp bổ sung điểm đo."
+    en: "[English draft pending Vietnamese approval]"
+seo:
+  tieu_de:
+    vi: "Quản lý và tối ưu năng lượng cho doanh nghiệp công nghiệp"
+    en: "Energy Management and Optimization for Industry"
+  mo_ta:
+    vi: "DTS đo đếm năng lượng đến từng khu vực, phụ tải; xây dựng hệ thống quản lý năng lượng theo ISO 50001; giải pháp tiết kiệm và tuân thủ cho cơ sở trọng điểm."
+    en: "DTS meters energy by area and load, builds ISO 50001 energy management systems, and delivers efficiency and compliance solutions for key energy users."
+# --- hết nội dung bước 8 ---
 trang_thai:
   vi: nhap
   en: nhap

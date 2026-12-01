@@ -20,6 +20,23 @@ lien_quan:
     khac_biet:
       vi: "Nhóm Phần mềm và chuyển đổi số gồm các hệ thống có chức năng xác định (MES, tích hợp dữ liệu, bản sao số, trợ lý AI); phát triển phần mềm là viết phần mềm theo đặt hàng riêng của doanh nghiệp."
       en: "[English draft pending Vietnamese approval]"
+# --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
+tong_quan:
+  vi: "Các hạng mục của lĩnh vực nằm ở tầng điều hành và quản trị (cấp 3–4) của mô hình ISA-95: hệ thống điều hành sản xuất (MES), tích hợp hệ thống và dữ liệu, nhà máy ảo và bản sao số, trợ lý trí tuệ nhân tạo (AI) cho doanh nghiệp. Mỗi hệ thống có chức năng xác định; DTS thiết kế theo mô hình ISA-95 và cấu hình theo quy trình của doanh nghiệp."
+  en: "[English draft pending Vietnamese approval]"
+tong_quan_chi_tiet:
+  - vi: "Với lãnh đạo doanh nghiệp, các hệ thống này đưa số liệu sản xuất, chất lượng, thiết bị và năng lượng về một nơi, làm căn cứ cho quyết định trong ca và trong kỳ kế hoạch."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "DTS kết nối phần mềm với hệ thống điều khiển tại xưởng và với phần mềm quản trị doanh nghiệp đang dùng, để dữ liệu được nhập một lần và dùng chung giữa các bộ phận."
+    en: "[English draft pending Vietnamese approval]"
+seo:
+  tieu_de:
+    vi: "Phần mềm và chuyển đổi số: MES, tích hợp dữ liệu"
+    en: "Software and Digital Transformation for Manufacturing"
+  mo_ta:
+    vi: "DTS triển khai hệ thống điều hành sản xuất (MES), tích hợp dữ liệu giữa xưởng và quản trị, nhà máy ảo, bản sao số và trợ lý AI cho doanh nghiệp công nghiệp."
+    en: "DTS delivers manufacturing execution systems (MES), shop-floor to enterprise data integration, virtual factories, digital twins and AI assistants for industry."
+# --- hết nội dung bước 8 ---
 trang_thai:
   vi: nhap
   en: nhap

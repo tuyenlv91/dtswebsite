@@ -15,6 +15,25 @@ tom_tat:
 bieu_tuong: luc-giac-gear.svg
 hinh_the: p2-linh-vuc-tu-dong-hoa.svg
 hinh_dau_trang: p2-dau-trang-tu-dong-hoa.svg
+# --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
+tong_quan:
+  vi: "Các hạng mục của lĩnh vực nằm ở tầng thiết bị và điều khiển (cấp 0–2) của mô hình ISA-95: hệ thống điều khiển và giám sát, tự động hóa máy và dây chuyền, thị giác máy cho kiểm tra chất lượng, kho tự động và vận chuyển nội bộ. DTS thiết kế các hệ thống này theo mô hình ISA-95, lập trình, lắp đặt và chạy thử tại nhà máy."
+  en: "[English draft pending Vietnamese approval]"
+tong_quan_chi_tiet:
+  - vi: "Với người quản lý sản xuất, tự động hóa giúp dây chuyền chạy theo thông số cài đặt, giảm phụ thuộc vào thao tác thủ công ở các công đoạn lặp lại và ghi nhận trạng thái máy theo thời gian thực."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Khi cải tạo dây chuyền đang vận hành, DTS khảo sát hiện trạng thiết bị và lập kế hoạch thi công theo lịch sản xuất của doanh nghiệp để hạn chế thời gian dừng máy."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Dữ liệu từ tầng điều khiển được kết nối lên các hệ thống điều hành sản xuất và quản trị của lĩnh vực Phần mềm và chuyển đổi số."
+    en: "[English draft pending Vietnamese approval]"
+seo:
+  tieu_de:
+    vi: "Tự động hóa công nghiệp: PLC, SCADA, robot, thị giác máy"
+    en: "Industrial Automation: PLC, SCADA, Robotics, Machine Vision"
+  mo_ta:
+    vi: "DTS thiết kế, tích hợp hệ thống điều khiển PLC, HMI, SCADA; tự động hóa máy, dây chuyền, robot; kiểm tra chất lượng bằng thị giác máy; kho tự động."
+    en: "DTS designs and integrates PLC, HMI and SCADA control systems, machine and line automation, machine vision inspection and warehouse automation for factories."
+# --- hết nội dung bước 8 ---
 trang_thai:
   vi: nhap
   en: nhap

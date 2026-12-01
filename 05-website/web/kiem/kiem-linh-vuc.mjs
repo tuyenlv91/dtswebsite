@@ -353,7 +353,7 @@ export async function kiemSeo() {
     const timTheo = (bst, nn) => ban.find((b) => b.bst === bst && b.du_lieu[nn === 'en' ? 'ma_en' : 'ma'] === m[2])?.du_lieu
     TRANG_5[key] = ['du-an', 'projects'].includes(m[1])
       ? (nn) => { const d = timTheo('du_an', nn); return [d.ten[nn], d.bai_toan[nn]] }
-      : (nn) => { const d = timTheo('bai_viet', nn); return [d.tieu_de[nn], d.tom_tat[nn]] }
+      : (nn) => { const d = timTheo('bai_viet', nn); return [(d.seo?.tieu_de ?? d.tieu_de)[nn], (d.seo?.mo_ta ?? d.tom_tat)[nn]] }
   }
   // Phase 2, bước 5: trang khung đã làm nội dung (content/trang-khung/: tiêu đề `ten`, mô tả `mo_ta`) và trang sản phẩm
   // (tiêu đề tên sản phẩm, mô tả tom_tat) — tiêu đề, mô tả riêng mỗi ngôn ngữ
@@ -377,9 +377,10 @@ export async function kiemSeo() {
     if (!tieuDe.trim()) loi.push(`${u}: thiếu <title>`)
     const ma = u.match(/\/(?:giai-phap|solutions)\/([a-z0-9-]+)$/)?.[1]
     let mong = null
-    if (ma && lvs[`${nn}:${ma}`]) mong = { tieuDe: `${lvs[`${nn}:${ma}`].ten[nn]} – DTS`, moTa: lvs[`${nn}:${ma}`].tom_tat[nn] }
-    else if (ma && hms[`${nn}:${ma}`]) mong = { tieuDe: `${hms[`${nn}:${ma}`].ten[nn]} – DTS`, moTa: hms[`${nn}:${ma}`].pham_vi[nn] }
-    else if (ma && tai && (nn === 'en' ? tai.ma_en : tai.ma) === ma) mong = { tieuDe: `${tai.ten[nn]} – DTS`, moTa: tai.mo_ta[nn] }
+    // Bước 8 (mục 16): nhóm, hạng mục, trang AI có trường seo thì tiêu đề / mô tả lấy từ đó (og:title theo tiêu đề SEO)
+    if (ma && lvs[`${nn}:${ma}`]) { const d = lvs[`${nn}:${ma}`]; mong = { tieuDe: `${(d.seo?.tieu_de ?? d.ten)[nn]} – DTS`, moTa: (d.seo?.mo_ta ?? d.tom_tat)[nn], og: `${(d.seo?.tieu_de ?? d.ten)[nn]} – DTS` } }
+    else if (ma && hms[`${nn}:${ma}`]) { const d = hms[`${nn}:${ma}`]; mong = { tieuDe: `${(d.seo?.tieu_de ?? d.ten)[nn]} – DTS`, moTa: (d.seo?.mo_ta ?? d.pham_vi)[nn], og: `${(d.seo?.tieu_de ?? d.ten)[nn]} – DTS` } }
+    else if (ma && tai && (nn === 'en' ? tai.ma_en : tai.ma) === ma) mong = { tieuDe: `${(tai.seo?.tieu_de ?? tai.ten)[nn]} – DTS`, moTa: (tai.seo?.mo_ta ?? tai.mo_ta)[nn], og: `${(tai.seo?.tieu_de ?? tai.ten)[nn]} – DTS` }
     else if (/^\/(en\/solutions|giai-phap)$/.test(u)) mong = { tieuDe: `${i18n[nn].trang.giaiPhap.tieuDe} – DTS`, moTa: gp.linh_vuc.mo_ta[nn] }
     // Bước 4: trang chủ — "DTS – <câu chủ đề>", mô tả là đoạn năng lực chung của đầu trang
     else if (u === '/' || u === '/en') mong = { tieuDe: `DTS – ${tc.dau_trang.tieu_de[nn].replace(/\.$/, '')}`, moTa: tc.dau_trang.mo_ta[nn] }
@@ -403,6 +404,33 @@ export async function kiemSeo() {
   ghiChu.push(`${MOI_TRANG.length} trang (bước 3, trang chủ bước 4, các trang bước 5 kể cả chi tiết dự án, bài viết, chính sách bảo mật): <title>, mô tả, og:description (bước 5 thêm og:title) lấy từ content/ đúng ngôn ngữ`)
   // Bước 5: mọi trang phải có mô tả (không còn trang "chưa có mô tả")
   if (chuaCo.length) loi.push(`trang chưa có mô tả: ${chuaCo.join(', ')}`)
+  // Bước 8 (mục 16; KE-HOACH-PHASE-2.md bước 8): tiêu đề, mô tả SEO riêng cho MỌI nhóm, hạng mục, bài viết, trang nhãn (đọc content/, không
+  // chỉ các trang trong danh sách MOI_TRANG): đủ trường seo; trang hạng mục lấy tên hạng mục làm từ khóa chính (tiêu đề chứa tên); mô tả
+  // tiếng Việt 120–160 ký tự (đích 140–160), tiếng Anh tối đa 160 ký tự và không phải câu giữ chỗ; tiêu đề kể cả " – DTS" tối đa 65 ký tự (vòng sửa 1 bước 8 siết từ 170 / 70);
+  // không trùng tiêu đề / mô tả giữa các trang cùng ngôn ngữ.
+  const daGap = { vi: new Map(), en: new Map() }
+  let soSeo = 0
+  for (const b of ban.filter((x) => ['nhom', 'hang_muc', 'bai_viet', 'trang_nhan'].includes(x.bst))) {
+    const d = b.du_lieu
+    if (b.bst === 'bai_viet' && d.mau) continue
+    if (!d.seo) { loi.push(`${b.tep}: thiếu seo (tiêu đề, mô tả riêng — mục 16)`); continue }
+    soSeo++
+    for (const nn of ['vi', 'en']) {
+      const td = d.seo.tieu_de[nn]
+      const mt = d.seo.mo_ta[nn]
+      if (/\[[^\]]*\]/.test(td) || /\[[^\]]*\]/.test(mt)) loi.push(`${b.tep}: seo (${nn}) còn ngoặc vuông`)
+      if (`${td} – DTS`.length > 65) loi.push(`${b.tep}: tiêu đề SEO (${nn}) dài ${td.length + 6} ký tự kể cả " – DTS" (tối đa 65)`)
+      if (nn === 'vi' && (mt.length < 120 || mt.length > 160)) loi.push(`${b.tep}: mô tả SEO (vi) ${mt.length} ký tự (120–160)`)
+      if (nn === 'en' && mt.length > 160) loi.push(`${b.tep}: mô tả SEO (en) ${mt.length} ký tự (tối đa 160)`)
+      if (b.bst === 'hang_muc' && !td.toLowerCase().includes(d.ten[nn].toLowerCase())) loi.push(`${b.tep}: tiêu đề SEO (${nn}) "${td}" không chứa tên hạng mục "${d.ten[nn]}" (từ khóa chính)`)
+      for (const [loaiTruong, gt] of [['tiêu đề', td], ['mô tả', mt]]) {
+        const k = `${loaiTruong}:${gt}`
+        if (daGap[nn].has(k)) loi.push(`${b.tep}: ${loaiTruong} SEO (${nn}) trùng với ${daGap[nn].get(k)}`)
+        else daGap[nn].set(k, b.tep)
+      }
+    }
+  }
+  ghiChu.push(`bước 8: ${soSeo} file nhóm / hạng mục / bài viết / trang nhãn có seo riêng (hạng mục: tiêu đề chứa tên; mô tả vi 120–160, en ≤ 160 ký tự; tiêu đề ≤ 65; không trùng)`)
   return ketQua(loi, ghiChu)
 }
 

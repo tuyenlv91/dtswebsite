@@ -75,6 +75,50 @@ so_do:
       den: phan-mem
       re: doc
   duong_goi: [so-lieu, phan-mem, duong-co-so, muc-tieu]
+# --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
+nhu_cau:
+  - vi: "Doanh nghiệp muốn quản lý năng lượng theo một hệ thống có chính sách, mục tiêu và trách nhiệm rõ ràng, và tự nguyện áp dụng tiêu chuẩn ISO 50001 để vận hành hệ thống đó."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Hệ thống quản lý cần số liệu để xác lập đường cơ sở năng lượng, chọn chỉ số hiệu quả năng lượng và theo dõi mức đạt mục tiêu theo từng kỳ."
+    en: "[English draft pending Vietnamese approval]"
+giai_phap:
+  - vi: "DTS áp dụng ISO 50001 khi xây dựng hệ thống quản lý năng lượng cùng doanh nghiệp: chính sách năng lượng, phân công trách nhiệm, xem xét năng lượng, đường cơ sở năng lượng, chỉ số hiệu quả năng lượng, mục tiêu và kế hoạch hành động."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Phần mềm công cụ đi kèm lấy số liệu từ hệ thống đo đếm, tính suất tiêu hao năng lượng, so sánh với đường cơ sở và theo dõi tiến độ các kế hoạch hành động. Lãnh đạo và nhóm quản lý năng lượng xem cùng một bộ số liệu trên màn hình giám sát."
+    en: "[English draft pending Vietnamese approval]"
+pham_vi_cung_cap:
+  - vi: "Xem xét năng lượng: xác định các khu vực sử dụng năng lượng đáng kể và các yếu tố ảnh hưởng."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Soạn thảo chính sách năng lượng, quy trình, biểu mẫu của hệ thống quản lý."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Xác lập đường cơ sở năng lượng và chỉ số hiệu quả năng lượng."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Lập mục tiêu, kế hoạch hành động và phương pháp theo dõi, đo lường."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Cài đặt phần mềm công cụ theo dõi suất tiêu hao năng lượng và kết quả thực hiện."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Đào tạo nhóm quản lý năng lượng của doanh nghiệp."
+    en: "[English draft pending Vietnamese approval]"
+ket_qua_ban_giao:
+  - vi: "Bộ tài liệu hệ thống quản lý năng lượng: chính sách, quy trình, biểu mẫu, hồ sơ xem xét năng lượng."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Đường cơ sở năng lượng, danh mục chỉ số hiệu quả năng lượng, mục tiêu và kế hoạch hành động đã thống nhất với doanh nghiệp."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Phần mềm công cụ đã cài đặt, nối với số liệu đo đếm và nghiệm thu theo các tiêu chí đã thống nhất."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao [cần bổ sung thời hạn bảo hành]."
+    en: "[English draft pending Vietnamese approval]"
+ung_dung_ai:
+  - vi: "DTS xây dựng mô hình học máy trong phần mềm công cụ để dự báo phụ tải và tiêu thụ năng lượng theo sản lượng kế hoạch, đồng thời phát hiện các kỳ có suất tiêu hao năng lượng lệch khỏi đường cơ sở để nhóm quản lý năng lượng xem xét nguyên nhân."
+    en: "[English draft pending Vietnamese approval]"
+seo:
+  tieu_de:
+    vi: "Hệ thống quản lý năng lượng theo ISO 50001 cho doanh nghiệp"
+    en: "ISO 50001 Energy Management System"
+  mo_ta:
+    vi: "DTS xây dựng hệ thống quản lý năng lượng theo ISO 50001: chính sách, đường cơ sở, chỉ số hiệu quả năng lượng, kế hoạch hành động, phần mềm theo dõi."
+    en: "DTS builds ISO 50001 energy management systems: energy policy, baseline, performance indicators, action plans and software to track specific energy use."
+# --- hết nội dung bước 8 ---
 trang_thai:
   vi: nhap
   en: nhap

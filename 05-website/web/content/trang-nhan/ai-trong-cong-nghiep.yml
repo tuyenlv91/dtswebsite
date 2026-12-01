@@ -9,6 +9,15 @@ ten:
 mo_ta:
   vi: "Các hạng mục và bài viết có ứng dụng trí tuệ nhân tạo (AI) trong từng lĩnh vực của DTS."
   en: "[English draft pending Vietnamese approval]"
+# --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
+seo:
+  tieu_de:
+    vi: "AI trong công nghiệp: ứng dụng trí tuệ nhân tạo của DTS"
+    en: "AI in Industry: Artificial Intelligence in DTS Solutions"
+  mo_ta:
+    vi: "Ứng dụng trí tuệ nhân tạo (AI) trong giải pháp của DTS: dự báo phụ tải, phát hiện tiêu thụ bất thường, kiểm tra ngoại quan, bảo trì dự đoán, trợ lý AI."
+    en: "Artificial intelligence in DTS solutions: load forecasting, energy anomaly detection, visual inspection, predictive maintenance and enterprise AI assistants."
+# --- hết nội dung bước 8 ---
 trang_thai:
   vi: nhap
   en: nhap

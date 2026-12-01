@@ -69,6 +69,13 @@ const lienQuan = z.array(z.object({
   khac_biet: chu.describe('một câu nói rõ khác biệt (mục 2.6)'),
 }).strict())
 
+// Phase 2, bước 8 (bản quyết định mục 16): tiêu đề và mô tả riêng cho kết quả tìm kiếm. Không có thì trang dùng tên và câu tóm tắt.
+// Tiêu đề không gồm hậu tố " – DTS" (khuôn tiêu đề của website tự thêm); trang hạng mục lấy tên hạng mục làm từ khóa chính.
+const seo = z.object({
+  tieu_de: chu.describe('tiêu đề trong kết quả tìm kiếm (không gồm " – DTS"); trang hạng mục chứa tên hạng mục'),
+  mo_ta: chu.describe('mô tả trong kết quả tìm kiếm, khoảng 140–160 ký tự'),
+}).strict()
+
 // ---------- Nhóm (lĩnh vực): content/nhom/<ma>.yml ----------
 // Ba lĩnh vực và nhóm Thiết kế và phát triển theo yêu cầu (bản quyết định mục 2). Trang /giai-phap/<ma>, /en/solutions/<ma_en>.
 export const nhom = z.object({
@@ -79,6 +86,8 @@ export const nhom = z.object({
   nhu_cau: chu.describe('nhu cầu của doanh nghiệp mở đầu thẻ (khối 2 trang chủ, mục 4)'),
   tom_tat: chu.describe('mô tả trên thẻ nhóm (khối 2 trang chủ, trang Giải pháp)'),
   tong_quan: chu.optional().describe('khối Tổng quan của trang nhóm (cho người quyết định, mục 5)'),
+  // Bước 8: các đoạn tiếp theo của khối Tổng quan (nội dung nháp)
+  tong_quan_chi_tiet: dsChu.optional().describe('các đoạn tiếp theo của khối Tổng quan'),
   bieu_tuong: tepSvg.describe('biểu tượng lục giác trong public/bieu-tuong/'),
   hinh_the: tepSvg.describe('hình thẻ nhóm trong app/assets/hinh/'),
   hinh_dau_trang: tepSvg.describe('hình đầu trang nhóm trong app/assets/hinh/'),
@@ -86,6 +95,7 @@ export const nhom = z.object({
   dai_rieng: z.boolean().optional().describe('true: trang chủ trình bày nhóm thành dải riêng dưới các thẻ lĩnh vực (nhóm Thiết kế và phát triển theo yêu cầu)'),
   keu_goi_tieu_de: chu.optional().describe('tiêu đề dải kêu gọi riêng của trang, nếu khác câu chung'),
   lien_quan: lienQuan.optional().describe('nhóm, hạng mục dễ nhầm (mục 2.6)'),
+  seo: seo.optional(),
   trang_thai: trangThai,
 })
 
@@ -121,6 +131,14 @@ export const hangMuc = z.object({
   lien_quan: lienQuan.optional().describe('nhóm, hạng mục liên quan (hiện chéo; mục 2.6)'),
   bieu_tuong: tepSvg.optional().describe('biểu tượng lục giác (bước 6 vẽ đủ 15)'),
   cau_hoi: z.array(z.object({ hoi: chu, dap: chu }).strict()).optional().describe('câu hỏi thường gặp riêng của hạng mục'),
+  // Bước 8 (khuôn trang hạng mục mục 5): nội dung từng khối, nháp của Claude theo quy tắc mục 1.3 và cột Phạm vi mục 2. Mỗi phần tử một
+  // đoạn (nhu_cau, giai_phap, ung_dung_ai) hoặc một dòng danh sách (pham_vi_cung_cap, ket_qua_ban_giao). Chưa có thì khối hiện chỗ chờ.
+  nhu_cau: dsChu.optional().describe('khối Nhu cầu của doanh nghiệp (các đoạn)'),
+  giai_phap: dsChu.optional().describe('khối Giải pháp (các đoạn; sơ đồ kiến trúc hiện khi so_do.da_duyet)'),
+  pham_vi_cung_cap: dsChu.optional().describe('khối Phạm vi cung cấp (mỗi phần tử một dòng)'),
+  ket_qua_ban_giao: dsChu.optional().describe('khối Kết quả bàn giao (mỗi phần tử một dòng)'),
+  ung_dung_ai: dsChu.optional().describe('khối Ứng dụng AI (các đoạn; chỉ hiện khi có nhãn ai)'),
+  seo: seo.optional(),
   so_do: soDo.optional().describe('sơ đồ kiến trúc động (bước 6; chỉ hiện khi da_duyet)'),
   trang_thai: trangThai,
 })
@@ -135,6 +153,7 @@ export const trangNhan = z.object({
   nhan: z.enum(CONG_NGHE).describe('nhãn công nghệ được gom: ai, iot, ban-sao-so'),
   ten: chu,
   mo_ta: chu,
+  seo: seo.optional(),
   trang_thai: trangThai,
 })
 
@@ -189,6 +208,7 @@ export const baiViet = z.object({
   lien_quan: z.array(maTep).optional().describe('mã nhóm, hạng mục cùng chủ đề (liên kết nội bộ, mục 16)'),
   cong_nghe: z.array(z.enum(CONG_NGHE)).optional(),
   hinh: z.string().optional(),
+  seo: seo.optional(),
   mau,
   trang_thai: trangThai,
 })

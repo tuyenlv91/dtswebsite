@@ -56,11 +56,14 @@ const nhanCongNghe = computed(() => ((bv.value?.cong_nghe ?? []) as string[]).ma
 }))
 const duongDanTren = computed(() => [{ ten: t('trang.kienThuc.tieuDe'), den: hien('kien-thuc') ? localePath('kien-thuc') : undefined }])
 
+// Bước 8 (mục 16): tiêu đề, mô tả riêng cho kết quả tìm kiếm (trường seo); không có thì tiêu đề bài và câu tóm tắt
+const tieuDeSeo = computed(() => (bv.value ? chu(bv.value.seo?.tieu_de ?? bv.value.tieu_de) : undefined))
+const moTaSeo = computed(() => (bv.value ? chu(bv.value.seo?.mo_ta ?? bv.value.tom_tat) : undefined))
 useSeoMeta({
-  title: () => (bv.value ? chu(bv.value.tieu_de) : undefined),
-  description: () => (bv.value ? chu(bv.value.tom_tat) : undefined),
-  ogTitle: () => (bv.value ? `${chu(bv.value.tieu_de)} – DTS` : undefined),
-  ogDescription: () => (bv.value ? chu(bv.value.tom_tat) : undefined),
+  title: () => tieuDeSeo.value,
+  description: () => moTaSeo.value,
+  ogTitle: () => (tieuDeSeo.value ? `${tieuDeSeo.value} – DTS` : undefined),
+  ogDescription: () => moTaSeo.value,
   ogType: 'article',
 })
 // Dữ liệu có cấu trúc (mục 16): Article. Bước 7: địa chỉ tuyệt đối, nhà xuất bản là Organization của DTS, ngày đăng chỉ khi đã có ngày

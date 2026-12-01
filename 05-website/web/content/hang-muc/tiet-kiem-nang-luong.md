@@ -65,6 +65,49 @@ so_do:
     - tu: so-lieu
       den: bu-loc
   duong_goi: [so-lieu, dieu-khien]
+# --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
+nhu_cau:
+  - vi: "Doanh nghiệp cần giảm tiêu thụ năng lượng và công suất đỉnh ở các phụ tải lớn như bơm, quạt, máy nén khí, hệ thống lạnh và chiếu sáng, trong khi giữ nguyên sản lượng và chất lượng sản phẩm."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Mỗi giải pháp cần được chọn theo số liệu vận hành thực tế của phụ tải và được kiểm chứng kết quả bằng số liệu đo sau khi thực hiện."
+    en: "[English draft pending Vietnamese approval]"
+giai_phap:
+  - vi: "DTS xác định cơ hội tiết kiệm từ số liệu đo đếm và khảo sát tại hiện trường, lập phương án kỹ thuật cho từng phụ tải, sau đó thiết kế, cung cấp, lắp đặt và chạy thử giải pháp."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Với bơm và quạt, biến tần điều chỉnh tốc độ động cơ theo lưu lượng cần dùng thay cho van tiết lưu hoặc chạy liên tục ở tốc độ định mức. Với hệ thống điện, quản lý công suất đỉnh dịch chuyển hoặc cắt giảm phụ tải trong giờ cao điểm; bù công suất phản kháng và lọc sóng hài cải thiện hệ số công suất và chất lượng điện năng."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "[cần DTS xác nhận: đo kiểm kết quả tiết kiệm, so sánh với số liệu trước khi thực hiện, có hiệu chỉnh theo sản lượng]"
+    en: "[English draft pending Vietnamese approval]"
+pham_vi_cung_cap:
+  - vi: "Phân tích số liệu tiêu thụ, khảo sát phụ tải, xác định cơ hội tiết kiệm."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Điều khiển phụ tải, quản lý công suất đỉnh."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Biến tần cho bơm, quạt; tối ưu hệ thống khí nén, hệ thống lạnh, chiếu sáng."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Bù công suất phản kháng, lọc sóng hài."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "[cần DTS xác nhận: đo kiểm kết quả tiết kiệm sau khi thực hiện]"
+    en: "[English draft pending Vietnamese approval]"
+ket_qua_ban_giao:
+  - vi: "Phương án kỹ thuật cho từng giải pháp, kèm số liệu hiện trạng làm căn cứ."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Thiết bị, hệ thống đã lắp đặt, chạy thử và nghiệm thu theo các tiêu chí kỹ thuật đã thống nhất."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "[cần DTS xác nhận: báo cáo đo kiểm kết quả tiết kiệm]"
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Tài liệu vận hành và đào tạo cho bộ phận vận hành của doanh nghiệp."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao [cần bổ sung thời hạn bảo hành]."
+    en: "[English draft pending Vietnamese approval]"
+seo:
+  tieu_de:
+    vi: "Giải pháp tiết kiệm năng lượng cho nhà máy"
+    en: "Energy Efficiency Solutions for Factories"
+  mo_ta:
+    vi: "DTS triển khai giải pháp tiết kiệm năng lượng: quản lý công suất đỉnh, biến tần cho bơm, quạt, tối ưu khí nén, lạnh, chiếu sáng, bù công suất phản kháng."
+    en: "DTS delivers energy efficiency solutions: peak demand management, variable speed drives for pumps and fans, compressed air, cooling and lighting optimization."
+# --- hết nội dung bước 8 ---
 trang_thai:
   vi: nhap
   en: nhap
