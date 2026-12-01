@@ -27,6 +27,10 @@ const TAI_SAN = path.resolve(WEB, '..', 'tai-san')
 export const THU_MUC_HINH_RA = path.join(WEB, 'app', 'assets', 'hinh')
 export const THU_MUC_HINH_RIENG = path.join(WEB, 'hinh-rieng')
 export const THU_MUC_BIEU_TUONG_RA = path.join(WEB, 'public', 'bieu-tuong')
+// Phase 2, bước 6 (bản quyết định mục 14.2: "Hình An toàn thông tin, biểu tượng khiên: Bỏ"): bản gốc vẫn nằm trong tai-san/
+// (chỉ đọc) nhưng không chép vào dự án nữa. Lĩnh vực An toàn thông tin đã xóa ở bước 2; không trang, nội dung, bộ kiểm nào dùng
+// ba file này (scripts/nhap-csv.mjs chỉ còn tên file trong bản ghi Phase 1, không đọc file; CSV đóng băng).
+export const KHONG_CHEP = new Set(['dau-trang-an-toan-thong-tin.svg', 'linh-vuc-an-toan-thong-tin.svg', 'luc-giac-shield.svg'])
 
 const so = (x) => Number(Number(x).toFixed(3))
 const thuocTinh = (the, ten) => the.match(new RegExp(`\\s${ten}="([^"]*)"`))?.[1]
@@ -151,7 +155,7 @@ export function chuyenMotHinh(ten, goc) {
 
 export function sinhTatCa() {
   const ra = new Map()
-  for (const f of fs.readdirSync(path.join(TAI_SAN, 'hinh')).filter((x) => x.endsWith('.svg')).sort()) {
+  for (const f of fs.readdirSync(path.join(TAI_SAN, 'hinh')).filter((x) => x.endsWith('.svg') && !KHONG_CHEP.has(x)).sort()) {
     ra.set(path.join(THU_MUC_HINH_RA, f), chuyenMotHinh(f, fs.readFileSync(path.join(TAI_SAN, 'hinh', f), 'utf8')))
   }
   // Góp ý sau nâng cấp 1: hình website tự vẽ (tai-san/ chỉ đọc) đặt ở hinh-rieng/, đi cùng đường chuyển. Tên không được
@@ -163,7 +167,7 @@ export function sinhTatCa() {
       ra.set(dich, chuyenMotHinh(f, fs.readFileSync(path.join(THU_MUC_HINH_RIENG, f), 'utf8')))
     }
   }
-  for (const f of fs.readdirSync(path.join(TAI_SAN, 'bieu-tuong')).filter((x) => /^luc-giac-.*.svg$/.test(x)).sort()) {
+  for (const f of fs.readdirSync(path.join(TAI_SAN, 'bieu-tuong')).filter((x) => /^luc-giac-.*.svg$/.test(x) && !KHONG_CHEP.has(x)).sort()) {
     ra.set(path.join(THU_MUC_BIEU_TUONG_RA, f), fs.readFileSync(path.join(TAI_SAN, 'bieu-tuong', f), 'utf8'))
   }
   return ra

@@ -239,5 +239,14 @@
   },
   "cauHoi": {
     "lienQuan": "Liên quan"
+  },
+  "soDoKienTruc": {
+    "ten": "Sơ đồ kiến trúc, các đường dữ liệu"
+  },
+  "keChuyen": {
+    "buoc1": "Điểm đo ghi nhận số liệu tại thiết bị",
+    "buoc2": "Gateway thu thập và gửi số liệu lên máy chủ",
+    "buoc3": "Máy chủ lưu trữ và xử lý số liệu",
+    "buoc4": "Số liệu hiện trên màn hình giám sát"
   }
 }

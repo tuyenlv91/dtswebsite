@@ -4,6 +4,12 @@
 // Ra: app/assets/hinh-duyet/<ten>.svg, mỗi hình hai bản:
 //   p2-linh-vuc-<nhom>.svg   cỡ thẻ lĩnh vực (300 × 243, có nền tối, cắt theo khung thẻ như các hình linh-vuc-* cũ)
 //   p2-dau-trang-<nhom>.svg  cỡ đầu trang (300 × 250, nền trong suốt, nổi trên nền đầu trang)
+// Bước 6 (Đợt 3, bản quyết định mục 14.2) — chạy cùng lệnh, tám hình trên giữ đúng byte cũ:
+//   p2-dau-trang-giai-phap.svg  đầu trang Giải pháp: hình dau-trang-giai-phap.svg đang dùng, thay phiến khiên (An toàn thông tin)
+//                               bằng phiến tự động hóa (cảnh tay máy – băng tải – tủ điều khiển của hình p2 Tự động hóa, thu nhỏ)
+//   p2-dau-trang-san-pham.svg   đầu trang Sản phẩm: ghép bo mạch của thiet-bi-gateway.svg và màn hình của man-hinh-phan-mem.svg
+//   luc-giac/luc-giac-<vật thể>.svg  16 biểu tượng lục giác (15 hạng mục, trang AI) và vật thể phụ của sơ đồ kiến trúc,
+//                               sinh từ bieu-tuong-luc-giac.mjs (cùng nguồn với thành phần BieuTuongLucGiac.vue)
 // Hình ở thư mục hinh-duyet/ chỉ dùng cho trang nội bộ "Bảng duyệt hình" (/noi-bo/duyet-hinh). Hình nào được chủ dự án
 // duyệt mới chuyển sang app/assets/hinh/ và vào trang chính.
 //
@@ -15,6 +21,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { HINH as HINH_LUC_GIAC, svgLucGiac, tenTepLucGiac } from '../bieu-tuong-luc-giac.mjs'
 
 const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const RA = path.join(WEB, 'app', 'assets', 'hinh-duyet')
@@ -170,7 +177,9 @@ function veNangLuong(v) {
 // ===================== 2. Tự động hóa công nghiệp =====================
 // Tay máy sáu trục gắp vật trên băng tải, tủ điều khiển có đèn báo.
 // Chuyển động: tay máy xoay, gắp và đặt theo chu kỳ; băng tải chạy; đèn báo đổi trạng thái.
-function veTuDongHoa(v) {
+// Tùy chọn (bước 6, chỉ cho bản thu nhỏ trên đầu trang Giải pháp; mặc định giữ đúng byte của hình p2 đã duyệt):
+//   tuThe: tư thế đứng yên của tay máy ('A' trên chỗ gắp, 'B' kẹp đã hạ xuống kiện); caoTu: chiều cao tủ điều khiển.
+function veTuDongHoa(v, { tuThe: tuTheTinh = 'A', caoTu = 64 } = {}) {
   const { P, da, hop, matTrai, matTren, hoatAnh, id } = v
   const CHU_KY = '7s'
   let s = ''
@@ -182,12 +191,12 @@ function veTuDongHoa(v) {
     + '<line x1="-6" y1="12" x2="6" y2="18" stroke="#73580D" stroke-width="1.2"/></g>'
 
   // Tủ điều khiển, góc sau trái
-  s += hop(72, 4, 0, 26, 18, 64, MAU.thep)
+  s += hop(72, 4, 0, 26, 18, caoTu, MAU.thep)
   const den = (ten, khung) => hoatAnh(ten, khung, CHU_KY)
   const denXanh = den('den-xanh', '0%,21%{opacity:1}23%,63%{opacity:.25}65%,100%{opacity:1}')
   const denVang = den('den-vang', '0%,21%{opacity:.2}23%,30%{opacity:1}33%,38%{opacity:.35}41%,48%{opacity:1}51%,56%{opacity:.35}59%,63%{opacity:1}65%,100%{opacity:.2}')
-  s += `<g transform="${matTrai(72, 22, 64)}">`
-    + '<rect x="2" y="3" width="22" height="58" rx="1" fill="#6C84AD" stroke="#C9DAF5" stroke-width=".6"/>'
+  s += `<g transform="${matTrai(72, 22, caoTu)}">`
+    + `<rect x="2" y="3" width="22" height="${caoTu - 6}" rx="1" fill="#6C84AD" stroke="#C9DAF5" stroke-width=".6"/>`
     + '<rect x="5" y="7" width="16" height="10" fill="#0B1B3F" stroke="#35C2F0" stroke-width=".5"/>'
     + '<line x1="7" y1="10.5" x2="16" y2="10.5" stroke="#35C2F0" stroke-width="1"/><line x1="7" y1="13.5" x2="13" y2="13.5" stroke="#2DD4BF" stroke-width="1"/>'
     + '<circle cx="7" cy="24" r="2.3" fill="#0B1B3F"/><circle cx="13" cy="24" r="2.3" fill="#0B1B3F"/><circle cx="19" cy="24" r="2.3" fill="#0B1B3F"/>'
@@ -195,8 +204,8 @@ function veTuDongHoa(v) {
     + `<circle cx="13" cy="24" r="2" fill="#FFC21A" class="${denVang}" opacity=".2"/>`
     + '<circle cx="19" cy="24" r="2" fill="#E25563" opacity=".22"/>'
     + '<rect x="5" y="30" width="5" height="3" rx=".6" fill="#E8EEF8"/><rect x="11" y="30" width="5" height="3" rx=".6" fill="#E8EEF8"/>'
-    + '<rect x="20" y="36" width="1.6" height="9" rx=".8" fill="#E8EEF8"/>'
-    + [50, 53, 56].map((y) => `<line x1="7" y1="${y}" x2="19" y2="${y}" stroke="#4E648C" stroke-width="1.1"/>`).join('')
+    + (caoTu >= 60 ? '<rect x="20" y="36" width="1.6" height="9" rx=".8" fill="#E8EEF8"/>' : '')
+    + [caoTu - 14, caoTu - 11, caoTu - 8].map((y) => `<line x1="7" y1="${y}" x2="19" y2="${y}" stroke="#4E648C" stroke-width="1.1"/>`).join('')
     + '</g>'
 
   // Bệ đặt hàng (bên phải) và kiện đã đặt
@@ -258,7 +267,7 @@ function veTuDongHoa(v) {
   const ngonTrai = hoatAnh('ngon-trai', '0%,20%{transform:translateX(0)}23%,60%{transform:translateX(2.5px)}63%,100%{transform:translateX(0)}', CHU_KY)
   const ngonPhai = hoatAnh('ngon-phai', '0%,20%{transform:translateX(0)}23%,60%{transform:translateX(-2.5px)}63%,100%{transform:translateX(0)}', CHU_KY)
   const kienKep = hoatAnh('kien-kep', '0%,23.9%{opacity:0}24%,60.9%{opacity:1}61%,100%{opacity:0}', CHU_KY)
-  const A = tuThe.A
+  const A = tuThe[tuTheTinh]
   s += `<g transform="translate(${f(S[0])} ${f(S[1])})"><g class="${vai}" transform="rotate(${f(A.vai)})">`
     + `<rect x="-6" y="-7" width="${L1 + 12}" height="14" rx="7" fill="#FFC21A"/><rect x="-6" y="0" width="${L1 + 12}" height="7" rx="3.5" fill="#D9A013"/>`
     + `<g transform="translate(${L1} 0)"><g class="${khuyu}" transform="rotate(${f(A.khuyu)})">`
@@ -442,3 +451,95 @@ for (const [nhom, ve] of CAC_HINH) {
     console.log(`${ten}.svg  ${svg.length} byte`)
   }
 }
+
+// ===================== Bước 6 (Đợt 3): hình đầu trang Giải pháp, Sản phẩm; biểu tượng lục giác =====================
+const HINH_DANG_DUNG = path.join(WEB, 'app', 'assets', 'hinh')
+/** Đổi tiền tố id của một hình đã chuyển (app/assets/hinh/<cu>.svg: id "<cu>--x") sang tiền tố mới, để ghép nhiều hình vào một. */
+const doiTienTo = (chuoi, cu, moi) => chuoi.split(`${cu}--`).join(`${moi}--`)
+
+// ---- Đầu trang Giải pháp ----
+// Hình gốc: bốn phiến đẳng cự (bo mạch, màn hình phần mềm, khiên, biểu đồ) và các hạt dữ liệu bay lên (chuyển động duy nhất).
+// Giữ nguyên ba phiến và hạt; phiến bên phải giữ bệ, bỏ khung và khiên, đặt cảnh tự động hóa của hình p2 (veTuDongHoa) thu nhỏ
+// theo tỉ lệ bệ: bệ p2 cạnh 112, phiến cạnh 54 → hệ số 54 / 112; đỉnh sau bệ p2 (150, 89.5) trùng đỉnh sau phiến (212, 109).
+// Cảnh tự động hóa ở khung đứng yên (tay máy trên chỗ gắp, kiện trên băng tải, đèn xanh): không thêm điểm động thứ hai.
+function veDauTrangGiaiPhap() {
+  const TEN = 'p2-dau-trang-giai-phap'
+  let goc = fs.readFileSync(path.join(HINH_DANG_DUNG, 'dau-trang-giai-phap.svg'), 'utf8')
+  goc = doiTienTo(goc, 'dau-trang-giai-phap', TEN).replace(/cd-dau-trang-giai-phap-/g, `${TEN}-hat-`)
+  const dau = goc.indexOf('<polygon points="158.0,136.0 212.0,163.0')
+  const batDauKhung = goc.indexOf('<polygon points="209.3,110.6', dau)
+  const ketThuc = goc.indexOf('<polygon points="96.0,180.0', dau)
+  if (dau < 0 || batDauKhung < 0 || ketThuc < 0) throw new Error('dau-trang-giai-phap.svg đã đổi, không tìm thấy phiến khiên')
+  const v = boVe(`${TEN}-tdh`)
+  // Vòng sửa 1: kẹp hạ xuống ngay trên kiện (tư thế B), tủ điều khiển thấp hơn (44 thay 64) cho phiến cân với ba phiến kia
+  const canh = veTuDongHoa(v, { tuThe: 'B', caoTu: 44 }) // bỏ v.css: cảnh đứng yên ở khung có nghĩa
+  const k = 54 / 112
+  const nhom = `<g transform="translate(${f(212 - 150 * k)} ${f(109 - 89.5 * k)}) scale(${Math.round(k * 10000) / 10000})">${canh}</g>`
+  const svg = goc.slice(0, batDauKhung) + nhom + goc.slice(ketThuc)
+  return svg.replace('/* Sinh bởi scripts/chuyen-svg.mjs từ SMIL của tai-san/hinh/dau-trang-giai-phap.svg */',
+    '/* Sinh bởi scripts/ve-hinh-phase-2.mjs từ app/assets/hinh/dau-trang-giai-phap.svg (chuyển động hạt dữ liệu giữ nguyên) */')
+}
+
+// ---- Đầu trang Sản phẩm ----
+// Ghép hai hình đang có, vẽ lại trên bệ chung của các đầu trang p2 (cùng cỡ, cùng phép chiếu với bốn đầu trang nhóm):
+// - DTS Gateway: thiết bị có vỏ hộp (đọc là thiết bị, không phải bo mạch trần — soát vòng 1), hai ăng-ten, mặt trước có cổng nối
+//   và đèn báo; mặt trên có ô kính nhìn thấy vi mạch chính và đường mạch lấy từ thiet-bi-gateway.svg.
+// - DTS Monitor: màn hình để bàn (trụ ngắn), nội dung lấy từ man-hinh-phan-mem.svg, bỏ chữ (quá nhỏ để đọc và lệ thuộc ngôn ngữ),
+//   ba con số thay bằng vạch đậm, chiếu lên mặt đứng quay về trước trái.
+// Một điểm động chính: gói dữ liệu chạy dọc cáp trên bệ, từ gateway tới chân màn hình. Khung đứng yên: gói ẩn.
+function veDauTrangSanPham() {
+  const TEN = 'p2-dau-trang-san-pham'
+  const v = boVe(TEN)
+  const { P, da, hop, matTrai, matTren, hoatAnh, id, diem } = v
+  const { defs, nen } = nenVaBe(v, 'dau-trang')
+  let s = ''
+  // Cáp trên bệ: gateway → chân màn hình
+  const capDs = [[54, 74], [74, 74], [74, 36]]
+  const capP = capDs.map(([x, y]) => P(x, y, 0.5))
+  s += `<polyline points="${diem(capP)}" fill="none" stroke="#071330" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>`
+    + `<polyline points="${diem(capP)}" fill="none" stroke="#35C2F0" stroke-opacity=".55" stroke-width="1" stroke-linejoin="round"/>`
+  const goi = hoatAnh('goi', `0%{transform:translate(${capP[0][0]}px,${capP[0][1]}px);opacity:0}10%{opacity:1}45%{transform:translate(${capP[1][0]}px,${capP[1][1]}px)}88%{opacity:1}100%{transform:translate(${capP[2][0]}px,${capP[2][1]}px);opacity:0}`, '2.4s')
+  s += `<g class="${goi}" opacity="0" transform="translate(${capP[0][0]} ${capP[0][1]})"><circle r="4.4" fill="#6EE7A8" opacity=".45" filter="url(#${id('glow-s')})"/><circle r="2.4" fill="#E4FFF8"/></g>`
+
+  // Màn hình (sau phải): đế, trụ ngắn, thân màn hình
+  s += hop(62, 22, 0, 28, 18, 2, MAU.khoi)
+  s += hop(73, 29, 2, 6, 4, 12, MAU.thep)
+  s += hop(38, 30, 14, 66, 4, 44, MAU.toi)
+  const mh = fs.readFileSync(path.join(HINH_DANG_DUNG, 'man-hinh-phan-mem.svg'), 'utf8')
+  const noiDung = mh.slice(mh.indexOf('>') + 1, mh.lastIndexOf('</svg>')).replace(/<text\b[\s\S]*?<\/text>/g, '')
+  const oSo = [[200, 78], [370, 46], [540, 52]].map(([x, w]) => `<rect x="${x}" y="68" width="74" height="7" rx="3.5" fill="#C9D0E6"/><rect x="${x}" y="88" width="${w}" height="17" rx="3" fill="#1A1C3A"/>`).join('')
+  const k = 62 / 700
+  s += `<g transform="${matTrai(38, 34, 58)}"><g transform="translate(2 2.4) scale(${Math.round(k * 10000) / 10000})"><rect x="-10" y="-10" width="720" height="420" rx="12" fill="#0B1B3F" stroke="#35C2F0" stroke-width="6"/>${noiDung}${oSo}</g></g>`
+
+  // DTS Gateway (trước trái): vỏ hộp, ô kính trên nắp thấy vi mạch, mặt trước có cổng và đèn
+  const [gx, gy, gw, gd, gh] = [6, 54, 46, 34, 16]
+  s += hop(gx, gy, 0, gw, gd, gh, MAU.sang)
+  // ăng-ten (sau, vẽ trước nắp cho đúng lớp)
+  const angTen = (x, y) => { const [X, Y] = P(x, y, gh); return `<line x1="${X}" y1="${Y}" x2="${X}" y2="${f(Y - 26)}" stroke="#C9DAF5" stroke-width="2.4" stroke-linecap="round"/><circle cx="${X}" cy="${f(Y - 26)}" r="2.2" fill="#2DD4BF"/>` }
+  s += angTen(gx + 6, gy + 5) + angTen(gx + gw - 6, gy + 5)
+  // ô kính trên nắp: nền mạch, đường mạch, vi mạch chính (theo thiet-bi-gateway.svg)
+  s += `<g transform="${matTren(gx + 6, gy + 6, gh)}">`
+    + `<rect x="0" y="0" width="${gw - 12}" height="${gd - 12}" rx="1.5" fill="#12307E" stroke="#35C2F0" stroke-width=".8"/>`
+    + [[[3, 5], [10, 5], [13, 8]], [[31, 5], [24, 5], [21, 8]], [[3, 17], [10, 17], [13, 14]], [[31, 17], [24, 17], [21, 14]]].map((ds) => `<polyline points="${ds.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#7FD8FF" stroke-opacity=".85" stroke-width=".8"/>`).join('')
+    + `<rect x="12" y="6" width="10" height="10" fill="#0B1B3F" stroke="#9FF5E6" stroke-opacity=".7" stroke-width=".6"/><rect x="14.5" y="8.5" width="5" height="5" fill="#2DD4BF"/>`
+    + '</g>'
+  // mặt trước trái (y = gy + gd): cổng mạng, cổng nối tiếp, đèn báo
+  s += `<g transform="${matTrai(gx, gy + gd, gh)}">`
+    + [5, 13].map((u) => `<rect x="${u}" y="5" width="6" height="5.5" rx=".6" fill="#16244A" stroke="#7F97BF" stroke-width=".5"/>`).join('')
+    + '<rect x="22" y="6" width="9" height="3.6" rx="1.2" fill="#16244A" stroke="#7F97BF" stroke-width=".5"/>'
+    + [35, 38.5, 42].map((u, i) => `<circle cx="${u}" cy="8" r="1.1" fill="${['#6EE7A8', '#6EE7A8', '#FFC21A'][i]}"/>`).join('')
+    + '</g>'
+  void da
+  const them = `<filter id="${id('glow-s')}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 250" aria-hidden="true"><defs><style>/* Sinh bởi scripts/ve-hinh-phase-2.mjs */\n${v.css.join('\n')}\n</style>${defs}${them}</defs>${nen}${s}</svg>\n`
+}
+
+for (const [ten, ve] of [['p2-dau-trang-giai-phap', veDauTrangGiaiPhap], ['p2-dau-trang-san-pham', veDauTrangSanPham]]) {
+  const svg = ve()
+  fs.writeFileSync(path.join(RA, `${ten}.svg`), svg)
+  console.log(`${ten}.svg  ${svg.length} byte`)
+}
+const RA_LUC_GIAC = path.join(RA, 'luc-giac')
+fs.mkdirSync(RA_LUC_GIAC, { recursive: true })
+for (const hinh of Object.keys(HINH_LUC_GIAC)) fs.writeFileSync(path.join(RA_LUC_GIAC, tenTepLucGiac(hinh)), svgLucGiac(hinh) + '\n')
+console.log(`luc-giac/  ${Object.keys(HINH_LUC_GIAC).length} biểu tượng`)

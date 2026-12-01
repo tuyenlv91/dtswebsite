@@ -241,5 +241,14 @@
   },
   "cauHoi": {
     "lienQuan": "Related"
+  },
+  "soDoKienTruc": {
+    "ten": "Architecture diagram, data paths"
+  },
+  "keChuyen": {
+    "buoc1": "The metering point records the reading",
+    "buoc2": "The gateway collects the data and sends it to the server",
+    "buoc3": "The server stores and processes the data",
+    "buoc4": "The reading appears on the monitoring screen"
   }
 }

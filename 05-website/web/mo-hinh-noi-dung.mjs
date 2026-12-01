@@ -17,6 +17,7 @@
 // - Bản tiếng Anh của nội dung dài chờ tiếng Việt được duyệt thì ghi đúng câu CHO_BAN_EN (DIEU-PHOI.md luật 7).
 // - Chỗ chờ nội dung thật viết trong ngoặc vuông ở cả hai ngôn ngữ (DEC-20, DEC-34).
 import { z } from 'zod'
+import { HINH as HINH_LUC_GIAC } from './bieu-tuong-luc-giac.mjs'
 
 const MA = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const maTep = z.string().regex(MA, 'mã viết thường, không dấu, nối bằng gạch ngang')
@@ -88,6 +89,23 @@ export const nhom = z.object({
   trang_thai: trangThai,
 })
 
+// Phase 2, bước 6 (bản quyết định mục 14.3 điểm 3): sơ đồ kiến trúc động của trang hạng mục. Khuôn vẽ: so-do-kien-truc.mjs.
+// Lượt này chỉ bốn hạng mục năng lượng 1.1–1.4 có sơ đồ; hạng mục khác làm theo đợt nội dung. Trang hạng mục chỉ hiện sơ đồ
+// khi da_duyet: true (chủ dự án duyệt trên Bảng duyệt hình); mặc định false.
+const soDo = z.object({
+  da_duyet: z.boolean().describe('true: chủ dự án đã duyệt sơ đồ trên Bảng duyệt hình, trang hạng mục hiện sơ đồ'),
+  nut: z.array(z.object({
+    ma: maTep,
+    nhan: chu,
+    hinh: z.enum(Object.keys(HINH_LUC_GIAC)).describe('biểu tượng lục giác của nút (bieu-tuong-luc-giac.mjs)'),
+    cot: z.number().int().min(0).max(5),
+    hang: z.number().min(0).max(4).multipleOf(0.5).describe('hàng; được lẻ nửa ô (nút nằm giữa hai hàng)'),
+    suy_luan: z.boolean().optional().describe('true: nút là suy luận kỹ thuật, chờ kỹ sư DTS soát'),
+  }).strict()).min(2),
+  noi: z.array(z.object({ tu: maTep, den: maTep, re: z.enum(['doc']).optional() }).strict()).min(1),
+  duong_goi: z.array(maTep).min(2).describe('đường của gói dữ liệu chạy trên sơ đồ'),
+}).strict()
+
 // ---------- Hạng mục: content/hang-muc/<ma>.md ----------
 // 15 hạng mục (mục 2.1–2.4). Địa chỉ không chứa tên nhóm: /giai-phap/<ma>, /en/solutions/<ma_en> (mục 7 điểm 1).
 // Thân bài Markdown (bước 8): tiếng Việt trong <ma>.md, tiếng Anh trong <ma>.en.md.
@@ -103,6 +121,7 @@ export const hangMuc = z.object({
   lien_quan: lienQuan.optional().describe('nhóm, hạng mục liên quan (hiện chéo; mục 2.6)'),
   bieu_tuong: tepSvg.optional().describe('biểu tượng lục giác (bước 6 vẽ đủ 15)'),
   cau_hoi: z.array(z.object({ hoi: chu, dap: chu }).strict()).optional().describe('câu hỏi thường gặp riêng của hạng mục'),
+  so_do: soDo.optional().describe('sơ đồ kiến trúc động (bước 6; chỉ hiện khi da_duyet)'),
   trang_thai: trangThai,
 })
 

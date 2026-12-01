@@ -153,6 +153,22 @@ export async function kiemChuyenDongHinh(trinhDuyet) {
     if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== nd) loi.push(`${path.relative(THU_MUC_WEB, f)} khác bản sinh từ tai-san (chạy npm run chuyen-svg)`)
   }
   ghiChu.push(`${soFile} file trong bản dựng không có thẻ <animate>/<animateTransform>/<set>; app/assets/hinh khớp tai-san`)
+  // Phase 2, bước 6: hình chờ duyệt (app/assets/hinh-duyet/, kể cả thư mục con luc-giac/) cũng phải là SVG chuyển động bằng CSS
+  // trong <style> của hình (goc.css tắt khi giảm chuyển động, dừng khi ra khỏi màn hình): không SMIL, không script, không
+  // animation đặt trong thuộc tính style của phần tử ngoài animation-delay.
+  {
+    const hd = duyet(path.join(THU_MUC_WEB, 'app', 'assets', 'hinh-duyet')).filter((f) => f.endsWith('.svg'))
+    let coChuyenDong = 0
+    for (const f of hd) {
+      const s = fs.readFileSync(f, 'utf8')
+      const r = path.relative(THU_MUC_WEB, f)
+      if (/<(animate|animateTransform|animateMotion|set)\b/.test(s)) loi.push(`${r}: có thẻ SMIL`)
+      if (/<script\b|\son[a-z]+="/i.test(s)) loi.push(`${r}: có mã chạy (script / on…)`)
+      if (/style="[^"]*animation(?!-delay)/.test(s)) loi.push(`${r}: hoạt ảnh đặt trong thuộc tính style (phải nằm trong <style> của hình)`)
+      if (/@keyframes/.test(s)) coChuyenDong++
+    }
+    ghiChu.push(`app/assets/hinh-duyet: ${hd.length} SVG (${coChuyenDong} có chuyển động CSS), không SMIL, không script`)
+  }
 
   // Bước 4: thêm trang chủ hai ngôn ngữ (đầu trang chủ có lưới hạt, hình ba tầng, sơ đồ, quy trình)
   // Phase 2 (bước 2): nhóm đọc từ content/nhom/; địa chỉ mới của Tài liệu, Kiến thức

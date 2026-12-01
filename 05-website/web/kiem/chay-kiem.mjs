@@ -25,6 +25,7 @@ import { kiemKhungTrangChu, kiemNoiDungTrangChu, kiemHieuNangChuyenDong, kiemDun
 import { kiemTrungMa, kiemChuyenHuong, kiemKhongLoNhap, kiemMenuChanTrang, kiemMenuChayThat, kiemKhongDungTrangNhap, bangCuaBanDung } from './kiem-phase-2.mjs'
 import { THU_MUC_MAY_CHU } from './kiem-studio.mjs'
 import { kiemTamBai, kiemHoTroGiaoThuc, kiemNangLuc, kiemKhongLogoHang, kiemLienKetTrangMoi } from './kiem-buoc-5-p2.mjs'
+import { kiemLucGiac, kiemHinhDuyetTrangThat, kiemDot3DuyetHinh, kiemDungNgoaiManHinh } from './kiem-buoc-6-p2.mjs'
 
 const thamSo = new Set(process.argv.slice(2))
 // Bước 6: --chi=<chuỗi>[,<chuỗi>…] chỉ chạy các mục có tên chứa chuỗi đó (để sửa / chứng minh bắt lỗi nhanh);
@@ -105,6 +106,14 @@ const MUC_P2_BUOC_5 = [
   'Phase 2 bước 5: trang Năng lực đủ giao thức, tiêu chuẩn mục 12.2, dẫn theo DEC-59; không "áp dụng" trước tên giao thức',
   'Phase 2 bước 5: không logo hãng (ảnh chỉ từ nguồn của website, không tên hãng ở Sản phẩm, Đối tác)',
   'Phase 2 bước 5: mọi liên kết trên các trang bước 5 trả 200 ở hai ngôn ngữ (bản thử)',
+]
+// Phase 2, bước 6: hình và chuyển động còn lại, chỉ bày trên Bảng duyệt hình (kiem/kiem-buoc-6-p2.mjs; bản quyết định mục 14.2–14.4)
+const MUC_P2_BUOC_6 = [
+  'Phase 2 bước 6: đủ 16 biểu tượng lục giác (15 hạng mục, trang AI), đúng kiểu nét; sơ đồ kiến trúc đúng bốn hạng mục 1.1–1.4, dữ liệu hợp lệ',
+  'Phase 2 bước 6: trang thật không dùng hình chờ duyệt (hinh-duyet ngoài tám hình p2 đã duyệt), sơ đồ kể chuyện, lục giác tự vẽ; sơ đồ kiến trúc chỉ khi đã duyệt',
+  'Phase 2 bước 6: Bảng duyệt hình đủ mục Đợt 3; giảm chuyển động tắt hết; lục giác vẽ một lần; sơ đồ kể chuyện theo cuộn; sơ đồ kiến trúc dừng khi ra khỏi màn hình',
+  // vòng sửa 1 bước 6 (soát: hình so sánh trần trên trang duyệt chạy cả khi ngoài màn hình)
+  'Phase 2 bước 6: mọi hình có hoạt ảnh trên trang chủ, trang Giải pháp, Bảng duyệt hình dừng khi ra khỏi màn hình (1440, 390); trang duyệt đứng ở mục tĩnh không tốn luồng chính',
 ]
 // Phase 2 (KE-HOACH-PHASE-2.md mục 3 điểm 12; bản quyết định mục 18 điểm 9): các mục so với v9 và các mục gắn với khuôn
 // Phase 1 đã bị thay. TẠM BỎ QUA có lý do (bộ kiểm vẫn xanh để lỗi thật không bị lẫn); bước ghi bên cạnh sẽ bật lại / viết lại.
@@ -347,6 +356,7 @@ async function main() {
   await chayMuc(MUC_P2_BUOC_5[1], async () => kiemHoTroGiaoThuc())
   await chayMuc(MUC_P2_BUOC_5[2], async () => kiemNangLuc())
   await chayMuc(MUC_P2_BUOC_5[3], async () => kiemKhongLogoHang())
+  await chayMuc(MUC_P2_BUOC_6[0], async () => kiemLucGiac())
   await chayMuc(MUC_PHASE_2[3], async () => kiemKhongLoNhap(process.env.DTS_THU_MUC_CHAY_THAT ? path.resolve(THU_MUC_WEB, process.env.DTS_THU_MUC_CHAY_THAT) : undefined))
   // Phase 2, bước 4: bản chạy thật (DTS_THU_MUC_CHAY_THAT, hoặc bản đang kiểm nếu dựng với DTS_CHE_DO=chay-that)
   await chayMuc(MUC_BUOC_4[7], async () => {
@@ -356,7 +366,7 @@ async function main() {
   await chayMuc(MUC_PHASE_2[5], async () => kiemMenuChayThat(process.env.DTS_THU_MUC_CHAY_THAT ? path.resolve(THU_MUC_WEB, process.env.DTS_THU_MUC_CHAY_THAT) : undefined))
 
   if (!coBanDung) {
-    for (const ten of [MUC_PHASE_2[1], MUC_PHASE_2[4], MUC_PHASE_2[6], MUC_P2_BUOC_5[0], MUC_P2_BUOC_5[4], 'Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1280/1440/1920)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5], ...MUC_BUOC_4.slice(0, 7), MUC_BUOC_4[8], ...MUC_BUOC_5.slice(0, 3), ...MUC_BUOC_6]) {
+    for (const ten of [MUC_PHASE_2[1], MUC_PHASE_2[4], MUC_PHASE_2[6], MUC_P2_BUOC_5[0], MUC_P2_BUOC_5[4], MUC_P2_BUOC_6[1], MUC_P2_BUOC_6[2], MUC_P2_BUOC_6[3], 'Phông tự lưu', 'Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404', 'Bản dịch hiện trên trang', 'Logo trên trang', 'Ảnh chụp so với v9 (390/768/1280/1440/1920)', 'Khung menu so với v9 (±4px)', 'Bề rộng, tràn ngang', 'Bàn phím', 'Tương phản và trợ năng (axe-core)', 'Tương phản đo bằng điểm ảnh (mọi chữ)', 'Giảm chuyển động', 'Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn', 'Lighthouse (điện thoại giả lập)', ...MUC_BUOC_3.slice(0, 4), MUC_BUOC_3[5], ...MUC_BUOC_4.slice(0, 7), MUC_BUOC_4[8], ...MUC_BUOC_5.slice(0, 3), ...MUC_BUOC_6]) {
       ghi(ten, { boQua: true, dat: false, lyDo: 'không có bản dựng (bước dựng trượt)' })
     }
   } else {
@@ -370,6 +380,9 @@ async function main() {
       await chayMuc(MUC_PHASE_2[6], () => kiemKhongDungTrangNhap({ gocUrl: GOC_URL }))
       await chayMuc(MUC_P2_BUOC_5[0], () => kiemTamBai())
       await chayMuc(MUC_P2_BUOC_5[4], () => kiemLienKetTrangMoi())
+      await chayMuc(MUC_P2_BUOC_6[1], async () => kiemHinhDuyetTrangThat())
+      await chayMuc(MUC_P2_BUOC_6[2], () => kiemDot3DuyetHinh(trinhDuyet, { cheDo: bangCuaBanDung(THU_MUC_RA).cheDo }))
+      await chayMuc(MUC_P2_BUOC_6[3], () => kiemDungNgoaiManHinh(trinhDuyet, { cheDo: bangCuaBanDung(THU_MUC_RA).cheDo }))
       await chayMuc('Bản dịch hiện trên trang', () => kiemDichTrenTrang(trinhDuyet))
       await chayMuc('Logo trên trang', () => kiemLogoTrenTrang(trinhDuyet))
       await chayMuc('Ảnh chụp so với v9 (390/768/1280/1440/1920)', () => kiemAnhChup(trinhDuyet))

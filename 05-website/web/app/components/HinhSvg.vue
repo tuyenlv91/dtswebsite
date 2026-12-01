@@ -9,6 +9,12 @@ const props = defineProps<{
   lienKet?: Record<string, { den: string, nhan: string }>
   /** Bước 4: hình có liên kết thì không là role="img" (axe: nested-interactive); đặt role="group" với tên này */
   tenNhom?: string
+  /**
+   * Phase 2, bước 6 (để lại từ bước 4): vùng liên kết trong suốt vẽ CUỐI hình, theo đúng thứ tự cần cho phím Tab và trình đọc
+   * màn hình (tọa độ theo viewBox). Khi có, các liên kết `lienKet` (bọc các tầng của hình, thứ tự DOM là thứ tự vẽ) vẫn bấm được
+   * bằng chuột nhưng ra khỏi thứ tự Tab và cây trợ năng (tabindex="-1", aria-hidden) để không trùng liên kết. Hình không đổi.
+   */
+  oLienKet?: { den: string, nhan: string, x: number, y: number, rong: number, cao: number, bo?: number }[]
 }>()
 
 const cacHinh = {
@@ -24,8 +30,18 @@ const goc = await cacHinh[khoa]!()
 const thoat = (x: string) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 const svg = computed(() => {
   let s = goc
+  const coO = !!props.oLienKet?.length
   for (const [ma, lk] of Object.entries(props.lienKet ?? {})) {
-    s = s.replace(new RegExp(`href="#${ma}"(\\s+aria-label="[^"]*")?`, 'g'), `href="${thoat(lk.den)}" aria-label="${thoat(lk.nhan)}"`)
+    s = s.replace(new RegExp(`href="#${ma}"(\\s+aria-label="[^"]*")?`, 'g'), coO
+      ? `href="${thoat(lk.den)}" tabindex="-1" aria-hidden="true"`
+      : `href="${thoat(lk.den)}" aria-label="${thoat(lk.nhan)}"`)
+  }
+  if (coO) {
+    const o = props.oLienKet!.map((l) => `<a href="${thoat(l.den)}" aria-label="${thoat(l.nhan)}" data-o-lien-ket><rect x="${l.x}" y="${l.y}" width="${l.rong}" height="${l.cao}" rx="${l.bo ?? 0}" fill="#fff" fill-opacity="0"/></a>`).join('')
+    s = s.replace(/<\/svg>\s*$/, `${o}</svg>`)
+    // Vòng sửa 1 bước 6: chữ nhãn trong hình (ví dụ "Giải pháp / Solutions" của ba tầng) đã là tên của vùng liên kết: ẩn khỏi
+    // trình đọc màn hình để không đọc hai lần.
+    s = s.replace(/<text\b/g, '<text aria-hidden="true"')
   }
   // Tên của hình do phần tử bọc ngoài đặt theo ngôn ngữ (role="img" + aria-label i18n) hoặc hình chỉ để trang trí:
   // nhãn tiếng Việt viết sẵn trong file SVG bị ẩn (aria-hidden), không để hai role="img" lồng nhau và nhãn tiếng Việt

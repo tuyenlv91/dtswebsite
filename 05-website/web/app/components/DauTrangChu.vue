@@ -51,6 +51,13 @@ const lienKetTang = computed(() => ({
   'phan-mem': { den: denNhom('phan-mem'), nhan: t('hinh.tangPhanMem') },
   'giai-phap': { den: localePath('giai-phap'), nhan: t('hinh.tangGiaiPhap') },
 }))
+// Phase 2, bước 6 (để lại từ bước 4): thứ tự Tab của ba liên kết theo thứ tự đọc trên → dưới (Giải pháp, Phần mềm, Phần cứng).
+// Ba tầng trong hình phải vẽ từ dưới lên (tầng trên đè tầng dưới) nên không đảo được thứ tự DOM của chúng. Thay vào đó, ba nhãn
+// tầng (viên thuốc bên trái, tọa độ trong ba-tang.svg, viewBox 760 × 650) có vùng liên kết trong suốt vẽ cuối hình theo thứ tự
+// trên → dưới; liên kết bọc tầng vẫn bấm được bằng chuột nhưng ra khỏi thứ tự Tab (HinhSvg, oLienKet). Hình không đổi.
+const oLienKetTang = computed(() => (['giai-phap', 'phan-mem', 'he-thong-nhung'] as const).map((ma, i) => ({
+  ...lienKetTang.value[ma], x: 20, y: [153, 315, 477][i]!, rong: 166, cao: 46, bo: 23,
+})))
 
 // Quầng theo con trỏ: dịch bằng transform (không vẽ lại nền như v9). Vị trí mặc định 72% / 42% như v9.
 function khiDiChuot(e: PointerEvent) {
@@ -84,7 +91,7 @@ function khiDiChuot(e: PointerEvent) {
         </div>
       </div>
       <div class="hart" data-ba-tang>
-        <HinhSvg ten="ba-tang.svg" :ten-nhom="t('hinh.baTang')" :lien-ket="lienKetTang" />
+        <HinhSvg ten="ba-tang.svg" :ten-nhom="t('hinh.baTang')" :lien-ket="lienKetTang" :o-lien-ket="oLienKetTang" />
       </div>
     </div>
   </section>

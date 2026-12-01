@@ -208,7 +208,17 @@ useSeoMeta({
       </div>
     </section>
 
-    <section v-if="!laChayThat" class="sec chi-cho" data-khoi="giai-phap-so-do" aria-labelledby="khoi-giai-phap">
+    <!-- Bước 6: sơ đồ kiến trúc động (khuôn SoDoKienTruc) chỉ hiện khi chủ dự án đã duyệt sơ đồ (so_do.da_duyet, mặc định false);
+         nạp lười (Lazy…): trang không có sơ đồ không tải mã vẽ sơ đồ -->
+
+    <section v-if="hm.so_do?.da_duyet" class="sec" data-khoi="giai-phap-so-do" aria-labelledby="khoi-giai-phap">
+      <div class="khung">
+        <h2 id="khoi-giai-phap" class="nhan-khoi">{{ t('khuonGiaiPhap.giaiPhapSoDo') }}</h2>
+        <p v-if="!laChayThat" class="cho" data-cho>{{ cho }}</p>
+        <LazySoDoKienTruc :so-do="hm.so_do" :ma="hm.ma" :tieu-de="t('khuonGiaiPhap.giaiPhapSoDo')" />
+      </div>
+    </section>
+    <section v-else-if="!laChayThat" class="sec chi-cho" data-khoi="giai-phap-so-do" aria-labelledby="khoi-giai-phap">
       <div class="khung">
         <p class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-giai-phap" class="nhan-khoi">{{ t('khuonGiaiPhap.giaiPhapSoDo') }}</h2>
