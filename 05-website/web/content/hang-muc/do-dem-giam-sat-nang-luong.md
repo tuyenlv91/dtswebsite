@@ -103,7 +103,7 @@ pham_vi_cung_cap:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Giám sát chất lượng điện năng tại các điểm đo điện được chọn."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Kết nối dữ liệu với phần mềm khác của doanh nghiệp qua giao diện lập trình ứng dụng (HTTPS/REST API)."
+  - vi: "Kết nối dữ liệu với phần mềm khác của doanh nghiệp qua giao diện lập trình ứng dụng (HTTPS/REST API) và giao diện khác."
     en: "[English draft pending Vietnamese approval]"
 ket_qua_ban_giao:
   - vi: "Hồ sơ thiết kế gồm sơ đồ hệ thống, danh mục thiết bị, vị trí lắp đặt, thông số đo và giao diện phần mềm."

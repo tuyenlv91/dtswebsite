@@ -25,13 +25,22 @@ const cotCongTy = computed(() => [
         <div class="fplate">
           <LogoDts noi="chan-trang" />
         </div>
-        <p>{{ chu(caiDat?.ten_cong_ty) }}</p>
-        <p>{{ chu(caiDat?.dia_chi) }}</p>
-        <p>
-          <a v-if="dienThoai" class="lien-he-nhanh" :href="dienThoai.tel">{{ dienThoai.so }}</a>
-          <template v-else>{{ chu(caiDat?.dien_thoai) }}</template>
-          · {{ chu(caiDat?.email) }}
-        </p>
+        <!-- 01/12/2026 (góp ý chủ dự án mục 8): tên công ty nổi bật; địa chỉ, điện thoại, email mỗi dòng một biểu tượng, cách nhau rõ -->
+        <p class="ten-cong-ty">{{ chu(caiDat?.ten_cong_ty) }}</p>
+        <ul class="ds-thong-tin">
+          <li>
+            <span class="bt" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span>
+            <span><span class="nhan-tt">{{ t('chanTrang.diaChi') }}</span>{{ chu(caiDat?.dia_chi) }}</span>
+          </li>
+          <li>
+            <span class="bt" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg></span>
+            <span><span class="nhan-tt">{{ t('chanTrang.dienThoai') }}</span><a v-if="dienThoai" class="lien-he-nhanh" :href="dienThoai.tel">{{ dienThoai.so }}</a><template v-else>{{ chu(caiDat?.dien_thoai) }}</template></span>
+          </li>
+          <li>
+            <span class="bt" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5 12 13l8.5-6.5" /></svg></span>
+            <span><span class="nhan-tt">Email</span><a class="lien-he-nhanh" :href="`mailto:${chu(caiDat?.email)}`">{{ chu(caiDat?.email) }}</a></span>
+          </li>
+        </ul>
       </div>
       <nav v-if="cotGiaiPhap.length" :aria-labelledby="'chan-trang-giai-phap'" data-cot-chan-trang="giai-phap">
         <h2 id="chan-trang-giai-phap" class="tieu-de">{{ t('chanTrang.tieuDeGiaiPhap') }}</h2>
@@ -145,7 +154,7 @@ ul {
   padding: 0;
 }
 
-li a {
+nav li a {
   position: relative;
   display: block;
   padding: var(--k-1-5) 0 var(--k-1-5) var(--k-5);
@@ -155,7 +164,7 @@ li a {
 }
 
 /* mũi tên nhỏ trước mục con */
-li a::before {
+nav li a::before {
   content: '';
   position: absolute;
   left: 2px;
@@ -168,22 +177,76 @@ li a::before {
   transition: border-color var(--tg-nhanh);
 }
 
-li a:hover {
+nav li a:hover {
   color: var(--mau-trang);
   transform: translateX(5px);
 }
 
-li a:hover::before {
+nav li a:hover::before {
   border-color: var(--mau-xanh-ngoc);
 }
 
-li a:focus-visible {
+nav li a:focus-visible {
   outline: 3px solid var(--mau-xanh-sang);
   outline-offset: 3px;
 }
 
+.ten-cong-ty {
+  margin: 0 0 var(--k-5);
+  font-size: 16px;
+  font-weight: var(--do-dam-dam);
+  line-height: 1.45;
+  color: var(--mau-trang);
+  max-width: 34ch;
+}
+
+.ds-thong-tin {
+  display: grid;
+  gap: var(--k-4);
+}
+
+.ds-thong-tin li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: var(--k-3);
+  align-items: start;
+  line-height: 1.55;
+}
+
+.ds-thong-tin .bt {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--mau-trang-07);
+  border: 1px solid rgba(53, 194, 240, .3);
+  color: var(--mau-xanh-ngoc);
+}
+
+.ds-thong-tin svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nhan-tt {
+  display: block;
+  font-size: 12px;
+  font-weight: var(--do-dam-dam-vua);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--mau-trang-50);
+  margin-bottom: 2px;
+}
+
 .lien-he-nhanh {
-  color: inherit;
+  color: var(--mau-trang);
+  font-weight: var(--do-dam-dam-vua);
   text-decoration: none;
 }
 
@@ -207,6 +270,8 @@ li a:focus-visible {
   padding-top: var(--k-4-5);
   padding-bottom: var(--k-5-5);
   border-top: 1px solid var(--mau-vien-ban-quyen);
+  /* chừa chỗ cho cụm nút liên hệ nhanh góc phải dưới (NutLienHeNhanh) */
+  padding-right: 84px;
   font-size: var(--co-chu-ban-quyen);
   color: var(--mau-chu-ban-quyen);
 }

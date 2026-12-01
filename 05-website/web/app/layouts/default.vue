@@ -16,6 +16,7 @@ const { bat } = useCongTac()
     </main>
     <DaiKeuGoi v-if="mucDangChon !== 'lien-he' && mucDangChon !== 'trang-chu' && bat('chung', 'dai_keu_goi')" />
     <ChanTrang />
+    <NutLienHeNhanh />
   </div>
 </template>
 

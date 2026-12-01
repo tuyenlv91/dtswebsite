@@ -45,7 +45,9 @@
     "banQuyen": "© 2026 DTS.",
     "tieuDeSanPham": "Products",
     "hoSoNangLuc": "Download Company Profile",
-    "lienKetKhac": "More Information"
+    "lienKetKhac": "More Information",
+    "diaChi": "Address",
+    "dienThoai": "Phone"
   },
   "trang": {
     "trangChu": {
@@ -250,5 +252,8 @@
     "buoc2": "The gateway collects the data and sends it to the server",
     "buoc3": "The server stores and processes the data",
     "buoc4": "The reading appears on the monitoring screen"
+  },
+  "lienHeNhanh": {
+    "nhan": "Quick contact"
   }
 }

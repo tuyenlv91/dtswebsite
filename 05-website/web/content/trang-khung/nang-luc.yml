@@ -13,7 +13,7 @@ mo_ta:
   vi: "Các nhóm năng lực, giao thức, kết nối và tiêu chuẩn DTS sử dụng, quy trình triển khai năm bước."
   en: "Capability groups, the protocols, connectivity and standards DTS works with, and the five-step implementation process."
 doan:
-  - vi: "DTS nghiên cứu và thiết kế phần cứng, phát triển phần mềm và triển khai trọn gói hệ thống đo lường, giám sát, điều khiển và tự động hóa. Từ đó, doanh nghiệp nắm rõ thực trạng vận hành và sử dụng năng lượng hiệu quả."
+  - vi: "DTS nghiên cứu và thiết kế phần cứng, phát triển phần mềm và triển khai trọn gói hệ thống thu thập dữ liệu, giám sát, điều khiển và tự động hóa. Từ đó, doanh nghiệp nắm rõ thực trạng vận hành và sử dụng năng lượng hiệu quả."
     en: "[English draft pending Vietnamese approval]"
 khoi:
   - ma: nhom-nang-luc
@@ -25,11 +25,11 @@ khoi:
       vi: "Giao thức và kết nối"
       en: "Protocols and connectivity"
     mo_ta:
-      - vi: "DTS thiết kế và tích hợp hệ thống sử dụng các giao thức Modbus RTU, Modbus TCP, DLMS/COSEM, OPC UA và MQTT."
+      - vi: "DTS thiết kế và tích hợp hệ thống sử dụng các giao thức Modbus RTU, Modbus TCP, DLMS/COSEM, OPC UA, MQTT và giao thức khác."
         en: "[English draft pending Vietnamese approval]"
-      - vi: "Thiết bị tại hiện trường kết nối qua RS-485, Ethernet, Wi-Fi và 4G."
+      - vi: "Thiết bị tại hiện trường kết nối qua RS-232, RS-422, RS-485, Ethernet, Wi-Fi, 4G và kết nối khác."
         en: "[English draft pending Vietnamese approval]"
-      - vi: "Hệ thống của DTS kết nối với phần mềm khác của doanh nghiệp qua HTTPS/REST API."
+      - vi: "Hệ thống của DTS kết nối với phần mềm khác của doanh nghiệp qua HTTPS/REST API và giao diện khác."
         en: "[English draft pending Vietnamese approval]"
   - ma: tieu-chuan
     tieu_de:
@@ -39,6 +39,8 @@ khoi:
       - vi: "DTS áp dụng ISO 50001 khi xây dựng hệ thống quản lý năng lượng cho doanh nghiệp: chính sách năng lượng, đường cơ sở năng lượng, chỉ số hiệu quả năng lượng, mục tiêu và kế hoạch hành động."
         en: "[English draft pending Vietnamese approval]"
       - vi: "DTS thiết kế kiến trúc hệ thống theo mô hình ISA-95: tầng thiết bị và điều khiển (cấp 0–2), tầng điều hành và quản trị (cấp 3–4)."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "DTS áp dụng các tiêu chuẩn khác theo yêu cầu của từng dự án."
         en: "[English draft pending Vietnamese approval]"
 trang_thai:
   vi: nhap

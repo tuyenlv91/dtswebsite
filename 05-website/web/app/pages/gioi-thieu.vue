@@ -66,6 +66,7 @@ useSeoMeta({
                 <path :d="BIEU_TUONG[i]" />
               </svg>
             </div>
+            <h3 v-if="trang.ten_mo_dau?.[i]" class="ten-doan">{{ chu(trang.ten_mo_dau[i]) }}</h3>
             <p>{{ chu(doan) }}</p>
           </div>
         </div>
@@ -134,14 +135,33 @@ useSeoMeta({
 </template>
 
 <style scoped>
+/* 01/12/2026: ba đoạn có tên (Tổng quan, Năng lực triển khai, Cam kết) xếp ba cột */
 .abgrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--k-8-5) var(--k-11);
 }
 
 .abgrid > * {
   min-width: 0;
+}
+
+.ten-doan {
+  margin: var(--k-4) 0 var(--k-2);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--mau-nen-dam);
+}
+
+/* Bốn giá trị cốt lõi: bốn cột, hai cột ở màn vừa */
+.ben[data-gia-tri] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1200px) {
+  .ben[data-gia-tri] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Nhãn số có mũi nhọn (.tagx) */
@@ -266,7 +286,8 @@ useSeoMeta({
   .ben.hai-cot,
   .abgrid,
   .facts,
-  .ben {
+  .ben,
+  .ben[data-gia-tri] {
     grid-template-columns: 1fr;
   }
 }

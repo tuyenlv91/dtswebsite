@@ -41,6 +41,24 @@
   background: var(--chuyen-sac);
 }
 
+/* 01/12/2026 (góp ý chủ dự án, mục 5): nhãn dùng làm TIÊU ĐỀ khối (h2, h3 — "Tin tức và sự kiện", "Các hạng mục"…) to và đậm
+   hơn hẳn nhãn nhỏ đứng trên tiêu đề (div.nhan-khoi trong KhoiTieuDe), để phân cấp rõ: tiêu đề trang › tiêu đề khối › tên thẻ. */
+:is(h2, h3).nhan-khoi {
+  font-weight: var(--do-dam-dam);
+  font-size: var(--co-chu-tieu-de-khoi-phu);
+  line-height: 1.25;
+  color: var(--mau-nen-dam);
+  gap: var(--k-3);
+  margin-bottom: var(--k-6);
+}
+
+:is(h2, h3).nhan-khoi::before {
+  width: 6px;
+  height: 1.1em;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--mau-xanh-sang), var(--mau-xanh-ngoc));
+}
+
 .tieu-de-khoi {
   font-weight: var(--do-dam-dam);
   font-size: var(--co-chu-tieu-de-khoi);

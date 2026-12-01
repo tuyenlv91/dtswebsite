@@ -341,6 +341,12 @@ export const caiDat = z.object({
   toa_do: z.string().regex(/^-?\d{1,2}\.\d+,\s*-?\d{1,3}\.\d+$/).optional().describe('vĩ độ,kinh độ — ví dụ 20.98,105.75'),
   dien_thoai: chu,
   email: chu,
+  // 01/12/2026: nút liên hệ nhanh góc phải dưới (NutLienHeNhanh.vue). kenh "dien-thoai" lấy số từ dien_thoai; kênh khác cần lien_ket https://
+  lien_he_nhanh: z.array(z.object({
+    kenh: z.enum(['zalo', 'dien-thoai']).describe('thêm kênh mới: thêm giá trị ở đây và biểu tượng ở NutLienHeNhanh.vue'),
+    nhan: chu,
+    lien_ket: z.string().url().optional(),
+  }).strict()).optional().describe('các kênh liên hệ nhanh, theo thứ tự từ trên xuống'),
   quy_trinh: z.object({
     nhan: chu,
     tieu_de: chu,
@@ -399,10 +405,11 @@ const motMuc = z.object({ ten: chu, mo_ta: chu }).strict()
 export const gioiThieu = z.object({
   ma: z.literal('gioi-thieu'),
   cau_chu_de: chu.optional().describe('câu chủ đề mục 1.2'),
+  ten_mo_dau: dsChu.optional().describe('tên từng đoạn mở đầu (Tổng quan, Năng lực triển khai, Cam kết), cùng thứ tự với mo_dau'),
   mo_dau: dsChu,
   thong_tin_nhan: z.object({ ten_doanh_nghiep: chu, ngay_thanh_lap: chu, tru_so: chu }).strict(),
   van_hoa: z.object({
-    nhan: chu, tieu_de: chu, mo_ta: chu,
+    nhan: chu, tieu_de: chu, mo_ta: chu.optional(),
     gia_tri: z.array(z.object({ ten: chu, mo_ta: chu }).strict()),
   }).strict(),
   dinh_huong: z.object({ nhan: chu, tieu_de: chu, tam_nhin: motMuc, su_menh: motMuc }).strict().optional().describe('tầm nhìn, sứ mệnh'),
@@ -413,7 +420,8 @@ export const gioiThieu = z.object({
 
 export const giaiPhapTrang = z.object({
   ma: z.literal('giai-phap'),
-  linh_vuc: khoiTieuDe,
+  linh_vuc: khoiTieuDe.extend({ ghi_chu: chu.optional().describe('ghi chú dưới đoạn mở (hồ sơ năng lực bản 9)') }),
+  seo: seo.optional(),
   trang_thai: trangThai,
 })
 

@@ -6,8 +6,8 @@ ten:
   vi: "Sản phẩm"
   en: "Products"
 mo_ta:
-  vi: "Nền tảng DTS gồm thiết bị DTS Gateway và phần mềm DTS Monitor; tài liệu tải về, hỗ trợ và bảo hành."
-  en: "The DTS Platform: the DTS Gateway device and the DTS Monitor software; downloads, support and warranty."
+  vi: "DTS nghiên cứu và phát triển các sản phẩm phần cứng, phần mềm của riêng mình. Thông số trong bảng thuộc phiên bản hiện hành; DTS phát triển tính năng mở rộng theo yêu cầu của khách hàng."
+  en: "DTS researches and develops its own hardware and software products. Specifications in the tables refer to the current version; DTS develops extended features on customer request."
 khoi:
   - ma: nen-tang
     tieu_de:

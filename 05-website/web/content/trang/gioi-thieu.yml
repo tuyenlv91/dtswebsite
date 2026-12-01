@@ -8,19 +8,22 @@ ma: gioi-thieu
 cau_chu_de:
   vi: "Kiến tạo giải pháp số, tối ưu vận hành và năng lượng cho công nghiệp Việt Nam."
   en: "Engineering digital solutions that optimize operations and energy for Vietnamese industry."
+# 01/12/2026: ba đoạn có tên theo hồ sơ năng lực bản 7–10 (05-website/CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 3), bỏ đoạn "đối tác công nghệ
+# tin cậy" (trùng Tầm nhìn) và câu "Ngành nghề kinh doanh chính" (mục 2). Chủ dự án cho dùng tạm câu chữ, sẽ soát sau.
+ten_mo_dau:
+  - vi: Tổng quan
+    en: Overview
+  - vi: Năng lực triển khai
+    en: Delivery capability
+  - vi: Cam kết
+    en: Commitment
 mo_dau:
-  - vi: "Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam (DTS) được thành lập ngày 22/08/2025 tại Hà Nội. Ngành nghề kinh doanh chính: lập trình máy vi tính."
-    en: "Vietnam Industrial Digital Transformation and Services Joint Stock Company (DTS) was established on 22 August 2025 in Hanoi. Principal business line: computer programming."
-    ma: gioi-thieu-003
-  - vi: Với định hướng “Industrial Digital”, DTS lấy phần mềm và lập trình nhúng làm nền tảng, kết nối dữ liệu từ thiết bị hiện trường đến hệ thống quản lý của doanh nghiệp.
-    en: Guided by its "Industrial Digital" orientation, DTS builds on software and embedded programming to connect data from field devices to enterprise management systems.
-    ma: gioi-thieu-004
-  - vi: DTS cam kết mang đến giải pháp đo đếm được hiệu quả, sản phẩm vận hành ổn định với tài liệu đầy đủ, cùng dịch vụ hỗ trợ kỹ thuật tận tâm sau bàn giao.
-    en: DTS is committed to delivering solutions with measurable results, products that operate reliably with complete documentation, and dedicated technical support after handover.
-    ma: gioi-thieu-005
-  - vi: DTS hướng tới trở thành đối tác công nghệ tin cậy, đồng hành cùng nhà máy và doanh nghiệp trên hành trình số hóa và sử dụng năng lượng hiệu quả.
-    en: DTS aims to become a trusted technology partner, supporting plants and enterprises on their journey towards digitalisation and efficient energy use.
-    ma: gioi-thieu-006
+  - vi: "Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam (DTS) được thành lập ngày 22/08/2025 tại Hà Nội. Lĩnh vực hoạt động chính: phần mềm, tự động hóa, năng lượng và trí tuệ nhân tạo (AI)."
+    en: "Vietnam Industrial Digital Transformation and Services Joint Stock Company (DTS) was established on 22 August 2025 in Hanoi. Core fields: software, automation, energy and artificial intelligence (AI)."
+  - vi: "DTS đảm nhận trọn vẹn một dự án, từ khảo sát, thiết kế phần cứng, phát triển phần mềm đến lắp đặt, tích hợp và hỗ trợ vận hành. Làm chủ cả phần cứng lẫn phần mềm, DTS triển khai trọn gói hệ thống thu thập dữ liệu, giám sát, điều khiển và tự động hóa, tùy biến theo yêu cầu của từng khách hàng."
+    en: "DTS takes full responsibility for a project, from survey, hardware design and software development to installation, integration and operational support. With command of both hardware and software, DTS delivers complete data acquisition, monitoring, control and automation systems tailored to each customer’s requirements."
+  - vi: "DTS cam kết bàn giao hệ thống hoạt động ổn định, tin cậy và hiệu quả, với kết quả được kiểm chứng bằng số liệu vận hành và tài liệu đầy đủ; đồng thời đồng hành kỹ thuật cùng khách hàng trong suốt quá trình vận hành, bảo trì và nâng cấp hệ thống."
+    en: "DTS is committed to delivering systems that operate stably, reliably and efficiently, with results verified by operating data and complete documentation, and to technical partnership with customers throughout the operation, maintenance and upgrading of their systems."
 thong_tin_nhan:
   ten_doanh_nghiep:
     vi: Tên doanh nghiệp
@@ -43,33 +46,32 @@ van_hoa:
     vi: Giá trị cốt lõi
     en: Core values
     ma: gioi-thieu-014
-  mo_ta:
-    vi: "[Nội dung về văn hóa, giá trị và con người DTS do công ty cung cấp.]"
-    en: "[Content on the culture, values and people of DTS, to be provided by the company.]"
-    ma: gioi-thieu-015
+  # 01/12/2026: bốn giá trị cốt lõi theo hồ sơ năng lực (mục 4); khối không có đoạn mô tả
   gia_tri:
     - ten:
-        vi: "[Giá trị 1]"
-        en: "[Value 1]"
-        ma: gioi-thieu-016
+        vi: Chính xác
+        en: Accuracy
       mo_ta:
-        vi: "[Mô tả ngắn.]"
-        en: "[Short description.]"
-        ma: gioi-thieu-017
+        vi: Mọi đề xuất và quyết định dựa trên số liệu đo lường.
+        en: "[English draft pending Vietnamese approval]"
     - ten:
-        vi: "[Giá trị 2]"
-        en: "[Value 2]"
-        ma: gioi-thieu-018
+        vi: Trách nhiệm
+        en: Responsibility
       mo_ta:
-        vi: "[Mô tả ngắn.]"
-        en: "[Short description.]"
+        vi: Thực hiện đúng cam kết, đồng hành sau bàn giao.
+        en: "[English draft pending Vietnamese approval]"
     - ten:
-        vi: "[Giá trị 3]"
-        en: "[Value 3]"
-        ma: gioi-thieu-019
+        vi: Sáng tạo
+        en: Innovation
       mo_ta:
-        vi: "[Mô tả ngắn.]"
-        en: "[Short description.]"
+        vi: Làm chủ công nghệ, thiết kế theo nhu cầu thực tế.
+        en: "[English draft pending Vietnamese approval]"
+    - ten:
+        vi: Hợp tác
+        en: Partnership
+      mo_ta:
+        vi: Cùng doanh nghiệp đi từ khảo sát đến vận hành.
+        en: "[English draft pending Vietnamese approval]"
 dinh_huong:
   nhan:
     vi: Định hướng
@@ -82,15 +84,15 @@ dinh_huong:
       vi: Tầm nhìn
       en: Vision
     mo_ta:
-      vi: "[cần bổ sung tầm nhìn do DTS cung cấp]"
-      en: "[vision pending, to be provided by DTS]"
+      vi: "Trở thành đối tác công nghệ tin cậy của doanh nghiệp và tổ chức trong tự động hóa, chuyển đổi số, ứng dụng AI và sử dụng năng lượng hiệu quả."
+      en: "[English draft pending Vietnamese approval]"
   su_menh:
     ten:
       vi: Sứ mệnh
       en: Mission
     mo_ta:
-      vi: "[cần bổ sung sứ mệnh do DTS cung cấp]"
-      en: "[mission pending, to be provided by DTS]"
+      vi: "Kiến tạo giải pháp số giúp doanh nghiệp nắm rõ thực trạng vận hành, nâng cao năng suất và tối ưu năng lượng, bằng phần cứng và phần mềm do đội ngũ kỹ sư DTS nghiên cứu, thiết kế và triển khai."
+      en: "[English draft pending Vietnamese approval]"
 thu_ngo:
   nhan:
     vi: Thư ngỏ
@@ -99,8 +101,23 @@ thu_ngo:
     vi: Thư ngỏ của DTS
     en: A letter from DTS
   noi_dung:
-    - vi: "[cần bổ sung thư ngỏ do DTS cung cấp]"
-      en: "[open letter pending, to be provided by DTS]"
+    # 01/12/2026: thư ngỏ theo hồ sơ năng lực (mục 5); "Hồ sơ năng lực này" đổi thành "Website này"; tên Giám đốc chờ DTS
+    - vi: "Kính gửi Quý khách hàng và Quý đối tác,"
+      en: "[English draft pending Vietnamese approval]"
+    - vi: "Lời đầu tiên, Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam (DTS) xin gửi tới Quý vị lời chào trân trọng và lời cảm ơn vì đã dành thời gian tìm hiểu về chúng tôi."
+      en: "[English draft pending Vietnamese approval]"
+    - vi: "DTS được thành lập với mong muốn đồng hành cùng doanh nghiệp Việt Nam trên hành trình tự động hóa và chuyển đổi số. Chúng tôi lấy phần mềm, tự động hóa, năng lượng và trí tuệ nhân tạo (AI) làm nền tảng; từ đó nghiên cứu và thiết kế phần cứng, phát triển phần mềm và triển khai trọn gói hệ thống thu thập dữ liệu, giám sát, điều khiển và tự động hóa."
+      en: "[English draft pending Vietnamese approval]"
+    - vi: "Chúng tôi tin rằng mọi quyết định cải tiến đều bắt đầu từ số liệu chính xác. Vì vậy, ở mỗi dự án, đội ngũ kỹ sư DTS khảo sát kỹ hiện trạng, thống nhất rõ yêu cầu kỹ thuật với doanh nghiệp, bàn giao hệ thống hoạt động ổn định, tin cậy và hiệu quả cùng tài liệu đầy đủ và tiếp tục hỗ trợ kỹ thuật sau bàn giao."
+      en: "[English draft pending Vietnamese approval]"
+    - vi: "Website này giới thiệu các lĩnh vực hoạt động, giải pháp, sản phẩm và quy trình triển khai của DTS. Chúng tôi mong được lắng nghe yêu cầu của Quý vị và cùng trao đổi phương án phù hợp."
+      en: "[English draft pending Vietnamese approval]"
+    - vi: "Kính chúc Quý vị sức khỏe và thành công."
+      en: "[English draft pending Vietnamese approval]"
+    - vi: "Trân trọng,"
+      en: "[English draft pending Vietnamese approval]"
+    - vi: "GIÁM ĐỐC [cần bổ sung họ tên Giám đốc]"
+      en: "[Director's name pending]"
 ve_dts:
   tieu_de:
     vi: Tìm hiểu thêm về DTS

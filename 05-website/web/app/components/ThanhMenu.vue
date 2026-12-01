@@ -17,13 +17,24 @@ const { t } = useI18n()
 const duongTrangChu = useDuongTrangChu()
 const route = useRoute()
 const { mucDangChon, nhomDangXem } = useMucDangChon()
-const { cacMuc, lienHe, dienThoai } = useCauTrucMenu()
+const { cacMuc, lienHe } = useCauTrucMenu()
 
 const daCuon = ref(false)
 const tienDo = ref(0)
 const moMenuDienThoai = ref(false)
 /** Nhóm đang mở bảng trên máy tính (mã mục cấp một) */
 const moBang = ref<string | null>(null)
+/** 01/12/2026 (góp ý chủ dự án): bảng Giải pháp gọn — bốn nhóm, rê / focus một nhóm thì bảng con hạng mục xổ sang phải */
+const nhomMo = ref<string | null>(null)
+/** Vừa chọn một mục trong bảng (đổi trang): tạm không mở bảng khi rê chuột cho tới khi chuột rời / vào lại mục menu */
+const tamDong = ref(false)
+function vaoBangCon(ma: string) {
+  nhomMo.value = ma
+  nextTick(() => dd('giai-phap')?.querySelector<HTMLElement>(`[data-bang-con="${ma}"] a`)?.focus())
+}
+function raBangCon(ma: string) {
+  dd('giai-phap')?.querySelector<HTMLElement>(`[data-cot-nhom="${ma}"] > a`)?.focus()
+}
 /** Nhóm đang mở trên điện thoại */
 const moNhomDt = ref<Record<string, boolean>>({})
 
@@ -151,6 +162,10 @@ function phimToanTrang(e: KeyboardEvent) {
 watch(() => route.fullPath, () => {
   moMenuDienThoai.value = false
   moBang.value = null
+  nhomMo.value = null
+  // Chọn xong một mục: bảng đóng ngay (góp ý 01/12, mục 6), focus không còn nằm trong bảng
+  tamDong.value = true
+  if (import.meta.client && thanhMenu.value?.querySelector('.ddm')?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur()
   if (import.meta.client) nextTick(capNhatCuon)
 })
 
@@ -175,7 +190,7 @@ onBeforeUnmount(() => {
   <header
     ref="thanhMenu"
     class="top"
-    :class="{ scr: daCuon }"
+    :class="{ scr: daCuon, 'tam-dong': tamDong }"
     :style="{ '--sp': tienDo }"
     data-thanh-menu
     @keydown.esc="phimEsc"
@@ -207,6 +222,8 @@ onBeforeUnmount(() => {
             :class="{ mo: moBang === muc.ma, 'mo-dt': moNhomDt[muc.ma], 'dd-rong': !!muc.cot }"
             :data-nhom-menu="muc.ma"
             @focusout="khiFocusRaDd($event, muc.ma)"
+            @mouseenter="tamDong = false"
+            @mouseleave="tamDong = false; nhomMo = null"
           >
             <!-- Máy tính: mục cha là liên kết tới trang tổng của nhóm; nút ▾ cạnh đó mở / đóng bảng; rê chuột cũng mở -->
             <NuxtLink
@@ -257,26 +274,39 @@ onBeforeUnmount(() => {
               <!-- Điện thoại: liên kết tới trang tổng của nhóm (trên máy tính mục cha đã là liên kết này) -->
               <NuxtLink v-if="muc.tatCa && muc.den" class="mm-don chi-dt" :to="muc.den">{{ muc.tatCa }}</NuxtLink>
 
-              <!-- Giải pháp: một cột cho mỗi nhóm đang hiện -->
+              <!-- Giải pháp (01/12/2026): danh sách bốn nhóm; rê chuột / focus / → trên một nhóm thì bảng con hạng mục xổ sang phải -->
               <template v-if="muc.cot">
-                <div class="luoi-cot" :style="{ '--so-cot': muc.cot.length }" :data-so-cot="muc.cot.length">
-                  <div v-for="cot in muc.cot" :key="cot.ma" class="cot" data-cot-nhom>
+                <ul class="ds-nhom" :data-so-cot="muc.cot.length">
+                  <li
+                    v-for="cot in muc.cot"
+                    :key="cot.ma"
+                    class="nhom-dd"
+                    :class="{ 'dang-mo': nhomMo === cot.ma }"
+                    :data-cot-nhom="cot.ma"
+                    @mouseenter="nhomMo = cot.ma"
+                    @focusin="nhomMo = cot.ma"
+                  >
                     <NuxtLink
                       class="mm"
                       :class="{ act: nhomDangXem === cot.ma }"
                       :aria-current="nhomDangXem === cot.ma ? 'page' : undefined"
                       :to="cot.den"
+                      @keydown.right.prevent="vaoBangCon(cot.ma)"
                     >
                       <img class="hx" :src="cot.bieuTuong" width="40" height="40" alt="">
                       <b>{{ cot.ten }}</b>
+                      <svg v-if="cot.hangMuc.length" class="chev-phai" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
                     </NuxtLink>
-                    <ul v-if="cot.hangMuc.length" class="ds-hm">
-                      <li v-for="h in cot.hangMuc" :key="h.ma">
-                        <NuxtLink class="hm" :to="h.den"><span class="so" aria-hidden="true">{{ h.so }}</span>{{ h.ten }}</NuxtLink>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
+                    <div v-if="cot.hangMuc.length" class="bang-con" :data-bang-con="cot.ma" @keydown.left.prevent="raBangCon(cot.ma)">
+                      <p class="ten-bang-con" aria-hidden="true">{{ cot.ten }}</p>
+                      <ul class="ds-hm">
+                        <li v-for="h in cot.hangMuc" :key="h.ma">
+                          <NuxtLink class="hm" :to="h.den"><span class="so" aria-hidden="true">{{ h.so }}</span>{{ h.ten }}</NuxtLink>
+                        </li>
+                      </ul>
+                    </div>
+                  </li>
+                </ul>
                 <NuxtLink v-if="muc.ai" class="mmall" :to="muc.ai.den" data-lien-ket-ai>
                   {{ muc.ai.ten }}<MuiTen />
                 </NuxtLink>
@@ -305,16 +335,7 @@ onBeforeUnmount(() => {
       </nav>
 
       <div class="cum-phai">
-        <a
-          v-if="dienThoai"
-          class="nut-goi"
-          :href="dienThoai.tel"
-          :aria-label="t('menu.goiDien', { so: dienThoai.so })"
-          :title="dienThoai.so"
-          data-dien-thoai
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </a>
+        <!-- 01/12/2026: nút ☎ chuyển xuống cụm liên hệ nhanh góc phải dưới (NutLienHeNhanh, góp ý chủ dự án mục 9) -->
         <DoiNgonNgu />
         <NuxtLink
           v-if="lienHe"
@@ -429,58 +450,96 @@ onBeforeUnmount(() => {
   transition: transform var(--tg-vua);
 }
 
+/* 01/12/2026 (góp ý chủ dự án, mục 2): bảng xổ nền tối cùng tông thanh menu, chữ sáng */
 .mm {
   display: grid;
-  grid-template-columns: 40px 1fr;
+  grid-template-columns: 36px 1fr auto;
   gap: var(--k-3);
   align-items: center;
-  padding: var(--k-3);
+  padding: var(--k-2-5) var(--k-3);
   border-radius: var(--bo-muc-bang);
   line-height: var(--gian-dong-gon);
   text-decoration: none;
   white-space: normal;
-  transition: background var(--tg-nhanh), transform var(--tg-nhanh);
+  transition: background var(--tg-nhanh), box-shadow var(--tg-nhanh);
 }
 
-.mm:hover {
-  background: var(--chuyen-sac-muc-chon);
-  transform: translateX(3px);
+.mm:hover,
+.dang-mo > .mm {
+  background: var(--nen-muc-chon-toi);
 }
 
 .mm.act {
-  background: var(--chuyen-sac-muc-chon);
-  box-shadow: inset 3px 0 var(--mau-xanh-phu);
+  box-shadow: inset 3px 0 var(--mau-xanh-ngoc);
 }
 
 .mm .hx {
   display: block;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
 }
 
 .mm b {
   display: block;
   font-weight: var(--do-dam-dam-vua);
-  color: var(--mau-nen-dam);
+  color: var(--mau-trang);
   font-size: var(--co-chu-menu);
   line-height: 1.3;
 }
 
-/* Phase 2, bước 3: hạng mục của nhóm (bảng Giải pháp) */
+.chev-phai {
+  width: 14px;
+  height: 14px;
+  color: var(--mau-chu-menu-toi);
+  opacity: .7;
+  transition: transform var(--tg-nhanh), opacity var(--tg-nhanh);
+}
+
+.mm:hover .chev-phai,
+.dang-mo > .mm .chev-phai {
+  opacity: 1;
+  transform: translateX(2px);
+  color: var(--mau-xanh-ngoc);
+}
+
+.ds-nhom {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+/* Bảng con: hạng mục của nhóm */
+.bang-con {
+  display: none;
+}
+
+.ten-bang-con {
+  margin: 0 0 var(--k-2);
+  padding: 0 var(--k-3) var(--k-2-5);
+  border-bottom: 1px solid var(--mau-trang-14);
+  font-size: 12px;
+  font-weight: var(--do-dam-dam-vua);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--mau-xanh-ngoc);
+}
+
 .ds-hm {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 var(--k-3);
+  padding: 0;
 }
 
 .hm {
   display: flex;
   gap: var(--k-2);
-  padding: var(--k-1-5) var(--k-3);
+  padding: var(--k-2) var(--k-3);
   border-radius: var(--bo-nut);
   font-size: var(--co-chu-hang-muc-menu);
-  line-height: 1.35;
-  color: var(--mau-chu);
+  line-height: 1.4;
+  color: var(--mau-chu-menu-toi);
   text-decoration: none;
   transition: background var(--tg-nhanh), color var(--tg-nhanh);
 }
@@ -489,12 +548,12 @@ onBeforeUnmount(() => {
   flex: none;
   min-width: 2.1em;
   font-weight: var(--do-dam-dam-vua);
-  color: var(--mau-chu-mo-ta-menu);
+  color: var(--mau-xanh-ngoc);
 }
 
 .hm:hover {
-  background: var(--chuyen-sac-muc-chon);
-  color: var(--mau-xanh-chu-dao);
+  background: var(--nen-muc-chon-toi);
+  color: var(--mau-trang);
 }
 
 /* Bảng Sản phẩm, Về DTS: một cột */
@@ -505,14 +564,14 @@ onBeforeUnmount(() => {
   font-size: var(--co-chu-menu);
   font-weight: var(--do-dam-dam-vua);
   line-height: 1.3;
-  color: var(--mau-nen-dam);
+  color: var(--mau-trang);
   text-decoration: none;
-  transition: background var(--tg-nhanh), transform var(--tg-nhanh);
+  transition: background var(--tg-nhanh), box-shadow var(--tg-nhanh);
 }
 
 .mm-don:hover {
-  background: var(--chuyen-sac-muc-chon);
-  transform: translateX(3px);
+  background: var(--nen-muc-chon-toi);
+  box-shadow: inset 3px 0 var(--mau-xanh-ngoc);
 }
 
 /* Nút gọi điện (☎, liên kết tel:) */
@@ -544,13 +603,13 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: var(--k-2);
-  border-top: 1px solid var(--mau-vien);
-  margin-top: var(--k-1-5);
-  padding: var(--k-3-5) var(--k-3) var(--k-1-5);
+  border-top: 1px solid var(--mau-trang-14);
+  margin-top: var(--k-2);
+  padding: var(--k-3) var(--k-3) var(--k-1);
   font-weight: var(--do-dam-dam-vua);
   font-size: var(--co-chu-menu);
   line-height: var(--gian-dong-gon);
-  color: var(--mau-xanh-chu-dao);
+  color: var(--mau-xanh-ngoc);
   text-decoration: none;
 }
 
@@ -728,27 +787,42 @@ onBeforeUnmount(() => {
     position: relative;
   }
 
-  .dd:hover .nut-bang .chev,
+  .top:not(.tam-dong) .dd:hover .nut-bang .chev,
   .dd.mo .nut-bang .chev {
     transform: rotate(180deg);
   }
 
+  /* Bảng xổ (01/12/2026): cạnh trái thẳng với chữ của mục cha, nền tối kính mờ cùng tông thanh menu */
   .ddm {
     display: block;
     position: absolute;
-    left: 50%;
-    margin-left: calc(-1 * var(--rong-bang-menu) / 2);
+    left: var(--k-3-5);
     width: var(--rong-bang-menu);
     top: calc(100% + var(--k-4));
-    padding: var(--k-3-5);
-    background: var(--mau-trang);
+    padding: var(--k-2-5);
+    background: var(--nen-bang-menu-toi);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
     border-radius: var(--bo-menu);
-    border: 1px solid var(--mau-vien);
-    box-shadow: var(--bong-bang-noi);
+    border: 1px solid var(--vien-bang-menu-toi);
+    box-shadow: var(--bong-bang-menu-toi);
     visibility: hidden;
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
     transition: opacity var(--tg-bang), transform var(--tg-bang), visibility var(--tg-bang);
+  }
+
+  /* vạch sáng trên đỉnh bảng */
+  .ddm::after {
+    content: '';
+    position: absolute;
+    left: var(--k-5);
+    right: var(--k-5);
+    top: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--chuyen-sac-gach);
+    pointer-events: none;
   }
 
   /* cầu nối để rê chuột từ mục xuống bảng không bị đóng */
@@ -761,7 +835,7 @@ onBeforeUnmount(() => {
     height: 18px;
   }
 
-  .dd:hover .ddm,
+  .top:not(.tam-dong) .dd:hover .ddm,
   .dd.mo .ddm {
     visibility: visible;
     opacity: 1;
@@ -770,37 +844,36 @@ onBeforeUnmount(() => {
     transition: opacity var(--tg-bang), transform var(--tg-bang), visibility 0s;
   }
 
-  /* Bảng Giải pháp: rộng bằng thanh menu, một cột cho mỗi nhóm (3–5 cột, --so-cot) */
-  .dd-rong {
-    position: static;
-  }
-
+  /* Bảng Giải pháp: danh sách nhóm; bảng con xổ sang phải, cao ít nhất bằng bảng cha */
   .ddm-rong {
-    left: var(--k-3);
-    right: var(--k-3);
-    width: auto;
-    margin-left: 0;
+    width: var(--rong-bang-giai-phap);
   }
 
-  /* Tên nhóm và danh sách hạng mục là hai hàng chung của lưới (subgrid): tên nhóm dài xuống dòng thì danh sách các cột vẫn
-     bắt đầu cùng một đường (vòng sửa 1, lệch ở 990–1100px) */
-  .luoi-cot {
-    display: grid;
-    grid-template-columns: repeat(var(--so-cot, 4), minmax(0, 1fr));
-    grid-template-rows: auto auto;
-    column-gap: var(--k-3);
+  .nhom-dd.dang-mo > .bang-con {
+    display: block;
+    position: absolute;
+    top: -1px;
+    left: calc(100% + var(--k-1-5));
+    width: var(--rong-bang-con-menu);
+    min-height: calc(100% + 2px);
+    padding: var(--k-3-5) var(--k-2-5) var(--k-2-5);
+    background: var(--nen-bang-menu-toi);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    border: 1px solid var(--vien-bang-menu-toi);
+    border-radius: var(--bo-menu);
+    box-shadow: var(--bong-bang-menu-toi);
+    animation: bang-con-hien var(--tg-bang) var(--duong-cong) both;
   }
 
-  .cot {
-    display: grid;
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-    row-gap: var(--k-1);
-    align-content: start;
-  }
-
-  .ddm-rong .mmall {
-    margin-top: var(--k-3);
+  /* cầu nối sang bảng con */
+  .nhom-dd.dang-mo > .bang-con::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(-1 * var(--k-1-5) - 2px);
+    width: calc(var(--k-1-5) + 2px);
   }
 
   .cum-phai {
@@ -824,6 +897,22 @@ onBeforeUnmount(() => {
   .muc::after {
     left: var(--k-1-75);
     right: var(--k-1-75);
+  }
+
+  .ddm {
+    left: var(--k-1-75);
+  }
+}
+
+/* Màn 981–1280px: bảng Về DTS (mục cuối) căn mép phải của mục để không tràn ngang khỏi màn hình */
+@media (min-width: 981px) and (max-width: 1280px) {
+  [data-nhom-menu='ve-dts'] .ddm {
+    left: auto;
+    right: 0;
+  }
+
+  [data-nhom-menu='ve-dts'] .ddm::after {
+    left: var(--k-5);
   }
 
   .nut-lien-he {
@@ -881,8 +970,10 @@ onBeforeUnmount(() => {
     left: var(--k-3-5);
     right: var(--k-3-5);
     top: calc(100% + var(--k-2));
-    background: var(--mau-trang);
-    border: 1px solid var(--mau-vien);
+    background: var(--nen-bang-menu-toi);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    border: 1px solid var(--vien-bang-menu-toi);
     border-radius: var(--bo-menu-dien-thoai);
     flex-direction: column;
     align-items: stretch;
@@ -902,8 +993,8 @@ onBeforeUnmount(() => {
   .muc {
     display: block;
     padding: var(--k-3) var(--k-2-75);
-    /* thẻ menu điện thoại nền trắng: chữ tối như cũ */
-    color: var(--mau-chu);
+    /* 01/12/2026: thẻ menu điện thoại nền tối cùng tông bảng xổ */
+    color: var(--mau-chu-menu-toi);
   }
 
   /* Phase 2, bước 3: nhóm gập — nút cả dòng, mũi tên xoay khi mở */
@@ -925,8 +1016,8 @@ onBeforeUnmount(() => {
 
   .muc:hover,
   .muc.act {
-    color: var(--mau-xanh-chu-dao);
-    box-shadow: inset 0 -2px var(--mau-xanh-chu-dao);
+    color: var(--mau-trang);
+    box-shadow: inset 0 -2px var(--mau-xanh-ngoc);
   }
 
   .ddm {
@@ -943,13 +1034,17 @@ onBeforeUnmount(() => {
     padding: var(--k-2) var(--k-1-5);
   }
 
+  .chev-phai {
+    display: none;
+  }
+
   .mm .hx {
     width: 32px;
     height: 32px;
   }
 
   /* Điện thoại: bảng Giải pháp chỉ có tên nhóm (hạng mục xem ở trang nhóm) và liên kết AI */
-  .ds-hm {
+  .bang-con {
     display: none;
   }
 
@@ -972,5 +1067,12 @@ onBeforeUnmount(() => {
   .nut-lien-he:hover {
     background: var(--chuyen-sac-nut-xanh-re);
   }
+}
+</style>
+
+<style>
+@keyframes bang-con-hien {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: none; }
 }
 </style>

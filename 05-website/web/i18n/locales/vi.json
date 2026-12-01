@@ -44,7 +44,9 @@
     "banQuyen": "© 2026 DTS.",
     "tieuDeSanPham": "Sản phẩm",
     "hoSoNangLuc": "Tải hồ sơ năng lực",
-    "lienKetKhac": "Thông tin khác"
+    "lienKetKhac": "Thông tin khác",
+    "diaChi": "Địa chỉ",
+    "dienThoai": "Điện thoại"
   },
   "trang": {
     "trangChu": {
@@ -248,5 +250,8 @@
     "buoc2": "Gateway thu thập và gửi số liệu lên máy chủ",
     "buoc3": "Máy chủ lưu trữ và xử lý số liệu",
     "buoc4": "Số liệu hiện trên màn hình giám sát"
+  },
+  "lienHeNhanh": {
+    "nhan": "Liên hệ nhanh"
   }
 }

@@ -65,6 +65,27 @@
   filter: var(--vnl-quang-vet);
 }
 
+/* 01/12/2026: vẽ xong viền thì thẻ "bừng" một quầng sáng xanh ngọc rồi dịu xuống (một lần, chỉ opacity của lớp bóng) */
+.vnl-the::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px rgba(45, 212, 191, .55), 0 0 26px rgba(45, 212, 191, .35);
+  opacity: 0;
+  transition: opacity var(--tg-vnl-rut);
+}
+
+:is(a, button):is(:hover, :focus-visible) > .vnl-the::after {
+  animation: vnl-bung calc(var(--tg-vnl-ve) * 1.6) ease-out var(--tg-vnl-ve) forwards;
+}
+
+@keyframes vnl-bung {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  100% { opacity: .45; }
+}
+
 @keyframes vnl-tia-tat {
   0%,
   80% {
@@ -158,6 +179,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :is(a, button):is(:hover, :focus-visible) > .vnl-the::after {
+    animation: none;
+    opacity: .45;
+  }
+
   .vnl-non {
     background: var(--chuyen-sac-dien-tinh);
   }

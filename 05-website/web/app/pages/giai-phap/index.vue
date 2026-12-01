@@ -28,9 +28,9 @@ const ai = computed(() => giaiPhap.value.ai ?? null)
 
 useSeoMeta({
   title: () => t('trang.giaiPhap.tieuDe'),
-  description: () => chu(trang.value?.linh_vuc.mo_ta),
+  description: () => chu(trang.value?.seo?.mo_ta) || chu(trang.value?.linh_vuc.mo_ta),
   ogTitle: () => `${t('trang.giaiPhap.tieuDe')} – DTS`,
-  ogDescription: () => chu(trang.value?.linh_vuc.mo_ta),
+  ogDescription: () => chu(trang.value?.seo?.mo_ta) || chu(trang.value?.linh_vuc.mo_ta),
 })
 </script>
 
@@ -51,6 +51,7 @@ useSeoMeta({
           :tieu-de="chu(trang?.linh_vuc.tieu_de)"
           :mo-ta="chu(trang?.linh_vuc.mo_ta)"
         />
+        <p v-if="chu(trang?.linh_vuc.ghi_chu)" class="ghi-chu-linh-vuc" :class="{ 'cho-noi-dung': laChuCho(chu(trang?.linh_vuc.ghi_chu)) }">{{ chu(trang?.linh_vuc.ghi_chu) }}</p>
         <LuoiTheLinhVuc />
       </div>
     </section>
@@ -80,6 +81,13 @@ useSeoMeta({
 </template>
 
 <style scoped>
+.ghi-chu-linh-vuc {
+  max-width: 70ch;
+  margin: calc(-1 * var(--k-4)) 0 var(--k-8);
+  color: var(--mau-chu-phu);
+  font-size: 0.95rem;
+}
+
 .luoi-nhom {
   display: grid;
   grid-template-columns: repeat(var(--so-cot), minmax(0, 1fr));

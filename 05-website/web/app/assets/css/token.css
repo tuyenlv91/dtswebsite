@@ -394,7 +394,7 @@
   --dinh-ke-chuyen: max(84px, calc(50vh - 220px));
   --mau-dien-trong: rgba(53, 194, 240, 0);
   --chuyen-sac-dien-tinh: linear-gradient(120deg, var(--mau-xanh-sang), var(--mau-xanh-ngoc), var(--mau-xanh-la));
-  --tg-vnl-ve: 1.5s;                /* thẻ: nét sáng vẽ trọn viền (góp ý 4: chậm lại, trước .75s) */
+  --tg-vnl-ve: .8s;                 /* thẻ: nét sáng vẽ trọn viền (góp ý 01/12/2026: nhanh lên; góp ý 4 từng để 1.5s) */
   --tg-vnl-rut: .3s;                /* thẻ: nét rút khi rời chuột */
   --tg-vnl-quay: 2.6s;              /* dải lĩnh vực: một vòng của vệt sáng */
   --tg-vnl-nhay: 1.3s;              /* dải lĩnh vực: chập chờn như tia điện */
@@ -411,6 +411,13 @@
   --mau-chu-menu-toi: #D7E5FA;
   --nen-muc-chon-toi: rgba(53, 194, 240, .2);
   --vien-muc-chon-toi: rgba(53, 194, 240, .55);
+  /* 01/12/2026: bảng xổ menu nền tối (góp ý chủ dự án mục 2) */
+  --nen-bang-menu-toi: linear-gradient(165deg, rgba(11, 27, 63, .97), rgba(17, 42, 108, .97));
+  --vien-bang-menu-toi: rgba(53, 194, 240, .28);
+  --bong-bang-menu-toi: 0 24px 60px rgba(3, 10, 30, .5);
+  --rong-bang-giai-phap: 330px;
+  --co-chu-tieu-de-khoi-phu: clamp(1.4rem, 1.15rem + .8vw, 1.8rem);  /* h2.nhan-khoi: tiêu đề khối trong trang con */
+  --rong-bang-con-menu: 340px;
   --bong-menu-toi: 0 12px 36px rgba(5, 13, 32, .38), 0 0 26px rgba(45, 212, 191, .10), inset 0 0 0 1px rgba(53, 194, 240, .24);
   --bong-menu-toi-cuon: 0 10px 30px rgba(5, 13, 32, .32), inset 0 0 0 1px rgba(53, 194, 240, .3);
   /* Quy trình triển khai làm lại (góp ý mục 2) */

@@ -10,21 +10,58 @@
 import type { TrangChuCollectionItem } from '@nuxt/content'
 
 defineProps<{ khoi: TrangChuCollectionItem['nen_tang'] }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { chu } = useChu()
 const manHinhSong = ref(false)
+
+// 01/12/2026 (góp ý chủ dự án, mục 3): chuỗi bốn bước dựng lại thành bảng nền tối kiểu công nghệ — mỗi bước một nút lục giác có
+// biểu tượng, nối bằng đường dữ liệu. Cuộn tới thì đường sáng chạy MỘT lượt từ Đo tới Tối ưu, các nút sáng lần lượt rồi đứng yên
+// (một điểm động chính mỗi màn hình là sơ đồ giám sát, mục 14.4). Mặc định (không JS, giảm chuyển động): trạng thái đã sáng.
+const BIEU_TUONG = [
+  // Đo: đồng hồ đo
+  'M5 16a7 7 0 0 1 14 0 M12 16l3.5-4.5 M12 16h.01 M7.5 11.5l-1-1 M12 9V7.5 M16.5 11.5l1-1',
+  // Kết nối: ba nút mạng
+  'M6 7a2 2 0 1 0 0.01 0 M18 7a2 2 0 1 0 0.01 0 M12 17a2 2 0 1 0 0.01 0 M7.6 8.4l3.2 7 M16.4 8.4l-3.2 7 M8 7h8',
+  // Phân tích: biểu đồ
+  'M4 19h16 M7 16v-4 M11 16V8 M15 16v-6 M19 16V5',
+  // Tối ưu: đường đi lên
+  'M4 17l5-5 4 4 7-7 M14 9h6v6',
+]
+const chuoi = ref<HTMLElement | null>(null)
+let qs: IntersectionObserver | null = null
+onBeforeUnmount(() => qs?.disconnect())
+onMounted(() => {
+  const el = chuoi.value
+  if (!el || !('IntersectionObserver' in window)) return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  el.dataset.chuoi = 'cho'
+  qs = new IntersectionObserver((ds) => {
+    if (!ds.some((d) => d.isIntersecting)) return
+    el.dataset.chuoi = 'chay'
+    qs?.disconnect()
+  }, { rootMargin: '0px 0px -15% 0px', threshold: 0.3 })
+  qs.observe(el)
+})
 </script>
 
 <template>
   <section class="sec nhat" aria-labelledby="nen-tang-tieu-de" data-khoi-trang-chu="nen-tang">
     <div class="khung">
       <KhoiTieuDe id-tieu-de="nen-tang-tieu-de" :nhan="chu(khoi.nhan)" :tieu-de="chu(khoi.tieu_de)" :mo-ta="chu(khoi.mo_ta)" />
-      <ol v-hien-dan class="chuoi" :aria-label="t('trangChu.chuoiNenTang')" data-chuoi-nen-tang>
-        <li v-for="(b, i) in khoi.chuoi" :key="i">
-          <span class="so" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
-          <b>{{ chu(b) }}</b>
-        </li>
-      </ol>
+      <div ref="chuoi" class="chuoi-khung" data-chuoi-khung>
+        <span class="duong" aria-hidden="true"><span class="duong-sang" /><span class="xung" /></span>
+        <ol class="chuoi" :aria-label="t('trangChu.chuoiNenTang')" data-chuoi-nen-tang>
+          <li v-for="(b, i) in khoi.chuoi" :key="i" :style="{ '--i': i }">
+            <span class="nut" aria-hidden="true">
+              <svg class="luc-giac" viewBox="0 0 64 64" focusable="false"><path d="M32 3 57 17.5v29L32 61 7 46.5v-29Z" /></svg>
+              <svg class="bt" viewBox="0 0 24 24" focusable="false"><path :d="BIEU_TUONG[i % BIEU_TUONG.length]" /></svg>
+            </span>
+            <span class="so" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
+            <b>{{ chu(b) }}</b>
+            <span class="ten-phu" :lang="locale === 'vi' ? 'en' : 'vi'">{{ locale === 'vi' ? b.en : b.vi }}</span>
+          </li>
+        </ol>
+      </div>
       <SoDoGiamSat :tam-dung="manHinhSong" />
       <div v-hien-dan class="man-hinh">
         <ManHinhGiamSatMinhHoa :chu-thich="chu(khoi.chu_thich_man_hinh)" @song="manHinhSong = $event" />
@@ -34,9 +71,58 @@ const manHinhSong = ref(false)
 </template>
 
 <style scoped>
-.chuoi {
-  list-style: none;
+/* Bảng chuỗi bốn bước: nền tối lưới mảnh, viền xanh ngọc mờ */
+.chuoi-khung {
+  position: relative;
   margin: var(--k-8) 0 var(--k-6);
+  padding: var(--k-8) var(--k-6) var(--k-7);
+  border-radius: var(--bo-the);
+  background:
+    linear-gradient(rgba(53, 194, 240, .06) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(53, 194, 240, .06) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(120% 140% at 50% 0%, #17337E 0%, var(--mau-nen-dam) 65%);
+  border: 1px solid rgba(53, 194, 240, .25);
+  box-shadow: 0 18px 44px rgba(11, 27, 63, .22);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* đường dữ liệu nối tâm bốn nút (tâm nút đầu tới tâm nút cuối: 1/8 tới 7/8 bề ngang lưới) */
+.duong {
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--k-8) + 44px);
+  left: calc(var(--k-6) + (100% - 2 * var(--k-6)) / 8);
+  right: calc(var(--k-6) + (100% - 2 * var(--k-6)) / 8);
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgba(53, 194, 240, .35) 0 6px, transparent 6px 12px);
+}
+
+.duong-sang {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--mau-xanh-phu), var(--mau-xanh-sang), var(--mau-xanh-ngoc));
+  box-shadow: 0 0 10px rgba(45, 212, 191, .6);
+  transform-origin: left;
+}
+
+.xung {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 30%, var(--mau-xanh-ngoc) 55%, transparent 72%);
+  opacity: 0;
+}
+
+.chuoi {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -44,52 +130,154 @@ const manHinhSong = ref(false)
 }
 
 .chuoi li {
-  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--k-3);
-  background: var(--mau-trang);
-  border: 1px solid var(--mau-vien);
-  border-radius: var(--bo-the);
-  padding: var(--k-4) var(--k-5);
+  text-align: center;
+  gap: var(--k-1);
 }
 
-/* vạch chuyển sắc trên đỉnh (như .ben > li::before) */
-.chuoi li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  height: 3px;
-  border-radius: var(--bo-the) var(--bo-the) 0 0;
-  background: var(--chuyen-sac);
+.nut {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  margin-bottom: var(--k-3);
+  filter: drop-shadow(0 0 10px rgba(45, 212, 191, .45));
 }
 
-/* mũi tên sang bước sau, nằm giữa khe hai ô */
-.chuoi li:not(:last-child)::after {
-  content: '';
+.luc-giac {
   position: absolute;
-  top: 50%;
-  right: calc(var(--k-6) / -2 - var(--k-1-25));
-  width: 10px;
-  height: 10px;
-  border-top: 2px solid var(--mau-mui-ten-quy-trinh);
-  border-right: 2px solid var(--mau-mui-ten-quy-trinh);
-  transform: translateY(-50%) rotate(45deg);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.luc-giac path {
+  fill: rgba(11, 27, 63, .92);
+  stroke: var(--mau-xanh-ngoc);
+  stroke-width: 2;
+}
+
+.nut .bt {
+  position: relative;
+  width: 36px;
+  height: 36px;
+}
+
+.bt path {
+  fill: none;
+  stroke: var(--mau-trang);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .so {
   font-weight: var(--do-dam-dam);
   font-size: var(--co-chu-buoc-so);
-  color: var(--mau-xanh-chu-dao);
+  letter-spacing: .08em;
+  color: var(--mau-xanh-ngoc);
   font-variant-numeric: tabular-nums;
 }
 
 .chuoi b {
   font-weight: var(--do-dam-dam);
   font-size: var(--co-chu-buoc-ten);
-  color: var(--mau-nen-dam);
+  color: var(--mau-trang);
+}
+
+.ten-phu {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--mau-chu-the-toi);
+  opacity: .8;
+}
+
+/* ---- Chạy một lượt khi cuộn tới ---- */
+[data-chuoi='cho'] .duong-sang {
+  transform: scaleX(0);
+}
+
+[data-chuoi='cho'] .nut,
+[data-chuoi='chay'] .nut {
+  filter: none;
+}
+
+[data-chuoi='cho'] .luc-giac path {
+  stroke: rgba(53, 194, 240, .35);
+}
+
+[data-chuoi='cho'] .bt path {
+  stroke: rgba(215, 229, 250, .45);
+}
+
+[data-chuoi='cho'] .so,
+[data-chuoi='cho'] .chuoi b {
+  opacity: .55;
+}
+
+[data-chuoi='chay'] .duong-sang {
+  animation: chuoi-duong 1.8s var(--duong-cong) both;
+}
+
+[data-chuoi='chay'] .xung {
+  animation: chuoi-xung 1.8s var(--duong-cong) both;
+}
+
+[data-chuoi='chay'] .nut {
+  animation: chuoi-nut-sang .5s ease-out calc(var(--i) * .5s) both;
+}
+
+[data-chuoi='chay'] .luc-giac path {
+  animation: chuoi-vien .5s ease-out calc(var(--i) * .5s) both;
+}
+
+[data-chuoi='chay'] .bt path {
+  animation: chuoi-bt .5s ease-out calc(var(--i) * .5s) both;
+}
+
+[data-chuoi='chay'] .so,
+[data-chuoi='chay'] .chuoi b {
+  animation: chuoi-chu .5s ease-out calc(var(--i) * .5s) both;
+}
+
+@keyframes chuoi-duong {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes chuoi-xung {
+  0% { left: 0; opacity: 0; }
+  8% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+
+@keyframes chuoi-nut-sang {
+  0% { filter: none; transform: scale(.92); }
+  60% { filter: drop-shadow(0 0 16px rgba(45, 212, 191, .9)); transform: scale(1.06); }
+  100% { filter: drop-shadow(0 0 10px rgba(45, 212, 191, .45)); transform: none; }
+}
+
+@keyframes chuoi-vien {
+  from { stroke: rgba(53, 194, 240, .35); }
+  to { stroke: var(--mau-xanh-ngoc); }
+}
+
+@keyframes chuoi-bt {
+  from { stroke: rgba(215, 229, 250, .45); }
+  to { stroke: var(--mau-trang); }
+}
+
+@keyframes chuoi-chu {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+
+@media (forced-colors: active) {
+  .duong { display: none; }
 }
 
 .man-hinh {
@@ -99,27 +287,31 @@ const manHinhSong = ref(false)
 @media (max-width: 980px) {
   .chuoi {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--k-7);
   }
 
-  .chuoi li:nth-child(2)::after {
+  .duong {
     display: none;
   }
 }
 
 @media (max-width: 640px) {
+  .chuoi-khung {
+    padding: var(--k-6) var(--k-3-5);
+  }
+
   .chuoi {
-    gap: var(--k-3);
+    gap: var(--k-5) var(--k-3);
   }
 
-  /* vòng sửa 2 bước 4: 320px (phóng to 400%) — "02 Connect", "04 Optimize" tràn ô; thu đệm, cho xuống dòng */
-  .chuoi li {
-    flex-wrap: wrap;
-    gap: var(--k-1) var(--k-2);
-    padding: var(--k-3) var(--k-3-5);
+  .nut {
+    width: 64px;
+    height: 64px;
   }
 
-  .chuoi li:not(:last-child)::after {
-    display: none;
+  .nut .bt {
+    width: 28px;
+    height: 28px;
   }
 }
 </style>

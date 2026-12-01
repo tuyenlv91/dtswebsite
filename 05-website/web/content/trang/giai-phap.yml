@@ -6,8 +6,18 @@ linh_vuc:
     en: Areas of expertise
     ma: giai-phap-003
   mo_ta:
-    vi: Doanh nghiệp chọn lĩnh vực quan tâm để xem phạm vi cung cấp và kết quả bàn giao.
+    vi: "Từ thiết bị tại hiện trường đến phần mềm quản trị, DTS mang đến giải pháp trọn vẹn cho ba bài toán cốt lõi của doanh nghiệp: sử dụng năng lượng hiệu quả, tự động hóa sản xuất và chuyển đổi số. Với những yêu cầu chưa có lời giải sẵn, DTS thiết kế và phát triển phần cứng, phần mềm chuyên dụng. Trí tuệ nhân tạo (AI) được ứng dụng xuyên suốt, đưa dữ liệu vận hành trở thành căn cứ cho mọi quyết định."
     en: Select a field of interest to view the scope of supply and deliverables.
+  ghi_chu:
+    vi: "Danh mục giải pháp được xây dựng thành từng hạng mục độc lập, do cùng một đội ngũ kỹ sư DTS thực hiện. Khách hàng có thể bắt đầu từ một hạng mục và mở rộng dần thành giải pháp tích hợp."
+    en: "[English draft pending Vietnamese approval]"
+seo:
+  tieu_de:
+    vi: "Lĩnh vực hoạt động: năng lượng, tự động hóa, chuyển đổi số"
+    en: "Areas of expertise"
+  mo_ta:
+    vi: "Giải pháp trọn vẹn của DTS cho sử dụng năng lượng hiệu quả, tự động hóa sản xuất và chuyển đổi số; thiết kế phần cứng, phần mềm chuyên dụng theo yêu cầu."
+    en: "Select a field of interest to view the scope of supply and deliverables."
 trang_thai:
   vi: da-duyet
   en: nhap

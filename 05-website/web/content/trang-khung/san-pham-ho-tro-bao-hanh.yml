@@ -24,7 +24,7 @@ khoi:
           vi: "Phạm vi bảo hành"
           en: "Warranty coverage"
         mo_ta:
-          vi: "[cần bổ sung]"
+          vi: "DTS bảo hành phần cứng và phần mềm do DTS cung cấp trong [thời hạn bảo hành] kể từ ngày nghiệm thu, và khắc phục các lỗi thuộc phạm vi bảo hành trong thời hạn này. Phạm vi và điều kiện cụ thể được ghi trong hợp đồng."
           en: "[pending]"
   - ma: ho-tro
     tieu_de:

@@ -17,6 +17,7 @@
 import type { CauHoiCollectionItem } from '@nuxt/content'
 import { duongDanBieuTuong } from '~/utils/linh-vuc'
 import { DICH_NHAN } from '~~/nhan-cong-nghe.mjs'
+import { BIEU_TUONG_HANG_MUC } from '~~/bieu-tuong-luc-giac.mjs'
 import type { HangMucGon } from '~/composables/useNoiDungChung'
 
 const route = useRoute()
@@ -138,6 +139,8 @@ useSeoMeta({
   // Bước 7 (mục 16): ảnh chia sẻ của nhóm (trang nhóm và hạng mục của nhóm; public/chia-se/, npm run tao-anh-chia-se)
   ogImage: () => ((n.value ?? nhomCha.value) ? tuyetDoi(`/chia-se/${(n.value ?? nhomCha.value)!.ma}-${ngonNgu}.png`) : undefined),
 })
+// 01/12/2026: biểu tượng lục giác của từng hạng mục (bieu-tuong-luc-giac.mjs, mục 14.2)
+const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)?.hinh
 </script>
 
 <template>
@@ -165,8 +168,13 @@ useSeoMeta({
         <ul class="ds-hang-muc">
           <li v-for="h in dsHangMuc" :key="h.ma" :data-hang-muc="h.ma">
             <NuxtLink :to="duongDanGiaiPhap(h)" class="the-hang-muc">
-              <img v-if="h.bieu_tuong" class="hx" :src="duongDanBieuTuong(h.bieu_tuong)" width="44" height="44" alt="">
-              <span class="so">{{ h.so_hieu }}</span>
+              <VienNangLuong kieu="the" />
+              <!-- 01/12/2026 (góp ý chủ dự án, mục 7): mọi thẻ có biểu tượng lục giác (bộ 16 biểu tượng bước 6) và số hiệu cùng một hàng -->
+              <span class="dau-the">
+                <BieuTuongLucGiac v-if="hinhHangMuc(h.ma)" :hinh="hinhHangMuc(h.ma)!" :co="52" class="hx" />
+                <img v-else-if="h.bieu_tuong" class="hx" :src="duongDanBieuTuong(h.bieu_tuong)" width="52" height="52" alt="">
+                <span class="so">{{ h.so_hieu }}</span>
+              </span>
               <b class="ten">{{ chu(h.ten) }}</b>
               <span class="pham-vi">{{ chu(h.pham_vi) }}</span>
               <span class="lien-ket-them more">{{ chu(caiDat?.nhan.xem_chi_tiet) }}</span>
@@ -390,6 +398,7 @@ useSeoMeta({
 }
 
 .the-hang-muc {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--k-2);
@@ -410,9 +419,28 @@ useSeoMeta({
   color: var(--mau-chu);
 }
 
+.the-hang-muc .dau-the {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--k-2);
+}
+
+.the-hang-muc .hx {
+  width: 52px;
+  height: 52px;
+  flex: none;
+}
+
 .the-hang-muc .so {
   font-weight: var(--do-dam-dam);
+  font-size: 15px;
+  letter-spacing: .04em;
   color: var(--mau-xanh-chu-dao);
+  background: var(--chuyen-sac-muc-chon);
+  border: 1px solid rgba(27, 63, 160, .15);
+  border-radius: 999px;
+  padding: 2px var(--k-3);
 }
 
 .the-hang-muc .ten {

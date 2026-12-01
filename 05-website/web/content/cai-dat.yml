@@ -10,11 +10,23 @@ dia_chi:
   en: Land plot 95A3, map sheet No. 04, Doan Ket Residential Group, Duong Noi Ward, Hanoi, Vietnam
   ma: gioi-thieu-011
 dien_thoai:
-  vi: (+84) 987.836.315
-  en: (+84) 987.836.315
+  vi: 0985.858.079
+  en: (+84) 985.858.079
 email:
   vi: dtstech.contact@gmail.com
   en: dtstech.contact@gmail.com
+# 01/12/2026 (góp ý chủ dự án mục 9): nút liên hệ nhanh góc phải dưới. Zalo theo số điện thoại DEC-71 (cần DTS xác nhận số này có
+# tài khoản Zalo). Thêm kênh khác: thêm một mục (xem mo-hinh-noi-dung.mjs, caiDat.lien_he_nhanh).
+lien_he_nhanh:
+  - kenh: zalo
+    nhan:
+      vi: Nhắn Zalo
+      en: Chat on Zalo
+    lien_ket: https://zalo.me/0985858079
+  - kenh: dien-thoai
+    nhan:
+      vi: Gọi
+      en: Call
 quy_trinh:
   nhan:
     vi: Quy trình

@@ -13,14 +13,14 @@ tom_tat:
   vi: "Thiết bị phần cứng kết nối với điểm đo, truyền dữ liệu về máy chủ."
   en: "Hardware device that connects to metering points and transmits data to the server."
 tong_quan:
-  - vi: "DTS Gateway là thiết bị phần cứng của Nền tảng DTS, kết nối với điểm đo và truyền dữ liệu về máy chủ."
+  - vi: "DTS Gateway là thiết bị phần cứng của nền tảng DTS, kết nối với điểm đo và truyền dữ liệu về máy chủ."
     en: "[English draft pending Vietnamese approval]"
   - vi: "[cần kỹ sư DTS xác nhận: mô tả phiên bản hiện hành của thiết bị]"
     en: "[pending confirmation by DTS engineers: description of the current device version]"
 tinh_nang:
   - vi: "Kết nối với thiết bị đo tại điểm đo."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Thu thập dữ liệu đo và truyền về máy chủ của Nền tảng DTS."
+  - vi: "Thu thập dữ liệu đo và truyền về máy chủ của nền tảng DTS."
     en: "[English draft pending Vietnamese approval]"
   - vi: "[cần kỹ sư DTS xác nhận: các tính năng khác của phiên bản hiện hành]"
     en: "[pending confirmation by DTS engineers: other features of the current version]"

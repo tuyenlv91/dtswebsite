@@ -381,7 +381,7 @@ export async function kiemSeo() {
     if (ma && lvs[`${nn}:${ma}`]) { const d = lvs[`${nn}:${ma}`]; mong = { tieuDe: `${(d.seo?.tieu_de ?? d.ten)[nn]} – DTS`, moTa: (d.seo?.mo_ta ?? d.tom_tat)[nn], og: `${(d.seo?.tieu_de ?? d.ten)[nn]} – DTS` } }
     else if (ma && hms[`${nn}:${ma}`]) { const d = hms[`${nn}:${ma}`]; mong = { tieuDe: `${(d.seo?.tieu_de ?? d.ten)[nn]} – DTS`, moTa: (d.seo?.mo_ta ?? d.pham_vi)[nn], og: `${(d.seo?.tieu_de ?? d.ten)[nn]} – DTS` } }
     else if (ma && tai && (nn === 'en' ? tai.ma_en : tai.ma) === ma) mong = { tieuDe: `${(tai.seo?.tieu_de ?? tai.ten)[nn]} – DTS`, moTa: (tai.seo?.mo_ta ?? tai.mo_ta)[nn], og: `${(tai.seo?.tieu_de ?? tai.ten)[nn]} – DTS` }
-    else if (/^\/(en\/solutions|giai-phap)$/.test(u)) mong = { tieuDe: `${i18n[nn].trang.giaiPhap.tieuDe} – DTS`, moTa: gp.linh_vuc.mo_ta[nn] }
+    else if (/^\/(en\/solutions|giai-phap)$/.test(u)) mong = { tieuDe: `${i18n[nn].trang.giaiPhap.tieuDe} – DTS`, moTa: gp.seo?.mo_ta?.[nn] ?? gp.linh_vuc.mo_ta[nn] }
     // Bước 4: trang chủ — "DTS – <câu chủ đề>", mô tả là đoạn năng lực chung của đầu trang
     else if (u === '/' || u === '/en') mong = { tieuDe: `DTS – ${tc.dau_trang.tieu_de[nn].replace(/\.$/, '')}`, moTa: tc.dau_trang.mo_ta[nn] }
     // Bước 5: các trang còn lại — "<tiêu đề> – DTS", mô tả lấy từ content/ đúng ngôn ngữ, og:title

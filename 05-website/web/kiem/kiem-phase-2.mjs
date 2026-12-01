@@ -291,8 +291,9 @@ export async function kiemMenuChanTrang(trinhDuyet, { gocUrl = GOC_URL, thuMucRa
     if (JSON.stringify(nutLienHe) !== JSON.stringify(mongDoiNut)) loi.push(`${trangChu} 1440: nút kêu gọi ${JSON.stringify(nutLienHe)}, mong đợi ${JSON.stringify(mongDoiNut)}`)
     const thuTu = await trang.evaluate(() => [...document.querySelectorAll('.cum-phai > *')].filter((x) => x.getClientRects().length).map((x) => (x.matches('[data-dien-thoai]') ? 'dt' : x.matches('.doi-ngon-ngu') ? 'nn' : x.matches('[data-nut-lien-he]') ? 'lh' : 'khac')))
     // Bước 7: nút đổi ngôn ngữ ẩn khi trang chủ ngôn ngữ kia không được dựng (chạy thật, trang chủ en chưa duyệt)
-    const mongDoiCum = ['dt', ...(coTrang('/') && coTrang('/en') ? ['nn'] : []), ...(coLienHe ? ['lh'] : [])]
-    if (JSON.stringify(thuTu) !== JSON.stringify(mongDoiCum)) loi.push(`${trangChu} 1440: cụm phải ${JSON.stringify(thuTu)}, mong đợi ${JSON.stringify(mongDoiCum)} (☎ · VI/EN · Liên hệ)`)
+    // 01/12/2026: ☎ chuyển xuống cụm liên hệ nhanh góc phải dưới (NutLienHeNhanh); cụm phải còn VI/EN · Liên hệ
+    const mongDoiCum = [...(coTrang('/') && coTrang('/en') ? ['nn'] : []), ...(coLienHe ? ['lh'] : [])]
+    if (JSON.stringify(thuTu) !== JSON.stringify(mongDoiCum)) loi.push(`${trangChu} 1440: cụm phải ${JSON.stringify(thuTu)}, mong đợi ${JSON.stringify(mongDoiCum)} (VI/EN · Liên hệ)`)
     // ☎
     const tel = await trang.getAttribute('[data-dien-thoai]', 'href').catch(() => null)
     const telMongDoi = 'tel:' + String(caiDat.dien_thoai?.[nn] ?? '').replace(/[^\d+]/g, '')
@@ -303,11 +304,12 @@ export async function kiemMenuChanTrang(trinhDuyet, { gocUrl = GOC_URL, thuMucRa
       await trang.waitForTimeout(350)
       const bang = await trang.evaluate(() => {
         const b = document.querySelector('[data-bang-linh-vuc]')
-        const luoi = b?.querySelector('.luoi-cot')
+        // 01/12/2026: bảng Giải pháp là danh sách nhóm (.ds-nhom), hạng mục nằm trong bảng con xổ sang phải của từng nhóm
+        const luoi = b?.querySelector('.ds-nhom')
         return {
           hien: !!b && getComputedStyle(b).visibility === 'visible',
           soCot: b ? b.querySelectorAll('[data-cot-nhom]').length : -1,
-          soCotLuoi: luoi ? getComputedStyle(luoi).gridTemplateColumns.split(' ').filter(Boolean).length : 0,
+          soCotLuoi: luoi ? luoi.children.length : 0,
           tenCot: b ? [...b.querySelectorAll('[data-cot-nhom] .mm b')].map((x) => x.textContent.trim()) : [],
           soHangMuc: b ? b.querySelectorAll('[data-cot-nhom] .hm').length : 0,
           soAi: b ? b.querySelectorAll('[data-lien-ket-ai]').length : 0,
@@ -316,7 +318,7 @@ export async function kiemMenuChanTrang(trinhDuyet, { gocUrl = GOC_URL, thuMucRa
       })
       if (!bang.hien) loi.push(`${trangChu} 1440: rê chuột "Giải pháp" không mở bảng`)
       if (bang.soCot !== nhomHien.length) loi.push(`${trangChu}: bảng Giải pháp có ${bang.soCot} cột nhóm, số nhóm đang hiện là ${nhomHien.length}`)
-      if (nhomHien.length && bang.soCotLuoi !== nhomHien.length) loi.push(`${trangChu}: lưới bảng Giải pháp chia ${bang.soCotLuoi} cột, mong đợi ${nhomHien.length}`)
+      if (nhomHien.length && bang.soCotLuoi !== nhomHien.length) loi.push(`${trangChu}: danh sách nhóm bảng Giải pháp có ${bang.soCotLuoi} dòng, mong đợi ${nhomHien.length}`)
       const tenNhom = nhomHien.map((n) => n.ten[nn])
       if (JSON.stringify(bang.tenCot) !== JSON.stringify(tenNhom)) loi.push(`${trangChu}: tên cột ${JSON.stringify(bang.tenCot)}, mong đợi ${JSON.stringify(tenNhom)}`)
       const soHm = cm.hangMuc.filter((h) => coHien(h, nn, cheDo) && nhomHien.some((n) => n.ma === h.nhom)).length
