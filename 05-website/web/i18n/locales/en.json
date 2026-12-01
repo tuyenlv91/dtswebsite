@@ -198,7 +198,8 @@
     "hangMucTheoNhan": "Solutions with {nhan} applications",
     "baiVietTheoNhan": "Articles on {nhan}",
     "baiVietLienQuan": "Related articles",
-    "duAnLienQuan": "Projects"
+    "duAnLienQuan": "Projects",
+    "ungDungAiLinhVuc": "AI applications in this field"
   },
   "congNghe": {
     "ai": "AI",

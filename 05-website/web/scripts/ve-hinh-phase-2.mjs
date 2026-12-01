@@ -462,22 +462,34 @@ const doiTienTo = (chuoi, cu, moi) => chuoi.split(`${cu}--`).join(`${moi}--`)
 // Giữ nguyên ba phiến và hạt; phiến bên phải giữ bệ, bỏ khung và khiên, đặt cảnh tự động hóa của hình p2 (veTuDongHoa) thu nhỏ
 // theo tỉ lệ bệ: bệ p2 cạnh 112, phiến cạnh 54 → hệ số 54 / 112; đỉnh sau bệ p2 (150, 89.5) trùng đỉnh sau phiến (212, 109).
 // Cảnh tự động hóa ở khung đứng yên (tay máy trên chỗ gắp, kiện trên băng tải, đèn xanh): không thêm điểm động thứ hai.
+// 02/12/2026 (chủ dự án, mục 7 file CAP-NHAT-TU-HO-SO-NANG-LUC.md): vẽ lại từ bốn cảnh lĩnh vực mới (cùng nguồn với bốn hình
+// p2-dau-trang-<nhóm>), mỗi cảnh trên bệ riêng thu nhỏ, xếp thành hình thoi đẳng cự: năng lượng (sau), tự động hóa (trái),
+// phần mềm (phải), thiết kế theo yêu cầu (trước). Bỏ phiến năng lượng kiểu cũ (dãy cột thấp dần). Mỗi cảnh giữ chuyển động riêng
+// của hình nhóm (chỉ transform / opacity / stroke-dashoffset; HinhSvg dừng khi ra khỏi màn hình).
 function veDauTrangGiaiPhap() {
   const TEN = 'p2-dau-trang-giai-phap'
-  let goc = fs.readFileSync(path.join(HINH_DANG_DUNG, 'dau-trang-giai-phap.svg'), 'utf8')
-  goc = doiTienTo(goc, 'dau-trang-giai-phap', TEN).replace(/cd-dau-trang-giai-phap-/g, `${TEN}-hat-`)
-  const dau = goc.indexOf('<polygon points="158.0,136.0 212.0,163.0')
-  const batDauKhung = goc.indexOf('<polygon points="209.3,110.6', dau)
-  const ketThuc = goc.indexOf('<polygon points="96.0,180.0', dau)
-  if (dau < 0 || batDauKhung < 0 || ketThuc < 0) throw new Error('dau-trang-giai-phap.svg đã đổi, không tìm thấy phiến khiên')
-  const v = boVe(`${TEN}-tdh`)
-  // Vòng sửa 1: kẹp hạ xuống ngay trên kiện (tư thế B), tủ điều khiển thấp hơn (44 thay 64) cho phiến cân với ba phiến kia
-  const canh = veTuDongHoa(v, { tuThe: 'B', caoTu: 44 }) // bỏ v.css: cảnh đứng yên ở khung có nghĩa
-  const k = 54 / 112
-  const nhom = `<g transform="translate(${f(212 - 150 * k)} ${f(109 - 89.5 * k)}) scale(${Math.round(k * 10000) / 10000})">${canh}</g>`
-  const svg = goc.slice(0, batDauKhung) + nhom + goc.slice(ketThuc)
-  return svg.replace('/* Sinh bởi scripts/chuyen-svg.mjs từ SMIL của tai-san/hinh/dau-trang-giai-phap.svg */',
-    '/* Sinh bởi scripts/ve-hinh-phase-2.mjs từ app/assets/hinh/dau-trang-giai-phap.svg (chuyển động hạt dữ liệu giữ nguyên) */')
+  const k = 0.5
+  const dx = 74
+  const dy = 37
+  const goc = [150 - 150 * k, 26]
+  const viTri = [
+    ['nang-luong', veNangLuong, [goc[0], goc[1]]],
+    ['tu-dong-hoa', veTuDongHoa, [goc[0] - dx, goc[1] + dy]],
+    ['phan-mem', vePhanMem, [goc[0] + dx, goc[1] + dy]],
+    ['thiet-ke-theo-yeu-cau', veThietKe, [goc[0], goc[1] + 2 * dy]],
+  ]
+  let defs = ''
+  let css = ''
+  let than = ''
+  for (const [nhom, ve, [x, y]] of viTri) {
+    const v = boVe(`${TEN}-${nhom}`)
+    const { defs: d, nen } = nenVaBe(v, 'dau-trang')
+    const canh = ve(v)
+    defs += d
+    css += v.css.join('\n') + '\n'
+    than += `<g transform="translate(${f(x)} ${f(y)}) scale(${k})">${nen}${canh}</g>`
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 250" aria-hidden="true"><defs><style>/* Sinh bởi scripts/ve-hinh-phase-2.mjs: bốn cảnh lĩnh vực */\n${css}</style>${defs}</defs>${than}</svg>\n`
 }
 
 // ---- Đầu trang Sản phẩm ----

@@ -86,9 +86,11 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
     // Phase 2, bước 5 (mục 3.2, 1.2, 9.3): câu chủ đề; Tầm nhìn và sứ mệnh; Giá trị cốt lõi; Thư ngỏ; khối liên kết Về DTS (bản thử:
     // các trang Về DTS khác đều hiện)
     bang(u, 'câu chủ đề mục 1.2', d.cauChuDe, gt.cau_chu_de ? [gt.cau_chu_de[nn]] : [])
-    bang(u, 'tiêu đề khối', d.h2, [gt.dinh_huong?.tieu_de[nn], gt.van_hoa.tieu_de[nn], gt.thu_ngo?.tieu_de[nn], gt.ve_dts?.tieu_de[nn]].filter(Boolean))
+    // 02/12/2026: tên ba đoạn mở đầu (h2), khối Cam kết
+    bang(u, 'tiêu đề khối', d.h2, [...(gt.ten_mo_dau ?? []).map((x) => x[nn]), gt.dinh_huong?.tieu_de[nn], gt.van_hoa.tieu_de[nn], gt.cam_ket?.tieu_de[nn], gt.thu_ngo?.tieu_de[nn], gt.ve_dts?.tieu_de[nn]].filter(Boolean))
     bang(u, 'tầm nhìn, sứ mệnh và ba giá trị', d.ben, [...(gt.dinh_huong ? [gt.dinh_huong.tam_nhin.ten[nn], gt.dinh_huong.su_menh.ten[nn]] : []), ...gt.van_hoa.gia_tri.map((x) => x.ten[nn])])
-    co(u, d, [gt.van_hoa.nhan[nn], gt.van_hoa.mo_ta[nn], ...gt.van_hoa.gia_tri.map((x) => x.mo_ta[nn])])
+    co(u, d, [gt.van_hoa.nhan[nn], ...(gt.van_hoa.mo_ta ? [gt.van_hoa.mo_ta[nn]] : []), ...gt.van_hoa.gia_tri.map((x) => x.mo_ta[nn])])
+    if (gt.cam_ket) co(u, d, [gt.cam_ket.nhan[nn], ...gt.cam_ket.muc.map((x) => x[nn])])
     if (gt.dinh_huong) co(u, d, [gt.dinh_huong.nhan[nn], gt.dinh_huong.tam_nhin.mo_ta[nn], gt.dinh_huong.su_menh.mo_ta[nn]])
     if (gt.thu_ngo) co(u, d, [gt.thu_ngo.nhan[nn], ...gt.thu_ngo.noi_dung.map((x) => x[nn])])
     // Dự án

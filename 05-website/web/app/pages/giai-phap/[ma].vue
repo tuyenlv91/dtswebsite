@@ -124,7 +124,7 @@ const tieuDeSeo = computed(() => (seoTrang.value ? chu(seoTrang.value.tieu_de) :
 const moTa = computed(() => (seoTrang.value ? chu(seoTrang.value.mo_ta) : chu(n.value?.tom_tat ?? hm.value?.pham_vi ?? trangNhan.value?.mo_ta)))
 const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
 const tuyetDoi = useDiaChiTuyetDoi()
-const hinhDauTrang = computed(() => n.value?.hinh_dau_trang ?? nhomCha.value?.hinh_dau_trang ?? 'dau-trang-giai-phap.svg')
+const hinhDauTrang = computed(() => n.value?.hinh_dau_trang ?? nhomCha.value?.hinh_dau_trang ?? 'p2-dau-trang-giai-phap.svg')
 // Đường dẫn theo cấu trúc menu (bước 3): Trang chủ / Giải pháp / <nhóm> / <hạng mục>
 const duongDanTren = computed(() => [
   { ten: t('menu.giaiPhap'), den: hien('giai-phap') ? localePath('giai-phap') : undefined },
@@ -139,6 +139,12 @@ useSeoMeta({
   // Bước 7 (mục 16): ảnh chia sẻ của nhóm (trang nhóm và hạng mục của nhóm; public/chia-se/, npm run tao-anh-chia-se)
   ogImage: () => ((n.value ?? nhomCha.value) ? tuyetDoi(`/chia-se/${(n.value ?? nhomCha.value)!.ma}-${ngonNgu}.png`) : undefined),
 })
+// 02/12/2026: ứng dụng AI trong lĩnh vực (content/nhom ai_linh_vuc); thẻ dẫn tới hạng mục gắn với ứng dụng nếu trang đó đang hiện
+const NuxtLinkCp = resolveComponent('NuxtLink')
+const aiLinhVuc = computed(() => (n.value?.ai_linh_vuc ?? []).map((a) => {
+  const h = dsHangMuc.value.find((x) => x.ma === a.hang_muc)
+  return { ...a, den: h ? duongDanGiaiPhap(h) : undefined, tenHangMuc: h ? chu(h.ten) : '' }
+}))
 // 01/12/2026: biểu tượng lục giác của từng hạng mục (bieu-tuong-luc-giac.mjs, mục 14.2)
 const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)?.hinh
 </script>
@@ -170,15 +176,36 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
             <NuxtLink :to="duongDanGiaiPhap(h)" class="the-hang-muc">
               <VienNangLuong kieu="the" />
               <!-- 01/12/2026 (góp ý chủ dự án, mục 7): mọi thẻ có biểu tượng lục giác (bộ 16 biểu tượng bước 6) và số hiệu cùng một hàng -->
+              <!-- 02/12/2026: bỏ số hiệu; biểu tượng lục giác bản nền sáng cho thẻ trắng -->
               <span class="dau-the">
-                <BieuTuongLucGiac v-if="hinhHangMuc(h.ma)" :hinh="hinhHangMuc(h.ma)!" :co="52" class="hx" />
-                <img v-else-if="h.bieu_tuong" class="hx" :src="duongDanBieuTuong(h.bieu_tuong)" width="52" height="52" alt="">
-                <span class="so">{{ h.so_hieu }}</span>
+                <BieuTuongLucGiac v-if="hinhHangMuc(h.ma)" :hinh="hinhHangMuc(h.ma)!" :co="56" sang class="hx" />
+                <img v-else-if="h.bieu_tuong" class="hx" :src="duongDanBieuTuong(h.bieu_tuong)" width="56" height="56" alt="">
               </span>
               <b class="ten">{{ chu(h.ten) }}</b>
               <span class="pham-vi">{{ chu(h.pham_vi) }}</span>
               <span class="lien-ket-them more">{{ chu(caiDat?.nhan.xem_chi_tiet) }}</span>
             </NuxtLink>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 02/12/2026: Ứng dụng AI trong lĩnh vực — ba thẻ, mỗi thẻ dẫn tới hạng mục gắn với ứng dụng (hồ sơ năng lực mục 8) -->
+    <section v-if="bat('khuon_giai_phap', 'ai-linh-vuc') && aiLinhVuc.length" class="sec" data-khoi="ai-linh-vuc" aria-labelledby="khoi-ai-linh-vuc">
+      <div class="khung">
+        <h2 id="khoi-ai-linh-vuc" class="nhan-khoi">{{ t('khuonGiaiPhap.ungDungAiLinhVuc') }}</h2>
+        <ul class="ds-hang-muc ds-ai">
+          <li v-for="(a, i) in aiLinhVuc" :key="i" data-ai-linh-vuc>
+            <component :is="a.den ? NuxtLinkCp : 'div'" :to="a.den" class="the-hang-muc the-ai">
+              <VienNangLuong v-if="a.den" kieu="the" />
+              <span class="dau-the">
+                <BieuTuongLucGiac hinh="mang-ai" :co="56" sang class="hx" />
+                <span class="nhan-ai" aria-hidden="true">AI</span>
+              </span>
+              <b class="ten">{{ chu(a.ten) }}</b>
+              <span class="pham-vi">{{ chu(a.mo_ta) }}</span>
+              <span v-if="a.den" class="lien-ket-them more">{{ a.tenHangMuc }}</span>
+            </component>
           </li>
         </ul>
       </div>
@@ -412,10 +439,11 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
   transition: border-color var(--tg-vua), transform var(--tg-the) var(--duong-cong);
 }
 
+/* 02/12/2026: mọi thẻ chọn được cùng một kiểu rê chuột — nhấc lên, bóng, viền năng lượng (VienNangLuong) */
 .the-hang-muc:hover,
 .the-hang-muc:focus-visible {
-  border-color: var(--mau-xanh-sang);
-  transform: translateY(-4px);
+  transform: translateY(-6px);
+  box-shadow: var(--bong-the-tin-re);
   color: var(--mau-chu);
 }
 
@@ -426,22 +454,27 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
   margin-bottom: var(--k-2);
 }
 
+.the-ai .dau-the {
+  justify-content: space-between;
+}
+
+.nhan-ai {
+  font-size: var(--co-chu-nhan-the-tin);
+  font-weight: var(--do-dam-dam);
+  letter-spacing: .08em;
+  color: var(--mau-xanh-chu-dao);
+  background: var(--chuyen-sac-muc-chon);
+  border: 1px solid var(--p2-rgba-27-63-160-15);
+  border-radius: 999px;
+  padding: 2px var(--k-2-5);
+}
+
 .the-hang-muc .hx {
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   flex: none;
 }
 
-.the-hang-muc .so {
-  font-weight: var(--do-dam-dam);
-  font-size: 15px;
-  letter-spacing: .04em;
-  color: var(--mau-xanh-chu-dao);
-  background: var(--chuyen-sac-muc-chon);
-  border: 1px solid rgba(27, 63, 160, .15);
-  border-radius: 999px;
-  padding: 2px var(--k-3);
-}
 
 .the-hang-muc .ten {
   font-size: var(--co-chu-tieu-de-the);

@@ -87,7 +87,10 @@ export const TU_CAM = [
  * điều khiển vật lý của máy. Mỗi dòng: { ten (tên từ cấm như trên), trang (biểu thức địa chỉ), doan (chuỗi nằm trong đoạn quanh từ),
  * lyDo }. Hiện chưa có chỗ nào cần.
  */
-export const NGOAI_LE_TU_CAM = []
+export const NGOAI_LE_TU_CAM = [
+  // 02/12/2026: lời chào của Thư ngỏ (trang Giới thiệu), nguyên văn hồ sơ năng lực bản 10 — thư gửi khách hàng dùng "Quý khách hàng"
+  { ten: 'Quý khách', trang: '^/gioi-thieu', doan: 'Kính gửi Quý khách hàng và Quý đối tác' },
+]
 
 /** Các lần xuất hiện từ cấm trong một đoạn chữ: [{ ten, nguon, doan }]. `u`: địa chỉ trang (cho ngoại lệ). */
 export function timTuCam(chu, u = '') {

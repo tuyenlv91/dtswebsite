@@ -50,7 +50,7 @@ ket_qua_ban_giao:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Hướng dẫn sử dụng; đào tạo người dùng."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao [cần bổ sung thời hạn bảo hành]."
+  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao."
     en: "[English draft pending Vietnamese approval]"
 ung_dung_ai:
   - vi: "DTS phát triển mô hình AI theo đặt hàng trên dữ liệu của doanh nghiệp, như phân loại, dự báo, phát hiện bất thường hoặc nhận dạng hình ảnh; mô hình được đóng gói thành dịch vụ để phần mềm khác gọi tới."

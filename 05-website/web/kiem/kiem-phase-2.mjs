@@ -1,3 +1,4 @@
+import { CHI_TIENG_VIET } from './cau-hinh.mjs'
 // Các mục kiểm của Phase 2 (bước 2: mô hình nội dung, mã hai ngôn ngữ, chuyển hướng 301). KE-HOACH-PHASE-2.md bước 2, mục 2.
 //   1. kiemTrungMa: không trùng mã trong từng ngôn ngữ (nhóm, hạng mục, trang AI dùng chung /giai-phap/<mã>; bài viết; dự án),
 //      mã không trùng địa chỉ nguồn của bảng chuyển hướng, tham chiếu nhóm / liên quan có thật, 3–5 nhóm.
@@ -292,7 +293,7 @@ export async function kiemMenuChanTrang(trinhDuyet, { gocUrl = GOC_URL, thuMucRa
     const thuTu = await trang.evaluate(() => [...document.querySelectorAll('.cum-phai > *')].filter((x) => x.getClientRects().length).map((x) => (x.matches('[data-dien-thoai]') ? 'dt' : x.matches('.doi-ngon-ngu') ? 'nn' : x.matches('[data-nut-lien-he]') ? 'lh' : 'khac')))
     // Bước 7: nút đổi ngôn ngữ ẩn khi trang chủ ngôn ngữ kia không được dựng (chạy thật, trang chủ en chưa duyệt)
     // 01/12/2026: ☎ chuyển xuống cụm liên hệ nhanh góc phải dưới (NutLienHeNhanh); cụm phải còn VI/EN · Liên hệ
-    const mongDoiCum = [...(coTrang('/') && coTrang('/en') ? ['nn'] : []), ...(coLienHe ? ['lh'] : [])]
+    const mongDoiCum = [...(coTrang('/') && coTrang('/en') && !CHI_TIENG_VIET ? ['nn'] : []), ...(coLienHe ? ['lh'] : [])]
     if (JSON.stringify(thuTu) !== JSON.stringify(mongDoiCum)) loi.push(`${trangChu} 1440: cụm phải ${JSON.stringify(thuTu)}, mong đợi ${JSON.stringify(mongDoiCum)} (VI/EN · Liên hệ)`)
     // ☎
     const tel = await trang.getAttribute('[data-dien-thoai]', 'href').catch(() => null)

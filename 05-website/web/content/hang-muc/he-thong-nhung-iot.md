@@ -22,7 +22,7 @@ nhu_cau:
 giai_phap:
   - vi: "DTS thiết kế mạch vi điều khiển, viết phần mềm nhúng (firmware) và thử nghiệm sản phẩm theo yêu cầu đã thống nhất. [cần DTS xác nhận: thiết kế vỏ, chế tạo mẫu, sản xuất loạt sau mẫu thử]"
     en: "[English draft pending Vietnamese approval]"
-  - vi: "DTS thiết kế và tích hợp hệ thống sử dụng các giao thức Modbus RTU, Modbus TCP, DLMS/COSEM, OPC UA và MQTT; thiết bị kết nối qua RS-485, Ethernet, Wi-Fi và 4G. Thiết bị gateway thu thập dữ liệu từ các thiết bị tại hiện trường và truyền về máy chủ hoặc hệ thống của doanh nghiệp qua giao diện lập trình ứng dụng (HTTPS/REST API)."
+  - vi: "DTS thiết kế và tích hợp hệ thống sử dụng các giao thức Modbus RTU, Modbus TCP, DLMS/COSEM, OPC UA và MQTT; thiết bị kết nối qua RS-232, RS-422, RS-485, Ethernet, Wi-Fi và 4G. Thiết bị gateway thu thập dữ liệu từ các thiết bị tại hiện trường và truyền về máy chủ hoặc hệ thống của doanh nghiệp qua giao diện lập trình ứng dụng (HTTPS/REST API)."
     en: "[English draft pending Vietnamese approval]"
 pham_vi_cung_cap:
   - vi: "Thiết kế mạch vi điều khiển, mạch in."
@@ -44,14 +44,14 @@ ket_qua_ban_giao:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Tài liệu kỹ thuật, hướng dẫn lắp đặt và sử dụng."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao [cần bổ sung thời hạn bảo hành]."
+  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao."
     en: "[English draft pending Vietnamese approval]"
 seo:
   tieu_de:
     vi: "Hệ thống nhúng và thiết bị IoT công nghiệp"
     en: "Embedded Systems and IoT Devices for Industry"
   mo_ta:
-    vi: "DTS phát triển hệ thống nhúng và thiết bị IoT: mạch vi điều khiển, phần mềm nhúng, gateway, kết nối qua Modbus, MQTT, RS-485, Ethernet, Wi-Fi, 4G."
+    vi: "DTS phát triển hệ thống nhúng và thiết bị IoT: mạch vi điều khiển, phần mềm nhúng, gateway, kết nối Modbus, MQTT, RS-232/422/485, Ethernet, Wi-Fi, 4G."
     en: "DTS develops embedded systems and IoT devices: microcontroller boards, embedded software and gateways connecting over Modbus, MQTT, RS-485, Ethernet and 4G."
 # --- hết nội dung bước 8 ---
 trang_thai:

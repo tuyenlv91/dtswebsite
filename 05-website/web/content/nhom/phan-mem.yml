@@ -29,6 +29,29 @@ tong_quan_chi_tiet:
     en: "[English draft pending Vietnamese approval]"
   - vi: "DTS kết nối phần mềm với hệ thống điều khiển tại xưởng và với phần mềm quản trị doanh nghiệp đang dùng, để dữ liệu được nhập một lần và dùng chung giữa các bộ phận."
     en: "[English draft pending Vietnamese approval]"
+# 02/12/2026: ứng dụng AI trong lĩnh vực (hồ sơ năng lực bản 7 mục 8; chủ dự án cho dùng tạm, chờ kỹ sư DTS soát)
+ai_linh_vuc:
+  - hang_muc: mes
+    ten:
+      vi: "Dự báo hư hỏng thiết bị"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      vi: "Phát hiện sớm dấu hiệu hư hỏng từ dữ liệu vận hành để bảo trì trước khi máy dừng."
+      en: "[English draft pending Vietnamese approval]"
+  - hang_muc: tich-hop-he-thong-du-lieu
+    ten:
+      vi: "Phân tích dữ liệu sản xuất"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      vi: "Chỉ ra nguyên nhân biến động của sản lượng, chất lượng, thời gian dừng máy."
+      en: "[English draft pending Vietnamese approval]"
+  - hang_muc: tro-ly-ai
+    ten:
+      vi: "Trợ lý AI cho doanh nghiệp"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      vi: "Tra cứu tài liệu nội bộ, hỏi đáp số liệu bằng ngôn ngữ tự nhiên."
+      en: "[English draft pending Vietnamese approval]"
 seo:
   tieu_de:
     vi: "Phần mềm và chuyển đổi số: MES, tích hợp dữ liệu"

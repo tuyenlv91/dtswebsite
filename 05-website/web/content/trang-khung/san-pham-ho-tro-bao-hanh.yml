@@ -14,18 +14,13 @@ khoi:
       vi: "Bảo hành"
       en: "Warranty"
     muc:
-      - ten:
-          vi: "Thời hạn bảo hành"
-          en: "Warranty period"
-        mo_ta:
-          vi: "[cần bổ sung thời hạn bảo hành]"
-          en: "[warranty period pending]"
+      # 02/12/2026: chủ dự án bỏ dòng thời hạn bảo hành, sẽ cung cấp sau
       - ten:
           vi: "Phạm vi bảo hành"
           en: "Warranty coverage"
         mo_ta:
-          vi: "DTS bảo hành phần cứng và phần mềm do DTS cung cấp trong [thời hạn bảo hành] kể từ ngày nghiệm thu, và khắc phục các lỗi thuộc phạm vi bảo hành trong thời hạn này. Phạm vi và điều kiện cụ thể được ghi trong hợp đồng."
-          en: "[pending]"
+          vi: "DTS bảo hành phần cứng và phần mềm do DTS cung cấp kể từ ngày nghiệm thu, và khắc phục các lỗi thuộc phạm vi bảo hành. Thời hạn, phạm vi và điều kiện cụ thể được ghi trong hợp đồng."
+          en: "[English draft pending Vietnamese approval]"
   - ma: ho-tro
     tieu_de:
       vi: "Hỗ trợ kỹ thuật"

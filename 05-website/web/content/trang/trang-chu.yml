@@ -38,10 +38,11 @@ nen_tang:
     vi: Tối ưu bắt đầu từ đo lường chính xác
     en: Optimization starts with accurate measurement
   mo_ta:
-    vi: "Nền tảng DTS thu thập dữ liệu từ các điểm đo qua các giao thức truyền thông công nghiệp [danh mục giao thức theo mục 12.2, sau khi kỹ sư DTS xác nhận phiên bản hiện hành], lưu trữ tập trung và hiển thị thành biểu đồ, cảnh báo, báo cáo cho bộ phận vận hành và lãnh đạo doanh nghiệp."
+    vi: "Nền tảng DTS thu thập dữ liệu từ các điểm đo qua các giao thức truyền thông công nghiệp, lưu trữ tập trung và hiển thị thành biểu đồ, cảnh báo, báo cáo cho bộ phận vận hành và lãnh đạo doanh nghiệp."
     en: "[English draft pending Vietnamese approval]"
   chuoi:
-    - vi: Đo
+    # 02/12/2026: "Đo" đổi thành "Đo lường" (chủ dự án)
+    - vi: Đo lường
       en: Measure
     - vi: Kết nối
       en: Connect
@@ -49,9 +50,7 @@ nen_tang:
       en: Analyze
     - vi: Tối ưu
       en: Optimize
-  chu_thich_man_hinh:
-    vi: Màn hình giám sát minh họa, sử dụng dữ liệu mô phỏng.
-    en: Illustrative monitoring screen using simulated data.
+  # 02/12/2026: chủ dự án bỏ màn hình giám sát minh họa khỏi trang chủ (thành phần vẫn ở Bảng duyệt hình)
 # Khối 5: Dự án tiêu biểu — mỗi thẻ: tên dự án, khách hàng, phạm vi công việc, kết quả (mục 4 khối 5)
 du_an:
   nhan:

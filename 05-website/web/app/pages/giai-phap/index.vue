@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { duongDanBieuTuong } from '~/utils/linh-vuc'
 // TRANG GIẢI PHÁP (/giai-phap, /en/solutions). Phase 2, bước 3 (bản quyết định mục 2, 2.5, 3.1):
 //   đầu trang (hình đầu trang Giải pháp hiện có; bước 6 vẽ lại phiến tự động hóa) → lưới thẻ nhóm (LuoiTheLinhVuc, thẻ Phase 2)
 //   → hạng mục theo lĩnh vực (mỗi nhóm: tên nhóm dẫn tới trang nhóm; mỗi hạng mục: số hiệu, tên, phạm vi ngắn, liên kết)
@@ -41,7 +42,7 @@ useSeoMeta({
       :tieu-de="t('trang.giaiPhap.tieuDe')"
       :ten-phu="t('trang.giaiPhap.tenPhu')"
       :ten-phu-lang="locale === 'vi' ? 'en' : 'vi'"
-      hinh="dau-trang-giai-phap.svg"
+      hinh="p2-dau-trang-giai-phap.svg"
     />
     <section class="sec" aria-labelledby="linh-vuc-tieu-de">
       <div class="khung">
@@ -59,12 +60,17 @@ useSeoMeta({
     <section v-if="nhomHien.length" class="sec nhat" aria-labelledby="hang-muc-tieu-de" data-khoi="hang-muc-theo-nhom">
       <div class="khung">
         <h2 id="hang-muc-tieu-de" class="nhan-khoi">{{ t('khuonGiaiPhap.hangMucTheoNhom') }}</h2>
+        <p v-if="chu(trang?.hai_tang)" class="doan-hai-tang" :class="{ 'cho-noi-dung': laChuCho(chu(trang?.hai_tang)) }" data-hai-tang>{{ chu(trang?.hai_tang) }}</p>
         <div class="luoi-nhom" :style="{ '--so-cot': Math.min(5, Math.max(3, nhomHien.length)) }">
           <div v-for="n in nhomHien" :key="n.ma" class="khoi-nhom" :data-nhom="n.ma">
-            <h3><NuxtLink :to="duongDanGiaiPhap(n)">{{ chu(n.ten) }}</NuxtLink></h3>
+            <!-- 02/12/2026: đầu cột có biểu tượng nhóm, tên căn giữa theo chiều dọc (tên một dòng và hai dòng vẫn thẳng hàng) -->
+            <h3>
+              <img class="hx" :src="duongDanBieuTuong(n.bieu_tuong)" width="40" height="40" alt="">
+              <NuxtLink :to="duongDanGiaiPhap(n)">{{ chu(n.ten) }}</NuxtLink>
+            </h3>
             <ul>
               <li v-for="h in n.hangMuc" :key="h.ma" :data-hang-muc="h.ma">
-                <NuxtLink :to="duongDanGiaiPhap(h)" class="ten-hm"><span class="so">{{ h.so_hieu }}</span> {{ chu(h.ten) }}</NuxtLink>
+                <NuxtLink :to="duongDanGiaiPhap(h)" class="ten-hm">{{ chu(h.ten) }}</NuxtLink>
                 <p>{{ chu(h.pham_vi) }}</p>
               </li>
             </ul>
@@ -85,7 +91,7 @@ useSeoMeta({
   max-width: 70ch;
   margin: calc(-1 * var(--k-4)) 0 var(--k-8);
   color: var(--mau-chu-phu);
-  font-size: 0.95rem;
+  font-size: var(--co-chu-bang);
 }
 
 .luoi-nhom {
@@ -103,13 +109,28 @@ useSeoMeta({
   row-gap: 0;
 }
 
+.doan-hai-tang {
+  max-width: 78ch;
+  margin: calc(-1 * var(--k-2)) 0 var(--k-6);
+  color: var(--mau-chu-phu);
+}
+
 .khoi-nhom h3 {
-  align-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--k-3);
+  align-self: stretch;
   font-size: var(--co-chu-tieu-de-the-tin);
   line-height: var(--gian-dong-tieu-de);
   padding-bottom: var(--k-3);
   margin: 0 0 var(--k-3);
   border-bottom: 2px solid var(--mau-vien);
+}
+
+.khoi-nhom h3 .hx {
+  flex: none;
+  width: 40px;
+  height: 40px;
 }
 
 .khoi-nhom h3 a {

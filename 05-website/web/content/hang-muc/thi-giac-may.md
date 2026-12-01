@@ -45,7 +45,7 @@ ket_qua_ban_giao:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Tài liệu vận hành, hướng dẫn cài đặt cho sản phẩm mới; đào tạo người vận hành."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao [cần bổ sung thời hạn bảo hành]."
+  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao."
     en: "[English draft pending Vietnamese approval]"
 ung_dung_ai:
   - vi: "Với lỗi ngoại quan có hình dạng thay đổi, khó mô tả bằng quy tắc như vết xước, vết bẩn, lỗi bề mặt vật liệu, DTS dùng mô hình học sâu huấn luyện trên ảnh sản phẩm đạt và sản phẩm lỗi của chính dây chuyền. Với phép đo kích thước, đọc mã và các lỗi mô tả được bằng quy tắc, DTS dùng xử lý ảnh truyền thống."

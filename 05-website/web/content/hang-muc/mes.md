@@ -48,7 +48,7 @@ ket_qua_ban_giao:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Tài liệu hướng dẫn sử dụng; đào tạo người dùng theo vai trò."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao [cần bổ sung thời hạn bảo hành]."
+  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao."
     en: "[English draft pending Vietnamese approval]"
 ung_dung_ai:
   - vi: "Trên dữ liệu vận hành của thiết bị như dòng điện, độ rung, nhiệt độ và lịch sử sự cố, DTS xây dựng mô hình bảo trì dự đoán, cảnh báo sớm thiết bị có dấu hiệu bất thường để bộ phận bảo trì lên kế hoạch trước khi xảy ra hỏng hóc."

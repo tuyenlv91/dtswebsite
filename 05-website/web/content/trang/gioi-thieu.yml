@@ -93,6 +93,21 @@ dinh_huong:
     mo_ta:
       vi: "Kiến tạo giải pháp số giúp doanh nghiệp nắm rõ thực trạng vận hành, nâng cao năng suất và tối ưu năng lượng, bằng phần cứng và phần mềm do đội ngũ kỹ sư DTS nghiên cứu, thiết kế và triển khai."
       en: "[English draft pending Vietnamese approval]"
+# 02/12/2026: ba cam kết (hồ sơ năng lực mục 6), chủ dự án cho đặt ở trang Giới thiệu
+cam_ket:
+  nhan:
+    vi: Cam kết
+    en: Commitments
+  tieu_de:
+    vi: Ba cam kết của DTS
+    en: Our commitments
+  muc:
+    - vi: Kết quả được kiểm chứng bằng số liệu vận hành
+      en: "[English draft pending Vietnamese approval]"
+    - vi: Hệ thống hoạt động ổn định, tin cậy và hiệu quả
+      en: "[English draft pending Vietnamese approval]"
+    - vi: Đồng hành kỹ thuật trong vận hành, bảo trì và nâng cấp hệ thống
+      en: "[English draft pending Vietnamese approval]"
 thu_ngo:
   nhan:
     vi: Thư ngỏ
@@ -101,7 +116,7 @@ thu_ngo:
     vi: Thư ngỏ của DTS
     en: A letter from DTS
   noi_dung:
-    # 01/12/2026: thư ngỏ theo hồ sơ năng lực (mục 5); "Hồ sơ năng lực này" đổi thành "Website này"; tên Giám đốc chờ DTS
+    # 01/12/2026: thư ngỏ theo hồ sơ năng lực (mục 5); "Hồ sơ năng lực này" đổi thành "Website này"; tên Giám đốc theo chủ dự án 02/12/2026
     - vi: "Kính gửi Quý khách hàng và Quý đối tác,"
       en: "[English draft pending Vietnamese approval]"
     - vi: "Lời đầu tiên, Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam (DTS) xin gửi tới Quý vị lời chào trân trọng và lời cảm ơn vì đã dành thời gian tìm hiểu về chúng tôi."
@@ -116,8 +131,10 @@ thu_ngo:
       en: "[English draft pending Vietnamese approval]"
     - vi: "Trân trọng,"
       en: "[English draft pending Vietnamese approval]"
-    - vi: "GIÁM ĐỐC [cần bổ sung họ tên Giám đốc]"
-      en: "[Director's name pending]"
+    - vi: "GIÁM ĐỐC"
+      en: "[English draft pending Vietnamese approval]"
+    - vi: "Nguyễn Văn A"
+      en: "Nguyen Van A"
 ve_dts:
   tieu_de:
     vi: Tìm hiểu thêm về DTS

@@ -52,7 +52,7 @@ export async function chupMot(trinhDuyet, gocUrl, u, be) {
     const cao = document.documentElement.scrollHeight
     for (let y = 0; y < cao; y += 400) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)) }
     window.scrollTo(0, 0)
-    await Promise.all([...document.images].map((i) => i.decode().catch(() => null)))
+    await Promise.all([...document.images].filter((i) => i.loading !== 'lazy' || i.complete).map((i) => i.decode().catch(() => null)))
   })
   await trang.waitForTimeout(600)
   const khung = await trang.evaluate(() => {

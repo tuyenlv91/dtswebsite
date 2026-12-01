@@ -124,9 +124,8 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
     bang('câu khối 3 (DEC-66)', d.moTaNenTang, mo(tc.nen_tang.mo_ta[nn]))
     bang('chuỗi Đo → Kết nối → Phân tích → Tối ưu', d.chuoi, tc.nen_tang.chuoi.map((x) => x[nn]))
     bang('sơ đồ giám sát trong khối 3', d.coSoDo, true)
-    bang('màn hình giám sát minh họa trong khối 3', d.coManHinh, true)
-    bang('chú thích màn hình giám sát', d.chuThich, tc.nen_tang.chu_thich_man_hinh[nn])
-    if (!d.nhanMoPhong) loi.push(`${u}: màn hình giám sát không có nhãn "dữ liệu mô phỏng" ([data-nhan-mo-phong])`)
+    // 02/12/2026: chủ dự án bỏ màn hình giám sát minh họa khỏi trang chủ
+    bang('không còn màn hình giám sát minh họa trong khối 3', d.coManHinh, false)
     // Khối 4: năm bước, câu chữ khối 4 (cai-dat.yml)
     bang('năm bước quy trình', d.buoc, cd.quy_trinh.buoc.map((b) => b.ten[nn]))
     // vòng sửa 1 bước 4: nguyên văn năm câu khối 4 (mục 4 bản quyết định; bản en là câu giữ chỗ)
@@ -137,7 +136,8 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
         'Lập hồ sơ thiết kế gồm sơ đồ hệ thống, danh mục thiết bị, vị trí lắp đặt, thông số đo và giao diện phần mềm.',
         'Lắp đặt, đấu nối, cài đặt và chạy thử. Quy mô triển khai linh hoạt, từ một khu vực, một dây chuyền đến toàn nhà máy.',
         'Kiểm tra, hiệu chỉnh và nghiệm thu theo các tiêu chí kỹ thuật đã thống nhất trong hồ sơ thiết kế.',
-        'Đào tạo, chuyển giao tài liệu vận hành, bảo hành và hỗ trợ kỹ thuật sau bàn giao. [cần bổ sung thời hạn bảo hành]',
+        // 02/12/2026: chủ dự án bỏ ô thời hạn bảo hành (cung cấp sau)
+        'Đào tạo, chuyển giao tài liệu vận hành, bảo hành và hỗ trợ kỹ thuật sau bàn giao.',
       ]
       bang('năm câu khối 4 đúng nguyên văn bản quyết định', d.moTaBuoc, KHOI_4)
     }
@@ -200,9 +200,7 @@ export async function kiemBayKhoiTrangChu(trinhDuyet, { cheDo = 'ban-thu', gocUr
         if (vt.some((x, i) => x < 0 || (i && x <= vt[i - 1]))) loi.push(`${ten}: các khối ${JSON.stringify(d.khoi)} sai thứ tự hoặc có khối lạ`)
         for (const k of KHOI_LUON_CO) if (!d.khoi.includes(k)) loi.push(`${ten}: chạy thật thiếu khối ${k} (khối này không phụ thuộc trạng thái mục)`)
       }
-      const moPhong = u === '/' ? /dữ liệu mô phỏng/i : /simulated data/i
-      if (!moPhong.test(d.nenTang)) loi.push(`${ten}: khối 3 không có chữ "${u === '/' ? 'dữ liệu mô phỏng' : 'simulated data'}"`)
-      if (!d.nhanMoPhong) loi.push(`${ten}: màn hình giám sát minh họa không có nhãn dữ liệu mô phỏng`)
+      // 02/12/2026: màn hình giám sát minh họa (số liệu mô phỏng) đã bỏ khỏi trang chủ: không còn nhãn "dữ liệu mô phỏng" ở khối 3
       if (d.giaiPhapTieuBieu) loi.push(`${ten}: còn khối "Giải pháp tiêu biểu" / dải "Yêu cầu khác" (${d.giaiPhapTieuBieu} phần tử)`)
       if (/giải pháp tiêu biểu|featured solution/i.test(d.toanVan)) loi.push(`${ten}: còn chữ "Giải pháp tiêu biểu" / "Featured solution"`)
       if (/kiểm toán năng lượng|energy audit/i.test(d.toanVan)) loi.push(`${ten}: trang chủ có chữ "kiểm toán năng lượng" / "energy audit" (mục 3 điểm 8 bản kế hoạch, DEC-52)`)
@@ -277,18 +275,16 @@ export async function kiemBoDemManHinh(trinhDuyet, { cheDo = 'ban-thu', gocUrl =
     return { ctx, trang }
   }
   const dem = (trang) => trang.evaluate(() => ({ si: window.__dem.si, song: window.__dem.song.size }))
-  // Trang chủ: bản tĩnh
+  // Trang chủ: 02/12/2026 chủ dự án bỏ màn hình giám sát minh họa khỏi trang chủ — kiểm không còn màn hình và không có bộ đếm
   {
     const { ctx, trang } = await moTrang('/', false)
-    const mh = trang.locator('[data-trang-chu] [data-man-hinh-giam-sat]')
-    if (await mh.getAttribute('data-ban') !== 'tinh') loi.push('trang chủ: màn hình giám sát không phải bản tĩnh (data-ban)')
-    await mh.scrollIntoViewIfNeeded()
-    await trang.waitForTimeout(3000)
-    const d = await dem(trang)
-    const gio = (await mh.locator('.mh-gio').textContent())?.trim()
-    if (d.si) loi.push(`trang chủ: màn hình giám sát (bản tĩnh) mà trang gọi setInterval ${d.si} lần`)
-    if (!/14:30/.test(gio ?? '')) loi.push(`trang chủ: đồng hồ màn hình tĩnh là "${gio}" (mong đợi 14:30)`)
-    ghiChu.push(`trang chủ: bản tĩnh, ${d.si} lần setInterval, đồng hồ "${gio}"`)
+    const soMh = await trang.locator('[data-trang-chu] [data-man-hinh-giam-sat]').count()
+    if (soMh) loi.push(`trang chủ: còn ${soMh} màn hình giám sát minh họa`)
+    await trang.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2))
+    await trang.waitForTimeout(2000)
+    const d0 = await dem(trang)
+    if (d0.si) loi.push(`trang chủ: gọi setInterval ${d0.si} lần`)
+    ghiChu.push(`trang chủ: không có màn hình giám sát, ${d0.si} lần setInterval`)
     await ctx.close()
   }
   if (cheDo === 'chay-that') return ketQua(loi, [...ghiChu, 'bản chạy thật không có Bảng duyệt hình: bỏ phần bản sống'])

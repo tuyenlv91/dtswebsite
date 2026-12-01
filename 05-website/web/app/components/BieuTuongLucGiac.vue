@@ -10,9 +10,9 @@
 // Chưa đưa vào trang thật (chờ chủ dự án duyệt trên Bảng duyệt hình).
 import { svgLucGiac } from '~~/bieu-tuong-luc-giac.mjs'
 
-const props = withDefaults(defineProps<{ hinh: string, co?: number, ve?: boolean }>(), { co: 56, ve: true })
+const props = withDefaults(defineProps<{ hinh: string, co?: number, ve?: boolean, sang?: boolean }>(), { co: 56, ve: true, sang: false })
 const id = useId()
-const svg = computed(() => svgLucGiac(props.hinh, { idVien: `blg-${String(id).replace(/[^a-zA-Z0-9-]/g, '')}`, ve: props.ve }))
+const svg = computed(() => svgLucGiac(props.hinh, { idVien: `blg-${String(id).replace(/[^a-zA-Z0-9-]/g, '')}`, ve: props.ve, sang: props.sang }))
 useHead({ script: [{ key: 'luc-giac-co-js', tagPosition: 'head', innerHTML: "document.documentElement.classList.add('co-js-luc-giac')" }] })
 
 const vung = ref<HTMLElement | null>(null)

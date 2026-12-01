@@ -35,7 +35,7 @@ const laCho = (s: string) => /^\[[^\]]*\]$/.test(s.trim())
             <h3><NuxtLink :to="duongDanGiaiPhap(n)">{{ chu(n.ten) }}</NuxtLink></h3>
             <p>{{ chu(n.tom_tat) }}</p>
             <ul class="ds-hang-muc">
-              <li v-for="h in n.hangMuc" :key="h.ma"><NuxtLink :to="duongDanGiaiPhap(h)">{{ h.so_hieu }} {{ chu(h.ten) }}</NuxtLink></li>
+              <li v-for="h in n.hangMuc" :key="h.ma"><NuxtLink :to="duongDanGiaiPhap(h)">{{ chu(h.ten) }}</NuxtLink></li>
             </ul>
           </li>
         </ul>

@@ -93,3 +93,8 @@ export const SO_DONG_CHO = 46
 //  - chỗ chờ đã được điền nội dung thật (mất ngoặc vuông) là tiến triển, ghi chú lại, không báo lỗi;
 //  - dòng CSV không còn trong content/ (ví dụ đã xóa dự án mẫu) ghi chú lại, không báo lỗi.
 export const NOI_DUNG_THEO_CSV = false
+
+// 02/12/2026: content/cai-dat.yml chi_tieng_viet — tạm thời chỉ tiếng Việt, nút chọn ngôn ngữ ẩn (các mục kiểm đổi ngôn ngữ
+// chuyển sang kiểm "không có nút đổi ngôn ngữ"; trang tiếng Anh vẫn dựng và vẫn được kiểm qua địa chỉ trực tiếp).
+import fs from 'node:fs'
+export const CHI_TIENG_VIET = /^chi_tieng_viet:\s*true\s*$/m.test(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'content', 'cai-dat.yml'), 'utf8'))

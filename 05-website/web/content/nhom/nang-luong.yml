@@ -30,6 +30,29 @@ tong_quan_chi_tiet:
     en: "[English draft pending Vietnamese approval]"
   - vi: "DTS triển khai theo quy mô linh hoạt, từ một khu vực, một dây chuyền đến toàn nhà máy, và mở rộng hệ thống khi doanh nghiệp bổ sung điểm đo."
     en: "[English draft pending Vietnamese approval]"
+# 02/12/2026: ứng dụng AI trong lĩnh vực (hồ sơ năng lực bản 7 mục 8; chủ dự án cho dùng tạm, chờ kỹ sư DTS soát)
+ai_linh_vuc:
+  - hang_muc: do-dem-giam-sat-nang-luong
+    ten:
+      vi: "Phát hiện tiêu thụ bất thường"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      vi: "Tự động cảnh báo khi mức tiêu thụ lệch khỏi đường cơ sở năng lượng."
+      en: "[English draft pending Vietnamese approval]"
+  - hang_muc: quan-ly-nang-luong-iso-50001
+    ten:
+      vi: "Dự báo phụ tải"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      vi: "Dự báo nhu cầu năng lượng theo ca, theo ngày để lập kế hoạch vận hành."
+      en: "[English draft pending Vietnamese approval]"
+  - hang_muc: tiet-kiem-nang-luong
+    ten:
+      vi: "Tối ưu vận hành thiết bị"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      vi: "Đề xuất chế độ vận hành khí nén, lạnh, bơm, quạt từ dữ liệu đo."
+      en: "[English draft pending Vietnamese approval]"
 seo:
   tieu_de:
     vi: "Quản lý và tối ưu năng lượng cho doanh nghiệp"

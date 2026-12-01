@@ -88,6 +88,7 @@ useSeoMeta({
         <ul class="ds-the-phu">
           <li v-if="hien('kien-thuc-cau-hoi-thuong-gap')" data-the-cau-hoi>
             <NuxtLink class="the-phu" :to="localePath('kien-thuc-cau-hoi-thuong-gap')">
+              <VienNangLuong kieu="the" />
               <h3>{{ chu(trangDon('kien-thuc-cau-hoi-thuong-gap')?.ten) }}</h3>
               <p>{{ moTaTrang('kien-thuc-cau-hoi-thuong-gap') }}</p>
               <span class="ghi-chu">{{ t('kienThuc.soCauHoi', { so: soCauHoi }) }}</span>
@@ -96,6 +97,7 @@ useSeoMeta({
           </li>
           <li v-if="hien('kien-thuc-cong-cu-tu-kiem-tra')" data-the-cong-cu>
             <NuxtLink class="the-phu" :to="localePath('kien-thuc-cong-cu-tu-kiem-tra')">
+              <VienNangLuong kieu="the" />
               <h3>{{ chu(trangDon('kien-thuc-cong-cu-tu-kiem-tra')?.ten) }}</h3>
               <p>{{ moTaTrang('kien-thuc-cong-cu-tu-kiem-tra') }}</p>
               <span class="lien-ket-them more">{{ t('kienThuc.moCongCu') }} →</span>
@@ -125,6 +127,7 @@ useSeoMeta({
 }
 
 .the-phu {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--k-2);
@@ -140,8 +143,8 @@ useSeoMeta({
 
 .the-phu:hover,
 .the-phu:focus-visible {
-  border-color: var(--mau-xanh-sang);
-  transform: translateY(-4px);
+  transform: translateY(-6px);
+  box-shadow: var(--bong-the-tin-re);
   color: var(--mau-chu);
 }
 

@@ -86,25 +86,8 @@ export const HINH = {
   'muc-tieu': { ten: 'Bia mục tiêu', net: '<circle cx="28" cy="28" r="12.5"/><circle cx="28" cy="28" r="7"/><circle cx="28" cy="28" r="2" fill="#fff"/>' },
 }
 
-/** 16 biểu tượng của mục 14.2, theo thứ tự hạng mục; mã là mã nội bộ của hạng mục / trang (content/hang-muc, content/trang-nhan). */
-export const BIEU_TUONG_HANG_MUC = [
-  { so_hieu: '1.1', ma: 'do-dem-giam-sat-nang-luong', hinh: 'dong-ho-do' },
-  { so_hieu: '1.2', ma: 'quan-ly-nang-luong-iso-50001', hinh: 'pdca' },
-  { so_hieu: '1.3', ma: 'tiet-kiem-nang-luong', hinh: 'tiet-kiem' },
-  { so_hieu: '1.4', ma: 'co-so-nang-luong-trong-diem', hinh: 'ho-so' },
-  { so_hieu: '2.1', ma: 'dieu-khien-giam-sat', hinh: 'plc' },
-  { so_hieu: '2.2', ma: 'tu-dong-hoa-may-day-chuyen', hinh: 'tay-may' },
-  { so_hieu: '2.3', ma: 'thi-giac-may', hinh: 'mat-may' },
-  { so_hieu: '2.4', ma: 'kho-tu-dong', hinh: 'ke-kho' },
-  { so_hieu: '3.1', ma: 'mes', hinh: 'nha-may' },
-  { so_hieu: '3.2', ma: 'tich-hop-he-thong-du-lieu', hinh: 'tich-hop' },
-  { so_hieu: '3.3', ma: 'nha-may-ao-ban-sao-so', hinh: 'ban-sao' },
-  { so_hieu: '3.4', ma: 'tro-ly-ai', hinh: 'tro-ly' },
-  { so_hieu: '4.1', ma: 'phat-trien-phan-mem', hinh: 'ma-nguon' },
-  { so_hieu: '4.2', ma: 'he-thong-nhung-iot', hinh: 'nhung-iot' },
-  { so_hieu: '4.3', ma: 'dien-tu-cong-suat', hinh: 'cong-suat' },
-  { so_hieu: 'AI', ma: 'ai-trong-cong-nghiep', hinh: 'mang-ai' },
-]
+// 02/12/2026: bảng hạng mục → biểu tượng tách sang bieu-tuong-hang-muc.mjs (thanh menu nhập bảng này mà không kéo theo mã vẽ)
+export { BIEU_TUONG_HANG_MUC } from './bieu-tuong-hang-muc.mjs'
 
 /** Tên file tĩnh của một biểu tượng (app/assets/hinh-duyet/luc-giac/, sau khi duyệt: public/bieu-tuong/). */
 export const tenTepLucGiac = (hinh) => `luc-giac-${hinh}.svg`
@@ -114,7 +97,8 @@ const THE_NET = /<(path|circle|rect|ellipse|polyline|polygon|line)\b/g
 /**
  * Chuỗi SVG của một biểu tượng.
  * @param {string} hinh khóa trong HINH
- * @param {{ idVien?: string, ve?: boolean, nhan?: string }} [tuyChon]
+ * @param {{ idVien?: string, ve?: boolean, nhan?: string, sang?: boolean }} [tuyChon]
+ *   sang (02/12/2026): bản nền sáng cho thẻ trắng — lục giác nền xanh rất nhạt, nét hình bên trong màu xanh chủ đạo #1B3FA0.
  *   idVien: id của chuyển sắc viền (nhúng nhiều biểu tượng vào một trang thì mỗi cái một id);
  *   ve: gắn pathLength="1" và lớp "net" cho mọi nét để thành phần vẽ được nét bằng stroke-dashoffset (BieuTuongLucGiac.vue).
  * @returns {string}
@@ -124,11 +108,16 @@ export function svgLucGiac(hinh, tuyChon = {}) {
   if (!h) throw new Error(`Không có biểu tượng lục giác "${hinh}"`)
   const id = tuyChon.idVien || 'g-line'
   const net = tuyChon.ve ? ' pathLength="1" class="net"' : ''
-  const ben = tuyChon.ve ? h.net.replace(THE_NET, (m) => `${m}${net}`) : h.net
+  const sang = !!tuyChon.sang
+  const mauNet = sang ? '#1B3FA0' : '#fff'
+  let ben = tuyChon.ve ? h.net.replace(THE_NET, (m) => `${m}${net}`) : h.net
+  if (sang) ben = ben.replace(/fill="#fff"/g, `fill="${mauNet}"`)
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" aria-hidden="true">`
     + `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#35C2F0"/><stop offset=".5" stop-color="#2DD4BF"/><stop offset="1" stop-color="#6EE7A8"/></linearGradient></defs>`
-    + `<polygon class="nen" points="${LUC_GIAC_NGOAI}" fill="#0B1B3F" fill-opacity=".92"/>`
+    + (sang
+      ? `<polygon class="nen" points="${LUC_GIAC_NGOAI}" fill="#EAF3FF"/>`
+      : `<polygon class="nen" points="${LUC_GIAC_NGOAI}" fill="#0B1B3F" fill-opacity=".92"/>`)
     + `<polygon points="${LUC_GIAC_NGOAI}" fill="none" stroke="url(#${id})" stroke-width="2"${net}/>`
-    + `<polygon points="${LUC_GIAC_TRONG}" fill="none" stroke="#fff" stroke-opacity=".14"${net}/>`
-    + `<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ben}</g></svg>`
+    + `<polygon points="${LUC_GIAC_TRONG}" fill="none" stroke="${mauNet}" stroke-opacity="${sang ? '.12' : '.14'}"${net}/>`
+    + `<g fill="none" stroke="${mauNet}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ben}</g></svg>`
 }

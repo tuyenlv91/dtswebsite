@@ -38,6 +38,7 @@ const khoi = (tr: { khoi?: KhoiTrang[] | null } | null | undefined, ma: string) 
         <ul class="ds-san-pham" data-ds-san-pham>
           <li v-for="sp in dsSanPham" :key="sp.ma" :data-san-pham="sp.ma">
             <NuxtLink :to="sp.den" class="the-san-pham">
+              <VienNangLuong kieu="the" />
               <span v-if="sp.loai" class="loai">{{ t(sp.loai === 'thiet-bi' ? 'sanPham.thietBi' : 'sanPham.phanMem') }}</span>
               <b class="ten">{{ chu(sp.ten) }}</b>
               <span class="tom-tat">{{ sp.tomTat }}</span>
@@ -67,6 +68,7 @@ const khoi = (tr: { khoi?: KhoiTrang[] | null } | null | undefined, ma: string) 
 }
 
 .the-san-pham {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--k-2);
@@ -82,8 +84,8 @@ const khoi = (tr: { khoi?: KhoiTrang[] | null } | null | undefined, ma: string) 
 
 .the-san-pham:hover,
 .the-san-pham:focus-visible {
-  border-color: var(--mau-xanh-sang);
-  transform: translateY(-4px);
+  transform: translateY(-6px);
+  box-shadow: var(--bong-the-tin-re);
   color: var(--mau-chu);
 }
 

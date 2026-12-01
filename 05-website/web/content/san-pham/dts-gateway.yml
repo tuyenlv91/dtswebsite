@@ -44,8 +44,8 @@ thong_so:
       vi: "Cổng kết nối hỗ trợ"
       en: "Supported interfaces"
     gia_tri:
-      vi: "[cần kỹ sư DTS xác nhận: RS-485, Ethernet, Wi-Fi, 4G]"
-      en: "[pending confirmation by DTS engineers: RS-485, Ethernet, Wi-Fi, 4G]"
+      vi: "[cần kỹ sư DTS xác nhận: RS-232, RS-422, RS-485, Ethernet, Wi-Fi, 4G]"
+      en: "[pending confirmation by DTS engineers: RS-232, RS-422, RS-485, Ethernet, Wi-Fi, 4G]"
   - ten:
       vi: "Số điểm đo tối đa"
       en: "Maximum number of metering points"

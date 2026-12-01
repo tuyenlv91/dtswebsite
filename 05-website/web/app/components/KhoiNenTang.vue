@@ -12,7 +12,6 @@ import type { TrangChuCollectionItem } from '@nuxt/content'
 defineProps<{ khoi: TrangChuCollectionItem['nen_tang'] }>()
 const { t, locale } = useI18n()
 const { chu } = useChu()
-const manHinhSong = ref(false)
 
 // 01/12/2026 (góp ý chủ dự án, mục 3): chuỗi bốn bước dựng lại thành bảng nền tối kiểu công nghệ — mỗi bước một nút lục giác có
 // biểu tượng, nối bằng đường dữ liệu. Cuộn tới thì đường sáng chạy MỘT lượt từ Đo tới Tối ưu, các nút sáng lần lượt rồi đứng yên
@@ -49,7 +48,7 @@ onMounted(() => {
     <div class="khung">
       <KhoiTieuDe id-tieu-de="nen-tang-tieu-de" :nhan="chu(khoi.nhan)" :tieu-de="chu(khoi.tieu_de)" :mo-ta="chu(khoi.mo_ta)" />
       <div ref="chuoi" class="chuoi-khung" data-chuoi-khung>
-        <span class="duong" aria-hidden="true"><span class="duong-sang" /><span class="xung" /></span>
+        <span class="duong" aria-hidden="true"><span class="duong-sang" /><span class="xung"><span class="cham" /></span></span>
         <ol class="chuoi" :aria-label="t('trangChu.chuoiNenTang')" data-chuoi-nen-tang>
           <li v-for="(b, i) in khoi.chuoi" :key="i" :style="{ '--i': i }">
             <span class="nut" aria-hidden="true">
@@ -62,10 +61,8 @@ onMounted(() => {
           </li>
         </ol>
       </div>
-      <SoDoGiamSat :tam-dung="manHinhSong" />
-      <div v-hien-dan class="man-hinh">
-        <ManHinhGiamSatMinhHoa :chu-thich="chu(khoi.chu_thich_man_hinh)" @song="manHinhSong = $event" />
-      </div>
+      <!-- 02/12/2026: bỏ màn hình giám sát minh họa (chủ dự án); sơ đồ giám sát là điểm động chính của khối -->
+      <SoDoGiamSat />
     </div>
   </section>
 </template>
@@ -78,11 +75,11 @@ onMounted(() => {
   padding: var(--k-8) var(--k-6) var(--k-7);
   border-radius: var(--bo-the);
   background:
-    linear-gradient(rgba(53, 194, 240, .06) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(90deg, rgba(53, 194, 240, .06) 1px, transparent 1px) 0 0 / 28px 28px,
-    radial-gradient(120% 140% at 50% 0%, #17337E 0%, var(--mau-nen-dam) 65%);
-  border: 1px solid rgba(53, 194, 240, .25);
-  box-shadow: 0 18px 44px rgba(11, 27, 63, .22);
+    linear-gradient(var(--p2-rgba-53-194-240-06) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, var(--p2-rgba-53-194-240-06) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(120% 140% at 50% 0%, var(--p2-mau-17337e) 0%, var(--mau-nen-dam) 65%);
+  border: 1px solid var(--p2-rgba-53-194-240-25);
+  box-shadow: 0 18px 44px var(--p2-rgba-11-27-63-22);
   overflow: hidden;
   isolation: isolate;
 }
@@ -91,31 +88,41 @@ onMounted(() => {
 .duong {
   position: absolute;
   z-index: 0;
-  top: calc(var(--k-8) + 44px);
+  top: calc(var(--k-8) + var(--nua-nut-chuoi));
   left: calc(var(--k-6) + (100% - 2 * var(--k-6)) / 8);
   right: calc(var(--k-6) + (100% - 2 * var(--k-6)) / 8);
   height: 2px;
-  background: repeating-linear-gradient(90deg, rgba(53, 194, 240, .35) 0 6px, transparent 6px 12px);
+  background: repeating-linear-gradient(90deg, var(--p2-rgba-53-194-240-35) 0 6px, transparent 6px 12px);
 }
 
 .duong-sang {
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, var(--mau-xanh-phu), var(--mau-xanh-sang), var(--mau-xanh-ngoc));
-  box-shadow: 0 0 10px rgba(45, 212, 191, .6);
+  box-shadow: 0 0 10px var(--p2-rgba-45-212-191-6);
   transform-origin: left;
+}
+
+/* xung sáng chạy dọc đường: lớp rộng bằng đường, chấm ở mép phải; trượt bằng transform từ -100% về 0 (chỉ transform / opacity) */
+.duong {
+  clip-path: inset(-12px 0);
 }
 
 .xung {
   position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.cham {
+  position: absolute;
   top: 50%;
-  left: 0;
+  right: 0;
   width: 14px;
   height: 14px;
-  margin: -7px 0 0 -7px;
+  margin: calc(-1 * var(--nua-xung-chuoi)) calc(-1 * var(--nua-xung-chuoi)) 0 0;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff 0 30%, var(--mau-xanh-ngoc) 55%, transparent 72%);
-  opacity: 0;
+  background: radial-gradient(circle, var(--mau-trang) 0 30%, var(--mau-xanh-ngoc) 55%, transparent 72%);
 }
 
 .chuoi {
@@ -144,7 +151,6 @@ onMounted(() => {
   width: 88px;
   height: 88px;
   margin-bottom: var(--k-3);
-  filter: drop-shadow(0 0 10px rgba(45, 212, 191, .45));
 }
 
 .luc-giac {
@@ -155,7 +161,7 @@ onMounted(() => {
 }
 
 .luc-giac path {
-  fill: rgba(11, 27, 63, .92);
+  fill: var(--p2-rgba-11-27-63-92);
   stroke: var(--mau-xanh-ngoc);
   stroke-width: 2;
 }
@@ -189,33 +195,36 @@ onMounted(() => {
 }
 
 .ten-phu {
-  font-size: 13px;
+  font-size: var(--co-chu-buoc-so);
   font-style: italic;
   color: var(--mau-chu-the-toi);
   opacity: .8;
 }
 
-/* ---- Chạy một lượt khi cuộn tới ---- */
+/* ---- Chạy một lượt khi cuộn tới (chỉ transform / opacity) ---- */
+.nut::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--k-3-5));
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--p2-rgba-45-212-191-45), transparent 65%);
+  opacity: .7;
+}
+
 [data-chuoi='cho'] .duong-sang {
   transform: scaleX(0);
 }
 
-[data-chuoi='cho'] .nut,
-[data-chuoi='chay'] .nut {
-  filter: none;
+[data-chuoi='cho'] .nut::before {
+  opacity: 0;
 }
 
-[data-chuoi='cho'] .luc-giac path {
-  stroke: rgba(53, 194, 240, .35);
-}
-
-[data-chuoi='cho'] .bt path {
-  stroke: rgba(215, 229, 250, .45);
-}
-
+[data-chuoi='cho'] .luc-giac,
+[data-chuoi='cho'] .bt,
 [data-chuoi='cho'] .so,
-[data-chuoi='cho'] .chuoi b {
-  opacity: .55;
+[data-chuoi='cho'] .chuoi b,
+[data-chuoi='cho'] .ten-phu {
+  opacity: .45;
 }
 
 [data-chuoi='chay'] .duong-sang {
@@ -227,20 +236,15 @@ onMounted(() => {
 }
 
 [data-chuoi='chay'] .nut {
-  animation: chuoi-nut-sang .5s ease-out calc(var(--i) * .5s) both;
+  animation: chuoi-nut .5s ease-out calc(var(--i) * .5s) both;
 }
 
-[data-chuoi='chay'] .luc-giac path {
-  animation: chuoi-vien .5s ease-out calc(var(--i) * .5s) both;
+[data-chuoi='chay'] .nut::before {
+  animation: chuoi-quang .9s ease-out calc(var(--i) * .5s) both;
 }
 
-[data-chuoi='chay'] .bt path {
-  animation: chuoi-bt .5s ease-out calc(var(--i) * .5s) both;
-}
-
-[data-chuoi='chay'] .so,
-[data-chuoi='chay'] .chuoi b {
-  animation: chuoi-chu .5s ease-out calc(var(--i) * .5s) both;
+[data-chuoi='chay'] :is(.luc-giac, .bt, .so, b, .ten-phu) {
+  animation: chuoi-sang .5s ease-out calc(var(--i) * .5s) both;
 }
 
 @keyframes chuoi-duong {
@@ -249,31 +253,35 @@ onMounted(() => {
 }
 
 @keyframes chuoi-xung {
-  0% { left: 0; opacity: 0; }
+  0% { transform: translateX(-100%); opacity: 0; }
   8% { opacity: 1; }
   90% { opacity: 1; }
-  100% { left: 100%; opacity: 0; }
+  100% { transform: none; opacity: 0; }
 }
 
-@keyframes chuoi-nut-sang {
-  0% { filter: none; transform: scale(.92); }
-  60% { filter: drop-shadow(0 0 16px rgba(45, 212, 191, .9)); transform: scale(1.06); }
-  100% { filter: drop-shadow(0 0 10px rgba(45, 212, 191, .45)); transform: none; }
+@keyframes chuoi-nut {
+  0% { transform: scale(.92); }
+  60% { transform: scale(1.06); }
+  100% { transform: none; }
 }
 
-@keyframes chuoi-vien {
-  from { stroke: rgba(53, 194, 240, .35); }
-  to { stroke: var(--mau-xanh-ngoc); }
+@keyframes chuoi-quang {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: .7; }
 }
 
-@keyframes chuoi-bt {
-  from { stroke: rgba(215, 229, 250, .45); }
-  to { stroke: var(--mau-trang); }
-}
-
-@keyframes chuoi-chu {
-  from { opacity: .55; }
+@keyframes chuoi-sang {
+  from { opacity: .45; }
   to { opacity: 1; }
+}
+
+@media (prefers-contrast: more) {
+  .so,
+  .ten-phu {
+    color: var(--mau-trang);
+    opacity: 1;
+  }
 }
 
 @media (forced-colors: active) {

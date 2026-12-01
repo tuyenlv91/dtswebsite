@@ -40,3 +40,20 @@ Trạng thái: trang Giới thiệu và Giải pháp giữ `da-duyet` tiếng Vi
 8. **Tên Giám đốc** ký thư ngỏ.
 9. **Bản tiếng Anh** của tầm nhìn, sứ mệnh, mô tả giá trị cốt lõi, thư ngỏ.
 10. **Hạng mục 4.2 và trang DTS Gateway**: danh sách kết nối ở các trang này vẫn là RS-485, Ethernet, Wi-Fi, 4G (trang DTS Gateway còn ngoặc chờ kỹ sư xác nhận). Thêm RS-232, RS-422 ở đây cần kỹ sư DTS xác nhận thiết bị có cổng đó.
+
+## C. Quyết định của chủ dự án (02/12/2026) và việc đã làm
+
+| Mục B | Quyết định | Đã làm |
+|---|---|---|
+| 1 Ba cam kết | Đặt ở trang Giới thiệu | Khối "Ba cam kết của DTS" (`gioi-thieu.yml` `cam_ket`), trước Thư ngỏ |
+| 2 Đoạn hai tầng | Trang Giải pháp | `giai-phap.yml` `hai_tang`, đầu khối Hạng mục theo lĩnh vực |
+| 3 Hình đầu trang Giải pháp | Vẽ lại cho đồng bộ | Bốn cảnh lĩnh vực trên bốn bệ (`scripts/ve-hinh-phase-2.mjs`), đã dùng ở trang Giải pháp và trang nhóm |
+| 4 Nhãn AI | Giữ | Không đổi |
+| 5 Ứng dụng AI | Tạm dùng; bỏ số hiệu; thẻ đồng bộ | `nhom/*.yml` `ai_linh_vuc` (3 thẻ mỗi nhóm, dẫn tới hạng mục) |
+| 6 ISA-95 | Giữ | Không đổi |
+| 7 Thời hạn bảo hành | Bỏ, cung cấp sau | Bỏ mọi ô `[cần bổ sung thời hạn bảo hành]` (15 hạng mục, khối 4 trang chủ, trang Hỗ trợ và bảo hành) |
+| 8 Giám đốc | Nguyễn Văn A | Thư ngỏ ký "GIÁM ĐỐC / Nguyễn Văn A" |
+| 9 Ngôn ngữ | Tạm chỉ tiếng Việt | `cai-dat.yml` `chi_tieng_viet: true` ẩn nút chọn ngôn ngữ |
+| 10 RS-232, RS-422 | Thêm | DTS Gateway (trong ngoặc chờ kỹ sư xác nhận) và hạng mục 4.2 |
+
+Trang chủ khối 3: bỏ ngoặc "[danh mục giao thức theo mục 12.2…]", "Đo" thành "Đo lường", bỏ màn hình giám sát minh họa.

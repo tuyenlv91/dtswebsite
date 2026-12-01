@@ -20,14 +20,16 @@ const cotCongTy = computed(() => [
 
 <template>
   <footer class="foot nen-toi" data-chan-trang>
-    <div class="khung fgrid">
-      <div class="cot-cong-ty" data-thong-tin-cong-ty>
+    <!-- 02/12/2026 (góp ý chủ dự án): hàng trên — logo và tên công ty bên trái, ba thông tin liên hệ xếp ngang bên phải;
+         hàng dưới — các cột liên kết; dòng bản quyền cuối -->
+    <div class="khung chan-tren" data-thong-tin-cong-ty>
+      <div class="nhan-dien">
         <div class="fplate">
           <LogoDts noi="chan-trang" />
         </div>
-        <!-- 01/12/2026 (góp ý chủ dự án mục 8): tên công ty nổi bật; địa chỉ, điện thoại, email mỗi dòng một biểu tượng, cách nhau rõ -->
         <p class="ten-cong-ty">{{ chu(caiDat?.ten_cong_ty) }}</p>
-        <ul class="ds-thong-tin">
+      </div>
+      <ul class="ds-thong-tin">
           <li>
             <span class="bt" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span>
             <span><span class="nhan-tt">{{ t('chanTrang.diaChi') }}</span>{{ chu(caiDat?.dia_chi) }}</span>
@@ -41,7 +43,8 @@ const cotCongTy = computed(() => [
             <span><span class="nhan-tt">Email</span><a class="lien-he-nhanh" :href="`mailto:${chu(caiDat?.email)}`">{{ chu(caiDat?.email) }}</a></span>
           </li>
         </ul>
-      </div>
+    </div>
+    <div class="khung fgrid">
       <nav v-if="cotGiaiPhap.length" :aria-labelledby="'chan-trang-giai-phap'" data-cot-chan-trang="giai-phap">
         <h2 id="chan-trang-giai-phap" class="tieu-de">{{ t('chanTrang.tieuDeGiaiPhap') }}</h2>
         <ul>
@@ -58,7 +61,7 @@ const cotCongTy = computed(() => [
           </li>
         </ul>
       </nav>
-      <nav v-if="cotCongTy.length" :aria-labelledby="'chan-trang-cong-ty'" data-cot-chan-trang="cong-ty">
+      <nav v-if="cotCongTy.length" class="cot-cong-ty" :aria-labelledby="'chan-trang-cong-ty'" data-cot-chan-trang="cong-ty">
         <h2 id="chan-trang-cong-ty" class="tieu-de">{{ t('chanTrang.tieuDeCongTy') }}</h2>
         <ul>
           <li v-for="muc in cotCongTy" :key="muc.ma">
@@ -81,7 +84,7 @@ const cotCongTy = computed(() => [
   position: relative;
   background: var(--mau-nen-dam);
   color: var(--mau-chu-chan-trang);
-  padding: var(--k-14) 0 0;
+  padding: var(--k-10) 0 0;
   font-size: var(--co-chu-chan-trang);
 }
 
@@ -95,18 +98,44 @@ const cotCongTy = computed(() => [
   background: var(--chuyen-sac-vien-chan-trang);
 }
 
+.chan-tren {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) 2fr;
+  gap: var(--k-6) var(--k-10);
+  align-items: center;
+  padding-bottom: var(--k-8);
+  margin-bottom: var(--k-8);
+  border-bottom: 1px solid var(--mau-trang-14);
+}
+
+.nhan-dien {
+  display: flex;
+  align-items: center;
+  gap: var(--k-4);
+}
+
 .fgrid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  grid-template-columns: 1.1fr 1fr 1.9fr;
   gap: var(--k-8);
 }
 
+/* cột Công ty nhiều mục: chia hai cột con */
+.cot-cong-ty ul {
+  columns: 2;
+  column-gap: var(--k-6);
+}
+
+.cot-cong-ty li {
+  break-inside: avoid;
+}
+
 .fplate {
+  flex: none;
   background: var(--mau-trang);
   display: inline-block;
-  padding: var(--k-3) var(--k-4);
+  padding: var(--k-2-5) var(--k-3-5);
   border-radius: var(--bo-tam-logo);
-  margin-bottom: var(--k-4);
 }
 
 .tieu-de {
@@ -157,7 +186,7 @@ ul {
 nav li a {
   position: relative;
   display: block;
-  padding: var(--k-1-5) 0 var(--k-1-5) var(--k-5);
+  padding: var(--k-1) 0 var(--k-1) var(--k-5);
   color: var(--mau-chu-muc-chan-trang);
   text-decoration: none;
   transition: color var(--tg-nhanh), transform var(--tg-nhanh);
@@ -192,8 +221,8 @@ nav li a:focus-visible {
 }
 
 .ten-cong-ty {
-  margin: 0 0 var(--k-5);
-  font-size: 16px;
+  margin: 0;
+  font-size: var(--co-chu-dl-lien-he);
   font-weight: var(--do-dam-dam);
   line-height: 1.45;
   color: var(--mau-trang);
@@ -202,7 +231,8 @@ nav li a:focus-visible {
 
 .ds-thong-tin {
   display: grid;
-  gap: var(--k-4);
+  grid-template-columns: 1.7fr 1fr 1.25fr;
+  gap: var(--k-5);
 }
 
 .ds-thong-tin li {
@@ -220,7 +250,7 @@ nav li a:focus-visible {
   height: 34px;
   border-radius: 10px;
   background: var(--mau-trang-07);
-  border: 1px solid rgba(53, 194, 240, .3);
+  border: 1px solid var(--p2-rgba-53-194-240-3);
   color: var(--mau-xanh-ngoc);
 }
 
@@ -236,12 +266,19 @@ nav li a:focus-visible {
 
 .nhan-tt {
   display: block;
-  font-size: 12px;
+  font-size: var(--co-chu-nhan-the-tin);
   font-weight: var(--do-dam-dam-vua);
   letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--mau-trang-50);
   margin-bottom: 2px;
+}
+
+@media (prefers-contrast: more) {
+  .nhan-tt {
+    color: var(--mau-trang);
+    font-weight: var(--do-dam-dam);
+  }
 }
 
 .lien-he-nhanh {
@@ -271,7 +308,7 @@ nav li a:focus-visible {
   padding-bottom: var(--k-5-5);
   border-top: 1px solid var(--mau-vien-ban-quyen);
   /* chừa chỗ cho cụm nút liên hệ nhanh góc phải dưới (NutLienHeNhanh) */
-  padding-right: 84px;
+  padding-right: var(--chua-cho-nut-noi);
   font-size: var(--co-chu-ban-quyen);
   color: var(--mau-chu-ban-quyen);
 }
@@ -294,14 +331,34 @@ nav li a:focus-visible {
 }
 
 @media (max-width: 1100px) {
+  .chan-tren {
+    grid-template-columns: 1fr;
+  }
+
   .fgrid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .cot-cong-ty {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 980px) {
+  .ds-thong-tin {
+    grid-template-columns: 1fr;
+    gap: var(--k-4);
   }
 }
 
 @media (max-width: 640px) {
   .fgrid {
     grid-template-columns: 1fr;
+  }
+
+  .nhan-dien {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 </style>

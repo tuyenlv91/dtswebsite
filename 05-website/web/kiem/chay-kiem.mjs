@@ -145,6 +145,8 @@ function ghi(ten, kq) {
   ketQua.push({ ten, ...kq })
   const nhan = kq.boQua ? 'BỎ QUA' : kq.dat ? 'ĐẠT' : 'TRƯỢT'
   console.log(`[${nhan}] ${ten}${kq.loi?.length ? ` — ${kq.loi.length} lỗi` : ''}`)
+  // 02/12/2026: DTS_IN_LOI=1 in ngay chi tiết lỗi (tối đa 25 dòng) — xem được lỗi kể cả khi lượt chạy bị dừng giữa chừng
+  if (process.env.DTS_IN_LOI && kq.loi?.length) for (const l of kq.loi.slice(0, 25)) console.log(`    ✗ ${String(l).slice(0, 300)}`)
 }
 
 // Nâng cấp 1, mục 2: Lighthouse chạy trong tiến trình này gọi lighthouse-logger.setLevel() → debug.enable('…LH:*…'), và gói

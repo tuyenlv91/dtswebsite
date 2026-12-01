@@ -35,7 +35,7 @@ const trangKhac = computed(() => [...(lienHe.value ? [lienHe.value] : []), ...ph
             <li v-for="cot in muc.cot" :key="cot.ma">
               <NuxtLink :to="cot.den">{{ cot.ten }}</NuxtLink>
               <ul v-if="cot.hangMuc.length" class="cap-3">
-                <li v-for="h in cot.hangMuc" :key="h.ma"><NuxtLink :to="h.den">{{ h.so }} {{ h.ten }}</NuxtLink></li>
+                <li v-for="h in cot.hangMuc" :key="h.ma"><NuxtLink :to="h.den">{{ h.ten }}</NuxtLink></li>
               </ul>
             </li>
             <li v-if="muc.ai"><NuxtLink :to="muc.ai.den">{{ muc.ai.ten }}</NuxtLink></li>

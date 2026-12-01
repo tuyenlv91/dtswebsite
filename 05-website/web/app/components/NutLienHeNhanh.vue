@@ -51,7 +51,7 @@ const cacKenh = computed<Kenh[]>(() => (caiDat.value?.lien_he_nhanh ?? []).flatM
 <style>
 /* Phần tử nhận focus không bị cụm nút nổi che (WCAG 2.4.11): trình duyệt cuộn chừa khoảng dưới */
 html {
-  scroll-padding-bottom: 150px;
+  scroll-padding-bottom: var(--chua-duoi-nut-noi);
 }
 </style>
 
@@ -80,7 +80,7 @@ html {
   height: 54px;
   border-radius: 50%;
   color: var(--mau-trang);
-  box-shadow: 0 10px 26px rgba(11, 27, 63, .35), inset 0 0 0 1px rgba(255, 255, 255, .25);
+  box-shadow: 0 10px 26px var(--p2-rgba-11-27-63-35), inset 0 0 0 1px var(--p2-rgba-255-255-255-25);
   transition: transform var(--tg-nhanh), box-shadow var(--tg-nhanh);
 }
 
@@ -98,7 +98,7 @@ html {
 }
 
 .kenh-zalo .tron {
-  background: linear-gradient(140deg, #1E7BFF, #0057D9);
+  background: linear-gradient(140deg, var(--p2-mau-1e7bff), var(--p2-mau-0057d9));
 }
 
 .kenh-dien-thoai .tron {
@@ -124,16 +124,16 @@ html {
   position: absolute;
   right: calc(100% + var(--k-2-5));
   top: 50%;
-  margin-top: -18px;
+  margin-top: calc(-1 * var(--nua-nhan-nut-noi));
   white-space: nowrap;
   padding: var(--k-2) var(--k-3-5);
   border-radius: 999px;
   background: var(--mau-nen-dam);
-  border: 1px solid rgba(53, 194, 240, .45);
+  border: 1px solid var(--p2-rgba-53-194-240-45);
   color: var(--mau-trang);
-  font-size: 14px;
+  font-size: var(--co-chu-ghi-chu);
   font-weight: var(--do-dam-dam-vua);
-  box-shadow: 0 8px 20px rgba(11, 27, 63, .3);
+  box-shadow: 0 8px 20px var(--p2-rgba-11-27-63-3);
   line-height: 20px;
   opacity: 0;
   transform: translateX(8px);

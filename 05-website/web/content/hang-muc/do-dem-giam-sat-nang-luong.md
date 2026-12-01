@@ -112,7 +112,7 @@ ket_qua_ban_giao:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Tài liệu vận hành và đào tạo cho bộ phận vận hành của doanh nghiệp."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao [cần bổ sung thời hạn bảo hành]."
+  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao."
     en: "[English draft pending Vietnamese approval]"
 ung_dung_ai:
   - vi: "Trên dữ liệu đo đếm thu thập liên tục, DTS xây dựng mô hình học máy để dự báo phụ tải theo giờ, theo ngày và phát hiện tiêu thụ bất thường so với mức thường gặp của cùng phụ tải, cùng ca sản xuất. Kết quả hiện trên màn hình giám sát cùng với cảnh báo theo ngưỡng."

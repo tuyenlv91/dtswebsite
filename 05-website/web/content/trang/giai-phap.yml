@@ -11,6 +11,10 @@ linh_vuc:
   ghi_chu:
     vi: "Danh mục giải pháp được xây dựng thành từng hạng mục độc lập, do cùng một đội ngũ kỹ sư DTS thực hiện. Khách hàng có thể bắt đầu từ một hạng mục và mở rộng dần thành giải pháp tích hợp."
     en: "[English draft pending Vietnamese approval]"
+# 02/12/2026: chủ dự án cho đưa đoạn "hai tầng" (05-website/CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 6) vào trang Giải pháp
+hai_tang:
+  vi: "Các giải pháp của DTS phục vụ cả hai tầng trong hoạt động của doanh nghiệp: tầng thiết bị và điều khiển tại hiện trường, tầng điều hành và quản trị. Quản lý năng lượng được triển khai xuyên suốt hai tầng. Thiết kế và phát triển theo yêu cầu cung cấp phần cứng và phần mềm chuyên dụng cho những yêu cầu riêng của khách hàng."
+  en: "[English draft pending Vietnamese approval]"
 seo:
   tieu_de:
     vi: "Lĩnh vực hoạt động: năng lượng, tự động hóa, chuyển đổi số"

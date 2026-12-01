@@ -209,9 +209,10 @@ export function kiemNangLuc() {
   } else {
     const chu = chuMain(html).join(' ')
     for (const x of ds) if (!chu.includes(x)) loi.push(`/nang-luc: thiếu "${x}" (danh sách mục 12.2, DEC-54)`)
-    const CAU_MAU = 'DTS thiết kế và tích hợp hệ thống sử dụng các giao thức Modbus RTU, Modbus TCP, DLMS/COSEM, OPC UA và MQTT.'
+    const CAU_MAU = 'DTS thiết kế và tích hợp hệ thống sử dụng các giao thức Modbus RTU, Modbus TCP, DLMS/COSEM, OPC UA, MQTT và giao thức khác.' // 01/12/2026: hồ sơ năng lực bản 9 thêm "và giao thức khác"
     if (!chu.includes(CAU_MAU)) loi.push(`/nang-luc: thiếu câu mẫu DEC-59 "${CAU_MAU}"`)
-    if (!/kết nối qua RS-485, Ethernet, Wi-Fi và 4G/.test(chu)) loi.push('/nang-luc: thiếu câu "kết nối qua RS-485, Ethernet, Wi-Fi và 4G" (DEC-59)')
+    // 01/12/2026: hồ sơ năng lực bản 9 thêm RS-232, RS-422 và nhãn "và kết nối khác"
+    if (!/kết nối qua RS-232, RS-422, RS-485, Ethernet, Wi-Fi, 4G và kết nối khác/.test(chu)) loi.push('/nang-luc: thiếu câu "kết nối qua RS-232, RS-422, RS-485, Ethernet, Wi-Fi, 4G và kết nối khác" (DEC-59, hồ sơ năng lực bản 9)')
     if (!/áp dụng ISO 50001/.test(chu)) loi.push('/nang-luc: ISO 50001 phải dẫn bằng "áp dụng" (DEC-59)')
     if (!/thiết kế [^.]*theo mô hình ISA-95|thiết kế theo ISA-95/.test(chu)) loi.push('/nang-luc: ISA-95 phải dẫn bằng "thiết kế theo" (DEC-59)')
     if (/đạt chứng nhận/i.test(chu)) loi.push('/nang-luc: có "đạt chứng nhận" (mục 12.2: hiện chưa dùng)')

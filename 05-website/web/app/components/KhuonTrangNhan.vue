@@ -56,7 +56,8 @@ const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
         <ul class="ds-hang-muc">
           <li v-for="h in dsHangMuc" :key="h.ma" :data-hang-muc="h.ma">
             <NuxtLink :to="duongDanGiaiPhap(h)" class="the-hang-muc">
-              <span class="so">{{ h.so_hieu }}<template v-if="h.tenNhom"> · {{ h.tenNhom }}</template></span>
+              <VienNangLuong kieu="the" />
+              <span v-if="h.tenNhom" class="so">{{ h.tenNhom }}</span>
               <b class="ten">{{ chu(h.ten) }}</b>
               <span class="lien-ket-them more">{{ chu(caiDat?.nhan.xem_chi_tiet) }}</span>
             </NuxtLink>
@@ -107,6 +108,7 @@ const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
 }
 
 .the-hang-muc {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--k-2);
@@ -122,8 +124,8 @@ const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
 
 .the-hang-muc:hover,
 .the-hang-muc:focus-visible {
-  border-color: var(--mau-xanh-sang);
-  transform: translateY(-4px);
+  transform: translateY(-6px);
+  box-shadow: var(--bong-the-tin-re);
   color: var(--mau-chu);
 }
 

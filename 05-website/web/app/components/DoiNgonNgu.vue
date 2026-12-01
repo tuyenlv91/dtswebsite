@@ -14,6 +14,8 @@ const laTrang404 = useLaTrang404()
 const coBan = useCoBanNgonNgu()
 // Bước 7 (mục 7 điểm 5): trang chủ ngôn ngữ kia cũng chưa dựng (chạy thật: trang chủ en chưa duyệt) → ẩn lựa chọn ngôn ngữ đó.
 const { hien } = useTrangDon()
+// 02/12/2026: cai-dat.yml chi_tieng_viet — tạm thời chỉ tiếng Việt, ẩn nút chọn ngôn ngữ
+const caiDatNn = useCaiDat()
 function diaChi(ma: 'vi' | 'en') {
   if (laTrang404.value || !coBan(ma)) return localePath('index', ma)
   return switchLocalePath(ma) || localePath('index', ma)
@@ -26,7 +28,7 @@ const cacNgonNgu = computed(() => ([
 </script>
 
 <template>
-  <div v-if="cacNgonNgu.length > 1" class="doi-ngon-ngu" role="group" :aria-label="t('ngonNgu.nhan')">
+  <div v-if="cacNgonNgu.length > 1 && !caiDatNn?.chi_tieng_viet" class="doi-ngon-ngu" role="group" :aria-label="t('ngonNgu.nhan')">
     <template v-for="nn in cacNgonNgu" :key="nn.ma">
       <span
         v-if="nn.ma === locale"

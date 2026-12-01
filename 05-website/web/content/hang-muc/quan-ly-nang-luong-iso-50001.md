@@ -106,7 +106,7 @@ ket_qua_ban_giao:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Phần mềm công cụ đã cài đặt, nối với số liệu đo đếm và nghiệm thu theo các tiêu chí đã thống nhất."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao [cần bổ sung thời hạn bảo hành]."
+  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao."
     en: "[English draft pending Vietnamese approval]"
 ung_dung_ai:
   - vi: "DTS xây dựng mô hình học máy trong phần mềm công cụ để dự báo phụ tải và tiêu thụ năng lượng theo sản lượng kế hoạch, đồng thời phát hiện các kỳ có suất tiêu hao năng lượng lệch khỏi đường cơ sở để nhóm quản lý năng lượng xem xét nguyên nhân."

@@ -71,7 +71,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: 0 0 0 1px rgba(45, 212, 191, .55), 0 0 26px rgba(45, 212, 191, .35);
+  box-shadow: 0 0 0 1px var(--p2-rgba-45-212-191-55), 0 0 26px var(--p2-rgba-45-212-191-35);
   opacity: 0;
   transition: opacity var(--tg-vnl-rut);
 }

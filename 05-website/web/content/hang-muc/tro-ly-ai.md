@@ -45,7 +45,7 @@ ket_qua_ban_giao:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Đào tạo người quản trị và người dùng."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao [cần bổ sung thời hạn bảo hành]."
+  - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao."
     en: "[English draft pending Vietnamese approval]"
 ung_dung_ai:
   - vi: "DTS xây dựng trợ lý trên mô hình ngôn ngữ lớn kết hợp tìm kiếm trên tài liệu của doanh nghiệp (truy xuất tăng cường, RAG), để câu trả lời bám vào nội dung đã có trong tài liệu và dẫn được nguồn."

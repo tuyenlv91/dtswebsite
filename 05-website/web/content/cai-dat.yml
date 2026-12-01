@@ -15,6 +15,8 @@ dien_thoai:
 email:
   vi: dtstech.contact@gmail.com
   en: dtstech.contact@gmail.com
+# 02/12/2026 (chủ dự án): tạm thời chỉ hiển thị tiếng Việt — ẩn nút chọn ngôn ngữ; bỏ cờ này khi nội dung tiếng Anh xong
+chi_tieng_viet: true
 # 01/12/2026 (góp ý chủ dự án mục 9): nút liên hệ nhanh góc phải dưới. Zalo theo số điện thoại DEC-71 (cần DTS xác nhận số này có
 # tài khoản Zalo). Thêm kênh khác: thêm một mục (xem mo-hinh-noi-dung.mjs, caiDat.lien_he_nhanh).
 lien_he_nhanh:
@@ -94,7 +96,7 @@ quy_trinh:
         en: Operational support
         ma: chung-lap-lai-038
       ket_qua:
-        vi: "Đào tạo, chuyển giao tài liệu vận hành, bảo hành và hỗ trợ kỹ thuật sau bàn giao. [cần bổ sung thời hạn bảo hành]"
+        vi: "Đào tạo, chuyển giao tài liệu vận hành, bảo hành và hỗ trợ kỹ thuật sau bàn giao."
         en: "[English draft pending Vietnamese approval]"
 keu_goi:
   tieu_de:
@@ -177,6 +179,7 @@ cong_tac:
   khuon_giai_phap:
     tong_quan: true
     hang_muc: true
+    ai_linh_vuc: true
     nhu_cau: true
     giai_phap_so_do: true
     pham_vi: true
@@ -197,6 +200,7 @@ cong_tac:
   gioi_thieu:
     dinh_huong: true
     van_hoa: true
+    cam_ket: true
     thu_ngo: true
     ve_dts: true
   kien_thuc:

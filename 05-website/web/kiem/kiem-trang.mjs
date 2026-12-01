@@ -1,3 +1,4 @@
+import { CHI_TIENG_VIET } from './cau-hinh.mjs'
 // Các mục kiểm chạy trên trang thật (bản dựng tĩnh) bằng Playwright + Chrome đã cài.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -85,8 +86,14 @@ export async function kiemLienKet(trinhDuyet) {
     if (r.status !== 200) loi.push(`liên kết gãy ${p} (mã ${r.status})`)
   }
 
-  // Đổi ngôn ngữ giữ nguyên trang
-  for (const [vi, en] of CAP_TRANG) {
+  // Đổi ngôn ngữ giữ nguyên trang (02/12/2026: chỉ tiếng Việt thì kiểm không có nút đổi ngôn ngữ)
+  if (CHI_TIENG_VIET) {
+    for (const u of ['/', '/en', '/gioi-thieu']) {
+      await trang.goto(GOC_URL + u, { waitUntil: 'networkidle' })
+      if (await trang.locator('[data-doi-ngon-ngu]').count()) loi.push(`${u}: còn nút đổi ngôn ngữ dù cai-dat.yml chi_tieng_viet: true`)
+    }
+  }
+  for (const [vi, en] of CHI_TIENG_VIET ? [] : CAP_TRANG) {
     for (const [tu, den] of [[vi, en], [en, vi]]) {
       await trang.goto(GOC_URL + tu, { waitUntil: 'networkidle' })
       const href = await trang.getAttribute('[data-doi-ngon-ngu]', 'href')
@@ -95,12 +102,14 @@ export async function kiemLienKet(trinhDuyet) {
   }
   // Bấm thật một lần (điều hướng phía trình duyệt). Phase 2: mã tiếng Anh riêng (DEC-57), nối qua mã nội bộ
   const nhomDau = docNoiDung().ban.filter((b) => b.bst === 'nhom').map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu)[0]
+  if (!CHI_TIENG_VIET) {
   await trang.goto(GOC_URL + `/giai-phap/${nhomDau.ma}`, { waitUntil: 'networkidle' })
   await trang.click('[data-doi-ngon-ngu]')
   await trang.waitForURL(`**/en/solutions/${nhomDau.ma_en}`)
   const langSauBam = await trang.evaluate(() => document.documentElement.lang)
   const h1SauBam = await trang.textContent('h1')
   if (!langSauBam.startsWith('en') || !(h1SauBam || '').includes(nhomDau.ten.en)) loi.push(`bấm đổi ngôn ngữ: lang=${langSauBam}, h1="${h1SauBam}"`)
+  }
 
   // Trang 404 hai ngôn ngữ
   dangKiem404 = true
@@ -117,7 +126,7 @@ export async function kiemLienKet(trinhDuyet) {
     if (!lang404.startsWith(lang)) loi.push(`${url}: <html lang="${lang404}"> (mong đợi ${lang})`)
     const hrefDoi = await trang.getAttribute('[data-doi-ngon-ngu]', 'href').catch(() => null)
     const veTrangChu = lang === 'en' ? '/' : '/en'
-    if (hrefDoi !== veTrangChu) loi.push(`${url}: nút đổi ngôn ngữ trỏ ${hrefDoi} (mong đợi trang chủ ngôn ngữ kia ${veTrangChu})`)
+    if (!CHI_TIENG_VIET && hrefDoi !== veTrangChu) loi.push(`${url}: nút đổi ngôn ngữ trỏ ${hrefDoi} (mong đợi trang chủ ngôn ngữ kia ${veTrangChu})`)
     const theSeo = await trang.evaluate(() => document.querySelectorAll('link[rel="alternate"][hreflang], link[rel="canonical"]').length)
     if (theSeo) loi.push(`${url}: trang 404 còn ${theSeo} thẻ hreflang/canonical`)
     // Không có JS: HTML máy chủ trả về phải có sẵn nội dung, đúng ngôn ngữ (soát vòng 2, N2)
@@ -160,8 +169,8 @@ export async function kiemDichTrenTrang(trinhDuyet) {
     const nn = duongDan.startsWith('/en') ? 'en' : 'vi'
     const mongDoi = LINH_VUC_ND.map((lv) => lv.ten[nn])
     if (JSON.stringify(bangLv) !== JSON.stringify(mongDoi)) loi.push(`${duongDan}: bảng lĩnh vực hiện ${JSON.stringify(bangLv)}, mong đợi ${JSON.stringify(mongDoi)} (content/nhom, ${nn})`)
-    const mongDoiHm = LINH_VUC_ND.flatMap((lv) => ban.filter((b) => b.bst === 'hang_muc' && b.du_lieu.nhom === lv.ma).map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu).map((h) => `${h.so_hieu}${h.ten[nn]}`))
-    if (JSON.stringify(bangHm.map((x) => x.replace(/^(\d\.\d) /, '$1'))) !== JSON.stringify(mongDoiHm)) loi.push(`${duongDan}: hạng mục trong bảng Giải pháp ${JSON.stringify(bangHm)}, mong đợi ${JSON.stringify(mongDoiHm)} (content/hang-muc, ${nn})`)
+    const mongDoiHm = LINH_VUC_ND.flatMap((lv) => ban.filter((b) => b.bst === 'hang_muc' && b.du_lieu.nhom === lv.ma).map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu).map((h) => h.ten[nn]))  // 02/12/2026: bảng xổ không còn số hiệu
+    if (JSON.stringify(bangHm) !== JSON.stringify(mongDoiHm)) loi.push(`${duongDan}: hạng mục trong bảng Giải pháp ${JSON.stringify(bangHm)}, mong đợi ${JSON.stringify(mongDoiHm)} (content/hang-muc, ${nn})`)
     const chanLv = await trang.$$eval('[data-chan-trang] li a', (ds) => ds.map((x) => x.textContent?.trim()))
     for (const t of mongDoi) if (!chanLv.includes(t)) loi.push(`${duongDan}: chân trang thiếu lĩnh vực "${t}"`)
     const cd = CAI_DAT_ND
@@ -256,7 +265,7 @@ export async function kiemLogoTrenTrang(trinhDuyet) {
   for (const be of [1440, 390]) {
     for (const duongDan of ['/gioi-thieu', '/en/contact']) {
       const { ctx, trang } = await moTrang(trinhDuyet, GOC_URL + duongDan, { viewport: { width: be, height: 900 }, reducedMotion: 'reduce' })
-      await trang.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => null))))
+      await trang.evaluate(() => Promise.all([...document.images].filter((i) => i.loading !== 'lazy' || i.complete).map((i) => i.decode().catch(() => null))))
       const soLogo = await trang.locator('img.logo').count()
       if (soLogo !== 2) loi.push(`${be}px ${duongDan}: có ${soLogo} logo (mong đợi 2: menu, chân trang)`)
       for (let i = 0; i < soLogo; i++) {
@@ -627,6 +636,8 @@ export async function kiemTuongPhanDiemAnh(trinhDuyet) {
   }
   for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     const ctx = await trinhDuyet.newContext({ viewport: vp, reducedMotion: 'reduce' })
+    // 02/12/2026: cụm nút liên hệ nhanh (cố định góc phải dưới) che chữ bên dưới tùy vị trí cuộn: ẩn khi đo chữ của trang
+    await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '[data-lien-he-nhanh]{display:none!important}'; document.head.appendChild(s) }))
     const trang = await ctx.newPage()
     for (const duongDan of MOI_TRANG) {
       await trang.goto(GOC_URL + duongDan, { waitUntil: 'networkidle' })

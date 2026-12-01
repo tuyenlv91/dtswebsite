@@ -1,3 +1,4 @@
+import { CHI_TIENG_VIET } from './cau-hinh.mjs'
 // Các mục kiểm của bước 6 (DAC-TA mục 11, 12 bước 6): tốc độ (logo bản nhẹ, phông, Lighthouse mọi trang), biểu tượng trang,
 // trợ năng (bàn phím, cấu trúc, phóng to / reflow, tăng tương phản, màu cưỡng bức), trình duyệt Firefox và WebKit.
 import fs from 'node:fs'
@@ -564,6 +565,8 @@ export async function kiemTangTuongPhan(trinhDuyet) {
   const viec = [...MOI_TRANG.map((u) => ({ u, be: 1440 })), ...['/', '/gioi-thieu', '/giai-phap/phan-mem', '/lien-he', '/en/knowledge', '/du-an/mau-1'].map((u) => ({ u, be: 390 }))]
   await chaySongSong(viec, 3, async ({ u, be }) => {
     const ctx = await trinhDuyet.newContext({ viewport: { width: be, height: 900 }, reducedMotion: 'reduce', contrast: 'more' })
+    // 02/12/2026: ẩn cụm nút liên hệ nhanh cố định (che chữ bên dưới tùy vị trí cuộn) khi đo chữ của trang
+    await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '[data-lien-he-nhanh]{display:none!important}'; document.head.appendChild(s) }))
     const trang = await ctx.newPage()
     await trang.goto(GOC_URL + u, { waitUntil: 'networkidle' })
     await trang.evaluate(() => document.fonts.ready)
@@ -753,12 +756,14 @@ export async function kiemFirefoxWebkit(chiLoai) {
         // Phase 2 (bước 2): nhóm Năng lượng đứng đầu bảng; địa chỉ tiếng Anh dùng mã tiếng Anh riêng (DEC-57)
         await trang.click('[data-bang-linh-vuc] a.mm >> nth=0')
         await trang.waitForURL(/\/giai-phap\/nang-luong$/, { timeout: 5000 }).catch(() => bao(`bấm nhóm Năng lượng trong bảng: tới ${trang.url()}`))
-        // c. Đổi ngôn ngữ giữ trang đang xem
+        // c. Đổi ngôn ngữ giữ trang đang xem (02/12/2026: chỉ tiếng Việt thì không có nút, bỏ qua)
+        if (!CHI_TIENG_VIET) {
         await trang.click('a[data-doi-ngon-ngu][hreflang="en"]')
         await trang.waitForURL(/\/en\/solutions\/energy-management$/, { timeout: 5000 }).catch(() => bao(`đổi sang EN ở trang Năng lượng: tới ${trang.url()}`))
         if ((await trang.evaluate(() => document.documentElement.lang)) !== 'en') bao('sau khi đổi sang EN, <html lang> không phải en')
         await trang.click('a[data-doi-ngon-ngu][hreflang^="vi"]')
         await trang.waitForURL(/\/giai-phap\/nang-luong$/, { timeout: 5000 }).catch(() => bao(`đổi về VI: tới ${trang.url()}`))
+        }
         await ctx.close()
       }
       // d. Menu điện thoại: nút menu mở, Esc đóng và trả focus; mục trong menu bấm được

@@ -79,6 +79,11 @@ const seo = z.object({
 // ---------- Nhóm (lĩnh vực): content/nhom/<ma>.yml ----------
 // Ba lĩnh vực và nhóm Thiết kế và phát triển theo yêu cầu (bản quyết định mục 2). Trang /giai-phap/<ma>, /en/solutions/<ma_en>.
 export const nhom = z.object({
+  ai_linh_vuc: z.array(z.object({
+    hang_muc: maTep.describe('mã hạng mục mà ứng dụng AI gắn với (thẻ dẫn tới trang hạng mục)'),
+    ten: chu,
+    mo_ta: chu,
+  }).strict()).optional().describe('ứng dụng AI trong lĩnh vực (02/12/2026, hồ sơ năng lực mục 8): ba thẻ ở trang nhóm'),
   ma: maTep,
   ma_en: maEn,
   thu_tu: z.number().int().positive(),
@@ -316,10 +321,10 @@ export const KHOI_CONG_TAC = {
   // Trang chủ: bảy khối mục 4
   trang_chu: ['man_dau', 'linh_vuc', 'nen_tang', 'quy_trinh', 'du_an', 'doi_ngu_kien_thuc', 'lien_he'],
   // Khuôn trang nhóm và hạng mục (/giai-phap/<mã>, mục 5)
-  khuon_giai_phap: ['tong_quan', 'hang_muc', 'nhu_cau', 'giai_phap_so_do', 'pham_vi', 'ket_qua', 'ung_dung_ai', 'san_pham', 'du_an_bai_viet', 'cau_hoi', 'bai_viet', 'lien_quan'],
+  khuon_giai_phap: ['tong_quan', 'hang_muc', 'ai_linh_vuc', 'nhu_cau', 'giai_phap_so_do', 'pham_vi', 'ket_qua', 'ung_dung_ai', 'san_pham', 'du_an_bai_viet', 'cau_hoi', 'bai_viet', 'lien_quan'],
   // Khuôn trang sản phẩm (/san-pham/<mã>)
   san_pham: ['tong_quan', 'tinh_nang', 'thong_so', 'so_do', 'tai_lieu', 'cau_hoi'],
-  gioi_thieu: ['dinh_huong', 'van_hoa', 'thu_ngo', 've_dts'],
+  gioi_thieu: ['dinh_huong', 'van_hoa', 'cam_ket', 'thu_ngo', 've_dts'],
   kien_thuc: ['bai_viet_ky_thuat', 'tin_tuc_su_kien', 'cau_hoi_cong_cu'],
   doi_tac: ['khach_hang', 'doi_tac', 'chung_chi', 'hop_tac'],
   lien_he: ['ban_do'],
@@ -341,6 +346,7 @@ export const caiDat = z.object({
   toa_do: z.string().regex(/^-?\d{1,2}\.\d+,\s*-?\d{1,3}\.\d+$/).optional().describe('vĩ độ,kinh độ — ví dụ 20.98,105.75'),
   dien_thoai: chu,
   email: chu,
+  chi_tieng_viet: z.boolean().optional().describe('true: ẩn nút chọn ngôn ngữ (tạm thời chỉ tiếng Việt, 02/12/2026)'),
   // 01/12/2026: nút liên hệ nhanh góc phải dưới (NutLienHeNhanh.vue). kenh "dien-thoai" lấy số từ dien_thoai; kênh khác cần lien_ket https://
   lien_he_nhanh: z.array(z.object({
     kenh: z.enum(['zalo', 'dien-thoai']).describe('thêm kênh mới: thêm giá trị ở đây và biểu tượng ở NutLienHeNhanh.vue'),
@@ -381,7 +387,7 @@ export const trangChu = z.object({
     tieu_de: chu.describe('"Tối ưu bắt đầu từ đo lường chính xác" (mục 1.2)'),
     mo_ta: chu.describe('câu khối 3 mục 4: "thu thập dữ liệu từ các điểm đo…" (DEC-66), danh mục giao thức giữ ngoặc vuông'),
     chuoi: z.array(chu).length(4).describe('chuỗi Đo → Kết nối → Phân tích → Tối ưu'),
-    chu_thich_man_hinh: chu.describe('dòng dưới màn hình giám sát minh họa: "…sử dụng dữ liệu mô phỏng" (mục 4, 12.3)'),
+    chu_thich_man_hinh: chu.optional().describe('dòng dưới màn hình giám sát minh họa: "…sử dụng dữ liệu mô phỏng" (mục 4, 12.3)'),
   }).strict(),
   // Khối 5: Dự án tiêu biểu (thẻ dự án: content/du-an/; dải logo: content/khach-hang/, content/doi-tac/)
   du_an: z.object({ nhan: chu, tieu_de: chu, mo_ta: chu, lien_ket: chu, khach_hang_doi_tac: chu }).strict(),
@@ -413,6 +419,7 @@ export const gioiThieu = z.object({
     gia_tri: z.array(z.object({ ten: chu, mo_ta: chu }).strict()),
   }).strict(),
   dinh_huong: z.object({ nhan: chu, tieu_de: chu, tam_nhin: motMuc, su_menh: motMuc }).strict().optional().describe('tầm nhìn, sứ mệnh'),
+  cam_ket: z.object({ nhan: chu, tieu_de: chu, muc: dsChu }).strict().optional().describe('ba cam kết (02/12/2026)'),
   thu_ngo: z.object({ nhan: chu, tieu_de: chu, noi_dung: dsChu }).strict().optional().describe('thư ngỏ'),
   ve_dts: z.object({ tieu_de: chu }).strict().optional().describe('khối liên kết sang các trang khác của Về DTS'),
   trang_thai: trangThai,
@@ -421,6 +428,7 @@ export const gioiThieu = z.object({
 export const giaiPhapTrang = z.object({
   ma: z.literal('giai-phap'),
   linh_vuc: khoiTieuDe.extend({ ghi_chu: chu.optional().describe('ghi chú dưới đoạn mở (hồ sơ năng lực bản 9)') }),
+  hai_tang: chu.optional().describe('đoạn "giải pháp phục vụ hai tầng" (hồ sơ năng lực mục 6), đứng đầu khối Hạng mục theo lĩnh vực'),
   seo: seo.optional(),
   trang_thai: trangThai,
 })

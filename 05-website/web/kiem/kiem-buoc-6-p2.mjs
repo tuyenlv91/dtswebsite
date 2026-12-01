@@ -23,7 +23,8 @@ import { soatSoDo, veSoDoKienTruc } from '../so-do-kien-truc.mjs'
 
 const ketQua = (loi, ghiChu = []) => ({ dat: loi.length === 0, loi, ghiChu })
 const HINH_DUYET = path.join(THU_MUC_WEB, 'app', 'assets', 'hinh-duyet')
-const HINH_DA_DUYET = ['nang-luong', 'tu-dong-hoa', 'phan-mem', 'thiet-ke-theo-yeu-cau'].flatMap((n) => [`p2-linh-vuc-${n}.svg`, `p2-dau-trang-${n}.svg`])
+// 02/12/2026: chủ dự án cho dùng hình đầu trang Giải pháp vẽ lại (bốn cảnh lĩnh vực) và bộ biểu tượng lục giác trên trang thật
+const HINH_DA_DUYET = [...['nang-luong', 'tu-dong-hoa', 'phan-mem', 'thiet-ke-theo-yeu-cau'].flatMap((n) => [`p2-linh-vuc-${n}.svg`, `p2-dau-trang-${n}.svg`]), 'p2-dau-trang-giai-phap.svg']
 const MA_TRANG_AI = 'ai-trong-cong-nghiep'
 const SO_HIEU_NANG_LUONG = ['1.1', '1.2', '1.3', '1.4']
 
@@ -99,7 +100,7 @@ export function kiemHinhDuyetTrangThat() {
   const choDuyet = fs.readdirSync(HINH_DUYET).filter((f) => f.endsWith('.svg') && !HINH_DA_DUYET.includes(f))
   for (const f of HINH_DA_DUYET) if (!daChep.has(f)) loi.push(`hình đã duyệt ${f} chưa có trong app/assets/hinh/`)
   for (const f of choDuyet) if (daChep.has(f)) loi.push(`hình chờ duyệt ${f} đã nằm trong app/assets/hinh/ (chưa được duyệt)`)
-  const tenChoDuyet = [...choDuyet, ...duyetTep(path.join(HINH_DUYET, 'luc-giac'), (n) => n.endsWith('.svg')).map((p) => path.basename(p))]
+  const tenChoDuyet = [...choDuyet]
   // (a) nội dung và mã trang
   const nguon = [
     ...duyetTep(path.join(THU_MUC_WEB, 'content'), (n) => /\.(md|ya?ml|json)$/.test(n)),
@@ -108,7 +109,7 @@ export function kiemHinhDuyetTrangThat() {
     ...duyetTep(path.join(THU_MUC_WEB, 'app', 'layouts'), (n) => n.endsWith('.vue')),
     path.join(THU_MUC_WEB, 'app', 'app.vue'),
   ]
-  const THANH_PHAN_MOI = ['SoDoKeChuyen', 'BieuTuongLucGiac']
+  const THANH_PHAN_MOI = ['SoDoKeChuyen']
   for (const f of nguon) {
     const s = fs.readFileSync(f, 'utf8')
     const r = path.relative(THU_MUC_WEB, f)
@@ -128,7 +129,6 @@ export function kiemHinhDuyetTrangThat() {
     const s = fs.readFileSync(f, 'utf8')
     for (const m of s.matchAll(/data-hinh="([^"]+)"/g)) if (tenChoDuyet.includes(m[1])) loi.push(`${u}: dùng hình chờ duyệt ${m[1]}`)
     if (/data-so-do-ke-chuyen/.test(s)) loi.push(`${u}: có sơ đồ kể chuyện (chờ duyệt)`)
-    if (/data-luc-giac=/.test(s)) loi.push(`${u}: có biểu tượng lục giác tự vẽ nét (chờ duyệt)`)
     for (const m of s.matchAll(/data-so-do-kien-truc="([^"]+)"/g)) if (!soDoDaDuyet.has(m[1])) loi.push(`${u}: có sơ đồ kiến trúc của ${m[1]} chưa duyệt`)
   }
   if (!soTrang) loi.push(`không có trang dựng sẵn trong ${THU_MUC_BAN_DUNG}`)

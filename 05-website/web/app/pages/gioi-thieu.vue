@@ -35,6 +35,12 @@ const BIEU_TUONG = [
   'M6 22 L15 14 L24 20 L33 14 L42 22 M15 14 V30 L24 37 L33 30 V14 M24 20 V37',
 ]
 const so = (i: number) => String(i + 1).padStart(2, '0')
+// Ba cam kết: biểu đồ có số liệu, khiên có dấu tích, hai bàn tay đồng hành (nét 24×24)
+const BIEU_TUONG_CAM_KET = [
+  'M4 20h16 M7 16v-4 M11 16V9 M15 16v-6 M19 16V6',
+  'M12 3 19 6v5c0 4.6-2.9 8.4-7 10-4.1-1.6-7-5.4-7-10V6z M8.8 12l2.2 2.2 4.4-4.6',
+  'M3 12.5 7.5 8l3 2.5L15 6l6 6 M3 12.5l5 5.5 2-1.5 2 1.5 2-1.5 2 1.5 5-5.5',
+]
 
 const moTa = computed(() => chu(trang.value?.mo_dau[0]))
 useSeoMeta({
@@ -66,7 +72,7 @@ useSeoMeta({
                 <path :d="BIEU_TUONG[i]" />
               </svg>
             </div>
-            <h3 v-if="trang.ten_mo_dau?.[i]" class="ten-doan">{{ chu(trang.ten_mo_dau[i]) }}</h3>
+            <h2 v-if="trang.ten_mo_dau?.[i]" class="ten-doan">{{ chu(trang.ten_mo_dau[i]) }}</h2>
             <p>{{ chu(doan) }}</p>
           </div>
         </div>
@@ -117,6 +123,20 @@ useSeoMeta({
         </ul>
       </div>
     </section>
+    <!-- 02/12/2026: ba cam kết (hồ sơ năng lực mục 6) -->
+    <section v-if="bat('gioi_thieu', 'cam-ket') && trang.cam_ket?.muc.length" class="sec" aria-labelledby="cam-ket-tieu-de" data-khoi="cam-ket">
+      <div class="khung">
+        <KhoiTieuDe id-tieu-de="cam-ket-tieu-de" :nhan="chu(trang.cam_ket.nhan)" :tieu-de="chu(trang.cam_ket.tieu_de)" />
+        <ol class="cam-ket" data-cam-ket>
+          <li v-for="(m, i) in trang.cam_ket.muc" :key="i" v-hien-dan="i">
+            <span class="dau-cam-ket" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path :d="BIEU_TUONG_CAM_KET[i % 3]" /></svg>
+            </span>
+            <p>{{ chu(m) }}</p>
+          </li>
+        </ol>
+      </div>
+    </section>
     <section v-if="bat('gioi_thieu', 'thu-ngo') && (trang.thu_ngo && hienThuNgo)" class="sec nhat" aria-labelledby="thu-ngo-tieu-de" data-khoi="thu-ngo">
       <div class="khung">
         <KhoiTieuDe id-tieu-de="thu-ngo-tieu-de" :nhan="chu(trang.thu_ngo.nhan)" :tieu-de="chu(trang.thu_ngo.tieu_de)" />
@@ -146,9 +166,65 @@ useSeoMeta({
   min-width: 0;
 }
 
+.cam-ket {
+  list-style: none;
+  margin: var(--k-8-5) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--k-6);
+}
+
+.cam-ket li {
+  display: flex;
+  align-items: center;
+  gap: var(--k-4);
+  padding: var(--k-6);
+  border-radius: var(--bo-the);
+  background: linear-gradient(135deg, var(--mau-nen-dam), var(--p2-mau-17337e));
+  border: 1px solid var(--p2-rgba-53-194-240-3);
+  box-shadow: 0 14px 34px var(--p2-rgba-11-27-63-18);
+}
+
+.dau-cam-ket {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--p2-rgba-53-194-240-14);
+  border: 1px solid var(--p2-rgba-53-194-240-45);
+  color: var(--mau-xanh-ngoc);
+}
+
+.dau-cam-ket svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cam-ket p {
+  margin: 0;
+  font-size: var(--co-chu-tieu-de-the-tin);
+  font-weight: var(--do-dam-dam-vua);
+  line-height: 1.45;
+  color: var(--mau-trang);
+}
+
+@media (max-width: 980px) {
+  .cam-ket {
+    grid-template-columns: 1fr;
+  }
+}
+
 .ten-doan {
   margin: var(--k-4) 0 var(--k-2);
-  font-size: 1.3rem;
+  font-size: var(--co-chu-tieu-de-the);
   font-weight: 700;
   color: var(--mau-nen-dam);
 }
@@ -158,7 +234,7 @@ useSeoMeta({
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1100px) {
   .ben[data-gia-tri] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

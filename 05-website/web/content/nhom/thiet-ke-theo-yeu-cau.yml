@@ -26,6 +26,29 @@ tong_quan_chi_tiet:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Nền tảng DTS, gồm thiết bị DTS Gateway và phần mềm DTS Monitor dùng trong các giải pháp đo đếm và giám sát, do DTS thiết kế phần cứng và phát triển phần mềm trên cùng năng lực này."
     en: "[English draft pending Vietnamese approval]"
+# 02/12/2026: ứng dụng AI trong lĩnh vực (hồ sơ năng lực bản 7 mục 8; chủ dự án cho dùng tạm, chờ kỹ sư DTS soát)
+ai_linh_vuc:
+  - hang_muc: phat-trien-phan-mem
+    ten:
+      vi: "Mô hình AI theo đặt hàng"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      vi: "Thu thập, gán nhãn dữ liệu, huấn luyện và đánh giá mô hình cho bài toán riêng."
+      en: "[English draft pending Vietnamese approval]"
+  - hang_muc: phat-trien-phan-mem
+    ten:
+      vi: "Tích hợp AI vào hệ thống sẵn có"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      vi: "Đưa mô hình AI vào phần mềm và dây chuyền doanh nghiệp đang vận hành."
+      en: "[English draft pending Vietnamese approval]"
+  - hang_muc: he-thong-nhung-iot
+    ten:
+      vi: "AI chạy tại thiết bị"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      vi: "Mô hình chạy ngay trên gateway, máy tính công nghiệp, camera, không phụ thuộc máy chủ."
+      en: "[English draft pending Vietnamese approval]"
 seo:
   tieu_de:
     vi: "Thiết kế và phát triển theo yêu cầu: phần mềm, nhúng, IoT"
