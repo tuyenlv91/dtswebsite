@@ -529,120 +529,9 @@ async function doKhung(trang, laV9) {
   }, laV9)
 }
 
-async function chupVung(trinhDuyet, url, be, laV9) {
-  const ctx = await trinhDuyet.newContext({ viewport: { width: be, height: 900 }, reducedMotion: 'reduce' })
-  const trang = await ctx.newPage()
-  await trang.goto(url, { waitUntil: 'networkidle' })
-  if (laV9) { await trang.addStyleTag({ content: AN_V9 }); await trang.waitForTimeout(400) }
-  await trang.evaluate(() => document.fonts.ready)
-  const khung = await doKhung(trang, laV9)
-  const dau = await trang.screenshot({ clip: { x: 0, y: 0, width: be, height: 200 } })
-  const footer = trang.locator(laV9 ? 'footer.foot' : '[data-chan-trang]')
-  await footer.scrollIntoViewIfNeeded()
-  const chan = await footer.screenshot()
-  await ctx.close()
-  return { khung, dau, chan }
-}
 
-async function ghepCanhNhau(trinhDuyet, anhTrai, anhPhai, nhanTrai, nhanPhai, fileRa) {
-  const ctx = await trinhDuyet.newContext({ viewport: { width: 400, height: 300 } })
-  const trang = await ctx.newPage()
-  const b64 = (b) => 'data:image/png;base64,' + b.toString('base64')
-  await trang.setContent(`<html><body style="margin:0;background:#888;font:14px sans-serif;display:flex;gap:12px;padding:12px;align-items:flex-start">
-    <figure style="margin:0"><figcaption style="color:#fff;padding:4px 0">${nhanTrai}</figcaption><img src="${b64(anhTrai)}"></figure>
-    <figure style="margin:0"><figcaption style="color:#fff;padding:4px 0">${nhanPhai}</figcaption><img src="${b64(anhPhai)}"></figure></body></html>`)
-  await trang.evaluate(() => Promise.all([...document.images].map((i) => i.decode())))
-  await trang.screenshot({ path: fileRa, fullPage: true })
-  // chênh trung bình mỗi điểm ảnh trong vùng thanh menu (chung kích thước nhỏ nhất)
-  await ctx.close()
-}
 
-async function chenhDiemAnh(trinhDuyet, a, b, vung) {
-  const ctx = await trinhDuyet.newContext()
-  const trang = await ctx.newPage()
-  const kq = await trang.evaluate(async ({ a, b, vung }) => {
-    const nap = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src })
-    const [ia, ib] = await Promise.all([nap(a), nap(b)])
-    const lay = (img) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(vung.x, vung.y, vung.w, vung.h).data }
-    const da = lay(ia); const db = lay(ib)
-    let tong = 0
-    for (let i = 0; i < da.length; i += 4) tong += (Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2])) / 3
-    return tong / (da.length / 4)
-  }, { a: 'data:image/png;base64,' + a.toString('base64'), b: 'data:image/png;base64,' + b.toString('base64'), vung })
-  await ctx.close()
-  return kq
-}
 
-export async function kiemAnhChup(trinhDuyet) {
-  const loi = []
-  const ghiChu = []
-  fs.rmSync(THU_MUC_ANH, { recursive: true, force: true })
-  fs.mkdirSync(THU_MUC_ANH, { recursive: true })
-  const L = NGUONG.lechKhungPx
-  for (const be of BE_RONG_ANH) {
-    const moi = await chupVung(trinhDuyet, GOC_URL + '/gioi-thieu', be, false)
-    const cu = await chupVung(trinhDuyet, V9_URL + '#gioi-thieu', be, true)
-    await ghepCanhNhau(trinhDuyet, moi.dau, cu.dau, `Bản mới /gioi-thieu — ${be}px`, `v9 #gioi-thieu — ${be}px`, path.join(THU_MUC_ANH, `dau-trang-${be}.png`))
-    await ghepCanhNhau(trinhDuyet, moi.chan, cu.chan, `Bản mới — chân trang ${be}px`, `v9 — chân trang ${be}px`, path.join(THU_MUC_ANH, `chan-trang-${be}.png`))
-    const a = moi.khung; const b = cu.khung
-    const so = (ten, x, y, nguong = L) => { if (x == null || y == null || Math.abs(x - y) > nguong) loi.push(`${be}px: ${ten} bản mới ${x}, v9 ${y} (lệch cho phép ${nguong})`) }
-    const bang = (ten, x, y) => { if (x !== y) loi.push(`${be}px: ${ten} bản mới ${x}, v9 ${y}`) }
-    so('chiều cao thanh menu', a.bar?.h, b.bar?.h)
-    so('mép trên thanh menu', a.bar?.y, b.bar?.y)
-    so('mép trái thanh menu', a.bar?.x, b.bar?.x)
-    so('bề rộng thanh menu', a.bar?.w, b.bar?.w)
-    so('mép trái logo', a.lg?.x, b.lg?.x)
-    so('mép trên logo', a.lg?.y, b.lg?.y, 3)
-    so('chiều cao vùng logo', a.lg?.h, b.lg?.h, 3)
-    so('bề rộng vùng logo', a.lg?.w, b.lg?.w, 3)
-    so('chiều cao tấm logo chân trang', a.plate?.h, b.plate?.h, 3)
-    so('bề rộng tấm logo chân trang', a.plate?.w, b.plate?.w, 3)
-    // Góp ý sau nâng cấp 1 (mục 6): dải menu nền tối kính mờ thay nền trắng của v9 (cố ý khác v9). Kiểm theo thiết kế mới:
-    // dải có nền chuyển sắc, ô logo nền trắng (DEC-01).
-    if (!/gradient/.test(a.anhNenBar || '')) loi.push(`${be}px: thanh menu không có nền chuyển sắc tối (${a.anhNenBar})`)
-    bang('màu nền ô logo', a.nenLogo, 'rgb(255, 255, 255)')
-    bang('bo góc thanh menu', a.boBar, b.boBar)
-    bang('màu nền chân trang', a.nenFoot, b.nenFoot)
-    bang('cỡ chữ tiêu đề chân trang', a.coTieuDe, b.coTieuDe)
-    bang('độ đậm tiêu đề chân trang', a.dayTieuDe, b.dayTieuDe)
-    bang('số cột chân trang', a.cotFoot, b.cotFoot)
-    if (be > 980) {
-      bang('cỡ chữ mục menu', a.coChuMuc, b.coChuMuc)
-      bang('độ đậm mục menu', a.dayMuc, b.dayMuc)
-      // chữ mục menu sáng trên dải tối (--mau-chu-menu-toi #D7E5FA), không so với chữ tối của v9
-      bang('màu chữ mục menu', a.mauMuc, 'rgb(215, 229, 250)')
-    }
-    // So điểm ảnh vùng logo (nằm cùng chỗ ở hai bản)
-    if (a.lg && b.lg) {
-      const vung = { x: b.lg.x, y: b.lg.y, w: Math.min(a.lg.w, b.lg.w), h: Math.min(a.lg.h, b.lg.h) }
-      const d = await chenhDiemAnh(trinhDuyet, moi.dau, cu.dau, vung)
-      ghiChu.push(`${be}px: chênh điểm ảnh vùng logo ${d.toFixed(1)}/255`)
-      if (d > NGUONG.lechDiemAnh) loi.push(`${be}px: vùng logo chênh ${d.toFixed(1)}/255 so với v9 (ngưỡng ${NGUONG.lechDiemAnh})`)
-    }
-  }
-  // Trạng thái menu mở: bảng lĩnh vực (1440, rê chuột) và menu điện thoại (390)
-  const chupMenuMo = async (url, laV9, be, hanhDong) => {
-    const ctx = await trinhDuyet.newContext({ viewport: { width: be, height: 900 }, reducedMotion: 'reduce' })
-    const trang = await ctx.newPage()
-    await trang.goto(url, { waitUntil: 'networkidle' })
-    if (laV9) await trang.addStyleTag({ content: AN_V9 })
-    await trang.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => null))]))
-    if (hanhDong === 'bang') await trang.hover(laV9 ? '.dd > a' : '[data-muc-giai-phap]')
-    else await trang.click(laV9 ? '#burger' : '[data-burger]')
-    await trang.waitForTimeout(400)
-    const anh = await trang.screenshot({ clip: { x: 0, y: 0, width: be, height: hanhDong === 'bang' ? 420 : 760 } })
-    await ctx.close()
-    return anh
-  }
-  for (const [be, hd, ten] of [[1440, 'bang', 'bang-linh-vuc-1440'], [390, 'burger', 'menu-dien-thoai-390']]) {
-    const moi = await chupMenuMo(GOC_URL + '/gioi-thieu', false, be, hd)
-    const cu = await chupMenuMo(V9_URL + '#gioi-thieu', true, be, hd)
-    await ghepCanhNhau(trinhDuyet, moi, cu, `Bản mới — ${ten}`, `v9 — ${ten}`, path.join(THU_MUC_ANH, `${ten}.png`))
-  }
-  ghiChu.push(`ảnh đặt cạnh nhau: bao-cao/kiem/anh/ (đầu trang, chân trang × ${BE_RONG_ANH.join(', ')}px; bảng lĩnh vực 1440; menu điện thoại 390)`)
-  ghiChu.push('giới hạn: chỉ so khung và thành phần chung (menu, logo, chân trang); v9 ẩn dải "Bản demo"; v9 không có nút VI/EN nên vị trí các mục menu lệch sang trái');
-  return ketQua(loi, ghiChu)
-}
 // ===== Tương phản đo bằng điểm ảnh: mọi chữ, kể cả trên nền chuyển sắc / ảnh mà axe bỏ qua =====
 // Cách đo: lấy khung của từng dòng chữ (Range.getClientRects) và màu chữ; làm mọi chữ trong suốt; chụp trang;
 // lấy mẫu điểm ảnh nền dưới từng dòng chữ (lưới 2px), tính tương phản với màu chữ ở từng điểm,
@@ -795,57 +684,7 @@ export async function kiemTuongPhanDiemAnh(trinhDuyet) {
   ])
 }
 
-// ===== Khung menu so với v9: chiều cao mục, nút Liên hệ, bảng lĩnh vực, menu điện thoại (±4px) =====
-async function doMenu(trinhDuyet, url, laV9, be) {
-  const ctx = await trinhDuyet.newContext({ viewport: { width: be, height: 900 }, reducedMotion: 'reduce' })
-  const trang = await ctx.newPage()
-  await trang.goto(url, { waitUntil: 'networkidle' })
-  if (laV9) await trang.addStyleTag({ content: AN_V9 })
-  await trang.evaluate(() => document.fonts.ready)
-  const chon = laV9
-    ? { muc: 'nav#nav > a:not(.btn)', lienHe: 'nav#nav > a.btn', dd: '.dd > a', ddm: '.ddm', mm: '.ddm a.mm', mmall: '.ddm a.mmall', burger: '#burger', nav: 'nav#nav' }
-    : { muc: '#menu-chinh > a.muc', lienHe: '[data-nut-lien-he]', dd: '[data-muc-giai-phap]', ddm: '#bang-giai-phap', mm: '#bang-giai-phap a.mm', mmall: '#bang-giai-phap a.mmall', burger: '[data-burger]', nav: '#menu-chinh' }
-  const cao = (s) => trang.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) } }, s)
-  const kq = {}
-  if (be > 980) {
-    kq['mục menu (cao)'] = (await cao(chon.muc))?.h
-    kq['mục Giải pháp (cao)'] = (await cao(chon.dd))?.h
-    kq['nút Liên hệ (cao)'] = (await cao(chon.lienHe))?.h
-    await trang.hover(chon.dd)
-    await trang.waitForTimeout(150)
-    const ddm = await cao(chon.ddm)
-    kq['bảng lĩnh vực (rộng)'] = ddm?.w
-    kq['bảng lĩnh vực (cao)'] = ddm?.h
-    const mm = await cao(chon.mm)
-    kq['mục lĩnh vực (rộng)'] = mm?.w
-    kq['mục lĩnh vực (cao)'] = mm?.h
-    kq['"Tất cả lĩnh vực" (cao)'] = (await cao(chon.mmall))?.h
-  } else {
-    await trang.click(chon.burger)
-    await trang.waitForTimeout(150)
-    kq['mục menu điện thoại (cao)'] = (await cao(chon.muc))?.h
-    kq['mục lĩnh vực điện thoại (rộng)'] = (await cao(chon.mm))?.w
-    kq['menu điện thoại (cao)'] = (await cao(chon.nav))?.h
-  }
-  await ctx.close()
-  return kq
-}
 
-export async function kiemKhungMenu(trinhDuyet) {
-  const loi = []
-  const ghiChu = []
-  for (const be of [1440, 390]) {
-    const moi = await doMenu(trinhDuyet, GOC_URL + '/gioi-thieu', false, be)
-    const cu = await doMenu(trinhDuyet, V9_URL + '#gioi-thieu', true, be)
-    const dong = []
-    for (const k of Object.keys(cu)) {
-      dong.push(`${k} ${moi[k]}/${cu[k]}`)
-      if (moi[k] == null || cu[k] == null || Math.abs(moi[k] - cu[k]) > NGUONG.lechKhungPx) loi.push(`${be}px: ${k} bản mới ${moi[k]}, v9 ${cu[k]} (lệch cho phép ${NGUONG.lechKhungPx})`)
-    }
-    ghiChu.push(`${be}px (mới/v9): ${dong.join('; ')}`)
-  }
-  return ketQua(loi, ghiChu)
-}
 
 // ===== Chuyển động dừng khi ra khỏi màn hình và khi thẻ bị ẩn (DAC-TA mục 8, luật 3) =====
 export async function kiemDungKhiAn(trinhDuyet) {

@@ -151,6 +151,55 @@ loai_bai_viet:
   tin-tuc-su-kien:
     vi: Tin tức và sự kiện
     en: News and events
+# Phase 2, bước 7 (bản quyết định mục 6, mục 7 điểm 5): công tắc ẩn hiện từng khối. true: bật (mặc định); false: tắt — khối không được
+# dựng ở cả bản thử và chạy thật. Tên khối khớp data-khoi trên trang. Khối bật mà không còn mục nào đã duyệt vẫn tự ẩn khi chạy thật.
+cong_tac:
+  trang_chu:
+    man_dau: true
+    linh_vuc: true
+    nen_tang: true
+    quy_trinh: true
+    du_an: true
+    doi_ngu_kien_thuc: true
+    lien_he: true
+  khuon_giai_phap:
+    tong_quan: true
+    hang_muc: true
+    nhu_cau: true
+    giai_phap_so_do: true
+    pham_vi: true
+    ket_qua: true
+    ung_dung_ai: true
+    san_pham: true
+    du_an_bai_viet: true
+    cau_hoi: true
+    bai_viet: true
+    lien_quan: true
+  san_pham:
+    tong_quan: true
+    tinh_nang: true
+    thong_so: true
+    so_do: true
+    tai_lieu: true
+    cau_hoi: true
+  gioi_thieu:
+    dinh_huong: true
+    van_hoa: true
+    thu_ngo: true
+    ve_dts: true
+  kien_thuc:
+    bai_viet_ky_thuat: true
+    tin_tuc_su_kien: true
+    cau_hoi_cong_cu: true
+  doi_tac:
+    khach_hang: true
+    doi_tac: true
+    chung_chi: true
+    hop_tac: true
+  lien_he:
+    ban_do: true
+  chung:
+    dai_keu_goi: true
 trang_thai:
   vi: da-duyet
   en: nhap

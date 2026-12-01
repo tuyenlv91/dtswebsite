@@ -1,5 +1,1 @@
----
----
-## Test body
-
-English body paragraph of the test item.
+Checker test body.

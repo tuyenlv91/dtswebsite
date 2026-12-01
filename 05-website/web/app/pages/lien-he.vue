@@ -6,7 +6,11 @@
 const { t, locale } = useI18n()
 const { chu } = useChu()
 const caiDat = useCaiDat()
-const { data: trang } = await useAsyncData('noi-dung:trang-lien-he', () => queryCollection('lien_he_trang').first())
+// Bước 7 (mục 7 điểm 5): chạy thật, bản chưa duyệt của trang là 404 (máy chủ Node dựng động cũng vậy)
+const { hien } = useTrangDon()
+// Bước 7: công tắc ẩn hiện từng khối (content/cai-dat.yml cong_tac; useCongTac)
+const { bat } = useCongTac()
+const { data: trang } = await useAsyncData('noi-dung:trang-lien-he', async () => (hien('lien-he') ? queryCollection('lien_he_trang').first() : null))
 
 // Điện thoại, email còn là chỗ chờ ([...]) thì hiện chữ; có giá trị thật thì thành liên kết gọi / gửi thư.
 const laCho = (s: string) => /\[[^\]]*\]/.test(s)
@@ -24,7 +28,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <div v-if="trang" data-trang-lien-he>
+  <KhongTimThay v-if="!trang" />
+  <div v-else data-trang-lien-he>
     <DauTrangCon
       :tieu-de="t('trang.lienHe.tieuDe')"
       :ten-phu="t('trang.lienHe.tenPhu')"
@@ -53,7 +58,7 @@ useSeoMeta({
             </dd>
           </dl>
           <div class="ban-do">
-            <BanDo :tim="caiDat?.dia_chi?.vi ?? ''" :toa-do="caiDat?.toa_do" :nhan="chu(trang.ban_do)" />
+            <BanDo v-if="bat('lien_he', 'ban_do')" :tim="caiDat?.dia_chi?.vi ?? ''" :toa-do="caiDat?.toa_do" :nhan="chu(trang.ban_do)" />
           </div>
         </div>
       </div>

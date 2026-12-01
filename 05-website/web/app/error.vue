@@ -5,7 +5,9 @@ import type { NuxtError } from '#app'
 
 const props = defineProps<{ error: NuxtError }>()
 const { t } = useI18n()
-const localePath = useLocalePath()
+// Bước 7: trang chủ có thật (chạy thật, /en chưa dựng thì về /). error.vue thay app.vue nên dữ liệu trạng thái có thể chưa tải: khi đó
+// useTrangDon coi trang chủ là có.
+const duongTrangChu = useDuongTrangChu()
 
 const la404 = computed(() => props.error?.statusCode === 404)
 const tieuDe = computed(() => (la404.value ? t('loi.khongTimThay') : t('loi.loiKhac')))
@@ -15,7 +17,7 @@ const dauTrang = useLocaleHead()
 useHead(() => ({ htmlAttrs: { lang: dauTrang.value.htmlAttrs?.lang } }))
 
 function veTrangChu() {
-  clearError({ redirect: localePath('index') })
+  clearError({ redirect: duongTrangChu() })
 }
 </script>
 
@@ -27,7 +29,7 @@ function veTrangChu() {
         <h1>{{ tieuDe }}</h1>
         <p v-if="la404" class="mo-ta">{{ t('loi.khongTimThayMoTa') }}</p>
         <div class="nut-cum">
-          <a class="nut nut-ho-phach" :href="localePath('index')" @click.prevent="veTrangChu">
+          <a class="nut nut-ho-phach" :href="duongTrangChu()" @click.prevent="veTrangChu">
             <VienNangLuong kieu="nut" />
             <span class="nut-nhan">{{ t('loi.veTrangChu') }}</span><MuiTen />
           </a>

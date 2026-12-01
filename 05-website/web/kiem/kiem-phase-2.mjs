@@ -9,14 +9,17 @@
 //   6. kiemKhongDungTrangNhap (vòng sửa 1 bước 3): bản chạy thật không dựng sẵn trang chưa duyệt; gọi thử trả 404.
 import fs from 'node:fs'
 import path from 'node:path'
+import zlib from 'node:zlib'
 import { THU_MUC_WEB, THU_MUC_RA, GOC_URL } from './cau-hinh.mjs'
 import { parse as docYaml } from 'yaml'
-import { docChiMuc, trangGiaiPhap, hamCoTrang, cacDiaChiDaBiet } from '../chi-muc-noi-dung.mjs'
+import { docChiMuc, trangGiaiPhap, hamCoTrang, cacDiaChiDaBiet, tepKhongNapChayThat } from '../chi-muc-noi-dung.mjs'
 import { trangNhanBat } from '../nhan-cong-nghe.mjs'
 import { BANG_CHUYEN_HUONG, giaiChuyenHuong } from '../chuyen-huong.mjs'
 import { cheDoTuBien, coHien } from '../trang-thai.mjs'
 
 const ketQua = (loi, ghiChu = []) => ({ dat: loi.length === 0, loi, ghiChu })
+// Vòng sửa 1 bước 7 (soát N6): mục chỉ áp cho bản dựng chạy thật mà không có bản chạy thật → BỎ QUA có lý do (không ghi ĐẠT)
+export const chiChayThat = (cheDo) => ({ dat: true, boQua: true, loi: [], ghiChu: [], lyDo: `bản dựng ở chế độ ${cheDo}, không có bản dựng chạy thật (DTS_THU_MUC_CHAY_THAT): mục này chỉ áp cho bản chạy thật` })
 
 // ===== 1. Trùng mã =====
 export function kiemTrungMa(thuMucWeb = THU_MUC_WEB) {
@@ -150,33 +153,86 @@ export async function kiemChuyenHuong(gocUrl, { thuMucRa = THU_MUC_RA, nhan = 'm
   return ketQua(loi, [`${nhan}, chế độ ${cheDo}: ${bang.length} dòng, ${soLan} địa chỉ thử đều 301 đúng đích; đích trả 200`, ...(lui.length ? [`đích lùi về trang cha: ${lui.map((d) => `${d.so} → ${d.dich}`).join(', ')}`] : [])])
 }
 
-// ===== 3. Chạy thật không lộ nội dung nháp (vòng sửa 1 bước 2) =====
-// Ở bản dựng chế độ chạy thật, không file HTML hay _payload.json nào trong public/ được chứa chữ của nhóm, hạng mục, trang AI
-// còn nháp ở cả hai ngôn ngữ: tên hạng mục, phạm vi, mô tả nhóm, mô tả trang AI (bản vi và bản en, trừ câu giữ chỗ tiếng Anh).
-// Không xét tên nhóm: bốn tên nhóm cũng là lựa chọn nhu cầu của biểu mẫu Liên hệ (trang/lien-he.yml, đã duyệt).
-// Chưa xét __nuxt_content/*/sql_dump (bản sao cơ sở dữ liệu Nuxt Content cho trình duyệt): bước 7 xử lý (ghi trong phiếu bước 2).
+// ===== 3. Chạy thật không lộ nội dung nháp (vòng sửa 1 bước 2; bước 7 mở rộng; vòng sửa 1 bước 7) =====
+// Ở bản dựng chế độ chạy thật, không file nào gửi tới trình duyệt — HTML, _payload.json, bản sao cơ sở dữ liệu Nuxt Content
+// __nuxt_content/<bộ>/sql_dump.txt (base64 + gzip, giải nén để soát) — được chứa:
+//   (a) chữ của bản ghi chưa duyệt ở cả hai ngôn ngữ hoặc dữ liệu mẫu (file mà tepKhongNapChayThat loại khỏi cơ sở dữ liệu): mọi chuỗi
+//       dài từ 25 ký tự, trừ chỗ chờ trọn ngoặc vuông và mã;
+//   (b) (vòng sửa 1, soát N1) giá trị của NGÔN NGỮ CHƯA DUYỆT trong bản ghi đã duyệt ngôn ngữ kia (ví dụ bản tiếng Anh nháp của trang chủ
+//       đã duyệt tiếng Việt, kể cả câu giữ chỗ "[English draft pending Vietnamese approval]"): mọi chuỗi dài từ 12 ký tự.
+// Câu cũng có ở phần đã duyệt của bản ghi đã nạp thì không tính. Không xét tên nhóm (cũng là lựa chọn của biểu mẫu Liên hệ, đã duyệt).
+// Chỗ chờ của bản ghi đã duyệt (ví dụ "[số năm]" của khối tự ẩn ở chạy thật) chỉ GHI CHÚ: xóa chúng khỏi dữ liệu thì lệnh dựng chạy thật
+// không còn thấy chỗ chờ của khối đang hiện (luật chặn) — xem phiếu bước 7, vòng sửa 1.
 export function kiemKhongLoNhap(thuMucRa = THU_MUC_RA) {
   const loi = []
   const { cheDo } = bangCuaBanDung(thuMucRa)
-  if (cheDo !== 'chay-that') return ketQua([], [`bản dựng ở chế độ ${cheDo}: mục này chỉ áp cho bản dựng chạy thật (DTS_CHE_DO=chay-that)`])
+  if (cheDo !== 'chay-that') return chiChayThat(cheDo)
   const cm = docChiMuc()
-  const nhap = (x) => x.trang_thai?.vi !== 'da-duyet' && x.trang_thai?.en !== 'da-duyet'
+  const tenNhom = new Set(cm.nhom.flatMap((n) => [n.ten?.vi, n.ten?.en]))
+  const laMa = (s) => /^[a-z0-9./-]+$/.test(s)
   const cau = new Set()
-  const them = (k) => { for (const nn of ['vi', 'en']) { const s = k?.[nn]; if (s && !s.startsWith('[')) cau.add(s) } }
-  for (const h of cm.hangMuc.filter(nhap)) { them(h.ten); them(h.pham_vi) }
-  for (const n of cm.nhom.filter(nhap)) { them(n.tom_tat); them(n.nhu_cau) }
-  for (const tn of cm.trangNhan ?? []) if (nhap(tn)) them(tn.mo_ta)
+  const cauNgonNgu = new Set()
+  const daDuyet = new Set()
+  const choDaDuyet = new Set()
+  /** Duyệt bản ghi: `chon(nn)` cho biết ngôn ngữ nào vào tập nào. */
+  const duyetBanGhi = (gt, them) => {
+    if (typeof gt === 'string') { them(null, gt.trim()); return }
+    if (Array.isArray(gt)) { gt.forEach((x) => duyetBanGhi(x, them)); return }
+    if (!gt || typeof gt !== 'object') return
+    if (typeof gt.vi === 'string' && typeof gt.en === 'string') { them('vi', gt.vi.trim()); them('en', gt.en.trim()); return }
+    for (const [k, v] of Object.entries(gt)) if (!['trang_thai', 'ma', 'ma_en', 'ma_trung', '_tep'].includes(k)) duyetBanGhi(v, them)
+  }
+  const docDau = (f) => { const s = fs.readFileSync(f, 'utf8'); return f.endsWith('.md') ? s.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] : s }
+  const tepNhap = tepKhongNapChayThat()
+  const thuMucNd = path.join(THU_MUC_WEB, 'content')
+  const duyetNd = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name)
+      if (e.isDirectory()) { duyetNd(p); continue }
+      if (!/\.(ya?ml|md)$/.test(e.name) || e.name.endsWith('.en.md')) continue
+      const tuongDoi = path.relative(thuMucNd, p).replace(/\\/g, '/')
+      let d0
+      try { d0 = docYaml(docDau(p) ?? '') } catch { continue }
+      if (!d0 || typeof d0 !== 'object') continue
+      if (tepNhap.includes(tuongDoi)) {
+        duyetBanGhi(d0, (_nn, s) => { if (s.length >= 25 && !/^\[[^\]]*\]$/.test(s) && !laMa(s) && !tenNhom.has(s)) cau.add(s) })
+        continue
+      }
+      const tt = d0.trang_thai ?? {}
+      duyetBanGhi(d0, (nn, s) => {
+        if (!s) return
+        if (nn === null || tt[nn] === 'da-duyet') { daDuyet.add(s); if (/\[[^\]]+\]/.test(s)) choDaDuyet.add(s) }
+        else if (s.length >= 12 && !laMa(s) && !tenNhom.has(s)) cauNgonNgu.add(s)
+      })
+    }
+  }
+  duyetNd(thuMucNd)
+  const dsDaDuyet = [...daDuyet]
+  for (const tap of [cau, cauNgonNgu]) for (const c of [...tap]) if (dsDaDuyet.some((x) => x.includes(c))) tap.delete(c)
   const goc = path.join(thuMucRa, 'public')
   const tep = []
-  const duyet = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) { if (f.name !== '__nuxt_content' && f.name !== '_nuxt') duyet(p) } else if (/\.html$|^_payload\.json$/.test(f.name)) tep.push(p) } }
+  const duyet = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) { if (f.name !== '_nuxt') duyet(p) } else if (/\.html$|^_payload\.json$|^sql_dump\.txt$/.test(f.name)) tep.push(p) } }
   duyet(goc)
-  // JSON payload có thể thoát ký tự; HTML thoát &, <, >, ": so cả bản gốc và bản thoát HTML
+  // JSON payload có thể thoát ký tự; HTML thoát &, <, >, "; sql_dump: base64 + gzip, chuỗi SQL nhân đôi dấu nháy đơn
   const thoat = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  const co = (nd, c) => nd.includes(c) || nd.includes(thoat(c)) || nd.includes(JSON.stringify(c).slice(1, -1)) || nd.includes(c.replace(/'/g, "''"))
+  let soDump = 0
+  const choCon = new Set()
   for (const f of tep) {
-    const nd = fs.readFileSync(f, 'utf8')
-    for (const c of cau) if (nd.includes(c) || nd.includes(thoat(c)) || nd.includes(JSON.stringify(c).slice(1, -1))) { loi.push(`${path.relative(goc, f)}: chứa nội dung nháp "${c.slice(0, 60)}"`); break }
+    let nd = fs.readFileSync(f, 'utf8')
+    if (f.endsWith('sql_dump.txt')) {
+      soDump++
+      try { nd = zlib.gunzipSync(Buffer.from(nd, 'base64')).toString('utf8') } catch { /* không nén: soát nguyên văn */ }
+    }
+    const ten = path.relative(goc, f)
+    for (const c of cau) if (co(nd, c)) { loi.push(`${ten}: chứa nội dung nháp "${c.slice(0, 60)}"`); break }
+    for (const c of cauNgonNgu) if (co(nd, c)) { loi.push(`${ten}: chứa giá trị ngôn ngữ chưa duyệt "${c.slice(0, 60)}"`); break }
+    for (const c of choDaDuyet) if (co(nd, c)) choCon.add(c)
   }
-  return ketQua(loi, [`chạy thật: ${tep.length} file HTML / _payload.json, ${cau.size} câu của nhóm, hạng mục, trang AI còn nháp — không file nào chứa`])
+  return ketQua(loi, [
+    `chạy thật: ${tep.length} file (HTML, _payload.json, ${soDump} sql_dump); ${cau.size} câu của ${tepNhap.length} file nháp / mẫu, ${cauNgonNgu.size} giá trị ngôn ngữ chưa duyệt của bản ghi đã duyệt${loi.length ? '' : ' — không file nào chứa'}`,
+    `ghi chú: ${choCon.size} chỗ chờ (ngoặc vuông) của bản ghi đã duyệt còn trong dữ liệu gửi trình duyệt (khối tự ẩn hoặc chỗ đang chặn chạy thật; không phải nội dung nháp)`,
+  ])
 }
 
 // ===== 4. Menu và chân trang theo mục 3.1, 3.2 (bước 3) =====
@@ -204,6 +260,8 @@ export async function kiemMenuChanTrang(trinhDuyet, { gocUrl = GOC_URL, thuMucRa
   const daKiem = new Map()
   for (const nn of ['vi', 'en']) {
     const trangChu = nn === 'vi' ? '/' : '/en'
+    // Bước 7: chạy thật, trang chủ en chưa duyệt thì không có bản tiếng Anh nào để soát
+    if (!coTrang(trangChu)) { ghiChu.push(`${trangChu}: không được dựng ở chế độ ${cheDo} (trang chủ ${nn} chưa duyệt)`); continue }
     const dc = (vi, en) => (nn === 'vi' ? vi : en)
     const nhomHien = cm.nhom.filter((n) => coHien(n, nn, cheDo))
     const coAi = trangNhanBat(cm.trangAi, cm.hangMuc, nn, cheDo)
@@ -232,7 +290,9 @@ export async function kiemMenuChanTrang(trinhDuyet, { gocUrl = GOC_URL, thuMucRa
     const mongDoiNut = coLienHe ? [dc('Liên hệ', 'Contact')] : []
     if (JSON.stringify(nutLienHe) !== JSON.stringify(mongDoiNut)) loi.push(`${trangChu} 1440: nút kêu gọi ${JSON.stringify(nutLienHe)}, mong đợi ${JSON.stringify(mongDoiNut)}`)
     const thuTu = await trang.evaluate(() => [...document.querySelectorAll('.cum-phai > *')].filter((x) => x.getClientRects().length).map((x) => (x.matches('[data-dien-thoai]') ? 'dt' : x.matches('.doi-ngon-ngu') ? 'nn' : x.matches('[data-nut-lien-he]') ? 'lh' : 'khac')))
-    if (JSON.stringify(thuTu) !== JSON.stringify(coLienHe ? ['dt', 'nn', 'lh'] : ['dt', 'nn'])) loi.push(`${trangChu} 1440: cụm phải ${JSON.stringify(thuTu)}, mong đợi ☎ · VI/EN · Liên hệ`)
+    // Bước 7: nút đổi ngôn ngữ ẩn khi trang chủ ngôn ngữ kia không được dựng (chạy thật, trang chủ en chưa duyệt)
+    const mongDoiCum = ['dt', ...(coTrang('/') && coTrang('/en') ? ['nn'] : []), ...(coLienHe ? ['lh'] : [])]
+    if (JSON.stringify(thuTu) !== JSON.stringify(mongDoiCum)) loi.push(`${trangChu} 1440: cụm phải ${JSON.stringify(thuTu)}, mong đợi ${JSON.stringify(mongDoiCum)} (☎ · VI/EN · Liên hệ)`)
     // ☎
     const tel = await trang.getAttribute('[data-dien-thoai]', 'href').catch(() => null)
     const telMongDoi = 'tel:' + String(caiDat.dien_thoai?.[nn] ?? '').replace(/[^\d+]/g, '')
@@ -339,7 +399,7 @@ export async function kiemMenuChanTrang(trinhDuyet, { gocUrl = GOC_URL, thuMucRa
 export function kiemMenuChayThat(thuMucRa = THU_MUC_RA) {
   const loi = []
   const { cheDo } = bangCuaBanDung(thuMucRa)
-  if (cheDo !== 'chay-that') return ketQua([], [`bản dựng ở chế độ ${cheDo}: mục này chỉ áp cho bản dựng chạy thật (DTS_CHE_DO=chay-that)`])
+  if (cheDo !== 'chay-that') return chiChayThat(cheDo)
   const coTrang = hamCoTrang(docChiMuc(), 'chay-that')
   const goc = path.join(thuMucRa, 'public')
   const tep = []
@@ -384,7 +444,7 @@ export function kiemMenuChayThat(thuMucRa = THU_MUC_RA) {
 export async function kiemKhongDungTrangNhap({ thuMucRa = THU_MUC_RA, gocUrl = null } = {}) {
   const loi = []
   const { cheDo } = bangCuaBanDung(thuMucRa)
-  if (cheDo !== 'chay-that') return ketQua([], [`bản dựng ở chế độ ${cheDo}: mục này chỉ áp cho bản dựng chạy thật (DTS_CHE_DO=chay-that)`])
+  if (cheDo !== 'chay-that') return chiChayThat(cheDo)
   const cm = docChiMuc()
   const coTrang = hamCoTrang(cm, 'chay-that')
   const goc = path.join(thuMucRa, 'public')

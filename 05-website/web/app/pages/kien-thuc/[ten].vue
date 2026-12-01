@@ -63,10 +63,24 @@ useSeoMeta({
   ogDescription: () => (bv.value ? chu(bv.value.tom_tat) : undefined),
   ogType: 'article',
 })
-// Khung dữ liệu có cấu trúc (mục 16): Article. Bước 7 bổ sung ngày đăng thật, Organization, BreadcrumbList và soát.
-useHead(() => (bv.value
-  ? { script: [{ type: 'application/ld+json', key: 'du-lieu-cau-truc', innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: chu(bv.value.tieu_de), description: chu(bv.value.tom_tat), inLanguage: nn, author: { '@type': 'Organization', name: chu(bv.value.tac_gia) || 'DTS' } }) }] }
-  : {}))
+// Dữ liệu có cấu trúc (mục 16): Article. Bước 7: địa chỉ tuyệt đối, nhà xuất bản là Organization của DTS, ngày đăng chỉ khi đã có ngày
+// thật (YYYY-MM-DD; còn chỗ chờ thì bỏ), không có trường chứa ngoặc vuông.
+const tuyetDoi = useDiaChiTuyetDoi()
+const toChuc = useToChucDts()
+const bo = (s: string) => (s && !/\[[^\]]*\]/.test(s) ? s : undefined)
+useDuLieuCauTruc('bai-viet', () => (bv.value
+  ? {
+      '@type': 'Article',
+      headline: chu(bv.value.tieu_de),
+      description: bo(chu(bv.value.tom_tat)),
+      inLanguage: nn,
+      url: tuyetDoi(route.path),
+      mainEntityOfPage: tuyetDoi(route.path),
+      ...(typeof bv.value.ngay === 'string' ? { datePublished: bv.value.ngay } : {}),
+      author: { '@type': 'Organization', name: bo(chu(bv.value.tac_gia)) || 'DTS' },
+      ...(toChuc.value ? { publisher: { '@id': toChuc.value['@id'], '@type': 'Organization', name: toChuc.value.name, logo: toChuc.value.logo } } : {}),
+    }
+  : null))
 </script>
 
 <template>

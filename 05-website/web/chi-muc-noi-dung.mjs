@@ -63,6 +63,11 @@ export function docChiMuc(thuMucWeb = THU_MUC_WEB) {
   // (cùng hàm với trang: trang-thai.mjs, trangThaiCoMuc)
   const taiLieu = docThuMuc(nd, 'tai-lieu')
   if (trang['tai-lieu']) trang['tai-lieu'] = { ...trang['tai-lieu'], trang_thai: trangThaiCoMuc(trang['tai-lieu'].trang_thai, taiLieu) }
+  // Bước 7 (mục 6 "khối nào không còn mục nào thì tự ẩn"; phép thử Ngày ra mắt): cùng luật cho trang Dự án (cần một dự án thật đã duyệt)
+  // và trang Giải pháp (cần một nhóm đã duyệt) — trang danh sách rỗng không dựng, menu / chân trang tự bỏ, chuyển hướng lùi tiếp.
+  const duAn = docThuMuc(nd, 'du-an')
+  if (trang['du-an']) trang['du-an'] = { ...trang['du-an'], trang_thai: trangThaiCoMuc(trang['du-an'].trang_thai, duAn) }
+  if (trang['giai-phap']) trang['giai-phap'] = { ...trang['giai-phap'], trang_thai: trangThaiCoMuc(trang['giai-phap'].trang_thai, nhom) }
   // Phase 2, bước 3: trang khung (content/trang-khung/<ten-trang-nuxt>.yml) và sản phẩm (/san-pham/<ma>)
   const trangKhung = {}
   for (const x of docThuMuc(nd, 'trang-khung')) trangKhung[x.ma] = x
@@ -76,7 +81,7 @@ export function docChiMuc(thuMucWeb = THU_MUC_WEB) {
     sanPham: docThuMuc(nd, 'san-pham').sort(theoThuTu),
     baiViet: docThuMuc(nd, 'bai-viet'),
     taiLieu,
-    duAn: docThuMuc(nd, 'du-an'),
+    duAn,
   }
 }
 
@@ -140,14 +145,79 @@ const KHUNG = {
   '/kien-thuc/cau-hoi-thuong-gap': 'kien-thuc-cau-hoi-thuong-gap', '/en/knowledge/faq': 'kien-thuc-cau-hoi-thuong-gap',
 }
 
-/** Mọi địa chỉ trang đã biết (hai ngôn ngữ): trang đơn, trang khung, nhóm, hạng mục, trang AI, sản phẩm, dự án, bài viết. */
-export function cacDiaChiDaBiet(chiMuc) {
-  const ra = [...Object.keys(TINH), ...Object.keys(KHUNG)]
-  const them = (ds, vi, en) => { for (const x of ds ?? []) { if (x.ma) ra.push(`${vi}/${x.ma}`); if (x.ma_en) ra.push(`${en}/${x.ma_en}`) } }
+/**
+ * Mọi cặp địa chỉ vi ↔ en của trang đã biết (bước 7: sơ đồ trang XML, hreflang): trang chủ, trang đơn, trang khung, nhóm, hạng mục,
+ * trang tổng hợp theo nhãn, sản phẩm, dự án, bài viết. Trang nội bộ (/noi-bo/...) không có trong danh sách.
+ * @returns {Array<{ vi: string, en: string }>}
+ */
+export function cacCapDiaChi(chiMuc) {
+  const ra = [{ vi: '/', en: '/en' }]
+  for (const bang of [TINH, KHUNG]) {
+    const theoMa = new Map()
+    for (const [u, ma] of Object.entries(bang)) {
+      const cap = theoMa.get(ma) ?? {}
+      cap[u.startsWith('/en/') ? 'en' : 'vi'] = u
+      theoMa.set(ma, cap)
+    }
+    for (const cap of theoMa.values()) if (cap.vi && cap.en) ra.push(/** @type {{ vi: string, en: string }} */ (cap))
+  }
+  const them = (ds, vi, en) => { for (const x of ds ?? []) if (x.ma && x.ma_en) ra.push({ vi: `${vi}/${x.ma}`, en: `${en}/${x.ma_en}` }) }
   them(trangGiaiPhap(chiMuc), '/giai-phap', '/en/solutions')
   them(chiMuc.sanPham, '/san-pham', '/en/products')
   them(chiMuc.duAn, '/du-an', '/en/projects')
   them(chiMuc.baiViet, '/kien-thuc', '/en/knowledge')
+  return ra
+}
+
+/** Mọi địa chỉ trang đã biết (hai ngôn ngữ): trang chủ (bước 7), trang đơn, trang khung, nhóm, hạng mục, trang AI, sản phẩm, dự án, bài viết. */
+export function cacDiaChiDaBiet(chiMuc) {
+  return cacCapDiaChi(chiMuc).flatMap((c) => [c.vi, c.en])
+}
+
+/**
+ * Sơ đồ trang XML (bước 7, bản quyết định mục 16): chỉ địa chỉ có trang ở chế độ `cheDo` (chạy thật: đã duyệt ở ngôn ngữ đó).
+ * Mỗi địa chỉ kèm bản ngôn ngữ kia khi bản đó cũng có trang (hreflang trong sơ đồ trang).
+ * @returns {Array<{ loc: string, ngonNgu: 'vi' | 'en', khac: Array<{ ngonNgu: 'vi' | 'en', loc: string }> }>}
+ */
+export function dongSoDoTrang(chiMuc, cheDo) {
+  const coTrang = hamCoTrang(chiMuc, cheDo)
+  const ra = []
+  for (const cap of cacCapDiaChi(chiMuc)) {
+    const co = /** @type {Array<'vi' | 'en'>} */ (['vi', 'en']).filter((nn) => coTrang(cap[nn]))
+    for (const nn of co) ra.push({ loc: cap[nn], ngonNgu: nn, khac: co.map((k) => ({ ngonNgu: k, loc: cap[k] })) })
+  }
+  return ra
+}
+
+/**
+ * File nội dung KHÔNG được nạp vào cơ sở dữ liệu Nuxt Content khi dựng chạy thật (bước 7; bản quyết định mục 6): bản ghi chưa duyệt ở
+ * cả hai ngôn ngữ, hoặc dữ liệu mẫu (`mau: true`). Nhờ vậy nội dung nháp không có trong bất kỳ thứ gì gửi tới trình duyệt — HTML,
+ * `_payload.json`, và bản sao cơ sở dữ liệu cho trình duyệt (`__nuxt_content/<bộ>/sql_dump.txt`). Thân bài tiếng Anh `<ma>.en.md`
+ * đi cùng bản ghi. Đường dẫn tương đối với content/, dùng dấu /.
+ * Bản ghi đã duyệt ở một ngôn ngữ vẫn được nạp đủ (cần để nối mã hai ngôn ngữ; trang ngôn ngữ chưa duyệt không được dựng).
+ */
+export function tepKhongNapChayThat(thuMucWeb = THU_MUC_WEB) {
+  const nd = join(thuMucWeb, 'content')
+  const ra = []
+  const xet = (thuMuc) => {
+    const goc = join(nd, thuMuc)
+    if (!existsSync(goc)) return
+    for (const f of readdirSync(goc).sort()) {
+      if (!/\.(ya?ml|md)$/.test(f) || f.endsWith('.en.md')) continue
+      let d = null
+      try { d = docTep(join(goc, f)) } catch { continue }
+      if (!d || typeof d !== 'object') continue
+      const en = f.replace(/\.md$/, '.en.md')
+      if (coHien(d, 'vi', 'chay-that') || coHien(d, 'en', 'chay-that')) {
+        // Vòng sửa 1 bước 7 (soát N1): bản tiếng Anh chưa duyệt thì thân bài tiếng Anh cũng không nạp
+        if (f.endsWith('.md') && !coHien(d, 'en', 'chay-that') && existsSync(join(goc, en))) ra.push(`${thuMuc}/${en}`)
+        continue
+      }
+      ra.push(`${thuMuc}/${f}`)
+      if (f.endsWith('.md') && existsSync(join(goc, en))) ra.push(`${thuMuc}/${en}`)
+    }
+  }
+  for (const thuMuc of ['nhom', 'hang-muc', 'trang-nhan', 'du-an', 'bai-viet', 'san-pham', 'doi-tac', 'khach-hang', 'chung-chi', 'doi-ngu', 'cau-hoi', 'tai-lieu', 'trang', 'trang-khung']) xet(thuMuc)
   return ra
 }
 
@@ -163,7 +233,10 @@ export function hamTrangThaiDiaChi(chiMuc) {
   return (diaChi) => {
     const p = diaChi.replace(/(.)\/$/, '$1')
     const ngonNgu = p === '/en' || p.startsWith('/en/') ? 'en' : 'vi'
-    if (p === '/' || p === '/en') return { ngonNgu, trangThai: 'luon' }
+    // Trang chủ tiếng Việt luôn có (chỗ lùi cuối của mọi liên kết). Bước 7: /en theo trạng thái en của trang chủ (chạy thật: trang
+    // chủ en chưa duyệt thì không dựng /en, nút đổi ngôn ngữ ẩn bản en, chuyển hướng tiếng Anh lùi về /).
+    if (p === '/') return { ngonNgu, trangThai: 'luon' }
+    if (p === '/en') return { ngonNgu, trangThai: chiMuc.trang['trang-chu'] ?? 'luon' }
     if (TINH[p]) return { ngonNgu, trangThai: chiMuc.trang[TINH[p]] ?? null }
     if (KHUNG[p]) return { ngonNgu, trangThai: chiMuc.trangKhung?.[KHUNG[p]] ?? null }
     let m = p.match(/^\/giai-phap\/([a-z0-9-]+)$/)
@@ -174,6 +247,15 @@ export function hamTrangThaiDiaChi(chiMuc) {
     if (m) return { ngonNgu, trangThai: (chiMuc.sanPham ?? []).find((x) => x.ma === m[1]) ?? null }
     m = p.match(/^\/en\/products\/([a-z0-9-]+)$/)
     if (m) return { ngonNgu, trangThai: (chiMuc.sanPham ?? []).find((x) => x.ma_en === m[1]) ?? null }
+    // Bước 7: trang chi tiết dự án, bài viết (trước đây chỉ có trong danh sách dựng sẵn, chưa tra được theo địa chỉ)
+    m = p.match(/^\/du-an\/([a-z0-9-]+)$/)
+    if (m) return { ngonNgu, trangThai: (chiMuc.duAn ?? []).find((x) => x.ma === m[1]) ?? null }
+    m = p.match(/^\/en\/projects\/([a-z0-9-]+)$/)
+    if (m) return { ngonNgu, trangThai: (chiMuc.duAn ?? []).find((x) => x.ma_en === m[1]) ?? null }
+    m = p.match(/^\/kien-thuc\/([a-z0-9-]+)$/)
+    if (m) return { ngonNgu, trangThai: (chiMuc.baiViet ?? []).find((x) => x.ma === m[1]) ?? null }
+    m = p.match(/^\/en\/knowledge\/([a-z0-9-]+)$/)
+    if (m) return { ngonNgu, trangThai: (chiMuc.baiViet ?? []).find((x) => x.ma_en === m[1]) ?? null }
     return { ngonNgu, trangThai: null }
   }
 }

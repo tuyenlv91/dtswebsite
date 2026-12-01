@@ -28,6 +28,7 @@ export type MucMenuCap1 = {
 export function useCauTrucMenu() {
   const { t } = useI18n()
   const localePath = useLocalePath()
+  const duongTrangChu = useDuongTrangChu()
   const { chu } = useChu()
   const { loc } = useHienThi()
   const { trang, hien } = useTrangDon()
@@ -93,7 +94,7 @@ export function useCauTrucMenu() {
       return l ? { ma, ten, den: l.den, con: [] } : null
     }
     return bo<MucMenuCap1>([
-      { ma: 'trang-chu', ten: t('menu.trangChu'), den: localePath('index'), con: [] },
+      { ma: 'trang-chu', ten: t('menu.trangChu'), den: duongTrangChu(), con: [] },
       giaiPhap.value,
       sanPhamMenu.value,
       don('du-an', t('menu.duAn')),

@@ -17,13 +17,17 @@ const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const THU_MUC_RA = process.env.DTS_THU_MUC_RA ? path.resolve(WEB, process.env.DTS_THU_MUC_RA) : path.join(WEB, '.output')
 const GOC = path.join(THU_MUC_RA, 'public')
 
-/** Bảng chuyển hướng đã giải của bản dựng đang phục vụ. */
-export function docBangChuyenHuong() {
+/** Bảng chuyển hướng đã giải và chế độ của bản dựng đang phục vụ. */
+function docBanDung() {
   const f = path.join(THU_MUC_RA, 'chuyen-huong.json')
   if (fs.existsSync(f)) {
-    try { return JSON.parse(fs.readFileSync(f, 'utf8')).bang } catch { /* hỏng thì giải lại */ }
+    try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); return { bang: j.bang, cheDo: j.cheDo } } catch { /* hỏng thì giải lại */ }
   }
-  return giaiChuyenHuong(cheDoTuBien(process.env.DTS_CHE_DO))
+  const cheDo = cheDoTuBien(process.env.DTS_CHE_DO)
+  return { bang: giaiChuyenHuong(cheDo), cheDo }
+}
+export function docBangChuyenHuong() {
+  return docBanDung().bang
 }
 
 const KIEU = {
@@ -57,7 +61,9 @@ function timFile(urlPath) {
 }
 
 export function taoMayChu() {
-  const bang = docBangChuyenHuong()
+  const { bang, cheDo } = docBanDung()
+  // Bước 7: bản thử chặn lập chỉ mục bằng header như bản máy chủ Node (routeRules)
+  const chanLapChiMuc = cheDo !== 'chay-that' ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}
   return http.createServer((req, res) => {
     const dong = timDong(bang, (req.url || '/').split('?')[0])
     if (dong) {
@@ -74,6 +80,7 @@ export function taoMayChu() {
       res.writeHead(ma, {
         'Content-Type': kieu,
         'Cache-Control': 'no-cache',
+        ...chanLapChiMuc,
         ...(nen ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } : {}),
       })
       const luong = fs.createReadStream(f)

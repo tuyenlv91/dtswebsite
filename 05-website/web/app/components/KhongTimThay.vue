@@ -2,7 +2,8 @@
 // Nội dung trang không tìm thấy (hai ngôn ngữ). Dùng ở trang bắt mọi địa chỉ lạ và ở các địa chỉ chi tiết
 // chưa có nội dung, thay cho việc ném lỗi (tránh lỗi NUXT_E1005 trên console, giữ đúng lang của trang).
 const { t } = useI18n()
-const localePath = useLocalePath()
+// Bước 7: trang chủ có thật (chạy thật, /en chưa dựng thì về /)
+const duongTrangChu = useDuongTrangChu()
 
 useSeoMeta({ title: () => t('loi.khongTimThay'), robots: 'noindex' })
 // Khi dựng sẵn 404.html, /en/404.html (nitro prerender) không đặt mã 404, vì trình dựng coi mã lỗi là dựng hỏng.
@@ -19,7 +20,7 @@ if (import.meta.server && !import.meta.prerender) {
       <h1>{{ t('loi.khongTimThay') }}</h1>
       <p class="mo-ta">{{ t('loi.khongTimThayMoTa') }}</p>
       <div class="nut-cum">
-        <NuxtLink class="nut nut-ho-phach" :to="localePath('index')">
+        <NuxtLink class="nut nut-ho-phach" :to="duongTrangChu()">
           <VienNangLuong kieu="nut" />
           <span class="nut-nhan">{{ t('loi.veTrangChu') }}</span><MuiTen />
         </NuxtLink>

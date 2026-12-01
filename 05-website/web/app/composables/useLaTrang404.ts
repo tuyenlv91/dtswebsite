@@ -12,7 +12,10 @@ const TRANG_KHUNG = new Set(['san-pham', 'san-pham-ho-tro-bao-hanh', 'nang-luc',
   // Phase 2, bước 4
   'kien-thuc-cong-cu-tu-kiem-tra',
   // Phase 2, bước 5: trang Câu hỏi thường gặp; các trang đơn bước 5 làm lại (Giới thiệu, Kiến thức, Tài liệu và tải về) đọc trạng thái
-  'kien-thuc-cau-hoi-thuong-gap', 'gioi-thieu', 'kien-thuc', 'san-pham-tai-lieu'])
+  'kien-thuc-cau-hoi-thuong-gap', 'gioi-thieu', 'kien-thuc', 'san-pham-tai-lieu',
+  // Bước 7 (mục 7 điểm 5): các trang đơn Phase 1 còn lại cũng đọc trạng thái — chạy thật, bản chưa duyệt (ví dụ bản en) là 404 cả khi máy
+  // chủ Node dựng động (trước đây trả 200). Trang Giải pháp, Dự án theo luật "có mục đã duyệt" (trangThaiCoMuc).
+  'lien-he', 'chinh-sach-bao-mat', 'du-an', 'giai-phap'])
 
 export function useLaTrang404() {
   const route = useRoute()
@@ -28,6 +31,8 @@ export function useLaTrang404() {
     const ten = String(getRouteBaseName(route) ?? '')
     const nn = locale.value === 'en' ? 'en' : 'vi'
     if (!ten || TRANG_CHI_TIET_CHUA_CO.has(ten)) return true
+    // Bước 7: /en khi trang chủ tiếng Anh chưa duyệt (chạy thật)
+    if (ten === 'index') return !hien('index')
     if (ten === 'giai-phap-ma') return !coHienGp(tra(String(route.params.ma), nn), nn)
     // Phase 2, bước 3: trang sản phẩm; trang khung (content/trang-khung/) chưa duyệt khi chạy thật
     if (ten === 'san-pham-ma') return !coHien(sanPham.value.find((x) => (nn === 'en' ? x.ma_en : x.ma) === String(route.params.ma)))
@@ -58,13 +63,23 @@ export function useCoBanNgonNgu() {
     const ten = String(getRouteBaseName(route) ?? '')
     const dang = locale.value === 'en' ? 'en' : 'vi'
     const khop = (x: { ma: string, ma_en: string }, ma: string) => (dang === 'en' ? x.ma_en : x.ma) === ma
-    if (!ten || ten === 'index' || TRANG_CHI_TIET_CHUA_CO.has(ten)) return true
+    if (!ten || TRANG_CHI_TIET_CHUA_CO.has(ten)) return true
     if (ten === 'giai-phap-ma') return coHienGp(tra(String(route.params.ma), dang), nn)
     if (ten === 'san-pham-ma') return coHien(sanPham.value.find((x) => khop(x, String(route.params.ma))), nn)
     if (ten === 'du-an-ten') return coHien(maChiTiet.value.duAn.find((x) => khop(x, String(route.params.ten))), nn)
     if (ten === 'kien-thuc-ten') return coHien(maChiTiet.value.baiViet.find((x) => khop(x, String(route.params.ten))), nn)
     // Trang đơn và trang khung có trạng thái (content/trang/, content/trang-khung/)
-    if (trang(ten)) return hien(ten, nn)
+    if (ten === 'index' || trang(ten)) return hien(ten, nn)
     return true
   }
+}
+
+/**
+ * Địa chỉ trang chủ có thật cho ngôn ngữ `nn` (bước 7): trang chủ tiếng Anh chưa dựng (chạy thật, chưa duyệt) thì dùng trang chủ tiếng
+ * Việt — cho logo, mục "Trang chủ", đường dẫn, trang lỗi trên các trang tiếng Anh còn dựng (trang 404 của máy chủ Node).
+ */
+export function useDuongTrangChu() {
+  const localePath = useLocalePath()
+  const { hien } = useTrangDon()
+  return (nn?: 'vi' | 'en') => (hien('index', nn) ? localePath('index', nn) : localePath('index', 'vi'))
 }

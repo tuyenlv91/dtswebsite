@@ -21,6 +21,8 @@ const sanPham = useSanPham()
 const hangMuc = useHangMuc()
 const nhom = useNhom()
 const { coHien, loc, locDuLieu } = useHienThi()
+// Bước 7: công tắc ẩn hiện từng khối (content/cai-dat.yml cong_tac; useCongTac)
+const { bat } = useCongTac()
 const { hien } = useTrangDon()
 const duongDanGiaiPhap = useDuongDanGiaiPhap()
 
@@ -63,10 +65,20 @@ useSeoMeta({
   ogTitle: () => (sp.value ? `${chu(sp.value.ten)} – DTS` : undefined),
   ogDescription: () => (sp.value ? chu(sp.value.tom_tat) : undefined),
 })
-// Khung dữ liệu có cấu trúc (mục 16): Product, không khai giá. Bước 7 bổ sung Organization, BreadcrumbList và soát.
-useHead(() => (sp.value
-  ? { script: [{ type: 'application/ld+json', key: 'du-lieu-cau-truc', innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: chu(sp.value.ten), description: chu(sp.value.tom_tat), brand: { '@type': 'Brand', name: 'DTS' } }) }] }
-  : {}))
+// Dữ liệu có cấu trúc (mục 16): Product — KHÔNG khai giá (không offers), không khai thông số (bảng thông số còn chờ kỹ sư DTS xác nhận),
+// không ảnh (chưa có ảnh thật). Chỉ tên, mô tả (khi không còn chỗ chờ), địa chỉ, thương hiệu và nhà sản xuất là DTS.
+const tuyetDoi = useDiaChiTuyetDoi()
+const toChuc = useToChucDts()
+useDuLieuCauTruc('san-pham', () => (sp.value
+  ? {
+      '@type': 'Product',
+      name: chu(sp.value.ten),
+      ...(/\[[^\]]*\]/.test(chu(sp.value.tom_tat)) ? {} : { description: chu(sp.value.tom_tat) }),
+      url: tuyetDoi(route.path),
+      brand: { '@type': 'Brand', name: 'DTS' },
+      ...(toChuc.value ? { manufacturer: { '@id': toChuc.value['@id'], '@type': 'Organization', name: toChuc.value.name } } : {}),
+    }
+  : null))
 </script>
 
 <template>
@@ -75,7 +87,7 @@ useHead(() => (sp.value
     <DauTrangCon :tieu-de="chu(sp.ten)" :ten-phu="t(laThietBi ? 'sanPham.thietBi' : 'sanPham.phanMem')" :ten-phu-lang="locale" :duong-dan="duongDan" />
 
     <!-- 1. Tổng quan (kèm ô ảnh thật) -->
-    <section class="sec" data-khoi="tong-quan" aria-labelledby="khoi-tong-quan">
+    <section v-if="bat('san_pham', 'tong-quan')" class="sec" data-khoi="tong-quan" aria-labelledby="khoi-tong-quan">
       <div class="khung luoi-tong-quan">
         <div>
           <h2 id="khoi-tong-quan" class="nhan-khoi">{{ chu(caiDat?.nhan.tong_quan) }}</h2>
@@ -99,7 +111,7 @@ useHead(() => (sp.value
     </section>
 
     <!-- 2. Tính năng. Vòng sửa 1 (soát S4): khối chỉ có chỗ chờ thì trình bày gọn (.chi-cho, gộp với khối chờ liền kề), chạy thật tự ẩn -->
-    <section v-if="!tinhNangChiCho || !laChayThat" class="sec" :class="tinhNangChiCho ? 'chi-cho' : 'nhat'" data-khoi="tinh-nang" aria-labelledby="khoi-tinh-nang">
+    <section v-if="bat('san_pham', 'tinh-nang') && (!tinhNangChiCho || !laChayThat)" class="sec" :class="tinhNangChiCho ? 'chi-cho' : 'nhat'" data-khoi="tinh-nang" aria-labelledby="khoi-tinh-nang">
       <div class="khung">
         <p v-if="tinhNangChiCho" class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-tinh-nang" class="nhan-khoi">{{ t('sanPham.tinhNang') }}</h2>
@@ -111,7 +123,7 @@ useHead(() => (sp.value
     </section>
 
     <!-- 3. Thông số kỹ thuật (chữ "hỗ trợ" + giao thức chỉ trong bảng này — DEC-59) -->
-    <section class="sec" data-khoi="thong-so" aria-labelledby="khoi-thong-so">
+    <section v-if="bat('san_pham', 'thong-so')" class="sec" data-khoi="thong-so" aria-labelledby="khoi-thong-so">
       <div class="khung">
         <h2 id="khoi-thong-so" class="nhan-khoi">{{ t('sanPham.thongSo') }}</h2>
         <!-- vùng cuộn ngang trên màn hẹp: nhận focus để cuộn bằng bàn phím (axe scrollable-region-focusable) -->
@@ -157,7 +169,7 @@ useHead(() => (sp.value
     </section>
 
     <!-- 4. Sơ đồ đấu nối -->
-    <section v-if="!soDoChiCho || !laChayThat" class="sec" :class="soDoChiCho ? 'chi-cho' : 'nhat'" data-khoi="so-do" aria-labelledby="khoi-so-do">
+    <section v-if="bat('san_pham', 'so-do') && (!soDoChiCho || !laChayThat)" class="sec" :class="soDoChiCho ? 'chi-cho' : 'nhat'" data-khoi="so-do" aria-labelledby="khoi-so-do">
       <div class="khung">
         <p v-if="soDoChiCho" class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-so-do" class="nhan-khoi">{{ t(laThietBi ? 'sanPham.soDoDauNoi' : 'sanPham.soDoKetNoi') }}</h2>
@@ -166,7 +178,7 @@ useHead(() => (sp.value
     </section>
 
     <!-- 5. Tài liệu tải về (trường meta còn ngoặc — số trang, ngày — không hiện trên dòng; vòng sửa 1, soát S4) -->
-    <section v-if="taiLieu.length || !laChayThat" class="sec" :class="{ 'chi-cho': !taiLieu.length }" data-khoi="tai-lieu" aria-labelledby="khoi-tai-lieu">
+    <section v-if="bat('san_pham', 'tai-lieu') && (taiLieu.length || !laChayThat)" class="sec" :class="{ 'chi-cho': !taiLieu.length }" data-khoi="tai-lieu" aria-labelledby="khoi-tai-lieu">
       <div class="khung">
         <p v-if="!taiLieu.length" class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-tai-lieu" class="nhan-khoi">{{ t('sanPham.taiLieu') }}</h2>
@@ -183,7 +195,7 @@ useHead(() => (sp.value
     </section>
 
     <!-- 6. Câu hỏi thường gặp -->
-    <section v-if="cauHoi.length || !laChayThat" class="sec" :class="cauHoi.length ? 'nhat' : 'chi-cho'" data-khoi="cau-hoi">
+    <section v-if="bat('san_pham', 'cau-hoi') && (cauHoi.length || !laChayThat)" class="sec" :class="cauHoi.length ? 'nhat' : 'chi-cho'" data-khoi="cau-hoi">
       <div class="khung">
         <CauHoiThuongGap v-if="cauHoi.length" :tieu-de="chu(caiDat?.nhan.cau_hoi_thuong_gap)" :cau-hoi="cauHoi" :ma="`cau-hoi-${sp.ma}`" cap="h2" />
         <template v-else>

@@ -1,0 +1,1 @@
+Checker test article body.

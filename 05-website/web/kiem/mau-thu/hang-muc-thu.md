@@ -1,32 +1,24 @@
 ---
-# HẠNG MỤC GIẢ CỦA BỘ KIỂM (kiem/kiem-mo-rong.mjs). Không phải nội dung thật; bộ kiểm chép tạm vào
-# content/hang-muc/phan-mem/ rồi xóa ngay sau khi kiểm. Không chép file này vào content/ bằng tay.
+# HẠNG MỤC GIẢ CỦA BỘ KIỂM (Phase 2, bước 7; kiem/kiem-mo-rong-p2.mjs, mục "Quy tắc mở rộng Phase 2"). Không phải nội dung thật:
+# bộ kiểm chép tạm vào content/hang-muc/, dựng thử vào thư mục tạm rồi xóa ngay. Không chép file này vào content/ bằng tay.
 ma: zz-hang-muc-thu-kiem
-linh_vuc: phan-mem
+ma_en: zz-checker-test-item
+nhom: phan-mem
 thu_tu: 99
-loai: dich-vu
+so_hieu: "3.9"
 ten:
-  vi: Hạng mục thử của bộ kiểm
-  en: Checker test item
-mo_ta:
-  vi: Dòng mô tả của hạng mục thử, dùng để kiểm quy tắc mở rộng.
-  en: Description line of the test item, used to check the extension rule.
-ket_qua_ban_giao:
-  - vi: Kết quả thử một
-    en: Test deliverable one
-thong_so:
-  - ten:
-      vi: Thông số thử
-      en: Test parameter
-    gia_tri:
-      vi: Giá trị thử
-      en: Test value
-bieu_tuong: luc-giac-test.svg
-hinh: thiet-bi-gateway.svg
-tieu_bieu: false
-co_trang_rieng: false
-en_da_duyet: false
+  vi: "Hạng mục thử của bộ kiểm"
+  en: "Checker test item"
+pham_vi:
+  vi: "Dòng phạm vi của hạng mục thử, dùng để kiểm quy tắc mở rộng."
+  en: "Scope line of the test item, used to check the extension rule."
+lien_quan:
+  - ma: mes
+    khac_biet:
+      vi: "Câu khác biệt thử của bộ kiểm."
+      en: "Checker test difference sentence."
+trang_thai:
+  vi: da-duyet
+  en: da-duyet
 ---
-## Thân bài thử
-
-Đoạn thân bài tiếng Việt của hạng mục thử.
+Thân bài thử của bộ kiểm.

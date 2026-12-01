@@ -287,6 +287,30 @@ export const taiLieu = z.object({
   trang_thai: trangThai,
 })
 
+// ---------- Công tắc ẩn hiện từng khối (Phase 2, bước 7; bản quyết định mục 6, mục 7 điểm 5) ----------
+// Mỗi trang (hoặc khuôn trang) một nhóm, mỗi khối một công tắc đúng/sai. Tên khối là giá trị data-khoi của khối trên trang, đổi '-' thành
+// '_'. Không ghi (hoặc true) là bật; false là tắt: khối không được dựng, các khối còn lại giữ thứ tự. Công tắc chồng lên luật trạng thái:
+// khối bật mà không còn mục nào đã duyệt (chạy thật) vẫn tự ẩn. Mã đọc bằng useCongTac().bat('<trang>', '<khối>'); bộ kiểm soát mọi
+// lời gọi trong mã đều có tên ở bảng này.
+export const KHOI_CONG_TAC = {
+  // Trang chủ: bảy khối mục 4
+  trang_chu: ['man_dau', 'linh_vuc', 'nen_tang', 'quy_trinh', 'du_an', 'doi_ngu_kien_thuc', 'lien_he'],
+  // Khuôn trang nhóm và hạng mục (/giai-phap/<mã>, mục 5)
+  khuon_giai_phap: ['tong_quan', 'hang_muc', 'nhu_cau', 'giai_phap_so_do', 'pham_vi', 'ket_qua', 'ung_dung_ai', 'san_pham', 'du_an_bai_viet', 'cau_hoi', 'bai_viet', 'lien_quan'],
+  // Khuôn trang sản phẩm (/san-pham/<mã>)
+  san_pham: ['tong_quan', 'tinh_nang', 'thong_so', 'so_do', 'tai_lieu', 'cau_hoi'],
+  gioi_thieu: ['dinh_huong', 'van_hoa', 'thu_ngo', 've_dts'],
+  kien_thuc: ['bai_viet_ky_thuat', 'tin_tuc_su_kien', 'cau_hoi_cong_cu'],
+  doi_tac: ['khach_hang', 'doi_tac', 'chung_chi', 'hop_tac'],
+  lien_he: ['ban_do'],
+  // Dải kêu gọi cuối các trang con (trừ trang chủ, Liên hệ)
+  chung: ['dai_keu_goi'],
+}
+export const congTac = z.object(Object.fromEntries(Object.entries(KHOI_CONG_TAC).map(([trang, ds]) => [
+  trang,
+  z.object(Object.fromEntries(ds.map((k) => [k, z.boolean().optional()]))).strict().optional(),
+]))).strict()
+
 // ---------- Thông tin chung: content/cai-dat.yml ----------
 export const caiDat = z.object({
   ten_cong_ty: chu,
@@ -307,6 +331,8 @@ export const caiDat = z.object({
   // Phase 2, bước 4: bỏ khối yeu_cau_khac (dải "Yêu cầu khác" trùng dải nhóm Thiết kế và phát triển theo yêu cầu)
   nhan: z.record(z.string(), chu).describe('nhãn dùng chung giữa nhiều trang (Tổng quan, Kết quả bàn giao...)'),
   loai_bai_viet: z.object({ 'bai-viet-ky-thuat': chu, 'tin-tuc-su-kien': chu }).strict().describe('nhãn hai loại bài của mục Kiến thức'),
+  // Bước 7: công tắc ẩn hiện từng khối (mặc định bật)
+  cong_tac: congTac.optional().describe('công tắc ẩn hiện từng khối: false là tắt khối; không ghi là bật'),
   trang_thai: trangThai,
 })
 

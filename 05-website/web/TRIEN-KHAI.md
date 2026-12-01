@@ -88,6 +88,13 @@ sudo -u dts-web ln -sfn "$BAN" /srv/dts-ban/hien-tai      # liên kết tới b�
 
 Kết quả: `$BAN/server/index.mjs` (máy chủ Node) và `$BAN/public/` (trang dựng sẵn, file nén `.gz`/`.br` sẵn, `404.html`, `en/404.html`). Dựng mất khoảng 1–2 phút. Bản dựng không cần `node_modules` khi chạy (Nitro gom sẵn).
 
+**Chế độ chạy thật (Phase 2, bước 7).** Bản chính thức dựng với `DTS_CHE_DO=chay-that` và `SITE_URL=https://<tên miền>` (bắt buộc;
+thiếu thì lệnh dừng): chỉ trang đã duyệt được dựng, robots.txt cho phép lập chỉ mục, sitemap.xml theo SITE_URL. Lệnh dựng **dừng** nếu
+trang đã duyệt còn ngoặc vuông hoặc nhãn MẪU (danh sách việc: `npm run san-sang`). Luôn dựng vào thư mục mới (`DTS_THU_MUC_RA` như trên)
+hoặc trên máy triển khai: lệnh bị chặn để lại thư mục ra dở dang — không chuyển liên kết `hien-tai` sang thư mục đó. Cờ
+`DTS_BO_QUA_CHAN_NGOAC=1` chỉ để dựng thử nghiệm, không dùng cho bản chính thức. Bản thử (dev.dts-tech.vn) dựng không đặt `DTS_CHE_DO`
+(chặn lập chỉ mục bằng robots.txt và header), nên đặt `SITE_URL=https://dev.dts-tech.vn`.
+
 Không cần cài trình duyệt cho bộ kiểm trên máy chủ: bộ kiểm (`npm run kiem`) chạy trên máy dựng, không chạy trên máy chủ.
 
 ## 4. Chạy máy chủ Node

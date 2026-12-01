@@ -13,7 +13,9 @@ const nhom = useNhom()
 const { loc, locDuLieu } = useHienThi()
 const duongDanGiaiPhap = useDuongDanGiaiPhap()
 const { giaiPhap } = useCauTrucMenu()
-const { data: trang } = await useAsyncData('noi-dung:trang-giai-phap', () => queryCollection('giai_phap_trang').first())
+// Bước 7 (mục 7 điểm 5): chạy thật, bản chưa duyệt của trang là 404 (máy chủ Node dựng động cũng vậy)
+const { hien } = useTrangDon()
+const { data: trang } = await useAsyncData('noi-dung:trang-giai-phap', async () => (hien('giai-phap') ? queryCollection('giai_phap_trang').first() : null))
 // Phạm vi ngắn của từng hạng mục (chỉ mục gọn trong nội dung chung không có trường này)
 const { data: phamVi } = await useAsyncData('noi-dung:pham-vi-hang-muc', async () => locDuLieu(await queryCollection('hang_muc')
   .select('ma', 'nhom', 'thu_tu', 'so_hieu', 'ten', 'pham_vi', 'ma_en', 'trang_thai').order('thu_tu', 'ASC').all()))
@@ -33,7 +35,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <div data-trang-giai-phap>
+  <KhongTimThay v-if="!trang" />
+  <div v-else data-trang-giai-phap>
     <DauTrangCon
       :tieu-de="t('trang.giaiPhap.tieuDe')"
       :ten-phu="t('trang.giaiPhap.tenPhu')"

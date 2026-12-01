@@ -32,12 +32,14 @@ const svg = computed(() => {
   let s = goc
   const coO = !!props.oLienKet?.length
   for (const [ma, lk] of Object.entries(props.lienKet ?? {})) {
+    // Bước 7: đích rỗng (trang đích không có ở chế độ dựng) thì bỏ href: phần tử <a> không còn là liên kết
+    if (!lk.den) { s = s.replace(new RegExp(`href="#${ma}"(\\s+aria-label="[^"]*")?`, 'g'), 'aria-hidden="true"'); continue }
     s = s.replace(new RegExp(`href="#${ma}"(\\s+aria-label="[^"]*")?`, 'g'), coO
       ? `href="${thoat(lk.den)}" tabindex="-1" aria-hidden="true"`
       : `href="${thoat(lk.den)}" aria-label="${thoat(lk.nhan)}"`)
   }
   if (coO) {
-    const o = props.oLienKet!.map((l) => `<a href="${thoat(l.den)}" aria-label="${thoat(l.nhan)}" data-o-lien-ket><rect x="${l.x}" y="${l.y}" width="${l.rong}" height="${l.cao}" rx="${l.bo ?? 0}" fill="#fff" fill-opacity="0"/></a>`).join('')
+    const o = props.oLienKet!.filter((l) => l.den).map((l) => `<a href="${thoat(l.den)}" aria-label="${thoat(l.nhan)}" data-o-lien-ket><rect x="${l.x}" y="${l.y}" width="${l.rong}" height="${l.cao}" rx="${l.bo ?? 0}" fill="currentColor" fill-opacity="0"/></a>`).join('')
     s = s.replace(/<\/svg>\s*$/, `${o}</svg>`)
     // Vòng sửa 1 bước 6: chữ nhãn trong hình (ví dụ "Giải pháp / Solutions" của ba tầng) đã là tên của vùng liên kết: ẩn khỏi
     // trình đọc màn hình để không đọc hai lần.

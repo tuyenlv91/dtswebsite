@@ -45,9 +45,16 @@ const khoiChung = (tr: { khoi?: KhoiTrang[] | null } | null | undefined) => tr?.
 const duongDan = computed(() => [{ ten: t('menu.kienThuc'), den: hien('kien-thuc') ? localePath('kien-thuc') : undefined }])
 
 // Khung dữ liệu có cấu trúc FAQPage (mục 16)
-useHead(() => (cauHoi.value.length
-  ? { script: [{ type: 'application/ld+json', key: 'du-lieu-cau-truc', innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: locale.value, mainEntity: cauHoi.value.map((c) => ({ '@type': 'Question', name: chu(c.hoi), acceptedAnswer: { '@type': 'Answer', text: chu(c.dap) } })) }) }] }
-  : {}))
+// Bước 7: CHỈ câu đã duyệt ở ngôn ngữ đang xem (cả bản thử), không phải dữ liệu mẫu, câu hỏi và câu trả lời không còn chỗ chờ. Không còn
+// câu nào thì không đặt FAQPage.
+const route = useRoute()
+const tuyetDoi = useDiaChiTuyetDoi()
+// Vòng sửa 1 (soát G7): bỏ cả dữ liệu mẫu nếu bộ câu hỏi về sau có trường mau
+const cauHoiDaDuyet = computed(() => cauHoi.value.filter((c) => (c as { mau?: boolean }).mau !== true && c.trang_thai?.[locale.value === 'en' ? 'en' : 'vi'] === 'da-duyet'
+  && !/\[[^\]]*\]/.test(chu(c.hoi) + chu(c.dap))))
+useDuLieuCauTruc('cau-hoi', () => (cauHoiDaDuyet.value.length
+  ? { '@type': 'FAQPage', inLanguage: locale.value, url: tuyetDoi(route.path), mainEntity: cauHoiDaDuyet.value.map((c) => ({ '@type': 'Question', name: chu(c.hoi), acceptedAnswer: { '@type': 'Answer', text: chu(c.dap) } })) }
+  : null))
 </script>
 
 <template>

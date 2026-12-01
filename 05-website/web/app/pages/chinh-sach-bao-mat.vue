@@ -6,7 +6,9 @@
 // Câu chữ: content/trang/chinh-sach-bao-mat.yml (mỗi phần tử noi_dung là một đoạn).
 const { t, locale } = useI18n()
 const { chu } = useChu()
-const { data: trang } = await useAsyncData('noi-dung:trang-chinh-sach', () => queryCollection('chinh_sach_trang').first())
+// Bước 7 (mục 7 điểm 5): chạy thật, bản chưa duyệt của trang là 404 (máy chủ Node dựng động cũng vậy)
+const { hien } = useTrangDon()
+const { data: trang } = await useAsyncData('noi-dung:trang-chinh-sach', async () => (hien('chinh-sach-bao-mat') ? queryCollection('chinh_sach_trang').first() : null))
 
 const moTa = computed(() => chu(trang.value?.noi_dung[0]))
 useSeoMeta({
@@ -18,7 +20,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <div v-if="trang" data-trang-chinh-sach>
+  <KhongTimThay v-if="!trang" />
+  <div v-else data-trang-chinh-sach>
     <DauTrangCon
       :tieu-de="t('trang.chinhSach.tieuDe')"
       :ten-phu="t('trang.chinhSach.tenPhu')"

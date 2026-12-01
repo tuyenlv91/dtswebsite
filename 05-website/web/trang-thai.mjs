@@ -59,6 +59,28 @@ export function locDuLieu(ds, cheDo) {
 }
 
 /**
+ * Vòng sửa 1 bước 7 (soát N1): dữ liệu nạp vào Nuxt Content khi dựng chạy thật — xóa giá trị của ngôn ngữ chưa duyệt trong mọi khối chữ
+ * `{ vi, en }` của bản ghi (thành chuỗi rỗng), để HTML, _payload.json và sql_dump không mang bản nháp của ngôn ngữ đó (ví dụ bản tiếng Anh
+ * nháp của trang đã duyệt tiếng Việt). Không đụng trường `trang_thai`. Sửa tại chỗ, trả số giá trị đã xóa.
+ * @param {Record<string, unknown>} banGhi
+ */
+export function xoaNgonNguChuaDuyet(banGhi) {
+  const tt = /** @type {{ vi?: string, en?: string } | undefined} */ (banGhi?.trang_thai)
+  if (!tt || typeof tt !== 'object') return 0
+  const xoa = /** @type {Array<'vi' | 'en'>} */ (['vi', 'en']).filter((nn) => tt[nn] !== 'da-duyet')
+  if (!xoa.length || xoa.length === 2) return 0
+  let dem = 0
+  const duyet = (o) => {
+    if (Array.isArray(o)) { o.forEach(duyet); return }
+    if (!o || typeof o !== 'object') return
+    if (typeof o.vi === 'string' && typeof o.en === 'string') { for (const nn of xoa) if (o[nn]) { o[nn] = ''; dem++ } return }
+    for (const [k, v] of Object.entries(o)) if (k !== 'trang_thai' && k !== 'body' && k !== '__metadata') duyet(v)
+  }
+  duyet(banGhi)
+  return dem
+}
+
+/**
  * Trạng thái hiệu lực của một trang danh sách (vòng sửa 1 bước 5, soát N2): từng ngôn ngữ chỉ là 'da-duyet' khi bản thân trang đã duyệt
  * VÀ có ít nhất một mục (không phải dữ liệu mẫu) đã duyệt ở ngôn ngữ đó — để trang không còn mục nào ở chế độ chạy thật thì không dựng,
  * menu / chân trang tự bỏ. Ví dụ: trang Tài liệu và tải về với các dòng tài liệu.

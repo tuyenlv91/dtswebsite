@@ -388,6 +388,10 @@
   /* ===== Góp ý sau nâng cấp 1 ===== */
   /* Viền năng lượng khi rê chuột (vien-nang-luong.css): hai vệt sáng chạy quanh viền, lõi gần trắng */
   --mau-dien-loi: #E4FFF8;
+  /* Phase 2, bước 6–7: sơ đồ kể chuyện theo cuộn (SoDoKeChuyen, chờ duyệt) — viền sáng của nút đang kể (màu v9), vị trí dính dưới
+     thanh menu nổi */
+  --mau-vien-sang-ke-chuyen: #9FF5E6;
+  --dinh-ke-chuyen: max(84px, calc(50vh - 220px));
   --mau-dien-trong: rgba(53, 194, 240, 0);
   --chuyen-sac-dien-tinh: linear-gradient(120deg, var(--mau-xanh-sang), var(--mau-xanh-ngoc), var(--mau-xanh-la));
   --tg-vnl-ve: 1.5s;                /* thẻ: nét sáng vẽ trọn viền (góp ý 4: chậm lại, trước .75s) */

@@ -122,6 +122,13 @@ button {
 [data-dang-dung] *::before,
 [data-dang-dung] *::after,
 /* Phase 2, bước 4: tạm dừng có chủ ý để nhường điểm động chính (SoDoGiamSat khi màn hình giám sát minh họa đang chạy) */
+/* Vòng sửa 2 bước 7: khối trang chủ chưa hydrate (hydrate khi vào khung nhìn) — chưa có cơ chế dừng khi ra khỏi màn hình */
+[data-cho-hydrate],
+[data-cho-hydrate]::before,
+[data-cho-hydrate]::after,
+[data-cho-hydrate] *,
+[data-cho-hydrate] *::before,
+[data-cho-hydrate] *::after,
 [data-tam-dung] *,
 [data-tam-dung] *::before,
 [data-tam-dung] *::after {

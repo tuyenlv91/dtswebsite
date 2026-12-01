@@ -54,12 +54,21 @@ export function taiNoiDungChung() {
     // Khóa là tên trang Nuxt. Trang khung (content/trang-khung/) kèm tiêu đề; chạy thật bỏ trang khung chưa duyệt khỏi payload.
     useAsyncData(KHOA_TRANG_DON, async () => {
       const ds: TrangDon[] = []
-      const motTrang = async (ten: string, q: Promise<{ trang_thai: TrangThai } | null>) => { const x = await q; if (x) ds.push({ ma: ten, trang_thai: x.trang_thai }) }
+      const dsPush = (ten: string, trang_thai: TrangThai) => ds.push({ ma: ten, trang_thai })
+      const motTrang = async (ten: string, q: Promise<{ trang_thai: TrangThai } | null>) => { const x = await q; if (x) dsPush(ten, x.trang_thai) }
       await Promise.all([
         motTrang('index', queryCollection('trang_chu').select('trang_thai').first()),
         motTrang('gioi-thieu', queryCollection('gioi_thieu').select('trang_thai').first()),
-        motTrang('giai-phap', queryCollection('giai_phap_trang').select('trang_thai').first()),
-        motTrang('du-an', queryCollection('du_an_trang').select('trang_thai').first()),
+        // Bước 7: trang Giải pháp chỉ "đã duyệt" ở một ngôn ngữ khi có nhóm đã duyệt; trang Dự án khi có dự án thật đã duyệt (cùng luật
+        // trangThaiCoMuc với chi-muc-noi-dung.mjs: dựng sẵn, chuyển hướng, sơ đồ trang XML)
+        (async () => {
+          const [tr, ds] = await Promise.all([queryCollection('giai_phap_trang').select('trang_thai').first(), queryCollection('nhom').select('trang_thai').all()])
+          if (tr) dsPush('giai-phap', trangThaiCoMuc(tr.trang_thai, ds) as TrangThai)
+        })(),
+        (async () => {
+          const [tr, ds] = await Promise.all([queryCollection('du_an_trang').select('trang_thai').first(), queryCollection('du_an').select('trang_thai', 'mau').all()])
+          if (tr) dsPush('du-an', trangThaiCoMuc(tr.trang_thai, ds) as TrangThai)
+        })(),
         motTrang('kien-thuc', queryCollection('kien_thuc_trang').select('trang_thai').first()),
         // Vòng sửa 1 bước 5 (soát N2): trang Tài liệu và tải về chỉ "đã duyệt" ở một ngôn ngữ khi có ít nhất một dòng tài liệu đã duyệt
         // ở ngôn ngữ đó (trang-thai.mjs, trangThaiCoMuc); dòng hồ sơ năng lực có mục riêng để chân trang chỉ hiện "Tải hồ sơ năng lực"
@@ -125,9 +134,16 @@ export function useSanPham() {
 export function useTrangDon() {
   const { data } = useNuxtData<TrangDon[]>(KHOA_TRANG_DON)
   const { coHien } = useHienThi()
+  const { locale } = useI18n()
   const trang = (ten: string) => (data.value ?? []).find((x) => x.ma === ten) ?? null
   /** `nn`: ngôn ngữ cần xét (mặc định ngôn ngữ đang xem) — dùng cho nút đổi ngôn ngữ, hreflang (vòng sửa 1 bước 5) */
-  const hien = (ten: string, nn?: 'vi' | 'en') => ten === 'index' || coHien(trang(ten), nn)
+  // Bước 7: trang chủ tiếng Việt luôn hiện (chỗ lùi cuối); trang chủ tiếng Anh theo trạng thái en của trang chủ (chạy thật chưa duyệt thì
+  // /en không được dựng). Không có bản ghi trang chủ (không xảy ra) thì coi như có.
+  const hien = (ten: string, nn?: 'vi' | 'en') => {
+    if (ten !== 'index') return coHien(trang(ten), nn)
+    const ngon = nn ?? (locale.value === 'en' ? 'en' : 'vi')
+    return ngon === 'vi' || !trang('index') || coHien(trang('index'), 'en')
+  }
   return { trang, hien }
 }
 

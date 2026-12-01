@@ -134,17 +134,17 @@ const cacBuoc = computed(() => [t('keChuyen.buoc1'), t('keChuyen.buoc2'), t('keC
                 <!-- Số hiện trên màn hình của người dùng (bước 4): nhãn chú thích phía trên, vạch nối xuống mép trên màn hình,
                      không che màn hình (vòng sửa 1) -->
                 <g class="so-man-hinh" :class="{ hien: tinh || buoc === 3 }">
-                  <rect x="606" y="0" width="88" height="27" rx="6" fill="#0B1B3F" stroke="#6EE7A8" stroke-width="1.4" />
-                  <text x="650" y="19" text-anchor="middle" fill="#6EE7A8" font-size="15" font-weight="700" font-family="'Be Vietnam Pro',Inter,system-ui,sans-serif">{{ SO }}</text>
-                  <line x1="650" y1="27" x2="650" y2="42" stroke="#6EE7A8" stroke-width="1.4" />
-                  <circle cx="650" cy="43" r="2.4" fill="#6EE7A8" />
+                  <rect class="o-so" x="606" y="0" width="88" height="27" rx="6" stroke-width="1.4" />
+                  <text class="chu-so" x="650" y="19" text-anchor="middle" font-size="15" font-weight="700">{{ SO }}</text>
+                  <line class="net-so" x1="650" y1="27" x2="650" y2="42" stroke-width="1.4" />
+                  <circle class="cham-so" cx="650" cy="43" r="2.4" />
                 </g>
                 <!-- Gói dữ liệu mang số đo, đi theo thao tác cuộn -->
                 <g v-if="!tinh" ref="goi" class="goi" :class="{ an: buoc === 3 }" :transform="`translate(${NUT[0]} ${Y_GOI})`">
-                  <circle r="11" fill="#6EE7A8" opacity=".5" filter="url(#ke-chuyen-mo)" />
-                  <circle r="6" fill="#E4FFF8" />
-                  <rect x="-30" y="15" width="60" height="22" rx="11" fill="#0B1B3F" stroke="#6EE7A8" stroke-width="1.2" />
-                  <text y="30.5" text-anchor="middle" fill="#E4FFF8" font-size="12.5" font-weight="600" font-family="'Be Vietnam Pro',Inter,system-ui,sans-serif">{{ SO }}</text>
+                  <circle class="cham-so" r="11" opacity=".5" filter="url(#ke-chuyen-mo)" />
+                  <circle class="loi-goi" r="6" />
+                  <rect class="o-so" x="-30" y="15" width="60" height="22" rx="11" stroke-width="1.2" />
+                  <text class="chu-goi" y="30.5" text-anchor="middle" font-size="12.5" font-weight="600">{{ SO }}</text>
                 </g>
               </svg>
             </div>
@@ -170,7 +170,7 @@ const cacBuoc = computed(() => [t('keChuyen.buoc1'), t('keChuyen.buoc2'), t('keC
 
 .dinh {
   position: sticky;
-  top: max(84px, calc(50vh - 220px));
+  top: var(--dinh-ke-chuyen);
 }
 
 .arch {
@@ -206,9 +206,37 @@ const cacBuoc = computed(() => [t('keChuyen.buoc1'), t('keChuyen.buoc2'), t('keC
   overflow: visible;
 }
 
+/* Số đo và gói dữ liệu trong lớp phủ SVG: màu, phông theo token (soát token) */
+.o-so {
+  fill: var(--mau-nen-dam);
+  stroke: var(--mau-xanh-la);
+}
+
+.chu-so,
+.chu-goi {
+  font-family: var(--phong-chu);
+}
+
+.chu-so {
+  fill: var(--mau-xanh-la);
+}
+
+.chu-goi,
+.loi-goi {
+  fill: var(--mau-dien-loi);
+}
+
+.net-so {
+  stroke: var(--mau-xanh-la);
+}
+
+.cham-so {
+  fill: var(--mau-xanh-la);
+}
+
 .sang-nut {
   fill: none;
-  stroke: #9FF5E6;
+  stroke: var(--mau-vien-sang-ke-chuyen);
   stroke-width: 2.4;
   opacity: 0;
   transition: opacity .3s ease;

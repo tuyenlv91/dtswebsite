@@ -17,6 +17,8 @@ const localePath = useLocalePath()
 const caiDat = useCaiDat()
 const { loc, locDuLieu, laChayThat } = useHienThi()
 const { trang: trangDon, hien } = useTrangDon()
+// Bước 7: công tắc ẩn hiện từng khối (content/cai-dat.yml cong_tac; useCongTac)
+const { bat } = useCongTac()
 const { data: trang } = await useAsyncData('noi-dung:trang-kien-thuc', async () => (hien('kien-thuc') ? queryCollection('kien_thuc_trang').first() : null))
 const { data: duLieu } = await useAsyncData('noi-dung:kien-thuc-muc', async () => {
   if (!hien('kien-thuc')) return { baiViet: [] as BaiVietCollectionItem[], cauHoi: [] as { ma: string, trang_thai: TrangThai }[] }
@@ -56,7 +58,7 @@ useSeoMeta({
     </section>
 
     <!-- 1. Bài viết kỹ thuật -->
-    <section class="sec" aria-labelledby="kt-bai-viet" data-khoi="bai-viet-ky-thuat">
+    <section v-if="bat('kien_thuc', 'bai-viet-ky-thuat')" class="sec" aria-labelledby="kt-bai-viet" data-khoi="bai-viet-ky-thuat">
       <div class="khung">
         <h2 id="kt-bai-viet" class="nhan-khoi">{{ chu(caiDat?.loai_bai_viet['bai-viet-ky-thuat']) }}</h2>
         <p v-if="coMau" v-hien-dan class="banner" role="note">{{ chu(trang.thong_bao_mau) }}</p>
@@ -69,7 +71,7 @@ useSeoMeta({
 
     <!-- 2. Tin tức và sự kiện -->
     <!-- Vòng sửa 1 (soát S2): chưa có tin thì chỉ còn chỗ chờ — tự ẩn ở chạy thật -->
-    <section v-if="tinTuc.length || !laChayThat" class="sec nhat" aria-labelledby="kt-tin-tuc" data-khoi="tin-tuc-su-kien">
+    <section v-if="bat('kien_thuc', 'tin-tuc-su-kien') && (tinTuc.length || !laChayThat)" class="sec nhat" aria-labelledby="kt-tin-tuc" data-khoi="tin-tuc-su-kien">
       <div class="khung">
         <h2 id="kt-tin-tuc" class="nhan-khoi">{{ chu(caiDat?.loai_bai_viet['tin-tuc-su-kien']) }}</h2>
         <div v-if="tinTuc.length" class="ncards">
@@ -80,7 +82,7 @@ useSeoMeta({
     </section>
 
     <!-- 3. Câu hỏi thường gặp · 4. Công cụ tự kiểm tra -->
-    <section v-if="hien('kien-thuc-cau-hoi-thuong-gap') || hien('kien-thuc-cong-cu-tu-kiem-tra')" class="sec" :class="{ nhat: !tinTuc.length && laChayThat }" aria-labelledby="kt-khac" data-khoi="cau-hoi-cong-cu">
+    <section v-if="bat('kien_thuc', 'cau-hoi-cong-cu') && (hien('kien-thuc-cau-hoi-thuong-gap') || hien('kien-thuc-cong-cu-tu-kiem-tra'))" class="sec" :class="{ nhat: !tinTuc.length && laChayThat }" aria-labelledby="kt-khac" data-khoi="cau-hoi-cong-cu">
       <div class="khung">
         <h2 id="kt-khac" class="an-cho-trinh-doc">{{ t('kienThuc.cacNhom') }}</h2>
         <ul class="ds-the-phu">

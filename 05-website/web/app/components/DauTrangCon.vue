@@ -18,14 +18,36 @@ const props = defineProps<{
   hinh?: string
 }>()
 
-const { t } = useI18n()
-const localePath = useLocalePath()
+const { t, locale } = useI18n()
+// Vòng sửa 1 bước 7 (soát N2): chạy thật chỉ hiện tên ở ngôn ngữ kia khi trang có bản ở ngôn ngữ đó (đã duyệt, được dựng) — tên nháp
+// không hiện trên trang đã duyệt. Bản thử giữ như cũ. Một chỗ cho mọi nguồn tên phụ (i18n, bản ghi nội dung).
+const { laChayThat } = useHienThi()
+const coBanNgonNgu = useCoBanNgonNgu()
+const hienTenPhu = computed(() => !laChayThat || coBanNgonNgu(locale.value === 'en' ? 'vi' : 'en'))
+// Bước 7: trang chủ có thật của ngôn ngữ đang xem (chạy thật, /en chưa dựng thì về /)
+const duongTrangChu = useDuongTrangChu()
 
 const cacMuc = computed<MucDuongDan[]>(() => [
-  { ten: t('chung.trangChuNgan'), den: localePath('index') },
+  { ten: t('chung.trangChuNgan'), den: duongTrangChu() },
   ...(props.duongDan ?? []),
   { ten: props.tieuDe },
 ])
+
+// Bước 7 (bản quyết định mục 16): dữ liệu có cấu trúc BreadcrumbList cho mọi trang con, theo đúng đường dẫn đang hiện. Mục không có
+// liên kết (ví dụ trang cha chưa duyệt) dùng địa chỉ của chính trang đang xem cho mục cuối, bỏ qua mục giữa không có địa chỉ.
+const route = useRoute()
+const tuyetDoi = useDiaChiTuyetDoi()
+useDuLieuCauTruc('duong-dan', () => {
+  const ds = cacMuc.value
+    .map((m, i) => ({ ten: m.ten, den: m.den ?? (i === cacMuc.value.length - 1 ? route.path : undefined) }))
+    .filter((m): m is { ten: string, den: string } => !!m.den && !!m.ten)
+  // Tên còn chỗ chờ (dữ liệu mẫu của bản thử) thì không đặt
+  if (ds.length < 2 || ds.some((m) => /\[[^\]]*\]/.test(m.ten))) return null
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: ds.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: m.ten, item: tuyetDoi(m.den) })),
+  }
+})
 
 const vung = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -62,7 +84,7 @@ function khiDiChuot(e: PointerEvent) {
         </template>
       </nav>
       <h1>{{ tieuDe }}</h1>
-      <div v-if="tenPhu" class="en" :lang="tenPhuLang">{{ tenPhu }}</div>
+      <div v-if="tenPhu && hienTenPhu" class="en" :lang="tenPhuLang" data-ten-phu>{{ tenPhu }}</div>
     </div>
   </div>
 </template>

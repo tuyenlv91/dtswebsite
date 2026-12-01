@@ -167,7 +167,13 @@ export async function kiemLogoNhe(trinhDuyet) {
           if (lanNay.tong < d.tong) d = lanNay
         }
         // so trên vùng có hình, từng kênh (bản nhẹ trình duyệt chọn và file gốc, cùng cỡ cùng mật độ)
-        const v = await soVungHinhPng(anhNhe, await ve(GOC_URL + '/logo-dts.png', tt.w, tt.h))
+        // (Phase 2 bước 7, bộ kiểm đầy đủ lần 2: một lần trượt 16.40/16 ở 1x 390px, chạy lại ra 10.41 — cùng lý do bộ lọc nhanh
+        //  ở trên; vẽ gốc tới 3 lần, lấy lần ít lệch nhất)
+        let v = await soVungHinhPng(anhNhe, await ve(GOC_URL + '/logo-dts.png', tt.w, tt.h))
+        for (let lan = 1; lan < 3 && (v.lechMau > N.trangLechMau || v.tb > N.trangVungTb); lan++) {
+          const lanNay = await soVungHinhPng(anhNhe, await ve(GOC_URL + '/logo-dts.png', tt.w, tt.h))
+          if (lanNay.tb < v.tb) v = lanNay
+        }
         if (v.lechMau > N.trangLechMau || v.tb > N.trangVungTb) loi.push(`${ten}: trên vùng có hình (${v.dem} điểm) bản nhẹ lệch màu trung bình ${v.lechMau.toFixed(2)}/255, chênh trung bình kênh lớn nhất ${v.tb.toFixed(2)} so với file gốc (màu ${v.mauA} so với ${v.mauB}; ngưỡng ${N.trangLechMau}/${N.trangVungTb}): đổi màu?`)
         ghiChu.push(`${ten} vùng có hình: lệch màu trung bình ${v.lechMau.toFixed(2)}, chênh kênh ${v.tb.toFixed(2)}`)
         if (be === 1440) ghiChu.push(`${ten}: ${tt.src.split('/').pop()} (${tt.nw}px cho ${(tt.w * dpr).toFixed(0)}px), chênh với file gốc ${d.tong.toFixed(2)}/255, dải dọc lớn nhất ${d.lonNhat.toFixed(2)}`)

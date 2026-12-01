@@ -11,14 +11,24 @@
 // Bỏ khối "Giải pháp tiêu biểu" và chữ "kiểm toán năng lượng" ở trang chủ (mục 3 điểm 8 bản kế hoạch); bỏ dải "Yêu cầu khác"
 // (trùng dải nhóm 4); bỏ khối "Cập nhật" (bài viết mới nằm trong khối 6).
 // Mỗi khối là một thành phần, tự đọc trạng thái các mục bên trong (useHienThi) và tự ẩn khi không còn mục nào ở chế độ chạy
-// thật (dữ liệu MẪU không bao giờ hiện khi chạy thật — trang-thai.mjs). Công tắc từng khối trong cai-dat.yml là việc bước 7:
-// thêm một điều kiện v-if trên từng dòng dưới đây.
+// thật (dữ liệu MẪU không bao giờ hiện khi chạy thật — trang-thai.mjs). Bước 7: mỗi khối có công tắc trong cai-dat.yml (cong_tac.trang_chu),
+// đọc bằng useCongTac — một điều kiện v-if trên từng dòng dưới đây.
 // Câu chữ: content/trang/trang-chu.yml, content/nhom/*.yml, content/cai-dat.yml, content/du-an/, content/khach-hang/,
 // content/doi-tac/, content/doi-ngu/, content/bai-viet/; nhãn giao diện màn hình giám sát: i18n trangChu.manHinh.
 const { t } = useI18n()
 const { chu } = useChu()
 const { locDuLieu } = useHienThi()
-const { data: trang } = await useAsyncData('noi-dung:trang-chu', () => queryCollection('trang_chu').first())
+// Bước 7: công tắc ẩn hiện từng khối (content/cai-dat.yml cong_tac; useCongTac)
+const { bat } = useCongTac()
+// Vòng sửa 2 bước 7 (hiệu năng trang chủ, TBT): sáu khối dưới màn đầu hydrate khi vào khung nhìn (hydrate-on-visible) — mã của khối chỉ chạy
+// khi người xem cuộn tới. Trước khi khối hydrate, mọi hoạt ảnh CSS trong khối tạm dừng (data-cho-hydrate, goc.css): khối chưa hydrate chưa
+// có cơ chế dừng khi ra khỏi màn hình (useDungKhiAn) nên không để nó chạy ngầm. Khối hydrate xong thì cơ chế dừng của khối quyết định.
+const daHydrate = reactive(new Set<string>())
+// Hydrate trước khi khối vào khung nhìn một đoạn (300px) để việc hydrate không trùng lúc khối khác vừa ra khỏi màn hình cần dừng chuyển động
+const HYDRATE_SOM = { rootMargin: '300px 0px' }
+// Bước 7 (mục 7 điểm 5): chạy thật, trang chủ tiếng Anh chưa duyệt thì /en không được dựng; máy chủ Node gọi động cũng trả 404
+const { hien } = useTrangDon()
+const { data: trang } = await useAsyncData('noi-dung:trang-chu', async () => (hien('index') ? queryCollection('trang_chu').first() : null))
 // Vòng sửa 1 bước 2: chạy thật lọc ngay khi tải (locDuLieu) để payload không chứa mục nháp, dữ liệu mẫu
 const { data: duLieu } = await useAsyncData('noi-dung:trang-chu-muc', async () => {
   const [duAn, duAnTrang, khachHang, doiTac, doiNgu, baiViet] = await Promise.all([
@@ -50,19 +60,23 @@ useSeoMeta({
 </script>
 
 <template>
-  <div v-if="trang" data-trang-chu>
-    <DauTrangChu :dau-trang="trang.dau_trang" data-khoi-trang-chu="man-dau" />
-    <KhoiLinhVucTrangChu :khoi="trang.linh_vuc" />
-    <KhoiNenTang :khoi="trang.nen_tang" />
-    <QuyTrinh nen="trang" data-khoi-trang-chu="quy-trinh" />
-    <KhoiDuAnTieuBieu
+  <KhongTimThay v-if="!trang" />
+  <div v-else data-trang-chu>
+    <DauTrangChu v-if="bat('trang_chu', 'man_dau')" :dau-trang="trang.dau_trang" data-khoi-trang-chu="man-dau" />
+    <!-- Vòng sửa 1 bước 7 (soát N3): tắt màn đầu thì trang vẫn có một h1 (câu chủ đề, chỉ cho trình đọc màn hình) -->
+    <h1 v-else class="an-cho-trinh-doc" data-h1-an>{{ chu(trang.dau_trang.tieu_de) }}</h1>
+    <LazyKhoiLinhVucTrangChu :hydrate-on-visible="HYDRATE_SOM" :data-cho-hydrate="daHydrate.has('linh_vuc') ? undefined : ''" v-if="bat('trang_chu', 'linh_vuc')" @hydrated="daHydrate.add('linh_vuc')" :khoi="trang.linh_vuc" />
+    <LazyKhoiNenTang :hydrate-on-visible="HYDRATE_SOM" :data-cho-hydrate="daHydrate.has('nen_tang') ? undefined : ''" v-if="bat('trang_chu', 'nen_tang')" @hydrated="daHydrate.add('nen_tang')" :khoi="trang.nen_tang" />
+    <LazyQuyTrinh :hydrate-on-visible="HYDRATE_SOM" :data-cho-hydrate="daHydrate.has('quy_trinh') ? undefined : ''" v-if="bat('trang_chu', 'quy_trinh')" @hydrated="daHydrate.add('quy_trinh')" nen="trang" data-khoi-trang-chu="quy-trinh" />
+    <LazyKhoiDuAnTieuBieu :hydrate-on-visible="HYDRATE_SOM" :data-cho-hydrate="daHydrate.has('du_an') ? undefined : ''" v-if="bat('trang_chu', 'du_an')" @hydrated="daHydrate.add('du_an')"
       :khoi="trang.du_an"
       :du-an="duLieu?.duAn ?? []"
       :nhan="duLieu?.nhanDuAn"
       :khach-hang="duLieu?.khachHang ?? []"
       :doi-tac="duLieu?.doiTac ?? []"
     />
-    <KhoiDoiNguKienThuc :khoi="trang.doi_ngu" :doi-ngu="duLieu?.doiNgu ?? []" :bai-viet="duLieu?.baiViet ?? []" />
-    <KhoiLienHeTrangChu :khoi="trang.lien_he" />
+    <LazyKhoiDoiNguKienThuc :hydrate-on-visible="HYDRATE_SOM" :data-cho-hydrate="daHydrate.has('doi_ngu_kien_thuc') ? undefined : ''" v-if="bat('trang_chu', 'doi_ngu_kien_thuc')" @hydrated="daHydrate.add('doi_ngu_kien_thuc')" :khoi="trang.doi_ngu" :doi-ngu="duLieu?.doiNgu ?? []" :bai-viet="duLieu?.baiViet ?? []" />
+    <LazyKhoiLienHeTrangChu :hydrate-on-visible="HYDRATE_SOM" :data-cho-hydrate="daHydrate.has('lien_he') ? undefined : ''" v-if="bat('trang_chu', 'lien_he')" @hydrated="daHydrate.add('lien_he')" :khoi="trang.lien_he" />
   </div>
 </template>
+

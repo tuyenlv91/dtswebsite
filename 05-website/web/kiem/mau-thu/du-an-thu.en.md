@@ -1,5 +1,1 @@
----
----
-## Test body
-
-English body paragraph of the test project.
+Checker test project body.

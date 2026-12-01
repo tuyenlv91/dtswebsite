@@ -1,5 +1,7 @@
 # Đặc tả dựng website DTS
 
+> **Cập nhật theo Phase 2 (01/12/2026, bước 7): mục 4, 5, 7, 10 viết lại theo cấu trúc Phase 2. Nguồn chuẩn là `05-website/DTS-QUYET-DINH-PHASE-2.md`** (và `KE-HOACH-PHASE-2.md`); chỗ nào file này khác bản quyết định thì theo bản quyết định. Các mục khác giữ như Phase 1 trừ phần Phase 2 đã thay.
+
 Viết ngày 22/11/2026. Dành cho người (hoặc Claude Code) dựng website thật trên máy.
 Đọc kèm: `00-so/QUYET-DINH.md` (các DEC được nhắc dưới đây), `00-so/TRANG-THAI.md`.
 
@@ -38,53 +40,67 @@ Nguồn đã tra ngày 22/11/2026: nuxt.com/changelog; content.nuxt.com/blog/stu
 
 ## 4. Sơ đồ trang và địa chỉ
 
-Menu giữ theo DEC-19, DEC-21, DEC-28.
+Phase 2 (bản quyết định mục 2, 3, 7 điểm 1–2; KE-HOACH-PHASE-2.md mục 2.1; DEC-57, DEC-61). Menu sáu mục và nút "Liên hệ" (mục 3.1):
+Trang chủ · Giải pháp ▾ · Sản phẩm ▾ · Dự án · Kiến thức · Về DTS ▾ · ☎ · VI/EN · Liên hệ.
 
 | Trang | Địa chỉ tiếng Việt | Địa chỉ tiếng Anh |
 |---|---|---|
-| Trang chủ | `/` | `/en` |
-| Giới thiệu | `/gioi-thieu` | `/en/about` |
-| Giải pháp và sản phẩm | `/giai-phap` | `/en/solutions` |
-| Lĩnh vực | `/giai-phap/<linh-vuc>` | `/en/solutions/<field>` |
-| Hạng mục con | `/giai-phap/<linh-vuc>/<hang-muc>` | `/en/solutions/<field>/<item>` |
-| Dự án, chi tiết dự án | `/du-an`, `/du-an/<ten>` | `/en/projects`, `/en/projects/<name>` |
-| Tài liệu | `/tai-lieu` | `/en/literature` |
-| Tin tức và sự kiện, bài viết | `/tin-tuc`, `/tin-tuc/<ten>` | `/en/news`, `/en/news/<name>` |
-| Liên hệ | `/lien-he` | `/en/contact` |
-| Quản trị | `/_studio` (mặc định của Nuxt Studio) | |
+| Trang chủ (bảy khối, mục 4) | `/` | `/en` |
+| Giải pháp | `/giai-phap` | `/en/solutions` |
+| Nhóm, hạng mục, trang tổng hợp theo nhãn (một tầng, mã không trùng) | `/giai-phap/<mã>` | `/en/solutions/<mã-en>` |
+| Sản phẩm; DTS Gateway, DTS Monitor | `/san-pham`, `/san-pham/<mã>` | `/en/products`, `/en/products/<mã-en>` |
+| Tài liệu và tải về; Hỗ trợ và bảo hành | `/san-pham/tai-lieu`, `/san-pham/ho-tro-bao-hanh` | `/en/products/downloads`, `/en/products/support` |
+| Dự án, chi tiết dự án | `/du-an`, `/du-an/<mã>` | `/en/projects`, `/en/projects/<mã-en>` |
+| Kiến thức, bài viết | `/kien-thuc`, `/kien-thuc/<mã>` | `/en/knowledge`, `/en/knowledge/<mã-en>` |
+| Câu hỏi thường gặp; Công cụ tự kiểm tra | `/kien-thuc/cau-hoi-thuong-gap`, `/kien-thuc/cong-cu-tu-kiem-tra` | `/en/knowledge/faq`, `/en/knowledge/self-check` |
+| Về DTS: Giới thiệu, Năng lực và quy trình, Đội ngũ, Đối tác · Khách hàng · Chứng chỉ | `/gioi-thieu`, `/nang-luc`, `/doi-ngu`, `/doi-tac` | `/en/about`, `/en/capabilities`, `/en/team`, `/en/partners` |
+| Liên hệ; Chính sách bảo mật; Điều khoản sử dụng; Sơ đồ trang | `/lien-he`, `/chinh-sach-bao-mat`, `/dieu-khoan-su-dung`, `/so-do-trang` | `/en/contact`, `/en/privacy-policy`, `/en/terms-of-use`, `/en/sitemap` |
+| Bảng duyệt hình (nội bộ, chỉ bản thử, chặn lập chỉ mục) | `/noi-bo/duyet-hinh` | — |
+| Quản trị | `/_studio` (Nuxt Studio, bản máy chủ Node) | |
+| Máy tìm kiếm | `/robots.txt`, `/sitemap.xml` (sinh lúc dựng) | |
 
-Bốn lĩnh vực (DEC-28) và mã: `phan-mem` (Phần mềm và chuyển đổi số), `he-thong-nhung` (Hệ thống nhúng và tự động hóa), `an-toan-thong-tin` (An toàn thông tin), `nang-luong` (Giải pháp năng lượng).
+- Bốn nhóm (mục 2, mã tiếng Việt / tiếng Anh): `nang-luong` / `energy-management`, `tu-dong-hoa` / `industrial-automation`, `phan-mem` /
+  `software-digital-transformation`, `thiet-ke-theo-yeu-cau` / `custom-engineering`; 15 hạng mục và trang "AI trong công nghiệp"
+  (`ai-trong-cong-nghiep` / `ai-in-industry`) theo bảng mục 2.1 của bản kế hoạch. Số nhóm đọc từ `content/nhom/` (lưới, menu co giãn 3–5).
+- Địa chỉ tiếng Anh dùng mã tiếng Anh riêng (`ma_en`); nút đổi ngôn ngữ và hreflang nối hai bản qua mã nội bộ. Mã tiếng Việt trên địa
+  chỉ tiếng Anh (và ngược lại) là 404.
+- Chuyển hướng 301 cho địa chỉ Phase 1 (12 dòng, bản kế hoạch mục 2.2): `chuyen-huong.mjs`, dùng chung cho máy chủ Node (routeRules),
+  máy chủ tĩnh của bộ kiểm và bộ kiểm. Đích chưa có ở chế độ dựng thì lùi về trang cha, rồi trang chủ của ngôn ngữ, rồi `/`.
+- Chế độ chạy thật (`DTS_CHE_DO=chay-that`) chỉ dựng trang đã duyệt ở từng ngôn ngữ (mục 6, 7 điểm 5); trang danh sách (Giải pháp, Dự
+  án, Tài liệu) chỉ dựng khi còn ít nhất một mục đã duyệt; `/en` chỉ dựng khi trang chủ tiếng Anh đã duyệt (chưa thì nút đổi ngôn ngữ ẩn).
 
 ## 5. Mô hình nội dung
 
-Mọi trường chữ có hai bản `vi` và `en`. Tên trường dưới đây là gợi ý.
+Một nguồn: `05-website/web/mo-hinh-noi-dung.mjs` (Nuxt Content, form của Nuxt Studio và bộ kiểm cùng đọc). Mọi trường chữ là khối
+`{ vi, en }`; tên phụ dưới tiêu đề là tên ở ngôn ngữ kia. Bảng CSV đóng băng từ 25/11, nội dung sửa thẳng trong `content/`.
 
-**Lĩnh vực** (`content/linh-vuc/<ma>.yml`)
-- `ma`, `thu_tu`, `ten`, `ten_phu` (tên tiếng kia hiện dưới tiêu đề), `tom_tat`, `tong_quan`
-- `bieu_tuong` (tên file trong `tai-san/bieu-tuong/`), `hinh_the`, `hinh_dau_trang`
-- `noi_bat`: ba dòng hiện trên thẻ ở trang chủ
+Trường chung (Phase 2, DEC-62): `trang_thai: { vi, en }` (`nhap` | `da-duyet`) ở mọi bộ; bộ có trang riêng có `ma` (mã nội bộ, tên file,
+địa chỉ tiếng Việt) và `ma_en`; dữ liệu mẫu để bày khối có `mau: true` (nhãn MẪU; không bao giờ hiện ở chạy thật). Chỗ chờ nội dung thật
+viết trong ngoặc vuông ở cả hai ngôn ngữ; bản tiếng Anh nội dung dài chờ tiếng Việt duyệt ghi `[English draft pending Vietnamese approval]`.
 
-**Hạng mục con** (`content/hang-muc/<linh-vuc>/<ma>.md`)
-- `ma`, `linh_vuc`, `thu_tu`, `loai`: `san-pham` hoặc `dich-vu` hoặc `giai-phap`
-- `ten`, `ten_phu`, `mo_ta`, `ket_qua_ban_giao` (danh sách), `bieu_tuong`
-- `tieu_bieu` (có hiện trên thẻ trang chủ không), `co_trang_rieng` (bật trang chi tiết khi đủ nội dung)
-- Thân bài Markdown: nội dung trang chi tiết; với sản phẩm có thêm `thong_so` (bảng), `hinh`
+| Bộ | File | Trường chính |
+|---|---|---|
+| Nhóm | `content/nhom/<ma>.yml` | `thu_tu`, `ten`, `nhu_cau`, `tom_tat`, hình p2 (`hinh_the`, `hinh_dau_trang`), `lien_quan`, `dai_rieng` |
+| Hạng mục | `content/hang-muc/<ma>.md` (một tầng) | `nhom`, `thu_tu`, `so_hieu`, `ten`, `pham_vi`, `cong_nghe` (`ai`, `iot`, `ban-sao-so`), `lien_quan` (`ma`, `khac_biet`), `bieu_tuong`, `cau_hoi`, `so_do` |
+| Trang tổng hợp theo nhãn | `content/trang-nhan/<ma>.yml` | `nhan`, `ten`, `mo_ta` (tự bật khi nhãn có từ ba hạng mục) |
+| Sản phẩm | `content/san-pham/<ma>.yml` | `loai`, `ten`, `tom_tat`, `tong_quan`, `tinh_nang`, `thong_so` (chữ "hỗ trợ" + giao thức chỉ ở đây, DEC-59), `mo_rong`, `thiet_bi_kiem_thu`, `so_do_dau_noi`, `tai_lieu` |
+| Dự án | `content/du-an/<ma>.md` | `ten`, `nhom`, `khach_hang`, `bai_toan`, `pham_vi`, `ket_qua`, `nam`, `anh`, `mau` |
+| Bài viết | `content/bai-viet/<ma>.md` (+ `<ma>.en.md`) | `tieu_de`, `ngay`, `loai` (`bai-viet-ky-thuat`, `tin-tuc-su-kien`), `tom_tat`, `tac_gia`, `thu_tu_dang`, `nhom`, `lien_quan`, `cong_nghe` |
+| Câu hỏi thường gặp | `content/cau-hoi/<ma>.yml` | `hoi`, `dap`, `gan_voi` |
+| Đối tác, khách hàng, chứng chỉ, đội ngũ | `content/doi-tac/`, `khach-hang/`, `chung-chi/`, `doi-ngu/` | tên, lĩnh vực / đơn vị cấp; đội ngũ ẩn danh theo nhóm chuyên môn (`ho_ten`, `anh` để trống) |
+| Tài liệu | `content/tai-lieu/<ma>.yml` | `ten`, `loai`, `so_trang`, `ngay_cap_nhat`, `tep` (PDF trong `public/tai-lieu/`), `ngon_ngu` |
+| Trang đơn | `content/trang/<ten>.yml` | khối chữ riêng (trang chủ bảy khối, Giới thiệu, Giải pháp, Dự án, Tài liệu, Kiến thức, Liên hệ, Chính sách) |
+| Trang khung | `content/trang-khung/<ten-trang>.yml` | `ten`, `mo_ta`, `doan`, `khoi` (Sản phẩm, Năng lực, Đội ngũ, Đối tác, Điều khoản, Sơ đồ trang…) |
+| Thông tin chung | `content/cai-dat.yml` | tên công ty, địa chỉ, điện thoại, email, quy trình năm bước, câu kêu gọi, nhãn dùng chung, **`cong_tac`** |
 
-**Dự án** (`content/du-an/<ma>.md`): `ten`, `khach_hang` hoặc `loai_hinh`, `linh_vuc`, `pham_vi`, `ket_qua`, `nam`, `hinh`, thân bài.
-
-**Bài viết** (`content/tin-tuc/<ma>.md`): `tieu_de`, `ngay`, `loai` (tin tức hoặc sự kiện), `tom_tat`, `hinh`, thân bài.
-
-**Tài liệu** (`content/tai-lieu/<ma>.yml`): `ten`, `loai`, `so_trang`, `ngay_cap_nhat`, `tep` (đường dẫn file tải về), `ngon_ngu`.
-
-**Trang đơn** (`content/trang/gioi-thieu.md`, `lien-he.md`, `trang-chu.yml`): các khối chữ riêng của trang.
-
-**Thông tin chung** (`content/cai-dat.yml`): tên công ty hai ngôn ngữ, mã số thuế, địa chỉ, điện thoại, email, năm bước quy trình triển khai, câu kêu gọi cuối trang.
+Công tắc khối (`cai-dat.yml` → `cong_tac`, bước 7; mục 6, 7 điểm 5): mỗi trang / khuôn một nhóm, mỗi khối một công tắc (tên như
+`data-khoi` của khối); không ghi là bật, `false` là tắt. Bảng tên: `KHOI_CONG_TAC` trong `mo-hinh-noi-dung.mjs`; mã đọc bằng `useCongTac()`.
 
 Quy tắc mở rộng:
-- Thêm hạng mục con: thêm một file. Menu, thẻ, danh sách tự sinh.
-- Hạng mục con dùng **bộ biểu tượng lục giác**, không vẽ cảnh 3D riêng. Cần biểu tượng mới thì vẽ thêm một nét vẽ 56×56 theo đúng kiểu đang có.
-- Thêm lĩnh vực thứ năm: phải xếp lại lưới bốn cột ở trang chủ và bảng lĩnh vực trong menu. Không làm tự động.
-- Một lĩnh vực quá sáu hạng mục: bảng lĩnh vực trong menu chuyển sang nhiều cột.
+- Thêm nhóm, hạng mục, sản phẩm, dự án, bài viết, tài liệu, câu hỏi: thêm một file. Menu, lưới, trang danh sách, sơ đồ trang, sitemap.xml
+  tự sinh; trang hai ngôn ngữ dựng sẵn theo trạng thái. Bộ kiểm "Quy tắc mở rộng Phase 2" thử bằng file mẫu (`kiem/mau-thu/`).
+- Mã không trùng trong từng ngôn ngữ, không trùng địa chỉ nguồn chuyển hướng (bộ kiểm chặn).
+- Hạng mục dùng bộ biểu tượng lục giác (`bieu-tuong-luc-giac.mjs`); 3–5 nhóm thì lưới và bảng menu tự co giãn.
 
 ## 6. Bảng thông số giao diện
 
@@ -110,22 +126,29 @@ Lấy từ bản v9. Số đo chi tiết hơn thì đọc trong file demo.
 
 ## 7. Thành phần giao diện cần dựng
 
-| Thành phần | Mô tả ngắn | Ở đâu trong v9 |
+Phase 2 (bản quyết định mục 3, 4, 5, 12.3, 14). Thành phần nằm trong `05-website/web/app/components/`.
+
+| Thành phần | Mô tả ngắn | Dùng ở |
 |---|---|---|
-| Thanh menu nổi | Nền trắng bo góc, bám đầu trang, vạch tiến độ cuộn, bảng bốn lĩnh vực, nút Liên hệ, nút đổi ngôn ngữ (chưa có trong demo) | đầu mọi trang |
-| Đầu trang chủ | Nền tối, lưới hạt, hình ba tầng, câu chủ đề, hai nút, dải bốn lĩnh vực | trang chủ |
-| Đầu trang con | Nền tối, lưới hạt, quầng sáng, hình riêng từng trang, đường dẫn, tiêu đề có vạch | mười trang con |
-| Thẻ lĩnh vực | Hình, số thứ tự, tên hai ngôn ngữ, tóm tắt, ba dòng nổi bật | trang chủ, trang Giải pháp |
-| Dải "Yêu cầu khác" | Dải nền tối dẫn sang Liên hệ | dưới các thẻ lĩnh vực |
-| Khối sản phẩm | Hình bên này, chữ bên kia, danh sách tính năng, bảng thông số | Phần mềm, Hệ thống nhúng |
-| Dòng dịch vụ | Biểu tượng lục giác, tên hai ngôn ngữ, mô tả, khung "Kết quả bàn giao" | bốn trang lĩnh vực |
-| Sơ đồ giám sát điện năng | Bốn vật nối nhau, gói tin chạy | trang chủ, Giải pháp năng lượng |
-| Ba lợi ích | Ba thẻ có biểu tượng | trang chủ |
-| Quy trình triển khai | Năm nút lục giác nối bằng đường có mũi tên; trên điện thoại thành trục dọc | nhiều trang |
-| Thẻ tin, thẻ dự án, dòng tài liệu | | Tin tức, Dự án, Tài liệu |
-| Câu hỏi thường gặp | Khối mở ra, đóng vào | Giải pháp năng lượng |
-| Biểu mẫu liên hệ | Xem mục 9 | Liên hệ |
-| Dải kêu gọi, chân trang | | cuối mọi trang |
+| Thanh menu (`ThanhMenu`, `useCauTrucMenu`) | Sáu mục, bảng Giải pháp bốn cột theo nhóm (co giãn 3–5) và một liên kết AI, bảng Sản phẩm / Về DTS, ☎, đổi ngôn ngữ, nút Liên hệ; điện thoại: nhóm gập; mẫu disclosure WAI | mọi trang |
+| Đổi ngôn ngữ (`DoiNgonNgu`) | Nối hai bản qua mã nội bộ; bản kia không có thì về trang chủ ngôn ngữ kia; trang chủ kia cũng không có thì ẩn | mọi trang |
+| Đầu trang chủ (`DauTrangChu`) | Câu chủ đề, dòng phụ mục 1.2, một nút Liên hệ DTS, hình ba tầng có ba vùng liên kết | trang chủ khối 1 |
+| Khối trang chủ | `KhoiLinhVucTrangChu` (+ `LuoiTheLinhVuc`, `TheLinhVuc` kiểu Phase 2, `TheNhomDai`), `KhoiNenTang` (chuỗi Đo → Kết nối → Phân tích → Tối ưu, `SoDoGiamSat`, `ManHinhGiamSatMinhHoa` nhãn "dữ liệu mô phỏng"), `QuyTrinh`, `KhoiDuAnTieuBieu`, `KhoiDoiNguKienThuc`, `KhoiLienHeTrangChu` | trang chủ khối 2–7 |
+| Đầu trang con (`DauTrangCon`) | Nền tối, lưới hạt, hình riêng, đường dẫn (kèm dữ liệu có cấu trúc BreadcrumbList), tiêu đề, tên ở ngôn ngữ kia | mọi trang con |
+| Khuôn nhóm / hạng mục (`pages/giai-phap/[ma].vue`) | Khuôn mục 5: tổng quan, hạng mục, nhu cầu, giải pháp và sơ đồ (`SoDoKienTruc` khi duyệt), phạm vi, kết quả, ứng dụng AI, sản phẩm, dự án / bài viết, câu hỏi, liên quan, nhãn công nghệ | 4 nhóm, 15 hạng mục |
+| Trang tổng hợp theo nhãn (`KhuonTrangNhan`) | Gom hạng mục, bài viết theo nhãn | AI trong công nghiệp |
+| Khuôn sản phẩm (`pages/san-pham/[ma].vue`) | Tổng quan, tính năng, bảng thông số (`data-bang-thong-so`), sơ đồ đấu nối, tài liệu, câu hỏi | DTS Gateway, DTS Monitor |
+| Trang khung (`TrangKhung`, `KhoiTrangKhung`) | Đầu trang + khối chữ từ `content/trang-khung/`; khối toàn chỗ chờ tự ẩn ở chạy thật | Năng lực, Đội ngũ, Đối tác, Hỗ trợ… |
+| Thẻ dự án, thẻ bài, dòng tài liệu, `NhanMau` | Nhãn MẪU trên dữ liệu mẫu (không hiện ở chạy thật) | Dự án, Kiến thức, Tài liệu, trang chủ |
+| Câu hỏi thường gặp (`CauHoiThuongGap`) | Khối mở / đóng; trang riêng có dữ liệu có cấu trúc FAQPage (chỉ câu đã duyệt) | hạng mục, sản phẩm, Kiến thức |
+| Biểu tượng lục giác (`BieuTuongLucGiac`) | Tự vẽ nét một lần (chờ duyệt) | Bảng duyệt hình |
+| Biểu mẫu liên hệ, bản đồ (`BieuMauLienHe`, `BanDo`) | Mục 9 | Liên hệ |
+| Dải kêu gọi (`DaiKeuGoi`), chân trang (`ChanTrang`) | Chân trang mục 3.2 (thông tin công ty, bốn liên kết pháp lý) | mọi trang |
+| SEO chung (`app.vue`, `useDuLieuCauTruc`) | canonical, hreflang (chỉ bản đã dựng), og:image (ảnh chia sẻ), Organization | mọi trang |
+| Bảng duyệt hình (`pages/noi-bo/duyet-hinh.vue`) | Hình và chuyển động chờ duyệt, chỉ bản thử | nội bộ |
+
+Mỗi khối chính có công tắc trong `cai-dat.yml` (mục 5). Chuyển động theo bốn nguyên tắc mục 14.4 (tắt khi giảm chuyển động, dừng khi ra
+khỏi màn hình).
 
 ## 8. Chuyển động
 
@@ -154,14 +177,21 @@ Quy tắc bắt buộc khi viết lại:
 
 ## 10. Tài sản đã có
 
-`05-website/tai-san/` (32 file SVG mở độc lập được):
-- `hinh/ba-tang.svg`; `hinh/linh-vuc-<ma>.svg` (4); `hinh/dau-trang-<trang>.svg` (10); `hinh/so-do-giam-sat-dien-nang.svg`; `hinh/thiet-bi-gateway.svg`; `hinh/man-hinh-phan-mem.svg` (hình minh họa giao diện, không phải ảnh chụp sản phẩm thật).
-- `bieu-tuong/luc-giac-<ten>.svg` (11): `soft`, `chip`, `shield`, `bolt`, `test`, `support`, `board`, `gear`, `alert`, `survey`, `design`.
-- `bieu-tuong/loi-ich-<ten>.svg` (3).
+- `05-website/tai-san/` (bản gốc SVG Phase 1, giữ nguyên) và `05-website/web/app/assets/hinh/`: hình ba tầng, hình đầu trang các trang con,
+  sơ đồ giám sát điểm đo, hình thiết bị gateway; **tám hình lĩnh vực Phase 2 đã duyệt 30/11** (`p2-linh-vuc-<nhóm>.svg`,
+  `p2-dau-trang-<nhóm>.svg`, sinh bằng `scripts/ve-hinh-phase-2.mjs`).
+- Hình, chuyển động chờ duyệt (Đợt 2, 3 của Bảng duyệt hình): `app/assets/hinh-duyet/` — đầu trang Giải pháp, Sản phẩm, 16 biểu tượng lục
+  giác, sơ đồ kể chuyện, sơ đồ kiến trúc 1.1–1.4, màn hình giám sát bản "sống". Chưa dùng ở trang thật.
+- Biểu tượng lục giác đang dùng: `public/bieu-tuong/luc-giac-*.svg` (bộ Phase 1, trừ khiên đã bỏ).
+- Logo: `public/logo-dts.png` đúng byte `01-goc/Logo_DTS.png` (mã SHA-256 trong `01-goc/SHA256SUMS.txt`); bản nhẹ `public/logo/`
+  (`npm run tao-logo`). Bản vector `03-nhan-dien/logo/dts-logo.svg` bị cắt đỉnh chữ, **không dùng**.
+- Biểu tượng trang (favicon) tạm thu nhỏ từ logo gốc, chờ duyệt.
+- **Ảnh chia sẻ mạng xã hội** (bước 7, mục 16): `public/chia-se/<trang-chu|mã nhóm>-<vi|en>.png`, 1200 × 630, ghép từ hình đã duyệt + logo +
+  tên công ty, tên nhóm (không chữ quảng cáo); tạo lại bằng `npm run tao-anh-chia-se`.
+- Màn hình giám sát minh họa dựng bằng mã, số liệu mô phỏng (`app/utils/mo-phong-nang-luong.ts`).
 
-Logo: dùng `01-goc/Logo_DTS.png`. Bản vector `03-nhan-dien/logo/dts-logo.svg` bị cắt đỉnh chữ, **không dùng**. Nên dựng lại bản vector từ `01-goc/Logo_DTS.ai`.
-
-Chưa có: ảnh thật (thiết bị, màn hình phần mềm, công trình, con người), ảnh chia sẻ mạng xã hội, biểu tượng trang (favicon).
+Chưa có: ảnh thật (thiết bị DTS Gateway, màn hình phần mềm DTS Monitor, công trình, con người), file PDF hồ sơ năng lực, logo khách hàng /
+đối tác (không trưng logo hãng khi chưa có quan hệ chính thức, mục 12.2).
 
 ## 11. Tiêu chí nghiệm thu
 

@@ -18,9 +18,29 @@ const laTrang404 = useLaTrang404()
 const coBan = useCoBanNgonNgu()
 const ngonNguCuaLink = (h?: string) => (h === 'en' || h?.startsWith('en-') ? 'en' : 'vi')
 
+// Bước 7 (bản quyết định mục 16): ảnh chia sẻ mặc định là ảnh trang chủ (public/chia-se/, npm run tao-anh-chia-se); trang nhóm, hạng
+// mục đặt ảnh của nhóm. Địa chỉ tuyệt đối theo SITE_URL. Organization toàn website (chỉ dữ liệu thật của cai-dat.yml).
+const { locale } = useI18n()
+const route = useRoute()
+const tuyetDoi = useDiaChiTuyetDoi()
+useSeoMeta({
+  ogSiteName: 'DTS',
+  ogType: 'website',
+  ogUrl: () => (laTrang404.value ? undefined : tuyetDoi(route.path)),
+  ogLocale: () => (locale.value === 'en' ? 'en_US' : 'vi_VN'),
+  ogImage: () => tuyetDoi(`/chia-se/trang-chu-${locale.value === 'en' ? 'en' : 'vi'}.png`),
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  twitterCard: 'summary_large_image',
+})
+const toChuc = useToChucDts()
+useDuLieuCauTruc('to-chuc', () => (laTrang404.value || !toChuc.value ? null : toChuc.value))
+
 useHead(() => ({
   htmlAttrs: { lang: head.value.htmlAttrs?.lang },
-  link: laTrang404.value ? [] : (head.value.link ?? []).filter((l) => l.rel !== 'alternate' || !l.hreflang || coBan(ngonNguCuaLink(l.hreflang))),
+  link: laTrang404.value ? [] : (head.value.link ?? []).filter((l) => l.rel !== 'alternate' || !l.hreflang || coBan(ngonNguCuaLink(l.hreflang)))
+    // Vòng sửa 1 bước 7 (soát G1): trang chủ tiếng Việt viết thống nhất có / cuối (như sitemap.xml, og:url, dữ liệu có cấu trúc)
+    .map((l) => (l.href === tuyetDoi('/').replace(/\/$/, '') ? { ...l, href: tuyetDoi('/') } : l)),
   meta: [...(head.value.meta ?? [])],
   titleTemplate: (tieuDe?: string) => (tieuDe ? `${tieuDe} – DTS` : chu(caiDat.value?.ten_cong_ty)),
 }))

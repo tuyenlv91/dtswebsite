@@ -1,8 +1,9 @@
 import { copyFileSync, existsSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { docChiMuc, diaChiChiTiet, hamCoTrang, hamTrangThaiDiaChi } from './chi-muc-noi-dung.mjs'
+import { docChiMuc, diaChiChiTiet, dongSoDoTrang, hamCoTrang, hamTrangThaiDiaChi } from './chi-muc-noi-dung.mjs'
+import { boQuaChan, choChanTrongHtml, CO_BO_QUA } from './san-sang-chay-that.mjs'
 import { giaiChuyenHuong, routeRulesChuyenHuong } from './chuyen-huong.mjs'
-import { cheDoTuBien } from './trang-thai.mjs'
+import { cheDoTuBien, xoaNgonNguChuaDuyet } from './trang-thai.mjs'
 
 // Phase 2 (bước 2): chế độ dựng 'ban-thu' | 'chay-that' (DTS_CHE_DO lúc dựng; trang-thai.mjs).
 const CHE_DO = cheDoTuBien(process.env.DTS_CHE_DO)
@@ -18,9 +19,13 @@ const CHUYEN_HUONG = giaiChuyenHuong(CHE_DO, CHI_MUC)
 // file thì máy chủ tĩnh trả 404; máy chủ Node dựng động trang KhongTimThay với mã 404.
 const TRA_DIA_CHI = hamTrangThaiDiaChi(CHI_MUC)
 const CO_TRANG = hamCoTrang(CHI_MUC, CHE_DO)
+// Bước 7: trang chủ tiếng Anh chưa duyệt (chạy thật) thì không có bản tiếng Anh nào: không dựng /en, cả trang 404 tiếng Anh (máy chủ
+// tĩnh trả 404.html tiếng Việt cho /en/...; máy chủ Node dựng động trang 404 với liên kết về trang chủ có thật).
+const CO_EN = CO_TRANG('/en')
 function boQuaKhiDungSan(duong: string) {
   if (CHE_DO !== 'chay-that') return false
   const p = duong.split('?')[0]!.replace(/\/_payload\.json$/, '').replace(/(.)\/$/, '$1') || '/'
+  if (!CO_EN && p === '/en/khong-tim-thay') return true
   if (TRA_DIA_CHI(p).trangThai === null) return false
   return !CO_TRANG(p)
 }
@@ -28,17 +33,52 @@ function boQuaKhiDungSan(duong: string) {
 // Cấu hình Nuxt cho website DTS (bước 1: khung, giao diện chung, song ngữ; bước 2: nội dung, trang quản trị).
 // Xem 05-website/DAC-TA-WEBSITE.md mục 3, 4, 5; cách chạy trang quản trị: QUAN-TRI.md.
 
-// Địa chỉ gốc dùng cho thẻ hreflang và canonical. Chưa có tên miền (DEC-31):
-// tạm dùng địa chỉ của máy chủ kiểm trên máy; khi có tên miền, đặt biến môi trường
-// SITE_URL=https://<ten-mien> trước lệnh `npm run generate`.
-const SITE_URL = process.env.SITE_URL || 'http://localhost:4173'
+// Địa chỉ gốc dùng cho thẻ hreflang, canonical, sơ đồ trang XML, dữ liệu có cấu trúc, ảnh chia sẻ. Chưa có tên miền (DEC-31).
+// Bước 7: dựng CHẠY THẬT bắt buộc đặt SITE_URL=https://<ten-mien> (thiếu thì dừng, xem dưới). Bản thử không bắt buộc (chặn lập chỉ
+// mục): mặc định địa chỉ máy chủ kiểm trên máy; bản thử dev.dts-tech.vn nên dựng với SITE_URL=https://dev.dts-tech.vn.
+const SITE_URL = (process.env.SITE_URL || 'http://localhost:4173').replace(/\/+$/, '')
+// Tiến trình là lệnh dựng (build / generate), không phải dev, typecheck, prepare
+const LA_LENH_DUNG = process.argv.includes('generate') || process.argv.includes('build')
+if (CHE_DO === 'chay-that' && LA_LENH_DUNG) {
+  if (!process.env.SITE_URL || !/^https?:\/\/[^/\s]+$/.test(SITE_URL) || /localhost|127\.0\.0\.1/.test(SITE_URL)) {
+    throw new Error(`[DTS] Dựng chạy thật (DTS_CHE_DO=chay-that) cần biến môi trường SITE_URL là địa chỉ gốc của website, ví dụ `
+      + `SITE_URL=https://dts-tech.vn (không có / cuối, không phải localhost). Giá trị hiện tại: ${process.env.SITE_URL ? `"${process.env.SITE_URL}"` : 'chưa đặt'}. `
+      + `SITE_URL dùng cho canonical, hreflang, sitemap.xml, robots.txt, dữ liệu có cấu trúc và ảnh chia sẻ.`)
+  }
+}
+
+// Bước 7 (bản quyết định mục 16): robots.txt và sitemap.xml tính lúc dựng, phục vụ bằng server/routes/ và dựng sẵn thành file tĩnh.
+// Bản thử: chặn mọi máy tìm kiếm (thêm header X-Robots-Tag ở routeRules); chạy thật: cho phép, trỏ sitemap.xml.
+const ROBOTS = CHE_DO === 'chay-that'
+  ? `User-agent: *\nAllow: /\nDisallow: /_studio\nDisallow: /api/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
+  : 'User-agent: *\nDisallow: /\n'
+const thoatXml = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const SITEMAP = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+  ...dongSoDoTrang(CHI_MUC, CHE_DO).map((d) => [
+    '  <url>',
+    `    <loc>${thoatXml(SITE_URL + d.loc)}</loc>`,
+    ...(d.khac.length > 1
+      ? [...d.khac.map((k) => `    <xhtml:link rel="alternate" hreflang="${k.ngonNgu}" href="${thoatXml(SITE_URL + k.loc)}"/>`),
+          ...d.khac.filter((k) => k.ngonNgu === 'vi').map((k) => `    <xhtml:link rel="alternate" hreflang="x-default" href="${thoatXml(SITE_URL + k.loc)}"/>`)]
+      : []),
+    '  </url>',
+  ].join('\n')),
+  '</urlset>',
+  '',
+].join('\n')
+
+// Bước 7 (mục 6, mục 7 điểm 6): dựng chạy thật bị CHẶN khi một trang dựng ra (tức trang đã duyệt) còn ngoặc vuông hoặc nhãn MẪU.
+// Soát HTML từng trang lúc dựng sẵn (san-sang-chay-that.mjs); có chỗ chặn thì lệnh dựng dừng với danh sách. Cờ bỏ qua tường minh
+// DTS_BO_QUA_CHAN_NGOAC=1 chỉ để dựng thử nghiệm (bản dựng ghi lại cờ này trong chuyen-huong.json, bộ kiểm nêu rõ).
+const BO_QUA_CHAN = boQuaChan()
+const CHO_CHAN: Array<{ diaChi: string, cho: Array<{ loai: string, doan: string }> }> = []
 
 // Hai cách dựng (QUAN-TRI.md):
 // - `nuxt generate`: bản tĩnh thuần (xem thử, bộ kiểm). Không có máy chủ nên không có trang quản trị: bỏ Nuxt Studio.
 // - `nuxt build`: máy chủ Node; trang công khai vẫn dựng sẵn (prerender), /_studio và đường đăng nhập chạy động.
 const DUNG_TINH = process.argv.includes('generate')
-// Tiến trình là lệnh dựng (build / generate), không phải dev, typecheck, prepare
-const LA_LENH_DUNG = process.argv.includes('generate') || process.argv.includes('build')
 // Thư mục ra của bản máy chủ; bộ kiểm đặt riêng để không đè bản tĩnh trong .output
 const THU_MUC_RA = process.env.DTS_THU_MUC_RA
 
@@ -171,7 +211,9 @@ export default defineNuxtConfig({
       // Trang không tìm thấy dựng sẵn có nội dung (hiện được cả khi không có JS — soát vòng 2, N2):
       // /khong-tim-thay và /en/khong-tim-thay đi qua trang bắt mọi địa chỉ; móc 'close' bên dưới chép chúng
       // thành 404.html và en/404.html. Máy chủ phục vụ en/404.html cho địa chỉ /en/... (kiem/may-chu-tinh.mjs; bước 7).
-      routes: ['/', '/en', '/khong-tim-thay', '/en/khong-tim-thay', '/chinh-sach-bao-mat', '/en/privacy-policy', ...TRANG_CHI_TIET],
+      routes: ['/', '/en', '/khong-tim-thay', '/en/khong-tim-thay', '/chinh-sach-bao-mat', '/en/privacy-policy', ...TRANG_CHI_TIET,
+        // Bước 7: robots.txt, sitemap.xml (server/routes/) thành file tĩnh
+        '/robots.txt', '/sitemap.xml'],
       failOnError: true,
       // Vòng sửa 1 bước 3: chạy thật bỏ trang chưa duyệt (boQuaKhiDungSan)
       ignore: [boQuaKhiDungSan],
@@ -179,6 +221,40 @@ export default defineNuxtConfig({
   },
 
   hooks: {
+    // Vòng sửa 1 bước 7 (soát N4): bản máy chủ Node có Nuxt Studio; mã khởi động nạp động phần trình duyệt của Studio (kèm bộ tô màu mã
+    // shiki, ~1 MB) nên MỌI trang công khai có <link rel="prefetch"> tới các chunk đó (tổng tải 610–625 KiB). Bỏ gợi ý nạp trước (prefetch,
+    // preload) cho các chunk CHỈ dùng bởi Studio: đạt tới được từ mã Studio (nuxt-studio) mà không chunk nào của website nhập tĩnh. Mã vẫn
+    // nạp khi thật sự cần (trang /_studio, chế độ xem trước); chỉ bỏ gợi ý trong HTML.
+    'build:manifest'(manifest) {
+      const laStudio = (k: string) => k.includes('nuxt-studio')
+      const ke = (k: string, dong: boolean) => [...(manifest[k]?.imports ?? []), ...(dong ? (manifest[k]?.dynamicImports ?? []) : [])]
+      const bao = (goc: string[], dong: boolean, chan: (k: string) => boolean) => {
+        const tap = new Set<string>()
+        const ngan = [...goc]
+        while (ngan.length) {
+          const k = ngan.pop()!
+          if (tap.has(k) || !manifest[k] || chan(k)) continue
+          tap.add(k)
+          ngan.push(...ke(k, dong))
+        }
+        return tap
+      }
+      // Không đi vào điểm vào của website (chunk Studio có nhập ngược mã khởi động)
+      const tuStudio = bao(Object.keys(manifest).filter(laStudio), true, (k) => !!manifest[k]?.isEntry)
+      // Chunk website cần nạp tĩnh: từ mọi điểm vào và trang (không phải Studio), chỉ theo nhập tĩnh
+      const goc = Object.keys(manifest).filter((k) => manifest[k]!.isEntry || (manifest[k]!.isDynamicEntry && !tuStudio.has(k)))
+      const canTinh = bao(goc, false, laStudio)
+      const chiStudio = new Set([...tuStudio].filter((k) => !canTinh.has(k)))
+      for (const k of chiStudio) { manifest[k]!.prefetch = false; manifest[k]!.preload = false }
+      for (const v of Object.values(manifest)) if (v.dynamicImports) v.dynamicImports = v.dynamicImports.filter((k) => !chiStudio.has(k))
+      if (LA_LENH_DUNG && chiStudio.size) console.info(`[DTS] bỏ gợi ý nạp trước ${chiStudio.size} chunk chỉ dùng cho Nuxt Studio`)
+    },
+    // Vòng sửa 1 bước 7 (soát N1): chạy thật — xóa giá trị ngôn ngữ chưa duyệt trong mọi khối { vi, en } trước khi vào cơ sở dữ liệu Nuxt
+    // Content (HTML, _payload.json, sql_dump không còn bản nháp của ngôn ngữ đó). File chưa duyệt cả hai ngôn ngữ đã không được nạp
+    // (content.config.ts).
+    'content:file:afterParse'(ctx) {
+      if (CHE_DO === 'chay-that') xoaNgonNguChuaDuyet(ctx.content as Record<string, unknown>)
+    },
     // Phase 2: ở chế độ chạy thật (DTS_CHE_DO=chay-that lúc dựng), trang nội bộ /noi-bo/... không được dựng ra
     'pages:extend'(pages) {
       if (process.env.DTS_CHE_DO !== 'chay-that') return
@@ -187,6 +263,26 @@ export default defineNuxtConfig({
       }
     },
     'nitro:init'(nitro) {
+      // Bước 7: soát chỗ chặn chạy thật trong từng trang dựng sẵn (chỉ chế độ chạy thật)
+      if (CHE_DO === 'chay-that') {
+        nitro.hooks.hook('prerender:route', (r) => {
+          if (r.error || r.skip || !r.fileName?.endsWith('.html') || /khong-tim-thay|404/.test(r.fileName)) return
+          const cho = choChanTrongHtml(r.contents ?? '')
+          if (cho.length) CHO_CHAN.push({ diaChi: r.route, cho })
+        })
+        nitro.hooks.hook('prerender:done', () => {
+          if (!CHO_CHAN.length) return
+          const ds = CHO_CHAN.sort((a, b) => a.diaChi.localeCompare(b.diaChi))
+            .map((x) => `  ${x.diaChi}: ${x.cho.map((c) => c.doan).join(' | ')}`).join('\n')
+          if (BO_QUA_CHAN) {
+            console.warn(`\n[DTS] CẢNH BÁO: ${CHO_CHAN.length} trang đã duyệt còn ngoặc vuông / nhãn MẪU — bỏ qua chặn vì ${CO_BO_QUA}=1. KHÔNG dùng bản dựng này để chạy thật.\n${ds}\n`)
+            return
+          }
+          throw new Error(`[DTS] Không dựng chạy thật: ${CHO_CHAN.length} trang đã duyệt còn ngoặc vuông hoặc nhãn MẪU (bản quyết định mục 6, 7 điểm 6).\n${ds}\n`
+            + `Bổ sung nội dung thật (hoặc đưa trang / khối về nháp, hoặc tắt khối bằng công tắc trong cai-dat.yml) rồi dựng lại. Danh sách việc: npm run san-sang. `
+            + `Dựng thử nghiệm bỏ qua chặn: đặt ${CO_BO_QUA}=1 (không dùng để chạy thật).`)
+        })
+      }
       nitro.hooks.hook('close', () => {
         // Phase 2: bảng chuyển hướng đã giải của bản dựng này, đặt cạnh thư mục public (không phục vụ ra ngoài):
         // máy chủ tĩnh của bộ kiểm (kiem/may-chu-tinh.mjs) đọc để trả 301 đúng như bản máy chủ Node.
@@ -198,7 +294,8 @@ export default defineNuxtConfig({
         // tiến trình là lệnh dựng (`nuxt build` / `nuxt generate`), không bao giờ từ máy chủ phát triển hay lệnh khác.
         const dungThuMuc = LA_LENH_DUNG && (!THU_MUC_RA || resolve(nitro.options.output.dir) === resolve(THU_MUC_RA))
         if (dungThuMuc && !nitro.options.dev && nitro.options.preset !== 'nitro-prerender' && nitro.options.output.dir && existsSync(nitro.options.output.dir)) {
-          writeFileSync(join(nitro.options.output.dir, 'chuyen-huong.json'), JSON.stringify({ cheDo: CHE_DO, bang: CHUYEN_HUONG }, null, 2))
+          // Bước 7: kèm địa chỉ gốc, cờ bỏ qua chặn và chỗ chặn của bản dựng (bộ kiểm đọc)
+          writeFileSync(join(nitro.options.output.dir, 'chuyen-huong.json'), JSON.stringify({ cheDo: CHE_DO, siteUrl: SITE_URL, boQuaChanNgoac: CHE_DO === 'chay-that' && BO_QUA_CHAN, choChan: CHO_CHAN, bang: CHUYEN_HUONG }, null, 2))
         }
         const thuMuc = nitro.options.output.publicDir
         if (!thuMuc) return
@@ -215,6 +312,8 @@ export default defineNuxtConfig({
   // (NUXT_LIEN_HE_SMTP_HOST, ...; xem .env.example và QUAN-TRI.md). Không ghi khóa vào mã.
   // Phase 2 (KE-HOACH-PHASE-2.md, quyết định mục 6, 16): trang nội bộ không cho máy tìm kiếm lập chỉ mục.
   routeRules: {
+    // Bước 7 (mục 16): bản thử chặn lập chỉ mục mọi trang (kèm robots.txt Disallow: /)
+    ...(CHE_DO === 'chay-that' ? {} : { '/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } } }),
     '/noi-bo/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
     // Phase 2 (bước 2): 12 dòng chuyển hướng 301 (chuyen-huong.mjs), đích đã giải theo chế độ dựng
     ...routeRulesChuyenHuong(CHUYEN_HUONG),
@@ -225,7 +324,11 @@ export default defineNuxtConfig({
       // Chế độ dựng: 'ban-thu' (mặc định, hiện mọi thứ) hoặc 'chay-that' (DTS_CHE_DO=chay-that): trang nội bộ trả 404;
       // nhóm, hạng mục, bài viết, dự án chỉ hiện bản đã duyệt của ngôn ngữ đang xem (useHienThi, trang-thai.mjs).
       cheDo: CHE_DO,
+      // Bước 7: địa chỉ gốc (dữ liệu có cấu trúc, ảnh chia sẻ: địa chỉ tuyệt đối)
+      siteUrl: SITE_URL,
     },
+    // Bước 7: robots.txt, sitemap.xml đã tính lúc dựng (server/routes/)
+    seo: { robots: ROBOTS, sitemap: SITEMAP },
     lienHe: {
       smtpHost: '',
       smtpPort: '',

@@ -42,14 +42,17 @@ useLuoiHat(vung, canvas, dangDung, { toiThieu: 18, toiDa: 64, dienTich: 26000, k
 // Nhãn ba tầng trong hình là liên kết như v9 (Phần cứng → nhóm Thiết kế và phát triển theo yêu cầu, Phần mềm → nhóm Phần mềm,
 // Giải pháp → trang Giải pháp); tai-san ghi href="#<mã trang>" của bản demo, ở đây thay bằng địa chỉ thật theo ngôn ngữ.
 // Phase 2 (bước 2): Hệ thống nhúng thuộc nhóm thiet-ke-theo-yeu-cau; nhóm chưa hiện (chế độ chạy thật, chưa duyệt) thì về trang Giải pháp.
+// Bước 7: trang Giải pháp cũng chưa có (chạy thật, chưa nhóm nào duyệt) thì tầng không có liên kết (den rỗng; HinhSvg bỏ href).
+const { hien: hienTrang } = useTrangDon()
+const denGiaiPhap = () => (hienTrang('giai-phap') ? localePath('giai-phap') : '')
 const denNhom = (ma: string) => {
   const n = nhom.value.find((x) => x.ma === ma)
-  return n && coHien(n) ? duongDanGiaiPhap(n) : localePath('giai-phap')
+  return n && coHien(n) ? duongDanGiaiPhap(n) : denGiaiPhap()
 }
 const lienKetTang = computed(() => ({
   'he-thong-nhung': { den: denNhom('thiet-ke-theo-yeu-cau'), nhan: t('hinh.tangPhanCung') },
   'phan-mem': { den: denNhom('phan-mem'), nhan: t('hinh.tangPhanMem') },
-  'giai-phap': { den: localePath('giai-phap'), nhan: t('hinh.tangGiaiPhap') },
+  'giai-phap': { den: denGiaiPhap(), nhan: t('hinh.tangGiaiPhap') },
 }))
 // Phase 2, bước 6 (để lại từ bước 4): thứ tự Tab của ba liên kết theo thứ tự đọc trên → dưới (Giải pháp, Phần mềm, Phần cứng).
 // Ba tầng trong hình phải vẽ từ dưới lên (tầng trên đè tầng dưới) nên không đảo được thứ tự DOM của chúng. Thay vào đó, ba nhãn

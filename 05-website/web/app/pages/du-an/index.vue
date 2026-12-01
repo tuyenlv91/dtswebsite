@@ -6,7 +6,9 @@
 const { t, locale } = useI18n()
 const { chu } = useChu()
 const localePath = useLocalePath()
-const { data: trang } = await useAsyncData('noi-dung:trang-du-an', () => queryCollection('du_an_trang').first())
+// Bước 7 (mục 7 điểm 5): chạy thật, bản chưa duyệt của trang là 404 (máy chủ Node dựng động cũng vậy)
+const { hien } = useTrangDon()
+const { data: trang } = await useAsyncData('noi-dung:trang-du-an', async () => (hien('du-an') ? queryCollection('du_an_trang').first() : null))
 const { locDuLieu } = useHienThi()
 const { data: duAn } = await useAsyncData('noi-dung:du-an', async () => locDuLieu(await queryCollection('du_an').all()))
 // Phase 2 (bước 2): chế độ chạy thật chỉ hiện dự án đã duyệt ở ngôn ngữ đang xem; địa chỉ tiếng Anh dùng ma_en
@@ -27,7 +29,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <div v-if="trang" data-trang-du-an>
+  <KhongTimThay v-if="!trang" />
+  <div v-else data-trang-du-an>
     <DauTrangCon
       :tieu-de="t('trang.duAn.tieuDe')"
       :ten-phu="t('trang.duAn.tenPhu')"

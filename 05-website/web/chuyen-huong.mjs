@@ -7,7 +7,8 @@
 // Chỉ cho địa chỉ đã từng tồn tại ở Phase 1. 12 dòng; hai dòng có `<mã>` (viết `/**`) áp cho mọi bài.
 //
 // Đích giải theo chế độ lúc dựng: đích chưa có trang (hoặc ở chế độ chạy thật, chưa duyệt) thì lùi lần lượt theo cột
-// `lui` tới trang cha đầu tiên có trang. Trang chủ của mỗi ngôn ngữ luôn có, làm chỗ lùi cuối cùng.
+// `lui` tới trang cha đầu tiên có trang, rồi trang chủ của ngôn ngữ, rồi trang chủ tiếng Việt (luôn có; bước 7: trang chủ tiếng Anh
+// theo trạng thái như mọi trang khác).
 import { docChiMuc, hamCoTrang } from './chi-muc-noi-dung.mjs'
 
 /**
@@ -41,7 +42,8 @@ export function giaiChuyenHuong(cheDo, chiMuc = docChiMuc()) {
   const coTrang = hamCoTrang(chiMuc, cheDo)
   return BANG_CHUYEN_HUONG.map((d) => {
     const trangChu = d.tu.startsWith('/en') ? '/en' : '/'
-    const dich = [d.den, ...d.lui, trangChu].find((u) => coTrang(u)) ?? trangChu
+    // Bước 7: /en cũng theo trạng thái (chạy thật, trang chủ en chưa duyệt thì không có) → chỗ lùi cuối cùng là trang chủ tiếng Việt
+    const dich = [d.den, ...d.lui, trangChu, '/'].find((u) => coTrang(u)) ?? '/'
     return { ...d, dich, daLui: dich !== d.den }
   })
 }

@@ -12,19 +12,21 @@ const localePath = useLocalePath()
 const laTrang404 = useLaTrang404()
 // Vòng sửa 1 bước 5 (soát N2): trang không có bản ở ngôn ngữ kia (chạy thật: chưa duyệt, không dựng) → về trang chủ ngôn ngữ kia
 const coBan = useCoBanNgonNgu()
+// Bước 7 (mục 7 điểm 5): trang chủ ngôn ngữ kia cũng chưa dựng (chạy thật: trang chủ en chưa duyệt) → ẩn lựa chọn ngôn ngữ đó.
+const { hien } = useTrangDon()
 function diaChi(ma: 'vi' | 'en') {
   if (laTrang404.value || !coBan(ma)) return localePath('index', ma)
   return switchLocalePath(ma) || localePath('index', ma)
 }
 
-const cacNgonNgu = [
+const cacNgonNgu = computed(() => ([
   { ma: 'vi', nhan: 'VI', lang: 'vi' },
   { ma: 'en', nhan: 'EN', lang: 'en' },
-] as const
+] as const).filter((nn) => nn.ma === locale.value || hien('index', nn.ma)))
 </script>
 
 <template>
-  <div class="doi-ngon-ngu" role="group" :aria-label="t('ngonNgu.nhan')">
+  <div v-if="cacNgonNgu.length > 1" class="doi-ngon-ngu" role="group" :aria-label="t('ngonNgu.nhan')">
     <template v-for="nn in cacNgonNgu" :key="nn.ma">
       <span
         v-if="nn.ma === locale"

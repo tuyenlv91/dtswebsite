@@ -17,6 +17,10 @@ export function useDungKhiAn(phanTu: Ref<HTMLElement | null>) {
 
   onMounted(() => {
     capNhatThe()
+    // Vòng sửa 2 bước 7: biết ngay lúc gắn phần tử có đang ngoài màn hình không (không đợi lần báo đầu của IntersectionObserver) — khối
+    // trang chủ hydrate muộn (khi gần vào khung nhìn) có thể gắn lúc đang ngoài màn hình; không để hoạt ảnh chạy trong lúc chờ.
+    const r = phanTu.value?.getBoundingClientRect()
+    if (r && (r.width || r.height)) ngoaiManHinh.value = r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth
     document.addEventListener('visibilitychange', capNhatThe)
     if (phanTu.value && 'IntersectionObserver' in window) {
       quanSat = new IntersectionObserver((ds) => {

@@ -19,6 +19,8 @@ const { data: trang } = await useAsyncData('noi-dung:trang-gioi-thieu', async ()
 const laCho = laChuCho
 // Vòng sửa 1 (soát S2): khối toàn chỗ chờ tự ẩn ở chạy thật (useHienThi().hienKhoiCho)
 const { hienKhoiCho } = useHienThi()
+// Bước 7: công tắc ẩn hiện từng khối (content/cai-dat.yml cong_tac; useCongTac)
+const { bat } = useCongTac()
 const hienDinhHuong = computed(() => !!trang.value?.dinh_huong && hienKhoiCho(chu(trang.value.dinh_huong.tam_nhin.mo_ta), chu(trang.value.dinh_huong.su_menh.mo_ta)))
 const hienVanHoa = computed(() => !!trang.value && hienKhoiCho(chu(trang.value.van_hoa.mo_ta), ...trang.value.van_hoa.gia_tri.flatMap((g) => [chu(g.ten), chu(g.mo_ta)])))
 const hienThuNgo = computed(() => !!trang.value?.thu_ngo && hienKhoiCho(...trang.value.thu_ngo.noi_dung.map((d) => chu(d))))
@@ -87,7 +89,7 @@ useSeoMeta({
         </dl>
       </div>
     </section>
-    <section v-if="trang.dinh_huong && hienDinhHuong" class="sec nhat" aria-labelledby="dinh-huong-tieu-de" data-khoi="dinh-huong">
+    <section v-if="bat('gioi_thieu', 'dinh-huong') && (trang.dinh_huong && hienDinhHuong)" class="sec nhat" aria-labelledby="dinh-huong-tieu-de" data-khoi="dinh-huong">
       <div class="khung">
         <KhoiTieuDe id-tieu-de="dinh-huong-tieu-de" :nhan="chu(trang.dinh_huong.nhan)" :tieu-de="chu(trang.dinh_huong.tieu_de)" />
         <ul class="ben hai-cot" data-tam-nhin-su-menh>
@@ -98,7 +100,7 @@ useSeoMeta({
         </ul>
       </div>
     </section>
-    <section v-if="hienVanHoa" class="sec" aria-labelledby="van-hoa-tieu-de" data-khoi="van-hoa">
+    <section v-if="bat('gioi_thieu', 'van-hoa') && (hienVanHoa)" class="sec" aria-labelledby="van-hoa-tieu-de" data-khoi="van-hoa">
       <div class="khung">
         <KhoiTieuDe
           id-tieu-de="van-hoa-tieu-de"
@@ -114,13 +116,13 @@ useSeoMeta({
         </ul>
       </div>
     </section>
-    <section v-if="trang.thu_ngo && hienThuNgo" class="sec nhat" aria-labelledby="thu-ngo-tieu-de" data-khoi="thu-ngo">
+    <section v-if="bat('gioi_thieu', 'thu-ngo') && (trang.thu_ngo && hienThuNgo)" class="sec nhat" aria-labelledby="thu-ngo-tieu-de" data-khoi="thu-ngo">
       <div class="khung">
         <KhoiTieuDe id-tieu-de="thu-ngo-tieu-de" :nhan="chu(trang.thu_ngo.nhan)" :tieu-de="chu(trang.thu_ngo.tieu_de)" />
         <p v-for="(d, i) in trang.thu_ngo.noi_dung" :key="i" :class="laCho(chu(d)) ? 'cho-noi-dung' : 'doan-tong-quan'">{{ chu(d) }}</p>
       </div>
     </section>
-    <section v-if="trang.ve_dts && veDts.length" class="sec" aria-labelledby="ve-dts-tieu-de" data-khoi="ve-dts">
+    <section v-if="bat('gioi_thieu', 've-dts') && (trang.ve_dts && veDts.length)" class="sec" aria-labelledby="ve-dts-tieu-de" data-khoi="ve-dts">
       <div class="khung">
         <h2 id="ve-dts-tieu-de" class="nhan-khoi">{{ chu(trang.ve_dts.tieu_de) }}</h2>
         <ul class="ds-ve-dts">

@@ -12,6 +12,8 @@ const localePath = useLocalePath()
 const { chu } = useChu()
 const { loc, locDuLieu } = useHienThi()
 const { hien } = useTrangDon()
+// Bước 7: công tắc ẩn hiện từng khối (content/cai-dat.yml cong_tac; useCongTac)
+const { bat } = useCongTac()
 const { data: duLieu } = await useAsyncData('noi-dung:doi-tac-trang', async () => {
   if (!hien('doi-tac')) return { khachHang: [], doiTac: [], chungChi: [] }
   const [khachHang, doiTac, chungChi] = await Promise.all([
@@ -29,7 +31,7 @@ const theoKhoi = computed<Record<string, Muc[]>>(() => ({
 }))
 const { laChayThat } = useHienThi()
 // Ba khối dữ liệu (khách hàng, đối tác, chứng chỉ); có dữ liệu thật (không phải MẪU) thì mỗi nhóm một khối riêng
-const cacKhoi = (tr: { khoi?: KhoiTrang[] | null } | null | undefined) => (tr?.khoi ?? []).filter((x) => x.ma !== 'hop-tac')
+const cacKhoi = (tr: { khoi?: KhoiTrang[] | null } | null | undefined) => (tr?.khoi ?? []).filter((x) => x.ma !== 'hop-tac' && bat('doi_tac', x.ma))
 const coDuLieuThat = computed(() => Object.values(theoKhoi.value).some((ds) => ds.some((x) => !x.mau)))
 const lienKetHopTac = computed(() => (hien('lien-he') ? `${localePath('lien-he')}?nhu-cau=hop-tac` : null))
 </script>
@@ -72,7 +74,7 @@ const lienKetHopTac = computed(() => (hien('lien-he') ? `${localePath('lien-he')
       </template>
       <!-- Hợp tác cùng DTS [CÒN MỞ]: khung; câu chờ tự ẩn ở chạy thật, nút dẫn tới Liên hệ vẫn có -->
       <template v-for="k in (tr?.khoi ?? []).filter((x: KhoiTrang) => x.ma === 'hop-tac')" :key="k.ma">
-        <KhoiTrangKhung v-if="lienKetHopTac || !laChayThat" :khoi="{ ...k, muc: null, mo_ta: laChayThat ? (k.mo_ta ?? []).filter((d) => !laChuCho(chu(d))) : k.mo_ta }" nen="nhat">
+        <KhoiTrangKhung v-if="bat('doi_tac', 'hop_tac') && (lienKetHopTac || !laChayThat)" :khoi="{ ...k, muc: null, mo_ta: laChayThat ? (k.mo_ta ?? []).filter((d) => !laChuCho(chu(d))) : k.mo_ta }" nen="nhat">
           <NuxtLink v-if="lienKetHopTac && k.muc?.[0]" class="nut nut-ho-phach nut-hop-tac" :to="lienKetHopTac" data-lien-ket-hop-tac>{{ chu(k.muc[0].ten) }}</NuxtLink>
         </KhoiTrangKhung>
       </template>

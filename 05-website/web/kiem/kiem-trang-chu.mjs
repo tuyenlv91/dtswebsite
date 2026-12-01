@@ -24,145 +24,14 @@ export function demBanGhiMau(chuoi) {
   duyet(goc)
   return dem
 }
-import { GOC_URL, V9_URL, BE_RONG_ANH, THU_MUC_ANH, THU_MUC_BAO_CAO, THU_MUC_WEB, CHROME, NGUONG } from './cau-hinh.mjs'
+import { GOC_URL, V9_URL, THU_MUC_BAO_CAO, NGUONG } from './cau-hinh.mjs'
+import { chiChayThat } from './kiem-phase-2.mjs'
 
 const ketQua = (loi, ghiChu = []) => ({ dat: loi.length === 0, loi, ghiChu })
 const AN_V9 = '.demo{display:none!important}'
 
-// ===== 1. Khung trang chủ so với v9 (390/768/1440): ảnh đặt cạnh nhau, nền và hình từng khối, thành phần =====
-// Đo bằng DOM ở cả hai bản: dãy khối từ đầu trang tới dải kêu gọi (nền tối / trắng / xám, có hình lớn hay không,
-// nhãn khối), đầu trang (câu chủ đề, cụm chuyển sắc, nhãn, hai nút, lưới hạt, quầng theo con trỏ, vạch quét, hình ba tầng,
-// dải bốn lĩnh vực, chiều cao), số thẻ / lợi ích / bước / thẻ tin / sơ đồ, số cột từng lưới, tràn ngang.
-async function doTrangChu(trinhDuyet, url, laV9, be) {
-  const ctx = await trinhDuyet.newContext({ viewport: { width: be, height: 900 }, reducedMotion: 'reduce' })
-  const trang = await ctx.newPage()
-  await trang.goto(url, { waitUntil: 'networkidle' })
-  if (laV9) { await trang.addStyleTag({ content: AN_V9 }); await trang.waitForTimeout(400) }
-  await trang.evaluate(() => document.fonts.ready)
-  const khung = await trang.evaluate((laV9) => {
-    const goc = laV9 ? document.getElementById('home') : document.querySelector('[data-trang-chu]')
-    if (!goc) return null
-    const khoi = [...goc.children]
-    if (!laV9) { const kg = document.querySelector('[data-keu-goi]'); if (kg) khoi.push(kg) }
-    const nen = (el) => {
-      const st = getComputedStyle(el)
-      if (st.backgroundColor === 'rgb(244, 246, 249)') return 'xám'
-      if (/gradient/.test(st.backgroundImage)) return 'tối'
-      return 'trắng'
-    }
-    // hình lớn: SVG có viewBox rộng ≥ 200 (hình minh họa, sơ đồ, ô chờ ảnh) hoặc canvas
-    const soHinh = (el) => [...el.querySelectorAll('svg[viewBox], canvas')].filter((x) => x.tagName === 'CANVAS' || Number(x.getAttribute('viewBox').split(/[\s,]+/)[2]) >= 200).length
-    const cot = (el) => (el ? getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length : null)
-    const S = laV9
-      ? { hero: '.hero', nhanKhoi: '.kick', eyebrow: '.eyebrow', em: 'h1 em', nutDau: '.hero .btns a', caps: '.caps', capsA: '.caps a', canvas: '.hero canvas', quang: '.hero .hglow', quet: '.hero .scanl', baTang: '.hart svg', the: '.gcard:not(.gask)', gask: '.gask', luoi: '.gcards', ben: '.ben > div', luoiBen: '.ben', buoc: '.step', steps: '.steps', tin: '.ncard', luoiTin: '.ncards', soDo: '.arch', nutGp: '.sec.pale .center a', mau: { 'nút chính đầu trang': '#home .hero .btns a.btn.amber', 'nút phụ đầu trang': '#home .hero .btns a.btn.ghost', 'nút giải pháp tiêu biểu': '#home .sec.pale .center a', 'nút dải kêu gọi': '#home .cta a.btn', 'liên kết "Yêu cầu khác"': '#home .gask .more', 'nhãn đầu trang': '#home .eyebrow', 'cụm chữ chuyển sắc': '#home .hero h1 em' } }
-      : { hero: '[data-dau-trang-chu]', nhanKhoi: '.nhan-khoi', eyebrow: '.eyebrow', em: 'h1 em', nutDau: '[data-dau-trang-chu] .btns a', caps: '.caps', capsA: '.caps a', canvas: '[data-dau-trang-chu] canvas', quang: '[data-dau-trang-chu] .hglow', quet: '[data-dau-trang-chu] .scanl', baTang: '[data-ba-tang] svg', the: '.gcard', gask: '.gask', luoi: '.gcards', ben: '.ben > li', luoiBen: '.ben', buoc: '.step', steps: '.steps', tin: '.ncard', luoiTin: '.ncards', soDo: '.arch', nutGp: '[data-giai-phap-tieu-bieu] .center a', mau: { 'nút chính đầu trang': '[data-nut-linh-vuc]', 'nút phụ đầu trang': '[data-nut-lien-he-dau]', 'nút giải pháp tiêu biểu': '[data-nut-giai-phap-tieu-bieu]', 'nút dải kêu gọi': '[data-keu-goi] a.nut', 'liên kết "Yêu cầu khác"': '[data-yeu-cau-khac] .more', 'nhãn đầu trang': '[data-dau-trang-chu] .eyebrow', 'cụm chữ chuyển sắc': '[data-dau-trang-chu] h1 em' } }
-    const q = (s) => [...goc.querySelectorAll(s)]
-    const hero = goc.querySelector(S.hero)
-    const h1 = hero?.querySelector('h1')
-    const em = hero?.querySelector(S.em)
-    const stEm = em ? getComputedStyle(em) : null
-    return {
-      khoi: khoi.map((k) => ({ cao: Math.round(k.getBoundingClientRect().height), nen: nen(k), hinh: soHinh(k) > 0, nhan: [...k.querySelectorAll(S.nhanKhoi)].map((x) => x.textContent.trim()) })),
-      caoDau: hero ? Math.round(hero.getBoundingClientRect().height) : null,
-      h1: h1?.textContent.replace(/\s+/g, ' ').trim(), coH1: h1 ? getComputedStyle(h1).fontSize : null,
-      em: em?.textContent.trim(), emChuyenSac: !!stEm && /gradient/.test(stEm.backgroundImage) && /text/.test(stEm.backgroundClip + stEm.webkitBackgroundClip),
-      eyebrow: hero?.querySelector(S.eyebrow)?.textContent.trim(), soNutDau: q(S.nutDau).length,
-      coLuoiHat: !!goc.querySelector(S.canvas), coQuang: !!goc.querySelector(S.quang), coQuet: !!goc.querySelector(S.quet),
-      baTang: goc.querySelector(S.baTang)?.getAttribute('viewBox') ?? null,
-      soCaps: q(S.capsA).length, cotCaps: cot(goc.querySelector(S.caps)),
-      soThe: q(S.the).length, soGask: q(S.gask).length, cotThe: cot(goc.querySelector(S.luoi)),
-      soBen: q(S.ben).length, cotBen: cot(goc.querySelector(S.luoiBen)),
-      soBuoc: q(S.buoc).length, cotBuoc: cot(goc.querySelector(S.steps)),
-      soTin: q(S.tin).length, cotTin: cot(goc.querySelector(S.luoiTin)),
-      soSoDo: q(S.soDo).length, soNutGp: q(S.nutGp).length,
-      // Màu nút chính/phụ và màu nhấn của trang chủ (soát bước 4, S2): nền (màu + các màu của dải chuyển sắc) và màu chữ
-      mau: Object.fromEntries(Object.entries(S.mau).map(([ten, chon]) => {
-        const el = document.querySelector(chon)
-        if (!el) return [ten, null]
-        const st = getComputedStyle(el)
-        const cacMau = (x) => [...x.matchAll(/rgba?\([^)]+\)/g)].map((m) => m[0])
-        return [ten, { chu: st.color, nen: st.backgroundColor, dai: cacMau(st.backgroundImage) }]
-      })),
-      tran: document.documentElement.scrollWidth - window.innerWidth,
-    }
-  }, laV9)
-  const anh = await trang.screenshot({ fullPage: true })
-  await ctx.close()
-  return { khung, anh }
-}
 
-async function ghepCanhNhau(trinhDuyet, anhTrai, anhPhai, nhanTrai, nhanPhai, fileRa) {
-  const ctx = await trinhDuyet.newContext({ viewport: { width: 400, height: 300 } })
-  const trang = await ctx.newPage()
-  const b64 = (b) => 'data:image/png;base64,' + b.toString('base64')
-  await trang.setContent(`<html><body style="margin:0;background:#888;font:14px sans-serif;display:flex;gap:12px;padding:12px;align-items:flex-start">
-    <figure style="margin:0"><figcaption style="color:#fff;padding:4px 0">${nhanTrai}</figcaption><img src="${b64(anhTrai)}"></figure>
-    <figure style="margin:0"><figcaption style="color:#fff;padding:4px 0">${nhanPhai}</figcaption><img src="${b64(anhPhai)}"></figure></body></html>`)
-  await trang.evaluate(() => Promise.all([...document.images].map((i) => i.decode())))
-  await trang.screenshot({ path: fileRa, fullPage: true, type: 'jpeg', quality: 70 })
-  await ctx.close()
-}
 
-export async function kiemKhungTrangChu(trinhDuyet) {
-  const loi = []
-  const ghiChu = []
-  const thuMuc = path.join(THU_MUC_ANH, 'trang-chu')
-  fs.rmSync(thuMuc, { recursive: true, force: true })
-  fs.mkdirSync(thuMuc, { recursive: true })
-  for (const be of BE_RONG_ANH) {
-    const moi = await doTrangChu(trinhDuyet, GOC_URL + '/', false, be)
-    const cu = await doTrangChu(trinhDuyet, `${V9_URL}#home`, true, be)
-    await ghepCanhNhau(trinhDuyet, moi.anh, cu.anh, `Bản mới / — ${be}px`, `v9 #home — ${be}px`, path.join(thuMuc, `trang-chu-${be}.jpg`))
-    const a = moi.khung
-    const b = cu.khung
-    const ten = `${be}px /`
-    if (!a) { loi.push(`${ten}: không thấy [data-trang-chu]`); continue }
-    const bang = (nhan, x, y) => { if (JSON.stringify(x) !== JSON.stringify(y)) loi.push(`${ten}: ${nhan} bản mới ${JSON.stringify(x)}, v9 ${JSON.stringify(y)}`) }
-    const gan = (nhan, x, y, l) => { if (x == null || y == null || Math.abs(x - y) > l) loi.push(`${ten}: ${nhan} bản mới ${x}, v9 ${y} (lệch cho phép ${l})`) }
-    bang('số khối (đầu trang → dải kêu gọi)', a.khoi.length, b.khoi.length)
-    bang('nền từng khối (tối/trắng/xám)', a.khoi.map((k) => k.nen), b.khoi.map((k) => k.nen))
-    bang('khối có hình lớn (SVG minh họa, canvas)', a.khoi.map((k) => k.hinh), b.khoi.map((k) => k.hinh))
-    bang('nhãn khối theo thứ tự', a.khoi.map((k) => k.nhan), b.khoi.map((k) => k.nhan))
-    bang('câu chủ đề (h1)', a.h1, b.h1)
-    bang('cỡ chữ câu chủ đề', a.coH1, b.coH1)
-    bang('cụm chữ chuyển sắc', a.em, b.em)
-    bang('cụm chữ có dải chuyển sắc', a.emChuyenSac, b.emChuyenSac)
-    bang('nhãn đầu trang', a.eyebrow, b.eyebrow)
-    bang('số nút đầu trang', a.soNutDau, b.soNutDau)
-    bang('đầu trang có lưới hạt', a.coLuoiHat, b.coLuoiHat)
-    bang('đầu trang có quầng theo con trỏ', a.coQuang, b.coQuang)
-    bang('đầu trang có vạch quét', a.coQuet, b.coQuet)
-    bang('hình ba tầng (viewBox)', a.baTang, b.baTang)
-    // ±24px: v9 không có phông Be Vietnam Pro trên máy nên vẽ bằng phông thay thế hẹp hơn; với phông thật, tên tiếng Anh
-    // một ô của dải lĩnh vực xuống thêm một dòng ở 390px (+21px). Khung, thứ tự, số ô vẫn so chính xác ở trên.
-    gan('chiều cao đầu trang', a.caoDau, b.caoDau, 24)
-    for (const [k, nhan] of [['soCaps', 'số ô dải lĩnh vực'], ['cotCaps', 'số cột dải lĩnh vực'], ['soThe', 'số thẻ lĩnh vực'], ['soGask', 'số dải "Yêu cầu khác"'], ['cotThe', 'số cột thẻ lĩnh vực'],
-      ['soBen', 'số thẻ lợi ích'], ['cotBen', 'số cột thẻ lợi ích'], ['soBuoc', 'số bước quy trình'], ['cotBuoc', 'số cột quy trình'], ['soTin', 'số thẻ tin'], ['cotTin', 'số cột thẻ tin'],
-      ['soSoDo', 'số sơ đồ'], ['soNutGp', 'nút của giải pháp tiêu biểu']]) bang(nhan, a[k], b[k])
-    // Chiều cao từng khối sau đầu trang ±12px (soát bước 4, S4; đầu trang so riêng ở trên)
-    // Góp ý sau nâng cấp 1 (mục 2): khối Quy trình trình bày lại (bảng nền tối, nút tròn, thẻ chữ) — cố ý cao hơn v9; không
-    // so chiều cao khối này (số bước, số cột, chữ từng bước vẫn so ở trên và ở mục nội dung trang chủ)
-    for (let i = 1; i < Math.min(a.khoi.length, b.khoi.length); i++) {
-      if (a.khoi[i].nhan.includes('Quy trình') || b.khoi[i].nhan.includes('Quy trình')) continue
-      gan(`chiều cao khối ${i + 1} (${(b.khoi[i].nhan[0] ?? b.khoi[i].nen)})`, a.khoi[i].cao, b.khoi[i].cao, 12)
-    }
-    // Màu nút và màu nhấn so với v9, mỗi kênh ±4/255
-    const rgb = (x) => (x.match(/[\d.]+/g) ?? []).map(Number)
-    const gioiMau = (x, y) => { const u = rgb(x); const v = rgb(y); return u.length === v.length && u.every((c, j) => Math.abs(c - v[j]) <= (j === 3 ? 0.02 : 4)) }
-    for (const k of Object.keys(b.mau)) {
-      const x = a.mau[k]; const y = b.mau[k]
-      if (!x || !y) { loi.push(`${ten}: không đo được màu của ${k} (mới ${!!x}, v9 ${!!y})`); continue }
-      if (!gioiMau(x.chu, y.chu)) loi.push(`${ten}: màu chữ ${k} bản mới ${x.chu}, v9 ${y.chu}`)
-      if (!gioiMau(x.nen, y.nen)) loi.push(`${ten}: màu nền ${k} bản mới ${x.nen}, v9 ${y.nen}`)
-      if (x.dai.length !== y.dai.length || !x.dai.every((m, j) => gioiMau(m, y.dai[j]))) loi.push(`${ten}: dải màu nền ${k} bản mới ${JSON.stringify(x.dai)}, v9 ${JSON.stringify(y.dai)}`)
-    }
-    if (a.tran > 0) loi.push(`${ten}: tràn ngang ${a.tran}px`)
-    ghiChu.push(`${be}px: ${a.khoi.length} khối, nền ${a.khoi.map((k) => k.nen + (k.hinh ? '+hình' : '')).join(' / ')}; đầu trang ${a.caoDau}/${b.caoDau}px, các khối ${a.khoi.slice(1).map((k, i) => `${k.cao}/${b.khoi[i + 1]?.cao}`).join(', ')}px (mới/v9)`)
-  }
-  ghiChu.push(`ảnh đặt cạnh v9 (cả trang): bao-cao/kiem/anh/trang-chu/ — ${BE_RONG_ANH.join(', ')}px`)
-  ghiChu.push('so bằng số đo DOM: nền và hình từng khối, nhãn khối, câu chủ đề, cụm chuyển sắc, đầu trang (lưới hạt, quầng, vạch quét, ba tầng, hai nút, chiều cao ±24px), số thẻ/lợi ích/bước/thẻ tin/sơ đồ, số cột, tràn ngang; chiều cao từng khối ±12px; màu chữ, màu nền và dải màu của 5 nút/liên kết chính, nhãn đầu trang, cụm chuyển sắc (±4/255)')
-  return ketQua(loi, ghiChu)
-}
 
 // ===== 2. Câu chủ đề và các khối có mặt đủ ở vi / en, đúng câu trong content/ =====
 const CHU_VIET = /[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i
@@ -349,7 +218,7 @@ export async function kiemBayKhoiTrangChu(trinhDuyet, { cheDo = 'ban-thu', gocUr
 // với DTS_CHE_DO=chay-that): không có thuộc tính data-nhan-mau, không bản ghi "mau": true, không câu nào của dữ liệu mẫu
 // (tên dự án, khách hàng, đối tác, vai trò đội ngũ mẫu).
 export function kiemKhongMauChayThat(thuMucRa, cheDo) {
-  if (cheDo !== 'chay-that') return ketQua([], [`bản dựng ở chế độ ${cheDo}: mục này chỉ áp cho bản dựng chạy thật (DTS_CHE_DO=chay-that hoặc DTS_THU_MUC_CHAY_THAT)`])
+  if (cheDo !== 'chay-that') return chiChayThat(cheDo)
   const loi = []
   const { ban } = docNoiDung()
   const cau = new Set()

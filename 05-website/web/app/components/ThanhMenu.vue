@@ -13,7 +13,8 @@
 // - Điện thoại (≤ 980px): nút ba gạch mở menu thành thẻ nổi; mỗi nhóm là một nút gập (aria-expanded); Esc đóng menu và trả
 //   focus về nút ba gạch; focus giữ trong thanh menu khi menu đang mở (bẫy focus, bước 6 Phase 1).
 const { t } = useI18n()
-const localePath = useLocalePath()
+// Bước 7: logo dẫn về trang chủ có thật (chạy thật, /en chưa dựng thì về /)
+const duongTrangChu = useDuongTrangChu()
 const route = useRoute()
 const { mucDangChon, nhomDangXem } = useMucDangChon()
 const { cacMuc, lienHe, dienThoai } = useCauTrucMenu()
@@ -181,7 +182,7 @@ onBeforeUnmount(() => {
     @focusout="khiFocusRaThanhMenu"
   >
     <div class="bar">
-      <NuxtLink :to="localePath('index')" class="lg" :aria-label="t('chung.veTrangChu')" data-logo>
+      <NuxtLink :to="duongTrangChu()" class="lg" :aria-label="t('chung.veTrangChu')" data-logo>
         <LogoDts />
       </NuxtLink>
 
