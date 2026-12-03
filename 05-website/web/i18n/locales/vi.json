@@ -13,6 +13,7 @@
     "noiDungCho": "Nội dung chờ bổ sung"
   },
   "menu": {
+    "hotline": "Hotline",
     "nhan": "Menu chính",
     "trangChu": "Trang chủ",
     "gioiThieu": "Giới thiệu",
@@ -41,7 +42,7 @@
   "chanTrang": {
     "tieuDeGiaiPhap": "Giải pháp",
     "tieuDeCongTy": "Công ty",
-    "banQuyen": "© 2026 DTS.",
+    "banQuyen": "© Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam. All rights reserved.",
     "tieuDeSanPham": "Sản phẩm",
     "hoSoNangLuc": "Tải hồ sơ năng lực",
     "lienKetKhac": "Thông tin khác",
@@ -158,6 +159,7 @@
     "batBuocGhiChu": "Ô có dấu * là bắt buộc.",
     "bay": "Để trống ô này",
     "chinhSach": "Cách DTS xử lý thông tin doanh nghiệp gửi qua biểu mẫu: xem {lienKet}.",
+    "camKetThongTin": "Thông tin quý doanh nghiệp gửi qua biểu mẫu chỉ dùng để DTS liên hệ lại và trao đổi về yêu cầu kỹ thuật.",
     "dangGui": "Đang gửi yêu cầu…",
     "daGui": "Đã gửi yêu cầu. DTS sẽ liên hệ lại theo số điện thoại đã cung cấp.",
     "loi": {
@@ -193,11 +195,13 @@
     "lienQuan": "Hạng mục liên quan",
     "congNghe": "Công nghệ",
     "hangMucTheoNhom": "Hạng mục theo lĩnh vực",
+    "soHangMuc": "{so} hạng mục",
     "hangMucTheoNhan": "Hạng mục có ứng dụng {nhan}",
     "baiVietTheoNhan": "Bài viết về {nhan}",
     "baiVietLienQuan": "Bài viết liên quan",
     "duAnLienQuan": "Dự án",
-    "ungDungAiLinhVuc": "Ứng dụng AI trong lĩnh vực"
+    "ungDungAiLinhVuc": "Ứng dụng AI trong lĩnh vực",
+    "mucTieu": "Mục tiêu"
   },
   "congNghe": {
     "ai": "AI",
@@ -208,6 +212,8 @@
     "trangKhac": "Trang khác"
   },
   "sanPham": {
+    "nhomHoTro": "Tài liệu và hỗ trợ",
+    "moTaNhomHoTro": "Tài liệu kỹ thuật và dịch vụ sau bán hàng cho các sản phẩm DTS.",
     "thietBi": "Thiết bị",
     "phanMem": "Phần mềm",
     "tinhNang": "Tính năng",
@@ -235,10 +241,8 @@
     "congNghe": "Công nghệ"
   },
   "kienThuc": {
-    "cacNhom": "Các nhóm nội dung",
-    "soCauHoi": "{so} câu hỏi",
-    "xemCauHoi": "Xem câu hỏi thường gặp",
-    "moCongCu": "Mở công cụ tự kiểm tra"
+    "cacNhom": "Tra cứu nhanh",
+    "soCauHoi": "{so} câu hỏi"
   },
   "cauHoi": {
     "lienQuan": "Liên quan"
@@ -253,6 +257,7 @@
     "buoc4": "Số liệu hiện trên màn hình giám sát"
   },
   "lienHeNhanh": {
-    "nhan": "Liên hệ nhanh"
+    "nhan": "Liên hệ nhanh",
+    "nutMo": "Liên hệ"
   }
 }

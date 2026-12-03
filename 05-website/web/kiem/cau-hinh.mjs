@@ -18,7 +18,7 @@ export const V9_URL = 'file:///' + path.join(THU_MUC_KHO, '05-website', 'demo', 
 export const CHROME = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 
 // Phase 2 (bước 2): danh sách trang đọc từ content/ (chi-muc-noi-dung.mjs), không đếm cứng. Không gian /giai-phap/<mã>:
-// mọi nhóm (3–5), hạng mục đầu tiên của mỗi nhóm (cùng một khuôn, không cần đủ 15 trang cho các mục kiểm chạy từng trang)
+// mọi nhóm (3–5), hạng mục đầu tiên của mỗi nhóm (cùng một khuôn, không cần đủ 16 trang cho các mục kiểm chạy từng trang)
 // và trang "AI trong công nghiệp"; mỗi trang theo cặp mã tiếng Việt ↔ mã tiếng Anh (DEC-57).
 const CHI_MUC = docChiMuc(THU_MUC_WEB)
 const capGiaiPhap = (x) => [`/giai-phap/${x.ma}`, `/en/solutions/${x.ma_en}`]
@@ -38,7 +38,8 @@ export const CAP_TRANG = [
   ['/kien-thuc', '/en/knowledge'],
   ['/lien-he', '/en/contact'],
   // Bước 5: trang chính sách bảo mật, một trang chi tiết dự án và một bài viết (nếu có) để mọi mục kiểm chung chạy trên khuôn chi tiết
-  ['/chinh-sach-bao-mat', '/en/privacy-policy'],
+  // 02/12/2026 (góp ý đợt 5): Chính sách bảo mật tạm ẩn (tam_an) thì không kiểm
+  ...(CHI_MUC.trang?.['chinh-sach-bao-mat']?.tam_an ? [] : [['/chinh-sach-bao-mat', '/en/privacy-policy']]),
   ...CHI_MUC.duAn.slice(0, 1).map((x) => [`/du-an/${x.ma}`, `/en/projects/${x.ma_en}`]),
   ...CHI_MUC.baiViet.slice(0, 1).map((x) => [`/kien-thuc/${x.ma}`, `/en/knowledge/${x.ma_en}`]),
   // Phase 2, bước 5: trang Sản phẩm, một trang sản phẩm (cùng một khuôn), Năng lực, Đối tác, Câu hỏi thường gặp (mọi mục kiểm chung
@@ -46,7 +47,8 @@ export const CAP_TRANG = [
   ['/san-pham', '/en/products'],
   ...(CHI_MUC.sanPham ?? []).slice(0, 1).map((x) => [`/san-pham/${x.ma}`, `/en/products/${x.ma_en}`]),
   ['/nang-luc', '/en/capabilities'],
-  ['/doi-tac', '/en/partners'],
+  // 02/12/2026 (góp ý đợt 4, mục 12): trang tạm ẩn (tam_an) không được dựng, bỏ khỏi danh sách kiểm
+  ...(CHI_MUC.trangKhung?.['doi-tac']?.tam_an ? [] : [['/doi-tac', '/en/partners']]),
   ['/kien-thuc/cau-hoi-thuong-gap', '/en/knowledge/faq'],
 ]
 export const MOI_TRANG = CAP_TRANG.flat()

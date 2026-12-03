@@ -2,8 +2,10 @@
    Chỉ dùng biến trong token.css. */
 
 /* Khối (section) nền trắng / nền xám nhạt */
+/* Góp ý đợt 5 (02/12/2026, mục 7): đệm khối 84 → 64px (máy tính), 60 → 48px (≤ 980px), 40px (điện thoại) — hai khối khác nền liền nhau
+   trước cách 168px, nay 128px */
 .sec {
-  padding: var(--k-21) 0;
+  padding: var(--k-16) 0;
 }
 
 .sec.nhat {
@@ -41,6 +43,15 @@
   background: var(--chuyen-sac);
 }
 
+/* Góp ý đợt 8 (mục 4): nhãn nhỏ trên tiêu đề (div.nhan-khoi, "Cam kết", "Tổng quan"…) — dấu lục giác nhỏ màu ngọc thay vạch chuyển sắc */
+div.nhan-khoi::before {
+  width: 12px;
+  height: 13px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--mau-xanh-ngoc);
+}
+
 /* 01/12/2026 (góp ý chủ dự án, mục 5): nhãn dùng làm TIÊU ĐỀ khối (h2, h3 — "Tin tức và sự kiện", "Các hạng mục"…) to và đậm
    hơn hẳn nhãn nhỏ đứng trên tiêu đề (div.nhan-khoi trong KhoiTieuDe), để phân cấp rõ: tiêu đề trang › tiêu đề khối › tên thẻ. */
 :is(h2, h3).nhan-khoi {
@@ -52,11 +63,24 @@
   margin-bottom: var(--k-6);
 }
 
+/* Góp ý đợt 9 (mục 2): bỏ kiểu thước đo của đợt 8 (vạch chia dày, rối mắt). Tiêu đề khối tĩnh, gọn: dấu lục giác đặc một màu
+   (cùng hình bộ biểu tượng DTS) trước chữ, sau chữ là một đường mảnh màu viền chạy hết khung — tách khối với nội dung bên trên,
+   không chuyển sắc, không vạch trang trí. Điểm nhấn của trang để cho hình và biểu tượng, tiêu đề giữ yên. */
 :is(h2, h3).nhan-khoi::before {
-  width: 6px;
-  height: 1.1em;
-  border-radius: 3px;
-  background: linear-gradient(180deg, var(--mau-xanh-sang), var(--mau-xanh-ngoc));
+  width: 12px;
+  height: 14px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--mau-xanh-chu-dao);
+}
+
+.sec:not(.chi-cho) h2.nhan-khoi::after {
+  content: '';
+  flex: 1;
+  min-width: var(--k-12);
+  height: 1px;
+  margin-left: var(--k-2);
+  background: var(--mau-vien);
 }
 
 .tieu-de-khoi {
@@ -163,10 +187,12 @@ a.lien-ket-them:hover::after {
   outline-offset: 3px;
 }
 
-/* Bước 5: dải thông báo (.banner của v9; trước ở trang lĩnh vực, nay dùng chung: trang mẫu Dự án, Tin tức) */
+/* Bước 5: dải thông báo (.banner của v9; trước ở trang lĩnh vực, nay dùng chung: trang mẫu Dự án, Tin tức).
+   Góp ý đợt 9: bỏ vạch màu mép trái — nền vàng nhạt, viền mảnh vàng, bo góc như thẻ */
 .banner {
   background: var(--mau-nen-thong-bao);
-  border-left: 5px solid var(--mau-ho-phach);
+  border: 1px solid var(--mau-vien-ho-phach);
+  border-radius: var(--bo-nho);
   padding: var(--k-3-5) var(--k-4-5);
   margin-bottom: var(--k-7-5);
   font-size: var(--co-chu-bang);
@@ -198,13 +224,18 @@ a.lien-ket-them:hover::after {
 
 @media (max-width: 980px) {
   .sec {
-    padding: var(--k-15) 0;
+    padding: var(--k-12) 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .sec {
+    padding: var(--k-10) 0;
   }
 }
 
 /* Phase 2, bước 5: chỗ chờ nội dung thật (cả câu trong ngoặc vuông) — khung nét đứt như trang nhóm, hạng mục, để người duyệt thấy ngay */
 .cho-noi-dung {
-  max-width: 860px;
   margin: var(--k-3-5) 0 0;
   padding: var(--k-3) var(--k-4);
   border: 1px dashed var(--mau-vien);
@@ -214,7 +245,6 @@ a.lien-ket-them:hover::after {
 
 /* Phase 2, bước 5: đoạn văn tổng quan của các trang con (như .ovl của trang nhóm) */
 .doan-tong-quan {
-  max-width: 860px;
   font-size: var(--co-chu-tong-quan);
   line-height: var(--gian-dong-tong-quan);
   color: var(--mau-chu);
@@ -276,4 +306,95 @@ a.lien-ket-them:hover::after {
   .sec.chi-cho .khung {
     grid-template-columns: 1fr;
   }
+}
+
+/* ===== Góp ý đợt 4 (02/12/2026): bố cục cân đối ===== */
+
+/* Mục 4, 6 (đợt 4) và mục 6 (đợt 5): đoạn văn trải hết chiều rộng khung (bỏ giới hạn 860px). Căn đều hai bên CHỈ ở các đoạn văn
+   rộng (từ khoảng 560px, trên 60 ký tự một dòng): trình duyệt không tách âm tiết tiếng Việt nên ở cột hẹp căn đều làm giãn chữ thành
+   khoảng hở lớn — thẻ, cột hẹp, chú thích giữ căn trái. Ngoại lệ chủ dự án chọn: ba cột 01/02/03 ở Giới thiệu (.abgrid). Điện thoại
+   căn trái. Thêm loại đoạn rộng mới: thêm lớp vào danh sách dưới. */
+@media (min-width: 641px) {
+  :is(.doan-tong-quan, .ovl, .doan, .cau-dan, .ds-dong > li, .mo-dau, .shead.mot-cot > p, .abgrid p,
+    .van-ban-phap-ly p, .than-bai p, .than-bai li, .ghi-chu-linh-vuc, .doan-hai-tang, .ds-bai-viet p, .ds-lien-quan p) {
+    text-align: justify;
+  }
+}
+
+/* Mục 8: lưới đều — số cột theo số thẻ (--so-cot do trang tính bằng soCotDeu(), tối đa 4), thẻ rộng ra lấp đầy khung. Màn hẹp tối
+   đa 2 cột, điện thoại 1 cột.
+   Góp ý đợt 7 (02/12/2026, mục 7): hàng cuối thiếu thẻ thì các thẻ của hàng đó GIÃN RỘNG lấp đủ khung (thẻ rộng hơn nên thấp hơn),
+   thay cho căn giữa để hở hai bên (ví dụ 5 hạng mục Tự động hóa: hàng trên 3 thẻ, hàng dưới 2 thẻ mỗi thẻ rộng nửa khung). */
+.luoi-deu {
+  --khe-luoi: var(--k-5);
+  --cot-luoi: var(--so-cot, 3);
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--khe-luoi);
+}
+
+.luoi-deu > * {
+  flex: 1 1 calc((100% - (var(--cot-luoi) - 1) * var(--khe-luoi)) / var(--cot-luoi));
+  min-width: 0;
+}
+
+/* Góp ý đợt 9c (03/12/2026), chủ dự án chọn phương án A — VẠCH CHỈ THỊ: thẻ chữ (không có ảnh, biểu tượng) có một vạch ngắn màu
+   xanh chủ đạo nằm trên mép trên, lùi vào bằng lề trong của thẻ (như vạch chỉ thị trên bảng điều khiển). Thẻ bấm được: rê chuột /
+   focus thì vạch chạy dài hết thẻ; thẻ tĩnh giữ vạch ngắn (không chuyển động khi không bấm được). Thay cho vạch chuyển sắc kéo hết
+   mép trên / mép trái của các đợt trước. Thẻ cần position: relative và không overflow: hidden. */
+.the-chi-thi {
+  position: relative;
+}
+
+.the-chi-thi::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: var(--k-6);
+  width: var(--k-8);
+  height: 3px;
+  background: var(--mau-xanh-chu-dao);
+  transition: width var(--tg-vua) var(--duong-cong);
+}
+
+/* thẻ đã có viền năng lượng (VienNangLuong) thì vạch đứng yên — không chồng hai hiệu ứng */
+a.the-chi-thi:not(:has(> .vnl)):is(:hover, :focus-visible)::before,
+.the-chi-thi:has(a:not(:has(> .vnl)):is(:hover, :focus-visible))::before {
+  width: calc(100% - 2 * var(--k-6));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .the-chi-thi::before {
+    transition: none;
+  }
+}
+
+/* Góp ý đợt 9c (03/12/2026): lưới thẻ có ảnh (bài viết, dự án) dùng .luoi-deu — hàng cuối thiếu thẻ thì thẻ giãn lấp khung. Ảnh trong
+   thẻ giữ một chiều cao cố định để thẻ giãn rộng không làm ảnh cao vọt, các hàng đều nhau. */
+.luoi-the-anh.luoi-the-anh .ph {
+  aspect-ratio: auto;
+  height: 214px;
+}
+
+@media (max-width: 1100px) {
+  .luoi-deu {
+    --cot-luoi: min(var(--so-cot, 3), 2);
+  }
+}
+
+@media (max-width: 640px) {
+  .luoi-deu {
+    --cot-luoi: 1;
+  }
+}
+
+/* Mục 9: hai khối cùng nền trắng liền nhau trong trang con không cộng đôi khoảng đệm (84 + 84px): khối sau bỏ đệm trên, khoảng cách
+   giữa hai khối còn bằng một lần đệm. Khối nền xám (.nhat), khối chờ (.chi-cho) giữ nguyên. Chỉ áp cho trang con (đầu trang con
+   đứng trước), không áp cho trang chủ (các khối có nền riêng). */
+:is([data-trang-giai-phap-ma], [data-trang-khung], [data-trang-gioi-thieu], [data-trang-san-pham], [data-trang-chinh-sach])
+  .sec:not(.nhat, .chi-cho, .tong-quan) + .sec:not(.nhat, .chi-cho) {
+  padding-top: 0;
 }

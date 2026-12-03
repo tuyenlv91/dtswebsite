@@ -25,6 +25,13 @@ export function useHienThi() {
    * Vòng sửa 1 bước 5 (soát S2, S4): khối mà mọi câu đều là chỗ chờ (cả câu trong ngoặc vuông) có hiện không — bản thử hiện (để thấy cần
    * bổ sung gì), chạy thật tự ẩn. Truyền các chuỗi của khối (đã chọn ngôn ngữ).
    */
-  const hienKhoiCho = (...cau: (string | null | undefined)[]) => cheDo !== 'chay-that' || cau.some((s) => !!s && !laChuCho(s))
-  return { cheDo, laChayThat: cheDo === 'chay-that', coHien, loc, locDuLieu, hienKhoiCho }
+  // 02/12/2026 (góp ý đợt 4, mục 13): khối chỉ có chỗ chờ có hiện không — bản thử theo công tắc cai-dat.yml hien_khoi_cho_bo_sung
+  // (mặc định hiện), chạy thật luôn ẩn.
+  // Góp ý đợt 5 (mục 10): nút "Khối chờ bổ sung: hiện / ẩn" ở bản thử (NutKhoiCho) đổi ngay trên trang — trạng thái chung useState,
+  // trình duyệt nhớ (localStorage); chưa bấm thì theo cai-dat.yml.
+  const caiDat = useCaiDat()
+  const bamThu = useState<boolean | null>('hien-khoi-cho', () => null)
+  const hienCho = computed(() => cheDo !== 'chay-that' && (bamThu.value ?? caiDat.value?.hien_khoi_cho_bo_sung !== false))
+  const hienKhoiCho = (...cau: (string | null | undefined)[]) => hienCho.value || cau.some((s) => !!s && !laChuCho(s))
+  return { cheDo, laChayThat: cheDo === 'chay-that', hienCho, coHien, loc, locDuLieu, hienKhoiCho }
 }

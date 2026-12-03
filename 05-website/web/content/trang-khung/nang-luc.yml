@@ -20,28 +20,71 @@ khoi:
     tieu_de:
       vi: "Các nhóm năng lực"
       en: "Capability groups"
+  # 02/12/2026 (góp ý đợt 4, mục 14): giao thức, kết nối trình bày thành sơ đồ khối ba cột (kết nối hiện trường → giao thức → tích hợp
+  # phần mềm); tiêu chuẩn, mô hình thành bảng. Câu mẫu DEC-59 giữ nguyên, đặt trong từng cột / hàng; tên cột, hàng do Claude soạn (nhap).
   - ma: giao-thuc
     tieu_de:
       vi: "Giao thức và kết nối"
       en: "Protocols and connectivity"
-    mo_ta:
-      - vi: "DTS thiết kế và tích hợp hệ thống sử dụng các giao thức Modbus RTU, Modbus TCP, DLMS/COSEM, OPC UA, MQTT và giao thức khác."
-        en: "[English draft pending Vietnamese approval]"
-      - vi: "Thiết bị tại hiện trường kết nối qua RS-232, RS-422, RS-485, Ethernet, Wi-Fi, 4G và kết nối khác."
-        en: "[English draft pending Vietnamese approval]"
-      - vi: "Hệ thống của DTS kết nối với phần mềm khác của doanh nghiệp qua HTTPS/REST API và giao diện khác."
-        en: "[English draft pending Vietnamese approval]"
+    cot:
+      - ten:
+          vi: "Kết nối hiện trường"
+          en: "Field connectivity"
+        the: ["RS-232", "RS-422", "RS-485", "Ethernet", "Wi-Fi", "4G"]
+        mo_ta:
+          vi: "Thiết bị tại hiện trường kết nối qua RS-232, RS-422, RS-485, Ethernet, Wi-Fi, 4G và kết nối khác."
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Giao thức truyền thông"
+          en: "Communication protocols"
+        the: ["Modbus RTU", "Modbus TCP", "DLMS/COSEM", "OPC UA", "MQTT"]
+        mo_ta:
+          vi: "DTS thiết kế và tích hợp hệ thống sử dụng các giao thức Modbus RTU, Modbus TCP, DLMS/COSEM, OPC UA, MQTT và giao thức khác."
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Tích hợp phần mềm"
+          en: "Software integration"
+        the: ["HTTPS/REST API"]
+        mo_ta:
+          vi: "Hệ thống của DTS kết nối với phần mềm khác của doanh nghiệp qua HTTPS/REST API và giao diện khác."
+          en: "[English draft pending Vietnamese approval]"
   - ma: tieu-chuan
     tieu_de:
       vi: "Tiêu chuẩn và mô hình"
       en: "Standards and models"
-    mo_ta:
-      - vi: "DTS áp dụng ISO 50001 khi xây dựng hệ thống quản lý năng lượng cho doanh nghiệp: chính sách năng lượng, đường cơ sở năng lượng, chỉ số hiệu quả năng lượng, mục tiêu và kế hoạch hành động."
-        en: "[English draft pending Vietnamese approval]"
-      - vi: "DTS thiết kế kiến trúc hệ thống theo mô hình ISA-95: tầng thiết bị và điều khiển (cấp 0–2), tầng điều hành và quản trị (cấp 3–4)."
-        en: "[English draft pending Vietnamese approval]"
-      - vi: "DTS áp dụng các tiêu chuẩn khác theo yêu cầu của từng dự án."
-        en: "[English draft pending Vietnamese approval]"
+    cot:
+      - ten:
+          vi: "ISO 50001"
+          en: "ISO 50001"
+        the:
+          - vi: "Chính sách năng lượng"
+            en: "Energy policy"
+          - vi: "Đường cơ sở năng lượng"
+            en: "Energy baseline"
+          - vi: "Chỉ số hiệu quả năng lượng"
+            en: "Energy performance indicators"
+          - vi: "Mục tiêu và kế hoạch hành động"
+            en: "Objectives and action plans"
+        mo_ta:
+          vi: "DTS áp dụng ISO 50001 khi xây dựng hệ thống quản lý năng lượng cho doanh nghiệp: chính sách năng lượng, đường cơ sở năng lượng, chỉ số hiệu quả năng lượng, mục tiêu và kế hoạch hành động."
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "ISA-95"
+          en: "ISA-95"
+        the:
+          - vi: "Cấp 0–2: thiết bị và điều khiển"
+            en: "Levels 0–2: devices and control"
+          - vi: "Cấp 3–4: điều hành và quản trị"
+            en: "Levels 3–4: operations and management"
+        mo_ta:
+          vi: "DTS thiết kế kiến trúc hệ thống theo mô hình ISA-95: tầng thiết bị và điều khiển (cấp 0–2), tầng điều hành và quản trị (cấp 3–4)."
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Tiêu chuẩn khác"
+          en: "Other standards"
+        mo_ta:
+          vi: "DTS áp dụng các tiêu chuẩn khác theo yêu cầu của từng dự án."
+          en: "[English draft pending Vietnamese approval]"
 trang_thai:
   vi: nhap
   en: nhap

@@ -80,9 +80,11 @@ export function kiemHopKieu() {
   const TAI_SAN = path.resolve(THU_MUC_WEB, '..', 'tai-san')
   const HINH_DU_AN = path.join(THU_MUC_WEB, 'app', 'assets', 'hinh')
   const maNhom = new Set(ban.filter((b) => b.bst === 'nhom').map((b) => b.du_lieu.ma))
+  const maNhomSp = new Set(ban.filter((b) => b.bst === 'nhom_san_pham').map((b) => b.du_lieu.ma))
   for (const b of ban) {
     for (const k of ['bieu_tuong']) if (b.du_lieu?.[k] && !fs.existsSync(path.join(TAI_SAN, 'bieu-tuong', b.du_lieu[k]))) loi.push(`${b.tep}: ${k} "${b.du_lieu[k]}" không có trong tai-san/bieu-tuong/`)
     for (const k of ['hinh_the', 'hinh_dau_trang', 'hinh']) if (b.du_lieu?.[k]?.endsWith('.svg') && !fs.existsSync(path.join(TAI_SAN, 'hinh', b.du_lieu[k])) && !fs.existsSync(path.join(THU_MUC_WEB, 'hinh-rieng', b.du_lieu[k])) && !(b.du_lieu[k].startsWith('p2-') && fs.existsSync(path.join(HINH_DU_AN, b.du_lieu[k])))) loi.push(`${b.tep}: ${k} "${b.du_lieu[k]}" không có trong tai-san/hinh/, hinh-rieng/ hay (hình Phase 2) app/assets/hinh/`)
+    if (b.bst === 'san_pham' && !maNhomSp.has(b.du_lieu?.loai)) loi.push(`${b.tep}: nhóm sản phẩm "${b.du_lieu?.loai}" không có file trong nhom-san-pham/`)
     if (b.bst === 'hang_muc' && !maNhom.has(b.du_lieu?.nhom)) loi.push(`${b.tep}: nhóm "${b.du_lieu?.nhom}" không có file trong nhom/`)
     // Bước 5: tài liệu có `tep` thì file PDF phải nằm trong kho của website (public/tai-lieu/, DAC-TA mục 9)
     // Góp ý sau nâng cấp 1: ảnh dự án phải có file trong public/

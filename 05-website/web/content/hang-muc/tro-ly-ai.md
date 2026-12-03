@@ -16,39 +16,41 @@ cong_nghe:
   - ai
 # --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
 nhu_cau:
-  - vi: "Doanh nghiệp có nhiều tài liệu nội bộ như quy trình, hướng dẫn vận hành, tiêu chuẩn kỹ thuật, hồ sơ thiết bị; nhân viên cần tìm đúng thông tin nhanh và biết thông tin lấy từ tài liệu nào."
+  - vi: "Nhân viên cần tìm nhanh đúng thông tin trong quy trình, hướng dẫn, hồ sơ nội bộ và biết lấy từ tài liệu nào."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Bộ phận chăm sóc khách hàng cần trả lời các câu hỏi lặp lại về sản phẩm, đơn hàng cả ngoài giờ làm việc; lãnh đạo cần hỏi đáp trên số liệu kinh doanh, sản xuất bằng ngôn ngữ tự nhiên."
+  - vi: "Trả lời khách hàng ngoài giờ; lãnh đạo hỏi đáp số liệu kinh doanh, sản xuất bằng ngôn ngữ tự nhiên."
     en: "[English draft pending Vietnamese approval]"
 giai_phap:
-  - vi: "DTS xây dựng trợ lý trí tuệ nhân tạo (AI) tra cứu trên kho tài liệu của doanh nghiệp: câu trả lời trích từ tài liệu gốc kèm đường dẫn tới đoạn được dùng, và người dùng chỉ xem được nội dung của tài liệu mình có quyền truy cập."
+  - vi: "Trợ lý tra cứu tài liệu: trả lời kèm đường dẫn tới đoạn gốc; chỉ hiện tài liệu người dùng có quyền xem."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Chatbot chăm sóc khách hàng trả lời theo nội dung doanh nghiệp đã duyệt và chuyển cho nhân viên khi câu hỏi nằm ngoài nội dung đó. Trợ lý phân tích dữ liệu kết nối với kho dữ liệu, trả lời câu hỏi bằng bảng và biểu đồ."
+  - vi: "Chatbot trả lời theo nội dung đã duyệt, chuyển nhân viên khi câu hỏi ngoài phạm vi."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "DTS thống nhất với doanh nghiệp phương án lưu trữ và xử lý dữ liệu. [cần DTS xác nhận: triển khai trên máy chủ của doanh nghiệp khi dữ liệu cần giữ trong nội bộ]"
+  - vi: "Trợ lý phân tích nối kho dữ liệu, trả lời bằng bảng và biểu đồ."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Thống nhất phương án lưu trữ, xử lý dữ liệu. [cần DTS xác nhận: triển khai trên máy chủ của doanh nghiệp khi dữ liệu cần giữ trong nội bộ]"
     en: "[English draft pending Vietnamese approval]"
 pham_vi_cung_cap:
-  - vi: "Trợ lý tra cứu tài liệu nội bộ."
+  - vi: "Trợ lý tra cứu tài liệu nội bộ; trợ lý phân tích dữ liệu."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Chatbot chăm sóc khách hàng [cần DTS xác nhận: kênh triển khai: website, ứng dụng nhắn tin]."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Trợ lý phân tích dữ liệu bằng câu hỏi tự nhiên."
-    en: "[English draft pending Vietnamese approval]"
   - vi: "Chuẩn bị dữ liệu, phân quyền truy cập."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Kiểm tra chất lượng câu trả lời trên bộ câu hỏi mẫu trước khi đưa vào sử dụng."
+  - vi: "Kiểm tra chất lượng trả lời trên bộ câu hỏi mẫu."
     en: "[English draft pending Vietnamese approval]"
 ket_qua_ban_giao:
-  - vi: "Trợ lý đã cài đặt, nối nguồn dữ liệu và nghiệm thu trên bộ câu hỏi kiểm tra đã thống nhất."
+  - vi: "Trợ lý đã nối dữ liệu, nghiệm thu trên bộ câu hỏi kiểm tra."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Tài liệu quản trị: cập nhật tài liệu nguồn, phân quyền, theo dõi chất lượng câu trả lời."
+  - vi: "Tài liệu quản trị: cập nhật nguồn, phân quyền, theo dõi chất lượng."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Đào tạo người quản trị và người dùng."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao."
     en: "[English draft pending Vietnamese approval]"
 ung_dung_ai:
-  - vi: "DTS xây dựng trợ lý trên mô hình ngôn ngữ lớn kết hợp tìm kiếm trên tài liệu của doanh nghiệp (truy xuất tăng cường, RAG), để câu trả lời bám vào nội dung đã có trong tài liệu và dẫn được nguồn."
+  - vi: "Mô hình ngôn ngữ lớn kết hợp tìm kiếm trên tài liệu doanh nghiệp (RAG)."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Câu trả lời bám nội dung tài liệu và dẫn được nguồn."
     en: "[English draft pending Vietnamese approval]"
 seo:
   tieu_de:

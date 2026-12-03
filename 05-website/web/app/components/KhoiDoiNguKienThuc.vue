@@ -16,7 +16,8 @@ const { chu } = useChu()
 const { loc } = useHienThi()
 const localePath = useLocalePath()
 const { hien } = useTrangDon()
-const doiNguHien = computed(() => loc([...props.doiNgu].sort((a, b) => a.thu_tu - b.thu_tu)))
+// 02/12/2026 (góp ý đợt 4, mục 12): trang Đội ngũ tạm ẩn (tam_an) thì dải đội ngũ cũng ẩn; khối chỉ còn bài viết mới
+const doiNguHien = computed(() => (hien('doi-ngu') ? loc([...props.doiNgu].sort((a, b) => a.thu_tu - b.thu_tu)) : []))
 // Ba bài mới nhất: bài có ngày thật xếp trước (mới → cũ), bài còn chờ ngày xếp theo mã (soSanhBaiViet)
 const baiMoi = computed(() => loc([...props.baiViet].sort(soSanhBaiViet)).slice(0, 3))
 const coMuc = computed(() => doiNguHien.value.length > 0 || baiMoi.value.length > 0)
@@ -27,9 +28,11 @@ const moTa = computed(() => chu(doiNguHien.value.length ? props.khoi.mo_ta : pro
 <template>
   <section v-if="coMuc" class="sec" aria-labelledby="doi-ngu-tieu-de" data-khoi-trang-chu="doi-ngu">
     <div class="khung">
-      <KhoiTieuDe id-tieu-de="doi-ngu-tieu-de" :nhan="chu(khoi.nhan)" :tieu-de="chu(khoi.tieu_de)" :mo-ta="moTa" />
+      <!-- Không có dải đội ngũ: đầu khối là "Kiến thức / Bài viết mới", không lặp tiêu đề phụ bên dưới -->
+      <KhoiTieuDe v-if="doiNguHien.length" id-tieu-de="doi-ngu-tieu-de" :nhan="chu(khoi.nhan)" :tieu-de="chu(khoi.tieu_de)" :mo-ta="moTa" />
+      <KhoiTieuDe v-else id-tieu-de="doi-ngu-tieu-de" :nhan="t('menu.kienThuc')" :tieu-de="chu(khoi.bai_viet_tieu_de)" :mo-ta="moTa" />
       <ul v-if="doiNguHien.length" class="dai-doi-ngu" :aria-label="t('trangChu.doiNguTheoNhom')" data-dai-doi-ngu>
-        <li v-for="(x, i) in doiNguHien" :key="x.ma" v-hien-dan="i">
+        <li v-for="(x, i) in doiNguHien" :key="x.ma" v-hien-dan="i" class="the-chi-thi">
           <span class="nhom-cm">{{ chu(x.nhom_chuyen_mon) }}</span>
           <b class="vai-tro">{{ chu(x.vai_tro) }}</b>
           <span class="kinh-nghiem">{{ chu(x.kinh_nghiem) }}</span>
@@ -39,7 +42,7 @@ const moTa = computed(() => chu(doiNguHien.value.length ? props.khoi.mo_ta : pro
       <div v-if="baiMoi.length" class="bai-moi" data-khoi-cap-nhat>
         <div class="bai-moi-dau">
           <div>
-            <h3 class="bai-moi-tieu-de">{{ chu(khoi.bai_viet_tieu_de) }}</h3>
+            <h3 v-if="doiNguHien.length" class="bai-moi-tieu-de">{{ chu(khoi.bai_viet_tieu_de) }}</h3>
             <p v-if="doiNguHien.length" class="bai-moi-mo-ta">{{ chu(khoi.bai_viet_mo_ta) }}</p>
           </div>
           <NuxtLink v-if="hien('kien-thuc')" class="lien-ket-them" :to="localePath('kien-thuc')">{{ chu(khoi.lien_ket) }}</NuxtLink>
@@ -71,18 +74,6 @@ const moTa = computed(() => chu(doiNguHien.value.length ? props.khoi.mo_ta : pro
   border: 1px solid var(--mau-vien);
   border-radius: var(--bo-the);
   padding: var(--k-5) var(--k-6);
-}
-
-/* vạch chuyển sắc bên trái */
-.dai-doi-ngu li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: var(--k-5);
-  bottom: var(--k-5);
-  width: 3px;
-  border-radius: 2px;
-  background: var(--chuyen-sac);
 }
 
 .nhom-cm {
@@ -131,14 +122,17 @@ const moTa = computed(() => chu(doiNguHien.value.length ? props.khoi.mo_ta : pro
   color: var(--mau-chu-phu);
 }
 
+/* Góp ý đợt 9c: hiện tối đa 3 thẻ; có 1–2 thẻ thì các thẻ chia đều hết khung (không để ô trống) */
 .ncards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: var(--k-6-5);
 }
 
 @media (max-width: 980px) {
   .ncards {
+    grid-auto-flow: row;
     grid-template-columns: 1fr;
   }
 

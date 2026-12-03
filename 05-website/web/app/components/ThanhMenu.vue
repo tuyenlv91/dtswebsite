@@ -19,7 +19,7 @@ const { t } = useI18n()
 const duongTrangChu = useDuongTrangChu()
 const route = useRoute()
 const { mucDangChon, nhomDangXem } = useMucDangChon()
-const { cacMuc, lienHe } = useCauTrucMenu()
+const { cacMuc, lienHe, dienThoai } = useCauTrucMenu()
 
 const daCuon = ref(false)
 const tienDo = ref(0)
@@ -30,12 +30,13 @@ const moBang = ref<string | null>(null)
 const nhomMo = ref<string | null>(null)
 /** Vừa chọn một mục trong bảng (đổi trang): tạm không mở bảng khi rê chuột cho tới khi chuột rời / vào lại mục menu */
 const tamDong = ref(false)
-function vaoBangCon(ma: string) {
+// 02/12/2026 (góp ý đợt 7): bảng Sản phẩm cùng kiểu bảng Giải pháp — hai bảng dùng chung cách mở bảng con
+function vaoBangCon(bang: string, ma: string) {
   nhomMo.value = ma
-  nextTick(() => dd('giai-phap')?.querySelector<HTMLElement>(`[data-bang-con="${ma}"] a`)?.focus())
+  nextTick(() => dd(bang)?.querySelector<HTMLElement>(`[data-bang-con="${ma}"] a`)?.focus())
 }
-function raBangCon(ma: string) {
-  dd('giai-phap')?.querySelector<HTMLElement>(`[data-cot-nhom="${ma}"] > a`)?.focus()
+function raBangCon(bang: string, ma: string) {
+  dd(bang)?.querySelector<HTMLElement>(`[data-cot-nhom="${ma}"] > a`)?.focus()
 }
 // 02/12/2026 (góp ý chủ dự án): mọi bảng xổ cùng một kiểu dòng — biểu tượng lục giác nhỏ + tên, không số hiệu.
 // Biểu tượng: file tĩnh của bộ lục giác bước 6 (app/assets/hinh-duyet/luc-giac/, sinh từ bieu-tuong-luc-giac.mjs), tải lười.
@@ -43,11 +44,11 @@ const ANH_LUC_GIAC = import.meta.glob('../assets/hinh-duyet/luc-giac/*.svg', { q
 const anhLucGiac = (hinh?: string) => (hinh ? ANH_LUC_GIAC[`../assets/hinh-duyet/luc-giac/luc-giac-${hinh}.svg`] : undefined)
 const HINH_MUC: Record<string, string> = {
   'san-pham-dts-gateway': 'gateway',
-  'san-pham-dts-monitor': 'man-hinh',
+  'san-pham-dts-ems': 'man-hinh',
   'san-pham-tai-lieu': 'bao-cao',
-  'san-pham-ho-tro-bao-hanh': 'tro-ly',
+  'san-pham-ho-tro-bao-hanh': 'khien-bao-hanh', // 02/12/2026 (góp ý đợt 5, mục 13: đã duyệt)
   'gioi-thieu': 'nha-may',
-  'nang-luc': 'muc-tieu',
+  'nang-luc': 'tang-nang-luc', // 02/12/2026 (góp ý đợt 5, mục 13: đã duyệt)
   'doi-ngu': 'mo-hinh',
   'doi-tac': 'tich-hop',
 }
@@ -291,7 +292,7 @@ onBeforeUnmount(() => {
               <!-- Điện thoại: liên kết tới trang tổng của nhóm (trên máy tính mục cha đã là liên kết này) -->
               <NuxtLink v-if="muc.tatCa && muc.den" class="mm-don chi-dt" :to="muc.den">{{ muc.tatCa }}</NuxtLink>
 
-              <!-- Giải pháp (01/12/2026): danh sách bốn nhóm; rê chuột / focus / → trên một nhóm thì bảng con hạng mục xổ sang phải -->
+              <!-- Giải pháp (01/12/2026), Sản phẩm (góp ý đợt 7): danh sách nhóm; rê chuột / focus / → trên một nhóm thì bảng con xổ sang phải -->
               <template v-if="muc.cot">
                 <ul class="ds-nhom" :data-so-cot="muc.cot.length">
                   <li
@@ -309,32 +310,43 @@ onBeforeUnmount(() => {
                       :class="{ act: nhomDangXem === cot.ma }"
                       :aria-current="nhomDangXem === cot.ma ? 'page' : undefined"
                       :to="cot.den"
-                      @keydown.right.prevent="vaoBangCon(cot.ma)"
+                      @keydown.right.prevent="vaoBangCon(muc.ma, cot.ma)"
                     >
                       <img class="hx" :src="cot.bieuTuong" width="40" height="40" alt="">
                       <b>{{ cot.ten }}</b>
                       <svg v-if="cot.hangMuc.length" class="chev-phai" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
                     </NuxtLink>
-                    <div v-if="cot.hangMuc.length" class="bang-con" :data-bang-con="cot.ma" @keydown.left.prevent="raBangCon(cot.ma)">
+                    <div v-if="cot.hangMuc.length" class="bang-con" :data-bang-con="cot.ma" @keydown.left.prevent="raBangCon(muc.ma, cot.ma)">
                       <p class="ten-bang-con" aria-hidden="true"><img class="hx-nho" :src="cot.bieuTuong" width="22" height="22" alt="">{{ cot.ten }}</p>
                       <ul class="ds-hm">
                         <li v-for="h in cot.hangMuc" :key="h.ma">
-                          <NuxtLink class="hm" :to="h.den"><img v-if="anhLucGiac(hinhHangMuc(h.ma))" class="hx-nho" :src="anhLucGiac(hinhHangMuc(h.ma))" width="30" height="30" alt="" loading="lazy"><span>{{ h.ten }}</span></NuxtLink>
+                          <NuxtLink class="hm" :to="h.den"><img v-if="anhLucGiac(h.hinh ?? hinhHangMuc(h.ma))" class="hx-nho" :src="anhLucGiac(h.hinh ?? hinhHangMuc(h.ma))" width="30" height="30" alt="" loading="lazy"><span>{{ h.ten }}</span></NuxtLink>
                         </li>
                       </ul>
                     </div>
                   </li>
                 </ul>
-                <NuxtLink v-if="muc.ai" class="mmall" :to="muc.ai.den" data-lien-ket-ai>
-                  {{ muc.ai.ten }}<MuiTen />
+                <!-- Góp ý đợt 7, mục 4: dòng AI cùng kiểu dòng nhóm; rê / focus vào thì dòng này sáng lên và nhóm đang mở đóng lại -->
+                <NuxtLink
+                  v-if="muc.ai"
+                  class="mmall"
+                  :class="{ 'dang-mo': nhomMo === 'ai' }"
+                  :to="muc.ai.den"
+                  data-lien-ket-ai
+                  @mouseenter="nhomMo = 'ai'"
+                  @focusin="nhomMo = 'ai'"
+                >
+                  <img v-if="anhLucGiac('mang-ai')" class="hx" :src="anhLucGiac('mang-ai')" width="40" height="40" alt="">
+                  <b>{{ muc.ai.ten }}</b>
+                  <MuiTen />
                 </NuxtLink>
               </template>
 
-              <!-- Sản phẩm, Về DTS: danh sách -->
+              <!-- Về DTS: danh sách -->
               <template v-else>
                 <NuxtLink v-for="(c, i) in muc.con" :key="c.ma" class="mm-don" :style="{ '--i': i }" :to="c.den">
                   <img v-if="anhLucGiac(HINH_MUC[c.ma])" class="hx" :src="anhLucGiac(HINH_MUC[c.ma])" width="36" height="36" alt="" loading="lazy">
-                  <b>{{ c.ten }}</b>
+                  <span class="mm-chu"><b>{{ c.ten }}</b></span>
                 </NuxtLink>
               </template>
             </div>
@@ -356,7 +368,12 @@ onBeforeUnmount(() => {
       </nav>
 
       <div class="cum-phai">
-        <!-- 01/12/2026: nút ☎ chuyển xuống cụm liên hệ nhanh góc phải dưới (NutLienHeNhanh, góp ý chủ dự án mục 9) -->
+        <!-- 02/12/2026 (góp ý đợt 5, mục 9): hotline luôn hiện trên thanh menu máy tính (≥ 981px; 981–1100px chỉ biểu tượng, số hiện
+             khi rê chuột / focus qua nhãn aria). Điện thoại: thanh liên hệ ở đáy (NutLienHeNhanh). -->
+        <a v-if="dienThoai" class="hotline chi-mt" :href="dienThoai.tel" :aria-label="`${t('menu.hotline')} ${dienThoai.so}`" data-hotline>
+          <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+          <span class="hotline-chu" aria-hidden="true"><small>{{ t('menu.hotline') }}</small><b>{{ dienThoai.so }}</b></span>
+        </a>
         <DoiNgonNgu />
         <NuxtLink
           v-if="lienHe"
@@ -382,6 +399,7 @@ onBeforeUnmount(() => {
           <span /><span /><span />
         </button>
       </div>
+      <span class="ranh-tien-do" aria-hidden="true"><span class="tien-do" /></span>
     </div>
   </header>
 </template>
@@ -420,20 +438,46 @@ onBeforeUnmount(() => {
   box-shadow: var(--bong-menu-toi-cuon);
 }
 
-/* vạch tiến độ cuộn */
-.bar::after {
-  content: '';
+/* Vạch tiến độ cuộn (02/12/2026, góp ý đợt 3: rõ hơn): rãnh mờ dọc mép dưới khung menu, phần đã cuộn là vạch sáng 3px có quầng
+   và đầu sáng chạy theo. Lớp .tien-do rộng bằng rãnh, trượt bằng transform từ -100% (chưa cuộn) về 0 (cuối trang). */
+.ranh-tien-do {
   position: absolute;
   left: var(--k-5);
   right: var(--k-5);
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--chuyen-sac);
-  transform: scaleX(var(--sp, 0));
-  transform-origin: left;
-  transition: transform var(--tg-tien-do) linear;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--p2-rgba-53-194-240-14);
+  clip-path: inset(-8px 0 -8px 0 round 3px);
+  opacity: 0;
+  transition: opacity var(--tg-vua);
   pointer-events: none;
+}
+
+.top.scr .ranh-tien-do {
+  opacity: 1;
+}
+
+.tien-do {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: var(--chuyen-sac);
+  box-shadow: 0 0 10px var(--p2-rgba-45-212-191-7);
+  transform: translateX(calc((var(--sp, 0) - 1) * 100%));
+  transition: transform var(--tg-tien-do) linear;
+}
+
+.tien-do::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(-1 * var(--k-1-5));
+  width: 12px;
+  height: 12px;
+  margin-top: calc(-1 * var(--k-1-5));
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--mau-trang) 0 25%, var(--mau-xanh-ngoc) 50%, transparent 72%);
 }
 
 .lg {
@@ -452,6 +496,69 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: var(--k-2);
+}
+
+/* Hotline (góp ý đợt 5): biểu tượng tròn viền sáng + "Hotline" nhỏ trên số điện thoại */
+.hotline {
+  display: flex;
+  align-items: center;
+  gap: var(--k-2);
+  padding: var(--k-1) var(--k-3) var(--k-1) var(--k-1);
+  border-radius: 999px;
+  color: var(--mau-trang);
+  text-decoration: none;
+  transition: background var(--tg-nhanh);
+}
+
+.hotline:hover {
+  background: var(--p2-rgba-53-194-240-14);
+}
+
+.hotline:focus-visible {
+  outline: 3px solid var(--mau-xanh-sang);
+  outline-offset: 2px;
+}
+
+.hotline svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: var(--k-2);
+  border-radius: 50%;
+  border: 1px solid var(--p2-rgba-53-194-240-45);
+  fill: none;
+  stroke: var(--mau-xanh-ngoc);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hotline-chu {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--gian-dong-gon);
+}
+
+.hotline-chu small {
+  font-size: var(--co-chu-nhan-the-tin);
+  color: var(--mau-chu-menu-toi);
+}
+
+.hotline-chu b {
+  font-size: var(--co-chu-menu);
+  font-weight: var(--do-dam-dam);
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .hotline {
+    padding-right: var(--k-1);
+  }
+
+  .hotline-chu {
+    display: none;
+  }
 }
 
 .muc {
@@ -494,6 +601,7 @@ onBeforeUnmount(() => {
 
 .mm::before,
 .mm-don::before,
+.mmall::before,
 .hm::before {
   content: '';
   position: absolute;
@@ -518,6 +626,8 @@ onBeforeUnmount(() => {
 .mm:hover::before,
 .mm-don:hover::before,
 .dang-mo > .mm::before,
+.mmall:hover::before,
+.mmall.dang-mo::before,
 .hm:hover::before,
 .mm.act::before {
   transform: scaleY(1);
@@ -538,6 +648,12 @@ onBeforeUnmount(() => {
   filter: drop-shadow(0 0 8px var(--p2-rgba-45-212-191-55));
 }
 
+.mm-chu {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .mm b,
 .mm-don b {
   display: block;
@@ -546,6 +662,7 @@ onBeforeUnmount(() => {
   font-size: var(--co-chu-menu);
   line-height: 1.3;
 }
+
 
 .chev-phai {
   width: 14px;
@@ -651,25 +768,69 @@ onBeforeUnmount(() => {
   border-color: var(--vien-muc-chon-toi);
 }
 
+/* Dòng "AI trong công nghiệp" (góp ý đợt 7, mục 4): cùng kiểu dòng nhóm (biểu tượng lục giác + tên), cách các nhóm một vạch mảnh;
+   rê / focus: nền sáng và vạch sáng mép trái như dòng nhóm, bảng con của nhóm khác đóng lại */
 .mmall {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: var(--k-3);
   align-items: center;
-  gap: var(--k-2);
-  border-top: 1px solid var(--mau-trang-14);
   margin-top: var(--k-2);
-  padding: var(--k-3) var(--k-3) var(--k-1);
+  padding: var(--k-2) var(--k-3);
+  border-radius: var(--bo-muc-bang);
+  line-height: var(--gian-dong-gon);
+  text-decoration: none;
+  transition: background var(--tg-nhanh);
+}
+
+.mmall::after {
+  content: '';
+  position: absolute;
+  left: var(--k-3);
+  right: var(--k-3);
+  top: calc(-1 * var(--k-1));
+  height: 1px;
+  background: var(--mau-trang-14);
+}
+
+.mmall .hx {
+  display: block;
+  width: 36px;
+  height: 36px;
+  transition: transform var(--tg-nhanh) var(--duong-cong), filter var(--tg-nhanh);
+}
+
+.mmall b {
   font-weight: var(--do-dam-dam-vua);
   font-size: var(--co-chu-menu);
-  line-height: var(--gian-dong-gon);
+  line-height: 1.3;
   color: var(--mau-xanh-ngoc);
-  text-decoration: none;
 }
 
 .mmall .mui-ten {
   margin-left: 0;
+  color: var(--mau-xanh-ngoc);
 }
 
-.mmall:hover .mui-ten {
+.mmall:hover,
+.mmall.dang-mo {
+  background: linear-gradient(90deg, var(--p2-rgba-53-194-240-2), var(--p2-rgba-53-194-240-04) 80%);
+}
+
+.mmall:hover b,
+.mmall.dang-mo b {
+  color: var(--mau-trang);
+}
+
+.mmall:hover .hx,
+.mmall.dang-mo .hx {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 8px var(--p2-rgba-45-212-191-55));
+}
+
+.mmall:hover .mui-ten,
+.mmall.dang-mo .mui-ten {
   transform: translateX(4px);
 }
 
@@ -749,12 +910,14 @@ onBeforeUnmount(() => {
     align-items: center;
   }
 
+  /* 02/12/2026 (góp ý đợt 3): mọi mục cấp một cùng lề hai bên. Mục có bảng: tên sát nút ▾ (nút 24px, mũi tên 14px ở giữa),
+     lề phải sau mũi tên bằng lề của mục thường; khoảng cách giữa các tên trên thanh đều nhau. */
   .dd > .muc-cha {
-    padding-right: 2px;
+    padding-right: 0;
   }
 
   .dd > .muc-cha::after {
-    right: var(--k-1);
+    right: 0;
   }
 
   .nut-bang {
@@ -763,9 +926,9 @@ onBeforeUnmount(() => {
     align-items: center;
     justify-content: center;
     /* WCAG 2.5.8: vùng bấm tối thiểu 24 × 24px */
-    width: 26px;
+    width: 24px;
     height: 32px;
-    margin-right: var(--k-1);
+    margin-right: var(--k-2);
     padding: 0;
     border: 0;
     border-radius: var(--bo-nut);
@@ -788,7 +951,9 @@ onBeforeUnmount(() => {
     align-items: center;
     gap: 2px;
     flex-wrap: nowrap;
+    /* 02/12/2026 (góp ý đợt 4, mục 1): menu đứng giữa logo và cụm nút phải, hai khoảng trống bằng nhau */
     margin-left: auto;
+    margin-right: auto;
   }
 
   .muc,
@@ -980,6 +1145,17 @@ onBeforeUnmount(() => {
     right: var(--k-1-75);
   }
 
+  .dd > .muc-cha {
+    padding-right: 0;
+  }
+
+  .dd > .muc-cha::after {
+    right: 0;
+  }
+
+  .nut-bang {
+    margin-right: var(--k-0-5);
+  }
 }
 
 /* Màn 981–1280px: bảng Về DTS (mục cuối) căn mép phải của mục để không tràn ngang khỏi màn hình */
@@ -1128,14 +1304,38 @@ onBeforeUnmount(() => {
     display: none;
   }
 
+  /* Điện thoại, bảng Sản phẩm (góp ý đợt 7): mỗi nhóm ít mục — hiện luôn các mục dưới tên nhóm, thụt vào */
+  [data-bang-menu='san-pham'] .bang-con {
+    display: block;
+    padding-left: var(--k-6);
+  }
+
+  [data-bang-menu='san-pham'] .ten-bang-con {
+    display: none;
+  }
+
+  .mmall .hx {
+    width: 32px;
+    height: 32px;
+  }
+
   .mm-don {
     padding: var(--k-2-5) var(--k-1-5);
   }
 
+  /* liên kết "Tất cả …" không có biểu tượng: chữ trải hết dòng (trước đây chữ bị dồn vào cột biểu tượng 32px) */
+  .mm-don.chi-dt {
+    display: block;
+  }
+
   .mmall {
-    border-top: 0;
+    grid-template-columns: 32px 1fr auto;
     margin-top: 0;
-    padding: var(--k-2-5) var(--k-1-5);
+    padding: var(--k-2) var(--k-1-5);
+  }
+
+  .mmall::after {
+    display: none;
   }
 
   /* v9: trên điện thoại nút Liên hệ dùng chuyển sắc xanh của .btn.blue */

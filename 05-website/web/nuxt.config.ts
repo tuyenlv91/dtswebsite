@@ -1,9 +1,13 @@
-import { copyFileSync, existsSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { join, resolve } from 'node:path'
 import { docChiMuc, diaChiChiTiet, dongSoDoTrang, hamCoTrang, hamTrangThaiDiaChi } from './chi-muc-noi-dung.mjs'
 import { boQuaChan, choChanTrongHtml, CO_BO_QUA } from './san-sang-chay-that.mjs'
 import { giaiChuyenHuong, routeRulesChuyenHuong } from './chuyen-huong.mjs'
 import { cheDoTuBien, xoaNgonNguChuaDuyet } from './trang-thai.mjs'
+
+// Mã phiên bản favicon (xem app.head.link)
+const PHIEN_BAN_FAVICON = createHash('sha256').update(readFileSync(new URL('./public/favicon.svg', import.meta.url))).digest('hex').slice(0, 8)
 
 // Phase 2 (bước 2): chế độ dựng 'ban-thu' | 'chay-that' (DTS_CHE_DO lúc dựng; trang-thai.mjs).
 const CHE_DO = cheDoTuBien(process.env.DTS_CHE_DO)
@@ -23,8 +27,10 @@ const CO_TRANG = hamCoTrang(CHI_MUC, CHE_DO)
 // tĩnh trả 404.html tiếng Việt cho /en/...; máy chủ Node dựng động trang 404 với liên kết về trang chủ có thật).
 const CO_EN = CO_TRANG('/en')
 function boQuaKhiDungSan(duong: string) {
-  if (CHE_DO !== 'chay-that') return false
   const p = duong.split('?')[0]!.replace(/\/_payload\.json$/, '').replace(/(.)\/$/, '$1') || '/'
+  // 02/12/2026 (góp ý đợt 4, mục 11–12): trang tạm ẩn (tam_an) không dựng ở mọi chế độ
+  if ((TRA_DIA_CHI(p).trangThai as { tam_an?: boolean } | null)?.tam_an === true) return true
+  if (CHE_DO !== 'chay-that') return false
   if (!CO_EN && p === '/en/khong-tim-thay') return true
   if (TRA_DIA_CHI(p).trangThai === null) return false
   return !CO_TRANG(p)
@@ -136,12 +142,15 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'vi' },
-      // Bước 6: biểu tượng trang TẠM, chờ chủ dự án duyệt (DAC-TA mục 10 ghi "chưa có favicon"): thu nhỏ phần có hình
-      // của logo gốc lên ô vuông nền trắng, không vẽ mới (scripts/tao-logo-nhe.mjs, npm run tao-logo).
+      // 02/12/2026 (góp ý đợt 5, mục 1): biểu tượng trang phương án A đã duyệt — nguồn public/favicon.svg, các bản PNG / ICO
+      // xuất từ đó (scripts/tao-favicon.mjs, npm run tao-favicon). Trình duyệt mới dùng bản SVG; ICO cho trình duyệt cũ.
+      // Địa chỉ có mã phiên bản ?v=<8 ký tự băm của favicon.svg>: Chrome / Edge giữ favicon theo địa chỉ (cả cửa sổ ẩn danh đọc kho
+      // favicon chung), đổi hình mà giữ địa chỉ thì khách cũ vẫn thấy hình cũ. Đổi hình → mã đổi → trình duyệt tải lại.
       link: [
-        { rel: 'icon', href: '/favicon.ico', sizes: '16x16 32x32 48x48' },
-        { rel: 'icon', type: 'image/png', href: '/favicon-32.png', sizes: '32x32' },
-        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' },
+        { rel: 'icon', href: `/favicon.ico?v=${PHIEN_BAN_FAVICON}`, sizes: '16x16 32x32 48x48' },
+        { rel: 'icon', type: 'image/svg+xml', href: `/favicon.svg?v=${PHIEN_BAN_FAVICON}` },
+        { rel: 'icon', type: 'image/png', href: `/favicon-32.png?v=${PHIEN_BAN_FAVICON}`, sizes: '32x32' },
+        { rel: 'apple-touch-icon', href: `/apple-touch-icon.png?v=${PHIEN_BAN_FAVICON}`, sizes: '180x180' },
       ],
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },

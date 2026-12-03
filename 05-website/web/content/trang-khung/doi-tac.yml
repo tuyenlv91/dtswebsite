@@ -42,6 +42,8 @@ khoi:
       - ten:
           vi: "Gửi đề nghị hợp tác"
           en: "Send a partnership request"
+# 02/12/2026 (góp ý đợt 4, mục 12): tạm ẩn ở mọi chế độ — chưa có đối tác, khách hàng, chứng chỉ. Bỏ dòng tam_an để hiện lại.
+tam_an: true
 trang_thai:
   vi: nhap
   en: nhap

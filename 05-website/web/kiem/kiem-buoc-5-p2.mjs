@@ -5,7 +5,7 @@
 //      trang AI hiện bài; khối 6 trang chủ hiện ba bài đầu theo thứ tự đăng.
 //   2. kiemHoTroGiaoThuc: chữ "hỗ trợ" / "support" kèm tên giao thức, cổng kết nối chỉ nằm trong bảng thông số sản phẩm
 //      ([data-bang-thong-so]) và ở dạng chờ kỹ sư xác nhận (ngoặc vuông); trang sản phẩm có dòng "Mở rộng theo yêu cầu"; DTS Gateway có
-//      bảng "Thiết bị đã kiểm thử kết nối"; DTS Monitor có nhãn "dữ liệu mô phỏng" và không dùng màn hình giám sát dựng bằng mã.
+//      bảng "Thiết bị đã kiểm thử kết nối"; DTS EMS có nhãn "dữ liệu mô phỏng" và không dùng màn hình giám sát dựng bằng mã.
 //   3. kiemNangLuc: trang Năng lực (vi) có đủ danh sách mục 12.2, câu mẫu DEC-59, ISO 50001 dẫn bằng "áp dụng", ISA-95 bằng "thiết kế
 //      theo"; không có "áp dụng" đứng trước tên giao thức trong cùng câu (mọi trang).
 //   4. kiemKhongLogoHang: không trưng logo hãng — ảnh trên mọi trang chỉ từ nguồn của website; không tên hãng thiết bị trên trang
@@ -133,7 +133,10 @@ export async function kiemTamBai({ gocUrl = GOC_URL } = {}) {
   for (const [u, nn] of [['/kien-thuc', 'vi'], ['/en/knowledge', 'en']]) {
     const { ma, html } = await lay(u)
     if (ma !== 200) { loi.push(`${u}: mã ${ma}`); continue }
-    const viTri = ['data-khoi="bai-viet-ky-thuat"', 'data-khoi="tin-tuc-su-kien"', 'data-the-cau-hoi', 'data-the-cong-cu'].map((k) => html.indexOf(k))
+    // 02/12/2026 (góp ý đợt 5, mục 5): công cụ tự kiểm tra tạm ẩn (tam_an) thì không có thẻ công cụ
+    const coCongCu = !docChiMuc(THU_MUC_WEB).trangKhung?.['kien-thuc-cong-cu-tu-kiem-tra']?.tam_an
+    if (!coCongCu && html.includes('data-the-cong-cu')) loi.push(`${u}: công cụ tự kiểm tra đã tạm ẩn mà vẫn có thẻ`)
+    const viTri = ['data-khoi="bai-viet-ky-thuat"', 'data-khoi="tin-tuc-su-kien"', 'data-the-cau-hoi', ...(coCongCu ? ['data-the-cong-cu'] : [])].map((k) => html.indexOf(k))
     if (viTri.some((x) => x < 0)) loi.push(`${u}: thiếu nhóm (bài viết kỹ thuật / tin tức và sự kiện / câu hỏi thường gặp / công cụ): ${viTri.join(', ')}`)
     else if (viTri.some((x, i) => i && x < viTri[i - 1])) loi.push(`${u}: các nhóm không theo thứ tự mục 3.2`)
     void nn
@@ -279,7 +282,8 @@ export const TRANG_BUOC_5 = (cm = docChiMuc(THU_MUC_WEB)) => [
   ['/kien-thuc/cong-cu-tu-kiem-tra', '/en/knowledge/self-check'],
   ['/dieu-khoan-su-dung', '/en/terms-of-use'],
   ['/so-do-trang', '/en/sitemap'],
-]
+// 02/12/2026 (góp ý đợt 4–5): trang tạm ẩn (tam_an) không được dựng — bỏ khỏi danh sách
+].filter(([vi]) => !Object.values(cm.trangKhung ?? {}).some((k) => k.tam_an && vi === '/' + k.ma.replace(/^(kien-thuc|san-pham)-/, '$1/')))
 
 export async function kiemLienKetTrangMoi({ gocUrl = GOC_URL } = {}) {
   const loi = []

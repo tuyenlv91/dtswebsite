@@ -9,40 +9,41 @@ ten:
   vi: "Hệ thống điều khiển và giám sát"
   en: "Control and SCADA Systems"
 # Phạm vi: nháp của Claude theo bản quyết định mục 2 (chủ dự án và kỹ sư DTS soát).
+# 02/12/2026 (mục 14.2, DEC-81): phần tủ chuyển sang hạng mục 2.5 Tủ điện và tủ điều khiển; 2.1 là hệ thống điều khiển
 pham_vi:
-  vi: "PLC, HMI, SCADA, tủ điều khiển, truyền động."
+  vi: "PLC, HMI, SCADA, truyền động."
   en: "[English draft pending Vietnamese approval]"
 bieu_tuong: luc-giac-gear.svg
 # --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
 nhu_cau:
-  - vi: "Doanh nghiệp cần dây chuyền và hệ thống phụ trợ vận hành theo đúng trình tự, thông số cài đặt; người vận hành theo dõi và thao tác tập trung; sự cố được báo và ghi nhận kịp thời."
+  - vi: "Dây chuyền chạy đúng trình tự, thông số; người vận hành theo dõi, thao tác tập trung; sự cố được báo kịp thời."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Khi xây mới, mở rộng hoặc nâng cấp nhà xưởng, doanh nghiệp cần hệ thống điều khiển thống nhất, dễ vận hành, bảo trì và mở rộng."
+  - vi: "Xây mới hoặc nâng cấp xưởng cần hệ thống điều khiển thống nhất, dễ vận hành, bảo trì và mở rộng."
     en: "[English draft pending Vietnamese approval]"
 giai_phap:
-  - vi: "DTS thiết kế hệ thống gồm bộ điều khiển logic khả trình (PLC), giao diện người – máy (HMI) tại máy và hệ thống giám sát, điều khiển và thu thập dữ liệu (SCADA) tại phòng điều khiển; lập trình, cung cấp và lắp đặt tủ điều khiển, truyền động như biến tần, động cơ servo."
+  - vi: "PLC điều khiển máy, HMI thao tác tại máy, SCADA giám sát tập trung tại phòng điều khiển."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Màn hình SCADA hiển thị sơ đồ công nghệ, trạng thái thiết bị, xu hướng thông số, cảnh báo và lịch sử sự kiện. DTS thiết kế và tích hợp hệ thống sử dụng các giao thức Modbus RTU, Modbus TCP và OPC UA để kết nối cảm biến, biến tần, bộ điều khiển tại hiện trường và chuyển dữ liệu lên các hệ thống cấp trên."
+  - vi: "Lập trình, cung cấp, lắp đặt hệ truyền động (biến tần, servo); tủ điều khiển do DTS lắp ráp (hạng mục 2.5)."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "SCADA hiển thị sơ đồ công nghệ, trạng thái thiết bị, xu hướng thông số, cảnh báo và lịch sử sự kiện."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Kết nối thiết bị hiện trường và hệ thống cấp trên qua Modbus RTU, Modbus TCP, OPC UA."
     en: "[English draft pending Vietnamese approval]"
 pham_vi_cung_cap:
-  - vi: "Thiết kế hệ thống điều khiển, sơ đồ điện, danh mục thiết bị."
+  - vi: "Thiết kế hệ thống, sơ đồ điện, danh mục thiết bị."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Lập trình PLC, thiết kế màn hình HMI và SCADA."
+  - vi: "Lập trình PLC; màn hình HMI, SCADA."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Cung cấp, lắp đặt tủ điều khiển và truyền động."
+  - vi: "Hệ truyền động; mạng truyền thông công nghiệp tại xưởng."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Kết nối mạng truyền thông công nghiệp tại xưởng."
-    en: "[English draft pending Vietnamese approval]"
-  - vi: "Nâng cấp, cải tạo hệ thống điều khiển đang vận hành."
-    en: "[English draft pending Vietnamese approval]"
-  - vi: "Chạy thử, hiệu chỉnh, nghiệm thu."
+  - vi: "Nâng cấp hệ thống đang chạy; chạy thử, hiệu chỉnh, nghiệm thu."
     en: "[English draft pending Vietnamese approval]"
 ket_qua_ban_giao:
-  - vi: "Hồ sơ thiết kế gồm sơ đồ hệ thống, sơ đồ điện, danh mục thiết bị, danh sách tín hiệu."
+  - vi: "Hồ sơ thiết kế: sơ đồ hệ thống, sơ đồ điện, danh mục thiết bị, danh sách tín hiệu."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Hệ thống đã lập trình, lắp đặt, chạy thử và nghiệm thu theo các tiêu chí kỹ thuật đã thống nhất."
+  - vi: "Hệ thống đã lập trình, lắp đặt, chạy thử, nghiệm thu."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Tài liệu vận hành, bảo trì và đào tạo người vận hành."
+  - vi: "Tài liệu vận hành, bảo trì; đào tạo người vận hành."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao."
     en: "[English draft pending Vietnamese approval]"
@@ -51,8 +52,8 @@ seo:
     vi: "Hệ thống điều khiển và giám sát PLC, HMI, SCADA"
     en: "Control and SCADA Systems for Production Lines"
   mo_ta:
-    vi: "DTS thiết kế, lập trình, lắp đặt hệ thống điều khiển và giám sát: PLC, HMI, SCADA, tủ điều khiển, truyền động; nâng cấp điều khiển cho dây chuyền đang chạy."
-    en: "DTS designs, programs and installs control and SCADA systems: PLC, HMI, SCADA, control panels and drives, including control upgrades on running lines."
+    vi: "DTS thiết kế, lập trình, lắp đặt hệ thống điều khiển và giám sát: PLC, HMI, SCADA, truyền động; nâng cấp điều khiển cho dây chuyền đang chạy."
+    en: "DTS designs, programs and installs control and SCADA systems: PLC, HMI, SCADA and drives, including control upgrades on running lines."
 # --- hết nội dung bước 8 ---
 trang_thai:
   vi: nhap

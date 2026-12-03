@@ -14,17 +14,17 @@ pham_vi:
   en: "[English draft pending Vietnamese approval]"
 # --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
 nhu_cau:
-  - vi: "Doanh nghiệp cần bộ nguồn, bộ biến đổi điện hoặc bộ điều khiển động cơ có thông số, kích thước và giao tiếp theo yêu cầu riêng của sản phẩm hoặc thiết bị đang phát triển."
+  - vi: "Cần bộ nguồn, bộ biến đổi điện hoặc bộ điều khiển động cơ có thông số, kích thước, giao tiếp theo yêu cầu riêng."
     en: "[English draft pending Vietnamese approval]"
 giai_phap:
-  - vi: "DTS thiết kế mạch nguồn và bộ biến đổi công suất xoay chiều – một chiều (AC/DC), một chiều – một chiều (DC/DC), một chiều – xoay chiều (DC/AC), mạch điều khiển động cơ; tính chọn linh kiện công suất, tản nhiệt, mạch bảo vệ và thiết kế mạch in."
+  - vi: "Thiết kế mạch nguồn, bộ biến đổi AC/DC, DC/DC, DC/AC và mạch điều khiển động cơ."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Mẫu thiết kế được chế tạo và thử nghiệm các thông số điện, nhiệt, hoạt động ở điều kiện tải theo yêu cầu. [cần DTS xác nhận: hoàn thiện thiết kế cho sản xuất loạt]"
+  - vi: "Tính chọn linh kiện công suất, tản nhiệt, mạch bảo vệ; thiết kế mạch in."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Chế tạo mẫu, thử nghiệm thông số điện, nhiệt ở điều kiện tải yêu cầu. [cần DTS xác nhận: hoàn thiện thiết kế cho sản xuất loạt]"
     en: "[English draft pending Vietnamese approval]"
 pham_vi_cung_cap:
-  - vi: "Mạch nguồn."
-    en: "[English draft pending Vietnamese approval]"
-  - vi: "Bộ biến đổi AC/DC, DC/DC, DC/AC."
+  - vi: "Mạch nguồn; bộ biến đổi AC/DC, DC/DC, DC/AC."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Điều khiển động cơ."
     en: "[English draft pending Vietnamese approval]"
@@ -33,9 +33,9 @@ pham_vi_cung_cap:
   - vi: "Chế tạo mẫu, thử nghiệm."
     en: "[English draft pending Vietnamese approval]"
 ket_qua_ban_giao:
-  - vi: "Hồ sơ thiết kế gồm sơ đồ nguyên lý, mạch in, danh mục linh kiện, theo thỏa thuận chuyển giao trong hợp đồng."
+  - vi: "Hồ sơ thiết kế: sơ đồ nguyên lý, mạch in, danh mục linh kiện (theo hợp đồng)."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Mẫu đã thử nghiệm theo các tiêu chí đã thống nhất, kèm báo cáo thử nghiệm thông số."
+  - vi: "Mẫu đã thử nghiệm, kèm báo cáo thông số."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Tài liệu kỹ thuật, hướng dẫn sử dụng."
     en: "[English draft pending Vietnamese approval]"

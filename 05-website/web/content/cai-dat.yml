@@ -17,18 +17,44 @@ email:
   en: dtstech.contact@gmail.com
 # 02/12/2026 (chủ dự án): tạm thời chỉ hiển thị tiếng Việt — ẩn nút chọn ngôn ngữ; bỏ cờ này khi nội dung tiếng Anh xong
 chi_tieng_viet: true
+# 02/12/2026 (góp ý đợt 5, mục 8): ghim bản đồ trang Liên hệ theo link Google Maps chủ dự án gửi (Tổ dân phố Đoàn Kết, WPPG+795;
+# địa chỉ hành chính mới là Phường Dương Nội — khác tên do sắp xếp địa giới, cùng một chỗ)
+toa_do: "20.9356333,105.7259706"
 # 01/12/2026 (góp ý chủ dự án mục 9): nút liên hệ nhanh góc phải dưới. Zalo theo số điện thoại DEC-71 (cần DTS xác nhận số này có
 # tài khoản Zalo). Thêm kênh khác: thêm một mục (xem mo-hinh-noi-dung.mjs, caiDat.lien_he_nhanh).
 lien_he_nhanh:
-  - kenh: zalo
-    nhan:
-      vi: Nhắn Zalo
-      en: Chat on Zalo
-    lien_ket: https://zalo.me/0985858079
+  # 02/12/2026 (góp ý đợt 5, mục 9): bốn kênh; WhatsApp theo số 0985.858.079 (cần DTS xác nhận số này có tài khoản WhatsApp).
+  # Kênh sẵn biểu tượng để thêm sau: messenger, telegram, viber (cần lien_ket https://…).
   - kenh: dien-thoai
     nhan:
       vi: Gọi
       en: Call
+    nhan_ngan:
+      vi: Gọi
+      en: Call
+  - kenh: zalo
+    nhan:
+      vi: Nhắn Zalo
+      en: Chat on Zalo
+    nhan_ngan:
+      vi: Zalo
+      en: Zalo
+    lien_ket: https://zalo.me/0985858079
+  - kenh: whatsapp
+    nhan:
+      vi: Nhắn WhatsApp
+      en: Chat on WhatsApp
+    nhan_ngan:
+      vi: WhatsApp
+      en: WhatsApp
+    lien_ket: https://wa.me/84985858079
+  - kenh: email
+    nhan:
+      vi: Gửi email
+      en: Email
+    nhan_ngan:
+      vi: Email
+      en: Email
 quy_trinh:
   nhan:
     vi: Quy trình
@@ -167,6 +193,9 @@ loai_bai_viet:
     en: News and events
 # Phase 2, bước 7 (bản quyết định mục 6, mục 7 điểm 5): công tắc ẩn hiện từng khối. true: bật (mặc định); false: tắt — khối không được
 # dựng ở cả bản thử và chạy thật. Tên khối khớp data-khoi trên trang. Khối bật mà không còn mục nào đã duyệt vẫn tự ẩn khi chạy thật.
+# 02/12/2026 (góp ý đợt 4, mục 13): các khối "Nội dung chờ bổ sung" (Sản phẩm DTS liên quan, Sơ đồ kết nối, Tính năng… khi chưa có
+# dữ liệu). true (mặc định): hiện ở bản thử để thấy còn thiếu gì; false: ẩn hết. Chạy thật luôn ẩn. Khối có dữ liệu thì tự hiện lại.
+hien_khoi_cho_bo_sung: true
 cong_tac:
   trang_chu:
     man_dau: true
@@ -201,7 +230,7 @@ cong_tac:
     dinh_huong: true
     van_hoa: true
     cam_ket: true
-    thu_ngo: true
+    thu_ngo: false # 02/12/2026 (góp ý đợt 4, mục 5): Thư ngỏ chỉ giữ trong hồ sơ năng lực, không đưa lên trang Giới thiệu
     ve_dts: true
   kien_thuc:
     bai_viet_ky_thuat: true

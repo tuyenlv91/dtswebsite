@@ -14,6 +14,7 @@
     "noiDungCho": "Content pending"
   },
   "menu": {
+    "hotline": "Hotline",
     "nhan": "Main menu",
     "trangChu": "Home",
     "gioiThieu": "About",
@@ -42,7 +43,7 @@
   "chanTrang": {
     "tieuDeGiaiPhap": "Solutions",
     "tieuDeCongTy": "Company",
-    "banQuyen": "© 2026 DTS.",
+    "banQuyen": "© Vietnam Industrial Digital Transformation and Services Joint Stock Company. All rights reserved.",
     "tieuDeSanPham": "Products",
     "hoSoNangLuc": "Download Company Profile",
     "lienKetKhac": "More Information",
@@ -160,6 +161,7 @@
     "batBuocGhiChu": "Fields marked * are required.",
     "bay": "Leave this field empty",
     "chinhSach": "How DTS handles the information you submit through this form: see the {lienKet}.",
+    "camKetThongTin": "The information you submit through this form is used only for DTS to contact you and discuss your technical requirements.",
     "dangGui": "Sending your request…",
     "daGui": "Your request has been sent. DTS will contact you at the phone number provided.",
     "loi": {
@@ -195,11 +197,13 @@
     "lienQuan": "Related solutions",
     "congNghe": "Technologies",
     "hangMucTheoNhom": "Solutions by area",
+    "soHangMuc": "{so} solutions",
     "hangMucTheoNhan": "Solutions with {nhan} applications",
     "baiVietTheoNhan": "Articles on {nhan}",
     "baiVietLienQuan": "Related articles",
     "duAnLienQuan": "Projects",
-    "ungDungAiLinhVuc": "AI applications in this field"
+    "ungDungAiLinhVuc": "AI applications in this field",
+    "mucTieu": "Goal"
   },
   "congNghe": {
     "ai": "AI",
@@ -210,6 +214,8 @@
     "trangKhac": "Other pages"
   },
   "sanPham": {
+    "nhomHoTro": "Documents and support",
+    "moTaNhomHoTro": "Technical documents and after-sales service for DTS products.",
     "thietBi": "Device",
     "phanMem": "Software",
     "tinhNang": "Features",
@@ -237,10 +243,8 @@
     "congNghe": "Technology"
   },
   "kienThuc": {
-    "cacNhom": "Content groups",
-    "soCauHoi": "{so} questions",
-    "xemCauHoi": "View frequently asked questions",
-    "moCongCu": "Open the self-check tool"
+    "cacNhom": "Quick reference",
+    "soCauHoi": "{so} questions"
   },
   "cauHoi": {
     "lienQuan": "Related"
@@ -255,6 +259,7 @@
     "buoc4": "The reading appears on the monitoring screen"
   },
   "lienHeNhanh": {
-    "nhan": "Quick contact"
+    "nhan": "Quick contact",
+    "nutMo": "Contact"
   }
 }

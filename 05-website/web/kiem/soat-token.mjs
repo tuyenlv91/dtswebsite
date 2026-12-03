@@ -88,6 +88,8 @@ export const MAU_NGOAI_LE = {
   '#0F7A8C': 'nút Liên hệ trên menu, cuối dải (bước 1, soát K2): v9 #17A3B8 hạ sáng để chữ trắng ≥ 4,5:1',
   '#1373C4': 'nút Liên hệ khi rê chuột, giữa dải (bước 1, soát K2): v9 #1FA7D8 hạ sáng để chữ trắng ≥ 4,5:1',
   '#0D7A8F': 'nút Liên hệ khi rê chuột, cuối dải (bước 1, soát K2): v9 #2DD4BF hạ sáng để chữ trắng ≥ 4,5:1',
+  '#25D366': 'nút WhatsApp (02/12/2026, góp ý đợt 5 mục 9): màu nhận diện kênh WhatsApp, đầu dải; biểu tượng trắng không có chữ',
+  '#128C7E': 'nút WhatsApp (02/12/2026): cuối dải, biểu tượng trắng trên nền ≥ 4,5:1',
   '#1E7BFF': 'nút Zalo góc phải dưới (02/12/2026, góp ý chủ dự án mục 9): xanh gần màu nhận diện Zalo, đầu dải',
   '#0057D9': 'nút Zalo góc phải dưới (02/12/2026): cuối dải, biểu tượng trắng trên nền ≥ 4,5:1',
 }

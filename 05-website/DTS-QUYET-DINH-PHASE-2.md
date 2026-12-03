@@ -15,6 +15,7 @@ Mỗi lần file này được sửa sau khi phát hành, một dòng được t
 | 30/11/2026 18:50 | Bỏ dòng "Theo công nghệ" khỏi bảng Giải pháp trên menu. Bảng chỉ còn bốn cột theo lĩnh vực và một liên kết "AI trong công nghiệp" ở chân bảng. Nhãn công nghệ giữ trong dữ liệu, không hiện thành menu (DEC-61, sửa cách trình bày của DEC-42 và DEC-58) | 2.5, 3.1 |
 | 30/11/2026 18:56 | Tự soát lần 1 theo mục 15. Đã sửa các lỗi nhất quán: khối 2 trang chủ ghi "năng lượng" thay cho "điện năng"; biểu tượng nhãn công nghệ chỉ cần cho AI; thêm mục 2.6 về các cặp hạng mục dễ nhầm; ghi chú cho bộ kiểm từ cấm về chữ "chi phí". Thêm mục 15 (cơ chế tự soát và sáu điểm chờ chủ dự án quyết). **Sáu điểm ở mục 15.2 chưa được quyết: chưa làm theo.** | 2.6, 4 (khối 2), 7 (điểm 6), 14.2, 15 |
 | 30/11/2026 20:20 | Chủ dự án duyệt sáu điểm ở mục 15.2 theo đề xuất (DEC-62 đến DEC-67): trạng thái từng trang và bộ ra mắt tối thiểu; SEO kỹ thuật làm trong lượt này, đưa lên chạy thật là bước riêng; sơ đồ kiến trúc động làm trước cho bốn hạng mục năng lượng; hạng mục 1.2 thêm chữ "theo"; câu khối 3 trang chủ; bỏ "Tình huống ứng dụng". Claude tự soát lần 2: giảm danh sách chuyển hướng 301 (mục 7 điểm 2). Thêm mục 18: mười yêu cầu sửa bản `KE-HOACH-PHASE-2.md` | 2.1, 3.2, 4 (khối 3), 6, 7, 14.3, 15.2, 16, 17, 18 |
+| 03/12/2026 | Chủ dự án cho đồng bộ theo các đợt góp ý 5–9 (`web/bao-cao/phase-2/gop-y-dot-5.md` … `gop-y-dot-9.md`): DTS Monitor đổi tên **DTS EMS**; danh mục thành **16 hạng mục** (thêm 2.5 Tủ điện và tủ điều khiển, DEC-81; 2.1 bỏ "tủ điều khiển" khỏi phạm vi); bảng Sản phẩm trên menu cùng kiểu bảng Giải pháp, chia theo **nhóm sản phẩm** (Thiết bị, Phần mềm, Tài liệu và hỗ trợ); nhóm sản phẩm là file nội dung, thêm nhóm không phải sửa mã; khối trang Sản phẩm đổi tên "Danh mục sản phẩm" (bỏ dùng "Nền tảng DTS" làm tên khối). Các dòng lịch sử ở mục 10, 11, 14, 15, 18 giữ nguyên số liệu lúc ghi | 2, 2.2, 3.1, 3.2, 12.1, 12.4 (mới), 17 |
 
 Đánh dấu:
 - **[ĐÃ CHỐT]** chủ dự án đã quyết trong phiên này.
@@ -81,7 +82,7 @@ Mỗi câu khi viết ra phải đọc trôi chảy, đúng thực tế kỹ thu
 
 ## 2. Cấu trúc giải pháp [ĐÃ CHỐT]
 
-Ba lĩnh vực và một nhóm thiết kế theo yêu cầu, tổng cộng **15 hạng mục**. Thứ tự hiển thị đúng như dưới đây. Bỏ lĩnh vực An toàn thông tin. Thay bốn lĩnh vực của DEC-28.
+Ba lĩnh vực và một nhóm thiết kế theo yêu cầu, tổng cộng **16 hạng mục** (15 hạng mục lúc chốt; thêm 2.5 ngày 02/12/2026, DEC-81). Thứ tự hiển thị đúng như dưới đây. Bỏ lĩnh vực An toàn thông tin. Thay bốn lĩnh vực của DEC-28.
 
 Nguyên tắc phân loại:
 - Năng lượng: theo chu trình Đo → Quản lý → Tiết kiệm → Tuân thủ.
@@ -105,10 +106,11 @@ Hạng mục 1.4 viết theo hướng "giải pháp tuân thủ": trọng tâm l
 
 | # | Hạng mục | Tiếng Anh | Phạm vi |
 |---|---|---|---|
-| 2.1 | Hệ thống điều khiển và giám sát | Control and SCADA Systems | PLC, HMI, SCADA, tủ điều khiển, truyền động |
+| 2.1 | Hệ thống điều khiển và giám sát | Control and SCADA Systems | PLC, HMI, SCADA, truyền động (tủ điều khiển chuyển sang 2.5) |
 | 2.2 | Tự động hóa máy và dây chuyền | Machine and Line Automation | Máy chuyên dụng; cải tạo, nâng cấp dây chuyền; robot công nghiệp, robot cộng tác |
 | 2.3 | Thị giác máy và kiểm tra chất lượng | Machine Vision and Inspection | Kiểm tra ngoại quan, đo, đếm, phân loại, đọc mã, dẫn hướng robot |
 | 2.4 | Kho tự động và vận chuyển nội bộ | Warehouse Automation and Intralogistics | Mã vạch, RFID; băng tải, phân loại; xe tự hành; phần mềm quản lý kho |
+| 2.5 | Tủ điện và tủ điều khiển | Electrical and Control Panels | Tủ phân phối, tủ động lực, tủ điều khiển, tủ biến tần: thiết kế, lắp ráp, đấu nối và thử nghiệm (thêm 02/12/2026, DEC-81; ranh giới với 2.1: 2.1 là hệ thống điều khiển, 2.5 là phần tủ) |
 
 ### 2.3. Phần mềm và chuyển đổi số · Software and Digital Transformation
 
@@ -174,7 +176,7 @@ Ba cặp dưới đây không trùng nhau nhưng người đọc dễ lẫn. M�
 ```
 
 - Nút kêu gọi ghi **"Liên hệ"**.
-- Có mục **Sản phẩm** riêng.
+- Có mục **Sản phẩm** riêng. Bảng Sản phẩm cùng kiểu bảng Giải pháp (cập nhật 03/12/2026): danh sách nhóm sản phẩm (Thiết bị, Phần mềm, theo mục 12.4) và nhóm Tài liệu và hỗ trợ; rê chuột hoặc focus một nhóm thì bảng con các mục của nhóm xổ sang phải. Tên nhóm dẫn tới khu của nhóm trên trang Sản phẩm.
 - Giải pháp mở bảng bốn cột (ba lĩnh vực và nhóm Thiết kế và phát triển theo yêu cầu); ở chân bảng có một liên kết "AI trong công nghiệp". Không có dòng "Theo công nghệ". Trên điện thoại thành các nhóm gập được.
 - Không làm mục Tuyển dụng trong Phase 2.
 
@@ -182,9 +184,9 @@ Ba cặp dưới đây không trùng nhau nhưng người đọc dễ lẫn. M�
 
 ```
 TRANG CHỦ
-GIẢI PHÁP        4 trang nhóm + 15 trang hạng mục + trang "AI trong công nghiệp"   [ĐÃ CHỐT]
+GIẢI PHÁP        4 trang nhóm + 16 trang hạng mục + trang "AI trong công nghiệp"   [ĐÃ CHỐT]
 SẢN PHẨM
-├─ Nền tảng DTS: DTS Gateway (thiết bị) · DTS Monitor (phần mềm)                    [xem mục 12]
+├─ Danh mục sản phẩm theo nhóm: Thiết bị (DTS Gateway) · Phần mềm (DTS EMS)        [xem mục 12.1, 12.4]
 ├─ Tài liệu và tải về (catalogue, tài liệu kỹ thuật, hồ sơ năng lực)                [CÒN MỞ]
 └─ Hỗ trợ và bảo hành                                                               [CÒN MỞ]
 DỰ ÁN            danh sách, trang chi tiết, thư viện ảnh
@@ -319,8 +321,8 @@ Kết quả ghi ở mục 1.1 (chi phí), 2.1 (hạng mục 1.4), 4 (đội ngũ
 
 | Việc | Cần gì |
 |---|---|
-| Tên "DTS Gateway", "DTS Monitor" | Là đề xuất của Claude theo quy tắc đã chốt; chủ dự án đổi được |
-| Thông số DTS Gateway, DTS Monitor theo phiên bản hiện hành; bảng thiết bị đã kiểm thử kết nối | Kỹ sư DTS xác nhận |
+| Tên "DTS Gateway", "DTS EMS" | DTS EMS là tên chủ dự án đổi ngày 02/12/2026 (trước là "DTS Monitor", đề xuất của Claude) |
+| Thông số DTS Gateway, DTS EMS theo phiên bản hiện hành; bảng thiết bị đã kiểm thử kết nối | Kỹ sư DTS xác nhận |
 | Nhân sự cho trang Đội ngũ | Chủ dự án cung cấp khi chốt |
 | Điều kiện pháp lý để DTS trực tiếp kiểm toán năng lượng | Chủ dự án theo dõi; khi đủ điều kiện thì đổi tên hạng mục 1.4 |
 | Số liệu mô phỏng của màn hình giám sát minh họa | Chủ dự án soát tính hợp lý kỹ thuật |
@@ -411,9 +413,9 @@ Quy tắc: "DTS" + một danh từ chức năng tiếng Anh.
 
 | Tên | Là gì |
 |---|---|
-| Nền tảng DTS (DTS Platform) | Tên gọi chung cho phần cứng và phần mềm lõi |
+| Nền tảng DTS (DTS Platform) | Tên gọi chung cho hệ thống phần cứng và phần mềm lõi làm việc cùng nhau (khối "Nền tảng công nghệ" ở trang chủ). Từ 03/12/2026 không dùng làm tên khối hay tên nhóm trên trang Sản phẩm, xem mục 12.4 |
 | DTS Gateway | Thiết bị phần cứng kết nối với điểm đo, truyền dữ liệu về máy chủ |
-| DTS Monitor | Phần mềm trên nền web để giám sát, quản lý, theo dõi dữ liệu; ứng dụng đầu tiên là năng lượng |
+| DTS EMS | Phần mềm quản lý năng lượng trên nền web: thu thập, giám sát, tính toán, báo cáo và phân tích dữ liệu năng lượng (đổi tên từ "DTS Monitor" ngày 02/12/2026) |
 
 Không dùng tên "DTS Energy" để khỏi đóng khung phần mềm vào một lĩnh vực. Trước khi in tên sản phẩm có chữ "DTS" lên thiết bị và tài liệu, nên tra cứu nhãn hiệu tại Cục Sở hữu trí tuệ.
 
@@ -438,7 +440,7 @@ Cách dẫn danh sách này trong câu [ĐÃ CHỐT], tách hai loại:
 
 Câu mẫu: "DTS thiết kế và tích hợp hệ thống sử dụng các giao thức Modbus RTU, Modbus TCP, DLMS/COSEM, OPC UA và MQTT."
 
-Bảng thông số của DTS Gateway và DTS Monitor [ĐÃ CHỐT]: chữ "hỗ trợ" kèm tên giao thức chỉ dùng ở đây, và chỉ cho những gì phiên bản hiện hành đã chạy, `[cần kỹ sư DTS xác nhận]`; phần còn lại ghi ở dòng "Mở rộng theo yêu cầu". Bộ kiểm có một mục soát quy tắc này.
+Bảng thông số của DTS Gateway và DTS EMS [ĐÃ CHỐT]: chữ "hỗ trợ" kèm tên giao thức chỉ dùng ở đây, và chỉ cho những gì phiên bản hiện hành đã chạy, `[cần kỹ sư DTS xác nhận]`; phần còn lại ghi ở dòng "Mở rộng theo yêu cầu". Bộ kiểm có một mục soát quy tắc này.
 
 Không trưng logo hãng thiết bị khi chưa có quan hệ đối tác chính thức. Trang DTS Gateway có bảng "Thiết bị đã kiểm thử kết nối" `[cần bổ sung]`.
 
@@ -446,10 +448,25 @@ Không trưng logo hãng thiết bị khi chưa có quan hệ đối tác chính
 
 - Chủ đề: giám sát năng lượng (tổng tiêu thụ, tiêu thụ theo khu vực, biểu đồ phụ tải theo giờ, cảnh báo vượt ngưỡng, suất tiêu hao năng lượng).
 - Trang chủ: thành phần giao diện dựng bằng mã, số liệu sinh tự động.
-- Trang sản phẩm DTS Monitor: ảnh chụp hoặc ghi hình phần mềm thật trên tài khoản dữ liệu mô phỏng.
+- Trang sản phẩm DTS EMS: ảnh chụp hoặc ghi hình phần mềm thật trên tài khoản dữ liệu mô phỏng.
 - Cả hai nơi ghi nhãn "dữ liệu mô phỏng". Số liệu mô phỏng phải hợp lý về kỹ thuật, chủ dự án soát.
 
 ---
+
+### 12.4. Nhóm sản phẩm [ĐÃ CHỐT 03/12/2026]
+
+Sản phẩm chia theo **loại**, không theo lĩnh vực: một sản phẩm dùng cho nhiều lĩnh vực (DTS Gateway dùng cho năng lượng, tự động hóa, IoT), chia theo lĩnh vực sẽ lặp sản phẩm. Mối nối sản phẩm với giải pháp nằm ở "Dùng trong giải pháp" (trang sản phẩm) và "Sản phẩm DTS liên quan" (trang giải pháp).
+
+| Nhóm | Gồm | Ghi chú |
+|---|---|---|
+| Thiết bị (Devices) | DTS Gateway | Thiết bị phần cứng do DTS phát triển, đặt tại hiện trường |
+| Phần mềm (Software) | DTS EMS | Phần mềm do DTS phát triển trên nền web |
+| Tài liệu và hỗ trợ | Tài liệu và tải về; Hỗ trợ và bảo hành | Nhóm cố định cuối bảng Sản phẩm |
+
+- Khối đầu trang Sản phẩm tên **"Danh mục sản phẩm"** (Product catalogue). Không dùng "Nền tảng DTS" làm tên khối, vì trùng với chữ "nền tảng" trong tên nhóm con cũ ("Phần mềm và nền tảng") và gây hiểu nhầm phạm vi.
+- **Có định hướng mở rộng:** mỗi nhóm là một file `web/content/nhom-san-pham/<ma>.yml` (tên, mô tả, biểu tượng, thứ tự); sản phẩm khai `loai: <mã nhóm>`. Thêm nhóm (ví dụ Ứng dụng, Bộ điều khiển) chỉ cần thêm file; menu, trang Sản phẩm, khối "Sản phẩm DTS liên quan" và sơ đồ trang tự cập nhật. Bộ kiểm nội dung báo lỗi nếu sản phẩm trỏ tới nhóm không có file.
+- Trang Sản phẩm: mỗi nhóm một dải hết chiều ngang (đầu nhóm bên trái, lưới sản phẩm bên phải), nên nhóm nhiều hay ít sản phẩm không làm lệch nhóm khác.
+- Tên và mô tả nhóm là nháp của Claude; chủ dự án duyệt trên trang.
 
 ## 13. Mục Kiến thức [ĐÃ CHỐT]
 
@@ -590,11 +607,11 @@ Bộ ra mắt tối thiểu [CÒN MỞ – đề xuất của Claude, chủ dự
 |---|---|
 | Khung | Trang chủ, Liên hệ, Chính sách bảo mật, Điều khoản sử dụng |
 | Giải pháp | Bốn trang nhóm; bốn hạng mục năng lượng; mỗi nhóm còn lại ít nhất một hạng mục |
-| Sản phẩm | Trang tổng, DTS Gateway, DTS Monitor (thông số đã được kỹ sư xác nhận) |
+| Sản phẩm | Trang tổng, DTS Gateway, DTS EMS (thông số đã được kỹ sư xác nhận) |
 | Về DTS | Giới thiệu, Năng lực và quy trình |
 | Kiến thức | Ba bài đã soát kỹ thuật |
 
-Các trang khác lên sau, mỗi trang lên khi được duyệt. Việc này không đổi quyết định "mọi hạng mục đều là trọng tâm": cả 15 hạng mục vẫn có trên bản thử và dùng chung một khuôn.
+Các trang khác lên sau, mỗi trang lên khi được duyệt. Việc này không đổi quyết định "mọi hạng mục đều là trọng tâm": cả 16 hạng mục vẫn có trên bản thử và dùng chung một khuôn.
 
 ---
 

@@ -1,0 +1,14 @@
+# Góp ý đợt 9c (03/12/2026): nhóm sản phẩm là file nội dung (xem thiet-bi.yml). Câu chữ do Claude soạn: nhap, chờ chủ dự án duyệt.
+ma: phan-mem
+thu_tu: 2
+ten:
+  vi: "Phần mềm"
+  en: "Software"
+mo_ta:
+  vi: "Phần mềm do DTS phát triển trên nền web: lưu trữ, giám sát, phân tích và báo cáo dữ liệu vận hành."
+  en: "Web-based software developed by DTS for storing, monitoring, analysing and reporting operational data."
+hinh: man-hinh
+bieu_tuong: luc-giac-soft.svg
+trang_thai:
+  vi: nhap
+  en: nhap

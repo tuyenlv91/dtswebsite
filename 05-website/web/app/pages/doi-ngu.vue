@@ -39,7 +39,7 @@ const laCho = (s: string) => /^\[[^\]]*\]$/.test(s.trim())
         <div v-for="n in theoNhom" :key="n.ten" class="nhom-cm" data-nhom-chuyen-mon>
           <h3>{{ n.ten }}</h3>
           <ul class="dai-doi-ngu">
-            <li v-for="x in n.muc" :key="x.ma" :data-doi-ngu="x.ma">
+            <li v-for="x in n.muc" :key="x.ma" :data-doi-ngu="x.ma" class="the-chi-thi">
               <b class="vai-tro">{{ chu(x.vai_tro) }}</b>
               <span class="kinh-nghiem">{{ chu(x.kinh_nghiem) }}</span>
               <NhanMau v-if="x.mau" class="mau" />
@@ -80,17 +80,6 @@ const laCho = (s: string) => /^\[[^\]]*\]$/.test(s.trim())
   border: 1px solid var(--mau-vien);
   border-radius: var(--bo-the);
   padding: var(--k-5) var(--k-6);
-}
-
-.dai-doi-ngu li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: var(--k-5);
-  bottom: var(--k-5);
-  width: 3px;
-  border-radius: 2px;
-  background: var(--chuyen-sac);
 }
 
 .vai-tro {

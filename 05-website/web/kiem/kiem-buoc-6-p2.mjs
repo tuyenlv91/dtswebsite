@@ -1,6 +1,6 @@
 // Các mục kiểm của Phase 2, bước 6 (KE-HOACH-PHASE-2.md bước 6; bản quyết định mục 14.2, 14.3, 14.4; DIEU-PHOI.md: hình và
 // chuyển động mới chỉ bày trên Bảng duyệt hình cho tới khi chủ dự án duyệt):
-//   1. kiemLucGiac: đủ 16 biểu tượng lục giác (15 hạng mục theo content/hang-muc + trang AI), mỗi cái một vật thể riêng, file tĩnh
+//   1. kiemLucGiac: đủ 17 biểu tượng lục giác (16 hạng mục theo content/hang-muc + trang AI), mỗi cái một vật thể riêng, file tĩnh
 //      trong app/assets/hinh-duyet/luc-giac/ đúng bản sinh từ bieu-tuong-luc-giac.mjs, đúng kiểu nét (khung 56, viền chuyển sắc dày
 //      2, nét trắng dày 2 đầu tròn); dữ liệu sơ đồ kiến trúc của bốn hạng mục năng lượng hợp lệ (so-do-kien-truc.mjs), đúng bốn
 //      hạng mục 1.1–1.4 có sơ đồ.
@@ -9,7 +9,7 @@
 //      dựng sẵn trừ /noi-bo (thuộc tính data-hinh); thành phần mới của bước 6 (sơ đồ kể chuyện, biểu tượng lục giác tự vẽ nét)
 //      không có ở trang thật; sơ đồ kiến trúc chỉ có ở trang hạng mục khi so_do.da_duyet.
 //   3. kiemDot3DuyetHinh: Bảng duyệt hình (bản thử) có đủ các mục Đợt 3 (ghi chú vật thể / chuyển động / giải thích / ô Duyệt),
-//      16 biểu tượng, bốn sơ đồ kiến trúc, sơ đồ kể chuyện; giảm chuyển động: không hoạt ảnh nào chạy, không requestAnimationFrame
+//      17 biểu tượng, bốn sơ đồ kiến trúc, sơ đồ kể chuyện; giảm chuyển động: không hoạt ảnh nào chạy, không requestAnimationFrame
 //      lặp, nét lục giác hiện đủ, sơ đồ kể chuyện ở khung đứng yên (không dính, số đã hiện, không có gói); bình thường: lục giác vẽ
 //      nét một lần rồi dừng (không hoạt ảnh lặp), gói dữ liệu của sơ đồ kể chuyện đi theo vị trí cuộn, sơ đồ kiến trúc dừng khi ra
 //      khỏi màn hình. Bản chạy thật: trang duyệt trả 404.
@@ -24,7 +24,7 @@ import { soatSoDo, veSoDoKienTruc } from '../so-do-kien-truc.mjs'
 const ketQua = (loi, ghiChu = []) => ({ dat: loi.length === 0, loi, ghiChu })
 const HINH_DUYET = path.join(THU_MUC_WEB, 'app', 'assets', 'hinh-duyet')
 // 02/12/2026: chủ dự án cho dùng hình đầu trang Giải pháp vẽ lại (bốn cảnh lĩnh vực) và bộ biểu tượng lục giác trên trang thật
-const HINH_DA_DUYET = [...['nang-luong', 'tu-dong-hoa', 'phan-mem', 'thiet-ke-theo-yeu-cau'].flatMap((n) => [`p2-linh-vuc-${n}.svg`, `p2-dau-trang-${n}.svg`]), 'p2-dau-trang-giai-phap.svg']
+const HINH_DA_DUYET = [...['nang-luong', 'tu-dong-hoa', 'phan-mem', 'thiet-ke-theo-yeu-cau'].flatMap((n) => [`p2-linh-vuc-${n}.svg`, `p2-dau-trang-${n}.svg`]), 'p2-dau-trang-giai-phap.svg', 'p2-dau-trang-san-pham.svg']
 const MA_TRANG_AI = 'ai-trong-cong-nghiep'
 const SO_HIEU_NANG_LUONG = ['1.1', '1.2', '1.3', '1.4']
 
@@ -38,15 +38,16 @@ const duyetTep = (d, loc, kq = []) => {
   return kq
 }
 
-// ===== 1. Đủ 16 biểu tượng lục giác; dữ liệu sơ đồ kiến trúc =====
+// ===== 1. Đủ 17 biểu tượng (16 hạng mục, trang AI) lục giác; dữ liệu sơ đồ kiến trúc =====
 export function kiemLucGiac() {
   const loi = []
   const ghiChu = []
   const { ban } = docNoiDung()
   const hangMuc = ban.filter((b) => b.bst === 'hang_muc').map((b) => b.du_lieu)
   const maCanCo = [...hangMuc.map((h) => h.ma), MA_TRANG_AI]
-  if (hangMuc.length !== 15) loi.push(`content/hang-muc có ${hangMuc.length} hạng mục (mong đợi 15)`)
-  if (BIEU_TUONG_HANG_MUC.length !== 16) loi.push(`BIEU_TUONG_HANG_MUC có ${BIEU_TUONG_HANG_MUC.length} biểu tượng (mong đợi 16)`)
+  // 02/12/2026 (mục 14.2, DEC-81): thêm hạng mục 2.5 — 16 hạng mục, 17 biểu tượng
+  if (hangMuc.length !== 16) loi.push(`content/hang-muc có ${hangMuc.length} hạng mục (mong đợi 16)`)
+  if (BIEU_TUONG_HANG_MUC.length !== 17) loi.push(`BIEU_TUONG_HANG_MUC có ${BIEU_TUONG_HANG_MUC.length} biểu tượng (mong đợi 17)`)
   for (const ma of maCanCo) if (!BIEU_TUONG_HANG_MUC.some((b) => b.ma === ma)) loi.push(`thiếu biểu tượng lục giác cho ${ma}`)
   for (const b of BIEU_TUONG_HANG_MUC) {
     if (!maCanCo.includes(b.ma)) loi.push(`biểu tượng trỏ tới mã không có: ${b.ma}`)
@@ -65,7 +66,7 @@ export function kiemLucGiac() {
   const trung = hinhDung.filter((x, i) => hinhDung.indexOf(x) !== i)
   if (trung.length) loi.push(`hai hạng mục dùng chung một biểu tượng: ${[...new Set(trung)].join(', ')}`)
   const loiBieuTuong = loi.length
-  ghiChu.push(`${BIEU_TUONG_HANG_MUC.length} biểu tượng (15 hạng mục + trang AI), ${new Set(hinhDung).size} vật thể khác nhau${loiBieuTuong ? '' : ', file tĩnh khớp nguồn, đúng kiểu nét'}`)
+  ghiChu.push(`${BIEU_TUONG_HANG_MUC.length} biểu tượng (16 hạng mục + trang AI), ${new Set(hinhDung).size} vật thể khác nhau${loiBieuTuong ? '' : ', file tĩnh khớp nguồn, đúng kiểu nét'}`)
 
   // Sơ đồ kiến trúc: đúng bốn hạng mục năng lượng, dữ liệu hợp lệ, vẽ được hai bố cục; mặc định chưa duyệt
   const coSoDo = hangMuc.filter((h) => h.so_do)
@@ -181,7 +182,7 @@ export async function kiemDot3DuyetHinh(trinhDuyet, { cheDo = 'ban-thu', gocUrl 
       for (const c of can) if (!x.dt.includes(c)) loi.push(`Đợt 3, mục ${m}: thiếu dòng "${c}"`)
       if (!x.duyetRong) loi.push(`Đợt 3, mục ${m}: ô Duyệt không để trống`)
     }
-    if (tt.lucGiac !== 16) loi.push(`lưới lục giác có ${tt.lucGiac} biểu tượng (mong đợi 16)`)
+    if (tt.lucGiac !== 17) loi.push(`lưới lục giác có ${tt.lucGiac} biểu tượng (mong đợi 17)`)
     if (tt.soDo !== 4) loi.push(`có ${tt.soDo} sơ đồ kiến trúc (mong đợi 4)`)
     if (tt.keChuyen !== 1) loi.push(`có ${tt.keChuyen} sơ đồ kể chuyện (mong đợi 1)`)
     for (const h of ['dau-trang-giai-phap.svg', 'p2-dau-trang-giai-phap.svg', 'p2-dau-trang-san-pham.svg']) if (!tt.hinh.includes(h)) loi.push(`Đợt 3 không bày hình ${h}`)

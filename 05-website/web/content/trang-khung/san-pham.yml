@@ -1,5 +1,5 @@
-# Phase 2, bước 3: trang khung (KE-HOACH-PHASE-2.md mục 2.1; bản quyết định mục 3.1, 3.2). Bước 5: trang tổng Sản phẩm — Nền tảng DTS
-# gồm DTS Gateway (thiết bị) và DTS Monitor (phần mềm), câu ngắn đúng mục 12.1 (đọc từ content/san-pham/), không viết thông số.
+# Phase 2, bước 3: trang khung (KE-HOACH-PHASE-2.md mục 2.1; bản quyết định mục 3.1, 3.2). Bước 5: trang tổng Sản phẩm — danh mục sản phẩm
+# theo nhóm (đợt 9c), hiện có DTS Gateway (thiết bị) và DTS EMS (phần mềm), câu ngắn đúng mục 12.1 (đọc từ content/san-pham/), không viết thông số.
 # Câu chữ do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
 ma: san-pham
 ten:
@@ -10,12 +10,14 @@ mo_ta:
   en: "DTS researches and develops its own hardware and software products. Specifications in the tables refer to the current version; DTS develops extended features on customer request."
 khoi:
   - ma: nen-tang
+    # Góp ý đợt 9c (03/12/2026): bỏ tên "Nền tảng DTS" (mâu thuẫn với nhóm con "Phần mềm và nền tảng"); khối là danh mục sản phẩm
+    # chia theo nhóm (content/nhom-san-pham/), có định hướng mở rộng thêm nhóm, thêm dòng sản phẩm.
     tieu_de:
-      vi: "Nền tảng DTS"
-      en: "DTS Platform"
+      vi: "Danh mục sản phẩm"
+      en: "Product catalogue"
     mo_ta:
-      - vi: "Nền tảng DTS là tên gọi chung cho phần cứng và phần mềm lõi của DTS."
-        en: "The DTS Platform is the common name for the core hardware and software of DTS."
+      - vi: "Sản phẩm phần cứng và phần mềm do DTS tự nghiên cứu, phát triển, xếp theo nhóm. Dòng sản phẩm mới được bổ sung vào nhóm tương ứng."
+        en: "Hardware and software products researched and developed by DTS, arranged by group. New product lines are added to the matching group."
   - ma: lien-ket
     tieu_de:
       vi: "Tài liệu và hỗ trợ"

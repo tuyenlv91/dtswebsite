@@ -158,6 +158,8 @@ export const trangNhan = z.object({
   nhan: z.enum(CONG_NGHE).describe('nhãn công nghệ được gom: ai, iot, ban-sao-so'),
   ten: chu,
   mo_ta: chu,
+  // 02/12/2026 (góp ý đợt 5, mục 11): hình đầu trang riêng của trang nhãn
+  hinh_dau_trang: tepSvg.optional().describe('hình đầu trang trong app/assets/hinh/; không có thì dùng hình Giải pháp'),
   seo: seo.optional(),
   trang_thai: trangThai,
 })
@@ -219,13 +221,13 @@ export const baiViet = z.object({
 })
 
 // ---------- Sản phẩm: content/san-pham/<ma>.yml ----------
-// DTS Gateway, DTS Monitor (mục 12.1; tên giữ nguyên ở hai ngôn ngữ). Bảng thông số chỉ khung `[cần kỹ sư DTS xác nhận]`
+// DTS Gateway, DTS EMS (mục 12.1; tên giữ nguyên ở hai ngôn ngữ). Bảng thông số chỉ khung `[cần kỹ sư DTS xác nhận]`
 // (mục 12.2: chữ "hỗ trợ" kèm giao thức chỉ dùng trong bảng này). Bước 5 làm trang.
 export const sanPham = z.object({
   ma: maTep,
   ma_en: maEn,
   thu_tu: z.number().int().positive(),
-  loai: z.enum(['thiet-bi', 'phan-mem']),
+  loai: maTep.describe('mã nhóm sản phẩm (content/nhom-san-pham/<ma>.yml; góp ý đợt 9c)'),
   ten: chu,
   tom_tat: chu,
   // Bước 5: khuôn trang sản phẩm mục 5 — tổng quan → tính năng → thông số kỹ thuật → sơ đồ đấu nối → tài liệu tải về → câu hỏi
@@ -240,6 +242,18 @@ export const sanPham = z.object({
   so_do_dau_noi: chu.optional().describe('khối Sơ đồ đấu nối: chỗ chờ hoặc mô tả'),
   tai_lieu: z.array(maTep).optional().describe('mã tài liệu tải về (content/tai-lieu/<ma>.yml)'),
   nhom: z.array(maTep).optional().describe('mã nhóm, hạng mục dùng sản phẩm này'),
+  trang_thai: trangThai,
+})
+
+// ---------- Nhóm sản phẩm: content/nhom-san-pham/<ma>.yml (góp ý đợt 9c, 03/12/2026) ----------
+// Nhóm có định hướng mở rộng: thêm nhóm (Ứng dụng, Bộ điều khiển…) chỉ cần thêm file; sản phẩm trỏ tới nhóm bằng trường `loai`.
+export const nhomSanPham = z.object({
+  ma: maTep,
+  thu_tu: z.number().int().positive(),
+  ten: chu,
+  mo_ta: chu.describe('câu mô tả nhóm ở trang Sản phẩm'),
+  hinh: z.enum(Object.keys(HINH_LUC_GIAC)).describe('biểu tượng lục giác của nhóm và sản phẩm trong nhóm (bieu-tuong-luc-giac.mjs)'),
+  bieu_tuong: tepSvg.describe('biểu tượng lục giác của dòng nhóm trên menu (public/bieu-tuong/)'),
   trang_thai: trangThai,
 })
 
@@ -348,9 +362,12 @@ export const caiDat = z.object({
   email: chu,
   chi_tieng_viet: z.boolean().optional().describe('true: ẩn nút chọn ngôn ngữ (tạm thời chỉ tiếng Việt, 02/12/2026)'),
   // 01/12/2026: nút liên hệ nhanh góc phải dưới (NutLienHeNhanh.vue). kenh "dien-thoai" lấy số từ dien_thoai; kênh khác cần lien_ket https://
+  // 02/12/2026 (góp ý đợt 5, mục 9): thêm whatsapp, email (lấy từ email), và sẵn messenger, telegram, viber (đã có biểu tượng);
+  // nhan_ngan: tên ngắn trên thanh liên hệ ở đáy màn hình điện thoại
   lien_he_nhanh: z.array(z.object({
-    kenh: z.enum(['zalo', 'dien-thoai']).describe('thêm kênh mới: thêm giá trị ở đây và biểu tượng ở NutLienHeNhanh.vue'),
+    kenh: z.enum(['dien-thoai', 'zalo', 'whatsapp', 'email', 'messenger', 'telegram', 'viber']).describe('thêm kênh mới: thêm giá trị ở đây và biểu tượng ở NutLienHeNhanh.vue'),
     nhan: chu,
+    nhan_ngan: chu.optional(),
     lien_ket: z.string().url().optional(),
   }).strict()).optional().describe('các kênh liên hệ nhanh, theo thứ tự từ trên xuống'),
   quy_trinh: z.object({
@@ -365,6 +382,8 @@ export const caiDat = z.object({
   loai_bai_viet: z.object({ 'bai-viet-ky-thuat': chu, 'tin-tuc-su-kien': chu }).strict().describe('nhãn hai loại bài của mục Kiến thức'),
   // Bước 7: công tắc ẩn hiện từng khối (mặc định bật)
   cong_tac: congTac.optional().describe('công tắc ẩn hiện từng khối: false là tắt khối; không ghi là bật'),
+  // 02/12/2026 (góp ý đợt 4, mục 13): công tắc chung cho mọi khối "Nội dung chờ bổ sung" (khối chỉ có chỗ chờ) ở bản thử
+  hien_khoi_cho_bo_sung: z.boolean().optional().describe('false: ẩn mọi khối chỉ có chỗ chờ ở bản thử (chạy thật luôn ẩn); không ghi là hiện'),
   trang_thai: trangThai,
 })
 
@@ -400,7 +419,8 @@ export const trangChu = z.object({
   // Khối 7: Liên hệ — lời mời (thay câu mô tả của dải kêu gọi chung) và liên kết công cụ tự kiểm tra (trang khung)
   lien_he: z.object({
     mo_ta: chu.describe('câu khối 7: bộ phận chăm sóc khách hàng…'),
-    tu_kiem_tra: z.object({ cau_hoi: chu, lien_ket: chu, ghi_chu: chu }).strict(),
+    // 02/12/2026 (góp ý đợt 4, mục 10): dia_chi — trang tra cứu chính thống bên ngoài; có thì liên kết dẫn ra đó, không hiện ghi_chu
+    tu_kiem_tra: z.object({ cau_hoi: chu, lien_ket: chu, ghi_chu: chu, dia_chi: z.string().url().optional() }).strict(),
   }).strict(),
   trang_thai: trangThai,
 })
@@ -475,7 +495,10 @@ export const lienHeTrang = z.object({
 // Bước 5: trang chính sách bảo mật (DAC-TA mục 9). Văn bản do chủ dự án cung cấp; mỗi phần tử là một đoạn.
 export const chinhSachTrang = z.object({
   ma: z.literal('chinh-sach-bao-mat'),
-  noi_dung: dsChu.min(1).describe('các đoạn văn của chính sách bảo mật'),
+  tam_an: z.boolean().optional().describe('true: tạm ẩn trang ở mọi chế độ (góp ý đợt 5, 02/12/2026)'),
+  noi_dung: dsChu.min(1).describe('các đoạn văn của chính sách bảo mật (đoạn mở đầu)'),
+  // 02/12/2026 (góp ý đợt 4, mục 11): các mục đánh số, mỗi mục một tiêu đề và các đoạn
+  muc: z.array(z.object({ tieu_de: chu, doan: dsChu.min(1) }).strict()).optional().describe('các mục của chính sách'),
   trang_thai: trangThai,
 })
 
@@ -489,6 +512,9 @@ const khoiTrang = z.object({
   tieu_de: chu,
   mo_ta: dsChu.optional().describe('các đoạn văn của khối'),
   muc: z.array(z.object({ ten: chu, mo_ta: chu.optional() }).strict()).optional().describe('danh sách mục của khối'),
+  // 02/12/2026 (góp ý đợt 4, mục 14): khối trình bày dạng sơ đồ khối / bảng — mỗi cột (hoặc hàng) một tên, các nhãn ngắn, một câu
+  cot: z.array(z.object({ ten: chu, the: z.array(z.union([z.string(), chu])).optional(), mo_ta: chu }).strict()).optional()
+    .describe('các cột của sơ đồ khối (giao thức) hoặc các hàng của bảng (tiêu chuẩn)'),
 }).strict()
 export const trangKhung = z.object({
   ma: maTep.describe('tên trang Nuxt (nuxt.config.ts, i18n.pages)'),
@@ -496,6 +522,7 @@ export const trangKhung = z.object({
   mo_ta: chu.optional().describe('mô tả ngắn (thẻ description); chưa có thì dùng tiêu đề'),
   doan: dsChu.optional().describe('đoạn mở đầu của trang'),
   khoi: z.array(khoiTrang).optional().describe('các khối nội dung của trang (bước 5)'),
+  tam_an: z.boolean().optional().describe('true: tạm ẩn trang ở mọi chế độ (trang-thai.mjs coHien); góp ý đợt 4 02/12/2026'),
   trang_thai: trangThai,
 })
 
@@ -519,6 +546,7 @@ export const BO_SUU_TAP = {
   than_bai_en: { type: 'page', include: '**/*.en.md', schema: thanBaiEn },
   // Phase 2 (bước 2): các bộ mới (bản quyết định mục 7 điểm 4); trang dùng chúng làm ở bước 4, 5
   san_pham: { type: 'data', include: 'san-pham/*.yml', schema: sanPham },
+  nhom_san_pham: { type: 'data', include: 'nhom-san-pham/*.yml', schema: nhomSanPham },
   doi_tac: { type: 'data', include: 'doi-tac/*.yml', schema: doiTac },
   khach_hang: { type: 'data', include: 'khach-hang/*.yml', schema: khachHang },
   chung_chi: { type: 'data', include: 'chung-chi/*.yml', schema: chungChi },

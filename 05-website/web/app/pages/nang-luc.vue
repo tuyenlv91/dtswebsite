@@ -22,7 +22,7 @@ const laCho = (s: string) => /^\[[^\]]*\]$/.test(s.trim())
 </script>
 
 <template>
-  <TrangKhung ma="nang-luc" hinh="dau-trang-gioi-thieu.svg" :duong-dan="[{ ten: t('menu.veDts') }]">
+  <TrangKhung ma="nang-luc" hinh="p2-dau-trang-nang-luc.svg" :duong-dan="[{ ten: t('menu.veDts') }]">
     <template #noi-dung="{ trang: tr }">
       <section v-if="tr?.doan?.length" class="sec tong-quan" data-khoi="mo-dau" :aria-label="chu(tr.ten)">
         <div class="khung">
@@ -30,8 +30,8 @@ const laCho = (s: string) => /^\[[^\]]*\]$/.test(s.trim())
         </div>
       </section>
       <KhoiTrangKhung v-if="khoi(tr, 'nhom-nang-luc')" :khoi="khoi(tr, 'nhom-nang-luc')!">
-        <ul class="ds-nhom" data-nhom-nang-luc>
-          <li v-for="n in dsNhom" :key="n.ma" :data-nhom="n.ma">
+        <ul class="ds-nhom luoi-deu" :style="{ '--so-cot': soCotDeu(dsNhom.length) }" data-nhom-nang-luc>
+          <li v-for="n in dsNhom" :key="n.ma" :data-nhom="n.ma" class="the-chi-thi">
             <h3><NuxtLink :to="duongDanGiaiPhap(n)">{{ chu(n.ten) }}</NuxtLink></h3>
             <p>{{ chu(n.tom_tat) }}</p>
             <ul class="ds-hang-muc">
@@ -40,8 +40,9 @@ const laCho = (s: string) => /^\[[^\]]*\]$/.test(s.trim())
           </li>
         </ul>
       </KhoiTrangKhung>
-      <KhoiTrangKhung v-if="khoi(tr, 'giao-thuc')" :khoi="khoi(tr, 'giao-thuc')!" nen="nhat" />
-      <KhoiTrangKhung v-if="khoi(tr, 'tieu-chuan')" :khoi="khoi(tr, 'tieu-chuan')!" />
+      <!-- 02/12/2026 (góp ý đợt 4, mục 14): giao thức là sơ đồ khối ba cột có mũi tên, tiêu chuẩn là bảng -->
+      <KhoiTrangKhung v-if="khoi(tr, 'giao-thuc')" :khoi="khoi(tr, 'giao-thuc')!" nen="nhat" kieu-cot="luong" />
+      <KhoiTrangKhung v-if="khoi(tr, 'tieu-chuan')" :khoi="khoi(tr, 'tieu-chuan')!" kieu-cot="bang" />
       <QuyTrinh nen="nhat" />
     </template>
   </TrangKhung>
@@ -49,12 +50,7 @@ const laCho = (s: string) => /^\[[^\]]*\]$/.test(s.trim())
 
 <style scoped>
 .ds-nhom {
-  list-style: none;
   margin: var(--k-5) 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: var(--k-5);
 }
 
 .ds-nhom > li {
@@ -64,17 +60,6 @@ const laCho = (s: string) => /^\[[^\]]*\]$/.test(s.trim())
   border-radius: var(--bo-the);
   padding: var(--k-6);
   min-width: 0;
-}
-
-.ds-nhom > li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  height: 3px;
-  background: var(--chuyen-sac);
-  border-radius: var(--bo-the) var(--bo-the) 0 0;
 }
 
 .ds-nhom h3 {

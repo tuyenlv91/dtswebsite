@@ -7,6 +7,9 @@ ten:
 mo_ta:
   vi: "Công cụ giúp doanh nghiệp tự kiểm tra có thuộc diện cơ sở sử dụng năng lượng trọng điểm hay không."
   en: "A tool for enterprises to check whether they qualify as key energy users."
+# 02/12/2026 (góp ý đợt 5, mục 5): bỏ công cụ tự kiểm tra — trang chủ dẫn thẳng tới danh sách chính thống dataenergy.vn của Bộ Công Thương.
+# Tạm ẩn ở mọi chế độ (không còn trang, thẻ ở Kiến thức, liên kết); bỏ dòng tam_an nếu sau này làm công cụ riêng.
+tam_an: true
 trang_thai:
   vi: nhap
   en: nhap

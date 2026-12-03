@@ -62,7 +62,7 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
         nhanO: ts('[data-bieu-mau-lien-he] .o label').map((x) => x.replace('*', '').trim()), luaChon: ts('#lh-nhu-cau option'),
         chinhSach: [...goc.querySelectorAll('[data-lien-ket-chinh-sach] a')].map((a) => [t(a), a.getAttribute('href')]),
         duongDan: [...document.querySelectorAll('.crumb a')].map((a) => [t(a), a.getAttribute('href')]),
-        doan: ts('[data-trang-chinh-sach] .van-ban p'), lead: ts('.cau-dan'), cauChuDe: ts('[data-cau-chu-de]'),
+        doan: ts('[data-trang-chinh-sach] [data-van-ban-phap-ly] .mo-dau'), lead: ts('.cau-dan'), cauChuDe: ts('[data-cau-chu-de]'),
         banDo: goc.querySelector('[data-ban-do] iframe')?.getAttribute('title') ?? null,
       }
     })
@@ -78,21 +78,31 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
       if (nn === 'en' && CHU_VIET.test(d.chuNgonNgu)) loi.push(`${u}: còn chữ tiếng Việt ngoài phần tử lang="vi": "${d.chuNgonNgu.match(new RegExp(`.{0,30}${CHU_VIET.source}.{0,30}`, 'i'))?.[0]}"`)
     }
     // Giới thiệu
+    const thuNgoBat = cd.cong_tac?.gioi_thieu?.thu_ngo !== false
+    const veDtsHien = true
     let u = p.gt; let d = await doc(u); chung(u, d)
     bang(u, 'h1', d.h1, [i18n[nn].trang.gioiThieu.tieuDe])
     bang(u, 'bốn đoạn mở đầu', d.ab, gt.mo_dau.map((x) => x[nn]))
-    bang(u, 'nhãn thông tin doanh nghiệp', d.factsDt, [gt.thong_tin_nhan.ten_doanh_nghiep[nn], gt.thong_tin_nhan.ngay_thanh_lap[nn], gt.thong_tin_nhan.tru_so[nn], i18n[nn].menu.lienHe])
-    bang(u, 'thông tin doanh nghiệp', d.factsDd, [cd.ten_cong_ty[nn], ngay(cd.ngay_thanh_lap, nn), cd.dia_chi[nn], `${cd.dien_thoai[nn]} · ${cd.email[nn]}`])
+    // 02/12/2026 (mục 14.1, DEC-81): không có dòng Ngày thành lập; trang không nhắc năm, ngày thành lập
+    bang(u, 'nhãn thông tin doanh nghiệp', d.factsDt, [gt.thong_tin_nhan.ten_doanh_nghiep[nn], gt.thong_tin_nhan.tru_so[nn], i18n[nn].menu.lienHe])
+    bang(u, 'thông tin doanh nghiệp', d.factsDd, [cd.ten_cong_ty[nn], cd.dia_chi[nn], `${cd.dien_thoai[nn]} · ${cd.email[nn]}`])
+    {
+      // chữ hiển thị và dữ liệu có cấu trúc (JSON-LD); dữ liệu trang (payload) vẫn có khóa ngay_thanh_lap theo mục 14.1 điểm 2
+      const chuHien = await trang.evaluate(() => document.body.innerText + ' ' + [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => x.textContent).join(' '))
+      for (const tu of ['thành lập', 'established', 'founded', 'foundingDate', '22/08/2025', '2025-08-22', '22 August 2025']) if (chuHien.includes(tu)) loi.push(`${u}: còn "${tu}" (mục 14.1)`)
+    }
     // Phase 2, bước 5 (mục 3.2, 1.2, 9.3): câu chủ đề; Tầm nhìn và sứ mệnh; Giá trị cốt lõi; Thư ngỏ; khối liên kết Về DTS (bản thử:
     // các trang Về DTS khác đều hiện)
     bang(u, 'câu chủ đề mục 1.2', d.cauChuDe, gt.cau_chu_de ? [gt.cau_chu_de[nn]] : [])
     // 02/12/2026: tên ba đoạn mở đầu (h2), khối Cam kết
-    bang(u, 'tiêu đề khối', d.h2, [...(gt.ten_mo_dau ?? []).map((x) => x[nn]), gt.dinh_huong?.tieu_de[nn], gt.van_hoa.tieu_de[nn], gt.cam_ket?.tieu_de[nn], gt.thu_ngo?.tieu_de[nn], gt.ve_dts?.tieu_de[nn]].filter(Boolean))
+    bang(u, 'tiêu đề khối', d.h2, [...(gt.ten_mo_dau ?? []).map((x) => x[nn]), gt.dinh_huong?.tieu_de[nn], gt.van_hoa.tieu_de[nn], gt.cam_ket?.tieu_de[nn], thuNgoBat ? gt.thu_ngo?.tieu_de[nn] : null, veDtsHien ? gt.ve_dts?.tieu_de[nn] : null].filter(Boolean))
     bang(u, 'tầm nhìn, sứ mệnh và ba giá trị', d.ben, [...(gt.dinh_huong ? [gt.dinh_huong.tam_nhin.ten[nn], gt.dinh_huong.su_menh.ten[nn]] : []), ...gt.van_hoa.gia_tri.map((x) => x.ten[nn])])
     co(u, d, [gt.van_hoa.nhan[nn], ...(gt.van_hoa.mo_ta ? [gt.van_hoa.mo_ta[nn]] : []), ...gt.van_hoa.gia_tri.map((x) => x.mo_ta[nn])])
     if (gt.cam_ket) co(u, d, [gt.cam_ket.nhan[nn], ...gt.cam_ket.muc.map((x) => x[nn])])
     if (gt.dinh_huong) co(u, d, [gt.dinh_huong.nhan[nn], gt.dinh_huong.tam_nhin.mo_ta[nn], gt.dinh_huong.su_menh.mo_ta[nn]])
-    if (gt.thu_ngo) co(u, d, [gt.thu_ngo.nhan[nn], ...gt.thu_ngo.noi_dung.map((x) => x[nn])])
+    // 02/12/2026 (góp ý đợt 4, mục 5): Thư ngỏ theo công tắc cai-dat.yml cong_tac.gioi_thieu.thu_ngo
+    if (gt.thu_ngo && thuNgoBat) co(u, d, [gt.thu_ngo.nhan[nn], ...gt.thu_ngo.noi_dung.map((x) => x[nn])])
+    if (!thuNgoBat && d.h2.includes(gt.thu_ngo?.tieu_de[nn])) loi.push(`${u}: công tắc tắt mà Thư ngỏ vẫn hiện`)
     // Dự án
     u = p.da; d = await doc(u); chung(u, d)
     bang(u, 'h1', d.h1, [i18n[nn].trang.duAn.tieuDe])
@@ -125,11 +135,16 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
     // Soát vòng 1, T7: còn chỗ chờ thì hiện đúng câu v9/CSV của trang Liên hệ ("[Số điện thoại]", "[Địa chỉ email]")
     const choHayThat = (g, cho) => (/\[[^\]]+\]/.test(g[nn]) ? cho[nn] : g[nn])
     bang(u, 'thông tin liên hệ', d.dd, [cd.ten_cong_ty[nn], cd.dia_chi[nn], choHayThat(cd.dien_thoai, lhT.thong_tin.cho_dien_thoai), choHayThat(cd.email, lhT.thong_tin.cho_email)])
-    bang(u, 'liên kết Chính sách bảo mật trên biểu mẫu', d.chinhSach, [[i18n[nn].trang.chinhSach.tieuDe, p.cs]])
+    // 02/12/2026 (góp ý đợt 5, mục 3): trang chính sách tạm ẩn (tam_an) thì dưới biểu mẫu là câu nói rõ mục đích dùng thông tin
+    if (cs.tam_an) {
+      bang(u, 'liên kết Chính sách bảo mật trên biểu mẫu (trang tạm ẩn)', d.chinhSach, [])
+      co(u, d, [i18n[nn].lienHe.camKetThongTin])
+    } else bang(u, 'liên kết Chính sách bảo mật trên biểu mẫu', d.chinhSach, [[i18n[nn].trang.chinhSach.tieuDe, p.cs]])
     // Vòng sửa 1 bước 2: từ góp ý 5 (25/11) bản đồ là khung Google nhúng; câu ban_do là tên (title) của khung, không còn là chữ trên ô chờ
     bang(u, 'tên khung bản đồ', d.banDo, lhT.ban_do[nn])
     co(u, d, [i18n[nn].lienHe.batBuocGhiChu])
     // Chính sách bảo mật
+    if (cs.tam_an) continue
     u = p.cs; d = await doc(u); chung(u, d)
     bang(u, 'h1', d.h1, [i18n[nn].trang.chinhSach.tieuDe])
     bang(u, 'các đoạn (chỗ chờ do chủ dự án cung cấp)', d.doan, cs.noi_dung.map((x) => x[nn]))
@@ -179,8 +194,10 @@ export async function kiemBieuMauTrinhDuyet(trinhDuyet) {
     // b. Thứ tự phím Tab: năm ô, liên kết Chính sách bảo mật, nút gửi; không qua ô bẫy
     await trang.focus('#lh-ho-ten')
     const thuTu = ['lh-ho-ten']
-    for (let i = 0; i < 6; i++) { await trang.keyboard.press('Tab'); thuTu.push(await trang.evaluate(() => document.activeElement?.id || (document.activeElement?.hasAttribute('data-nut-gui') ? 'nut-gui' : document.activeElement?.getAttribute('href')))) }
-    const mong = ['lh-ho-ten', 'lh-don-vi', 'lh-dien-thoai', 'lh-nhu-cau', 'lh-noi-dung', cs, 'nut-gui']
+    const soLanTab = docNoiDung().ban.find((b) => b.bst === 'chinh_sach_trang')?.du_lieu.tam_an === true ? 5 : 6
+    for (let i = 0; i < soLanTab; i++) { await trang.keyboard.press('Tab'); thuTu.push(await trang.evaluate(() => document.activeElement?.id || (document.activeElement?.hasAttribute('data-nut-gui') ? 'nut-gui' : document.activeElement?.getAttribute('href')))) }
+    const csAn = docNoiDung().ban.find((b) => b.bst === 'chinh_sach_trang')?.du_lieu.tam_an === true
+    const mong = ['lh-ho-ten', 'lh-don-vi', 'lh-dien-thoai', 'lh-nhu-cau', 'lh-noi-dung', ...(csAn ? [] : [cs]), 'nut-gui']
     if (JSON.stringify(thuTu) !== JSON.stringify(mong)) loi.push(`${u}: thứ tự Tab ${JSON.stringify(thuTu)}, mong đợi ${JSON.stringify(mong)}`)
     const vongFocus = await trang.evaluate(() => { const el = document.getElementById('lh-ho-ten'); el.focus(); const s = getComputedStyle(el); return s.boxShadow !== 'none' || (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2) })
     if (!vongFocus) loi.push(`${u}: ô nhập đang focus không có viền rõ`)

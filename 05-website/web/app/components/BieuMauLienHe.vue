@@ -14,6 +14,7 @@ const props = defineProps<{
   bieuMau: LienHeTrangCollectionItem['bieu_mau']
 }>()
 const { t, locale } = useI18n()
+const { hien: hienTrangDon } = useTrangDon()
 const { chu } = useChu()
 const localePath = useLocalePath()
 
@@ -200,13 +201,16 @@ const moTaO = (truong: Truong) => (loi.value[truong] ? `${ID[truong]}-loi` : und
       <input id="lh-bay" v-model="bay" :name="O_BAY" type="text" tabindex="-1" autocomplete="off">
     </div>
 
-    <p class="ghi-chu chinh-sach" data-lien-ket-chinh-sach>
+    <!-- 02/12/2026 (góp ý đợt 4): chính sách bảo mật đang là bản nháp; chạy thật chưa duyệt thì không có trang để dẫn tới -->
+    <p v-if="hienTrangDon('chinh-sach-bao-mat')" class="ghi-chu chinh-sach" data-lien-ket-chinh-sach>
       <i18n-t keypath="lienHe.chinhSach" scope="global">
         <template #lienKet>
           <NuxtLink :to="localePath('chinh-sach-bao-mat')">{{ t('trang.chinhSach.tieuDe') }}</NuxtLink>
         </template>
       </i18n-t>
     </p>
+    <!-- 02/12/2026 (góp ý đợt 5): trang chính sách tạm ẩn — vẫn nói rõ thông tin dùng vào việc gì (biểu mẫu thu họ tên, số điện thoại) -->
+    <p v-else class="ghi-chu chinh-sach" data-cam-ket-thong-tin>{{ t('lienHe.camKetThongTin') }}</p>
 
     <!-- aria-disabled thay disabled: nút bị khóa bằng disabled làm trình duyệt bỏ focus về <body> (soát vòng 1, T3) -->
     <button class="nut nut-xanh" type="submit" :aria-disabled="dangGui ? 'true' : undefined" data-nut-gui>

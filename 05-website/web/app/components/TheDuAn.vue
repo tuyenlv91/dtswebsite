@@ -158,7 +158,7 @@ onBeforeUnmount(dungXoay)
   font-weight: var(--do-dam-dam-vua);
   line-height: var(--gian-dong-gon);
   color: var(--mau-xanh-chu-dao);
-  background: var(--chuyen-sac-the-tin);
+  background: var(--mau-nen-the-tin-1);
   padding: var(--k-1) var(--k-2-5);
   border-radius: var(--bo-vien-thuoc);
 }

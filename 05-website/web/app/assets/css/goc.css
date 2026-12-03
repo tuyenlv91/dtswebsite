@@ -30,6 +30,13 @@ h4 {
   margin: 0;
   line-height: var(--gian-dong-tieu-de);
   letter-spacing: var(--khoang-chu-tieu-de);
+  /* góp ý đợt 9 (mục 3): 'balance' chia đều các dòng nên tên thẻ xuống dòng sớm, hở lớn bên phải. Tiêu đề thẻ (h3, h4) dùng 'pretty':
+     chữ chạy hết chiều ngang, chỉ tránh dòng cuối một chữ. 'balance' chỉ còn cho tiêu đề trang, tiêu đề khối (h1, h2) */
+  text-wrap: pretty;
+}
+
+h1,
+h2 {
   text-wrap: balance;
 }
 

@@ -15,7 +15,9 @@ const { t, locale } = useI18n()
 const { chu } = useChu()
 const localePath = useLocalePath()
 const caiDat = useCaiDat()
-const { loc, locDuLieu, laChayThat } = useHienThi()
+const { loc, locDuLieu, hienCho } = useHienThi()
+// Khối Tin tức có dựng không (để khối Tra cứu nhanh đổi nền xen kẽ: luôn khác nền khối ngay trên)
+const coKhoiTinTuc = computed(() => bat('kien_thuc', 'tin-tuc-su-kien') && (tinTuc.value.length > 0 || hienCho))
 const { trang: trangDon, hien } = useTrangDon()
 // Bước 7: công tắc ẩn hiện từng khối (content/cai-dat.yml cong_tac; useCongTac)
 const { bat } = useCongTac()
@@ -49,7 +51,7 @@ useSeoMeta({
       :tieu-de="t('trang.kienThuc.tieuDe')"
       :ten-phu="t('trang.kienThuc.tenPhu')"
       :ten-phu-lang="locale === 'vi' ? 'en' : 'vi'"
-      hinh="dau-trang-tai-lieu.svg"
+      hinh="p2-dau-trang-kien-thuc.svg"
     />
     <section v-if="trang.mo_ta" class="sec tong-quan" data-khoi="mo-dau" :aria-label="t('trang.kienThuc.tieuDe')">
       <div class="khung">
@@ -62,7 +64,7 @@ useSeoMeta({
       <div class="khung">
         <h2 id="kt-bai-viet" class="nhan-khoi">{{ chu(caiDat?.loai_bai_viet['bai-viet-ky-thuat']) }}</h2>
         <p v-if="coMau" v-hien-dan class="banner" role="note">{{ chu(trang.thong_bao_mau) }}</p>
-        <div v-if="baiKyThuat.length" class="ncards">
+        <div v-if="baiKyThuat.length" class="ncards luoi-deu luoi-the-anh" style="--so-cot: 3; --khe-luoi: var(--k-6-5)">
           <TheTin v-for="(bv, i) in baiKyThuat" :key="bv.ma" v-hien-dan="i" :bai-viet="bv" :cap-tieu-de="3" :den="duongDanBai(bv)" />
         </div>
         <p v-else class="cho-noi-dung" data-cho>{{ chu(caiDat?.nhan.cho_noi_dung) }}</p>
@@ -71,10 +73,10 @@ useSeoMeta({
 
     <!-- 2. Tin tức và sự kiện -->
     <!-- Vòng sửa 1 (soát S2): chưa có tin thì chỉ còn chỗ chờ — tự ẩn ở chạy thật -->
-    <section v-if="bat('kien_thuc', 'tin-tuc-su-kien') && (tinTuc.length || !laChayThat)" class="sec nhat" aria-labelledby="kt-tin-tuc" data-khoi="tin-tuc-su-kien">
+    <section v-if="bat('kien_thuc', 'tin-tuc-su-kien') && (tinTuc.length || hienCho)" class="sec nhat" aria-labelledby="kt-tin-tuc" data-khoi="tin-tuc-su-kien">
       <div class="khung">
         <h2 id="kt-tin-tuc" class="nhan-khoi">{{ chu(caiDat?.loai_bai_viet['tin-tuc-su-kien']) }}</h2>
-        <div v-if="tinTuc.length" class="ncards">
+        <div v-if="tinTuc.length" class="ncards luoi-deu luoi-the-anh" style="--so-cot: 3; --khe-luoi: var(--k-6-5)">
           <TheTin v-for="(bv, i) in tinTuc" :key="bv.ma" v-hien-dan="i" :bai-viet="bv" :cap-tieu-de="3" :den="duongDanBai(bv)" />
         </div>
         <p v-else class="cho-noi-dung" data-cho>{{ chu(trang.cho_tin_tuc ?? caiDat?.nhan.cho_noi_dung) }}</p>
@@ -82,26 +84,27 @@ useSeoMeta({
     </section>
 
     <!-- 3. Câu hỏi thường gặp · 4. Công cụ tự kiểm tra -->
-    <section v-if="bat('kien_thuc', 'cau-hoi-cong-cu') && (hien('kien-thuc-cau-hoi-thuong-gap') || hien('kien-thuc-cong-cu-tu-kiem-tra'))" class="sec" :class="{ nhat: !tinTuc.length && laChayThat }" aria-labelledby="kt-khac" data-khoi="cau-hoi-cong-cu">
+    <section v-if="bat('kien_thuc', 'cau-hoi-cong-cu') && (hien('kien-thuc-cau-hoi-thuong-gap') || hien('kien-thuc-cong-cu-tu-kiem-tra'))" class="sec" :class="{ nhat: !coKhoiTinTuc }" aria-labelledby="kt-khac" data-khoi="cau-hoi-cong-cu">
       <div class="khung">
-        <h2 id="kt-khac" class="an-cho-trinh-doc">{{ t('kienThuc.cacNhom') }}</h2>
+        <!-- Góp ý đợt 7 (mục 6): tiêu đề hiện (trước chỉ cho trình đọc màn hình) và nền khác khối bài viết bên trên, để tách rõ hai phần -->
+        <h2 id="kt-khac" class="nhan-khoi">{{ t('kienThuc.cacNhom') }}</h2>
         <ul class="ds-the-phu">
           <li v-if="hien('kien-thuc-cau-hoi-thuong-gap')" data-the-cau-hoi>
-            <NuxtLink class="the-phu" :to="localePath('kien-thuc-cau-hoi-thuong-gap')">
-              <VienNangLuong kieu="the" />
-              <h3>{{ chu(trangDon('kien-thuc-cau-hoi-thuong-gap')?.ten) }}</h3>
-              <p>{{ moTaTrang('kien-thuc-cau-hoi-thuong-gap') }}</p>
-              <span class="ghi-chu">{{ t('kienThuc.soCauHoi', { so: soCauHoi }) }}</span>
-              <span class="lien-ket-them more">{{ t('kienThuc.xemCauHoi') }} →</span>
-            </NuxtLink>
+            <TheLienKet
+              :den="localePath('kien-thuc-cau-hoi-thuong-gap')"
+              hinh="tro-ly"
+              :ten="chu(trangDon('kien-thuc-cau-hoi-thuong-gap')?.ten)"
+              :mo-ta="moTaTrang('kien-thuc-cau-hoi-thuong-gap')"
+              :ghi-chu="t('kienThuc.soCauHoi', { so: soCauHoi })"
+            />
           </li>
           <li v-if="hien('kien-thuc-cong-cu-tu-kiem-tra')" data-the-cong-cu>
-            <NuxtLink class="the-phu" :to="localePath('kien-thuc-cong-cu-tu-kiem-tra')">
-              <VienNangLuong kieu="the" />
-              <h3>{{ chu(trangDon('kien-thuc-cong-cu-tu-kiem-tra')?.ten) }}</h3>
-              <p>{{ moTaTrang('kien-thuc-cong-cu-tu-kiem-tra') }}</p>
-              <span class="lien-ket-them more">{{ t('kienThuc.moCongCu') }} →</span>
-            </NuxtLink>
+            <TheLienKet
+              :den="localePath('kien-thuc-cong-cu-tu-kiem-tra')"
+              hinh="ho-so"
+              :ten="chu(trangDon('kien-thuc-cong-cu-tu-kiem-tra')?.ten)"
+              :mo-ta="moTaTrang('kien-thuc-cong-cu-tu-kiem-tra')"
+            />
           </li>
         </ul>
       </div>
@@ -111,9 +114,6 @@ useSeoMeta({
 
 <style scoped>
 .ncards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--k-6-5);
   margin-top: var(--k-5);
 }
 
@@ -122,58 +122,15 @@ useSeoMeta({
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  /* góp ý đợt 7: một thẻ thì trải hết khung, hai thẻ thì hai cột (không để nửa khung trống) */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
   gap: var(--k-6-5);
 }
 
-.the-phu {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--k-2);
-  height: 100%;
-  padding: var(--k-6) var(--k-6-5);
-  background: var(--mau-nen-phu);
-  border: 1px solid var(--mau-vien);
-  border-radius: var(--bo-the);
-  color: var(--mau-chu);
-  text-decoration: none;
-  transition: border-color var(--tg-vua), transform var(--tg-the) var(--duong-cong);
-}
-
-.the-phu:hover,
-.the-phu:focus-visible {
-  transform: translateY(-6px);
-  box-shadow: var(--bong-the-tin-re);
-  color: var(--mau-chu);
-}
-
-.the-phu h3 {
-  font-weight: var(--do-dam-dam);
-  font-size: var(--co-chu-tieu-de-the);
-  color: var(--mau-nen-dam);
-}
-
-.the-phu p {
-  margin: 0;
-}
-
-.the-phu .more {
-  margin-top: auto;
-  align-self: flex-start;
-}
-
 @media (max-width: 980px) {
-  .ncards,
   .ds-the-phu {
     grid-template-columns: 1fr;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .the-phu:hover,
-  .the-phu:focus-visible {
-    transform: none;
-  }
-}
 </style>

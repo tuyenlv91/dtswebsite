@@ -243,7 +243,7 @@ export function kiemKhongLoNhap(thuMucRa = THU_MUC_RA) {
 //   - không có chữ "Theo công nghệ" / "By technology" trong thanh menu (DEC-61);
 //   - bảng Giải pháp có đúng số cột bằng số nhóm đang hiện (cả số phần tử lẫn số cột lưới), đủ hạng mục, và đúng một liên kết
 //     "AI trong công nghiệp" (không có khi trang AI chưa bật);
-//   - Sản phẩm ▾ có DTS Gateway, DTS Monitor, Tài liệu và tải về, Hỗ trợ và bảo hành; Về DTS ▾ có bốn mục (bản thử);
+//   - Sản phẩm ▾ có DTS Gateway, DTS EMS, Tài liệu và tải về, Hỗ trợ và bảo hành; Về DTS ▾ có bốn mục (bản thử);
 //   - ☎ là liên kết tel: với số trong cai-dat.yml;
 //   - mọi liên kết của thanh menu và chân trang trỏ tới trang có thật (mã 200), đúng ngôn ngữ, có trang ở chế độ của bản dựng;
 //   - điện thoại: mỗi nhóm là nút gập có aria-expanded, bấm thì mở, Esc đóng menu và trả focus về nút ba gạch.
@@ -290,10 +290,11 @@ export async function kiemMenuChanTrang(trinhDuyet, { gocUrl = GOC_URL, thuMucRa
     const coLienHe = coTrang(dc('/lien-he', '/en/contact'))
     const mongDoiNut = coLienHe ? [dc('Liên hệ', 'Contact')] : []
     if (JSON.stringify(nutLienHe) !== JSON.stringify(mongDoiNut)) loi.push(`${trangChu} 1440: nút kêu gọi ${JSON.stringify(nutLienHe)}, mong đợi ${JSON.stringify(mongDoiNut)}`)
-    const thuTu = await trang.evaluate(() => [...document.querySelectorAll('.cum-phai > *')].filter((x) => x.getClientRects().length).map((x) => (x.matches('[data-dien-thoai]') ? 'dt' : x.matches('.doi-ngon-ngu') ? 'nn' : x.matches('[data-nut-lien-he]') ? 'lh' : 'khac')))
+    const thuTu = await trang.evaluate(() => [...document.querySelectorAll('.cum-phai > *')].filter((x) => x.getClientRects().length).map((x) => (x.matches('[data-dien-thoai]') ? 'dt' : x.matches('.doi-ngon-ngu') ? 'nn' : x.matches('[data-nut-lien-he]') ? 'lh' : x.matches('[data-hotline]') ? 'hl' : 'khac')))
     // Bước 7: nút đổi ngôn ngữ ẩn khi trang chủ ngôn ngữ kia không được dựng (chạy thật, trang chủ en chưa duyệt)
     // 01/12/2026: ☎ chuyển xuống cụm liên hệ nhanh góc phải dưới (NutLienHeNhanh); cụm phải còn VI/EN · Liên hệ
-    const mongDoiCum = [...(coTrang('/') && coTrang('/en') && !CHI_TIENG_VIET ? ['nn'] : []), ...(coLienHe ? ['lh'] : [])]
+    // 02/12/2026 (góp ý đợt 5, mục 9): hotline đứng đầu cụm phải
+    const mongDoiCum = ['hl', ...(coTrang('/') && coTrang('/en') && !CHI_TIENG_VIET ? ['nn'] : []), ...(coLienHe ? ['lh'] : [])]
     if (JSON.stringify(thuTu) !== JSON.stringify(mongDoiCum)) loi.push(`${trangChu} 1440: cụm phải ${JSON.stringify(thuTu)}, mong đợi ${JSON.stringify(mongDoiCum)} (VI/EN · Liên hệ)`)
     // ☎
     const tel = await trang.getAttribute('[data-dien-thoai]', 'href').catch(() => null)
@@ -330,9 +331,14 @@ export async function kiemMenuChanTrang(trinhDuyet, { gocUrl = GOC_URL, thuMucRa
     }
     for (const ma of ['san-pham', 've-dts']) {
       if (!coMuc[ma]) continue
-      const ds = await trang.$$eval(`[data-bang-menu="${ma}"] a.mm-don`, (x) => x.filter((a) => getComputedStyle(a).display !== 'none').map((a) => a.textContent.trim()))
-      if (cheDo === 'ban-thu' && ds.length !== 4) loi.push(`${trangChu}: bảng ${ma} có ${ds.length} mục ${JSON.stringify(ds)}, mong đợi 4`)
-      if (ma === 'san-pham' && cheDo === 'ban-thu' && !(ds.includes('DTS Gateway') && ds.includes('DTS Monitor'))) loi.push(`${trangChu}: bảng Sản phẩm thiếu DTS Gateway / DTS Monitor`)
+      // 02/12/2026 (góp ý đợt 7): bảng Sản phẩm cùng kiểu bảng Giải pháp — các mục nằm trong bảng con của từng nhóm (a.hm, ẩn tới khi rê nhóm)
+      const ds = ma === 'san-pham'
+        ? await trang.$$eval(`[data-bang-menu="${ma}"] [data-cot-nhom] a.hm`, (x) => x.map((a) => a.textContent.trim()))
+        : await trang.$$eval(`[data-bang-menu="${ma}"] a.mm-don`, (x) => x.filter((a) => getComputedStyle(a).display !== 'none').map((a) => (a.querySelector('b') ?? a).textContent.trim()))
+      // 02/12/2026 (góp ý đợt 4, mục 12): Về DTS chỉ gồm các trang đang có (Đội ngũ, Đối tác tạm ẩn — tam_an)
+      const soMuc = ma === 've-dts' ? 1 + Object.entries(EN_VE_DTS).filter(([vi, en]) => vi !== '/gioi-thieu' && coTrang(dc(vi, en))).length : 4
+      if (cheDo === 'ban-thu' && ds.length !== soMuc) loi.push(`${trangChu}: bảng ${ma} có ${ds.length} mục ${JSON.stringify(ds)}, mong đợi ${soMuc}`)
+      if (ma === 'san-pham' && cheDo === 'ban-thu' && !(ds.includes('DTS Gateway') && ds.includes('DTS EMS'))) loi.push(`${trangChu}: bảng Sản phẩm thiếu DTS Gateway / DTS EMS`)
     }
     // Chân trang mục 3.2 (vòng sửa 1, soát S4): khối Thông tin công ty (dữ liệu thật cai-dat.yml) và đủ bốn liên kết dòng cuối
     const congTy = (await trang.textContent('[data-thong-tin-cong-ty]').catch(() => '')) || ''

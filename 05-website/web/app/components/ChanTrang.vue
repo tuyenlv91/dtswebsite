@@ -20,16 +20,18 @@ const cotCongTy = computed(() => [
 
 <template>
   <footer class="foot nen-toi" data-chan-trang>
-    <!-- 02/12/2026 (góp ý chủ dự án): hàng trên — logo và tên công ty bên trái, ba thông tin liên hệ xếp ngang bên phải;
-         hàng dưới — các cột liên kết; dòng bản quyền cuối -->
-    <div class="khung chan-tren" data-thong-tin-cong-ty>
-      <div class="nhan-dien">
-        <div class="fplate">
-          <LogoDts noi="chan-trang" />
+    <!-- 02/12/2026 đợt 3 (góp ý chủ dự án): thiết kế lại — một lưới bốn cột thẳng hàng. Cột đầu: logo, tên công ty, ba thông tin
+         liên hệ xếp dọc (nhãn nhỏ trên, giá trị dưới). Ba cột sau: Giải pháp, Sản phẩm, Công ty (một cột, không chia đôi).
+         Dòng bản quyền và liên kết pháp lý cuối. -->
+    <div class="khung fgrid">
+      <div class="cot-nhan-dien" data-thong-tin-cong-ty>
+        <div class="nhan-dien">
+          <div class="fplate">
+            <LogoDts noi="chan-trang" />
+          </div>
+          <p class="ten-cong-ty">{{ chu(caiDat?.ten_cong_ty) }}</p>
         </div>
-        <p class="ten-cong-ty">{{ chu(caiDat?.ten_cong_ty) }}</p>
-      </div>
-      <ul class="ds-thong-tin">
+        <ul class="ds-thong-tin">
           <li>
             <span class="bt" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span>
             <span><span class="nhan-tt">{{ t('chanTrang.diaChi') }}</span>{{ chu(caiDat?.dia_chi) }}</span>
@@ -43,8 +45,7 @@ const cotCongTy = computed(() => [
             <span><span class="nhan-tt">Email</span><a class="lien-he-nhanh" :href="`mailto:${chu(caiDat?.email)}`">{{ chu(caiDat?.email) }}</a></span>
           </li>
         </ul>
-    </div>
-    <div class="khung fgrid">
+      </div>
       <nav v-if="cotGiaiPhap.length" :aria-labelledby="'chan-trang-giai-phap'" data-cot-chan-trang="giai-phap">
         <h2 id="chan-trang-giai-phap" class="tieu-de">{{ t('chanTrang.tieuDeGiaiPhap') }}</h2>
         <ul>
@@ -61,7 +62,7 @@ const cotCongTy = computed(() => [
           </li>
         </ul>
       </nav>
-      <nav v-if="cotCongTy.length" class="cot-cong-ty" :aria-labelledby="'chan-trang-cong-ty'" data-cot-chan-trang="cong-ty">
+      <nav v-if="cotCongTy.length" :aria-labelledby="'chan-trang-cong-ty'" data-cot-chan-trang="cong-ty">
         <h2 id="chan-trang-cong-ty" class="tieu-de">{{ t('chanTrang.tieuDeCongTy') }}</h2>
         <ul>
           <li v-for="muc in cotCongTy" :key="muc.ma">
@@ -70,6 +71,8 @@ const cotCongTy = computed(() => [
         </ul>
       </nav>
     </div>
+    <!-- 02/12/2026 (góp ý đợt 5, mục 10): nút thử ẩn / hiện khối chờ bổ sung — chỉ bản thử, nằm trong chân trang để không đè nội dung -->
+    <div class="khung"><NutKhoiCho /></div>
     <div class="khung copy">
       <span>{{ t('chanTrang.banQuyen') }}</span>
       <nav v-if="phapLy.length" class="phap-ly" :aria-label="t('chanTrang.lienKetKhac')" data-phap-ly>
@@ -98,43 +101,26 @@ const cotCongTy = computed(() => [
   background: var(--chuyen-sac-vien-chan-trang);
 }
 
-.chan-tren {
+.fgrid {
   display: grid;
-  grid-template-columns: minmax(300px, 1fr) 2fr;
-  gap: var(--k-6) var(--k-10);
-  align-items: center;
-  padding-bottom: var(--k-8);
-  margin-bottom: var(--k-8);
-  border-bottom: 1px solid var(--mau-trang-14);
+  grid-template-columns: 1.3fr 1.3fr .85fr 1.25fr;
+  gap: var(--k-8);
+  align-items: start;
 }
 
 .nhan-dien {
   display: flex;
-  align-items: center;
-  gap: var(--k-4);
-}
-
-.fgrid {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr 1.9fr;
-  gap: var(--k-8);
-}
-
-/* cột Công ty nhiều mục: chia hai cột con */
-.cot-cong-ty ul {
-  columns: 2;
-  column-gap: var(--k-6);
-}
-
-.cot-cong-ty li {
-  break-inside: avoid;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--k-3);
+  margin-bottom: var(--k-5);
 }
 
 .fplate {
   flex: none;
   background: var(--mau-trang);
   display: inline-block;
-  padding: var(--k-2-5) var(--k-3-5);
+  padding: var(--k-2) var(--k-3);
   border-radius: var(--bo-tam-logo);
 }
 
@@ -222,33 +208,31 @@ nav li a:focus-visible {
 
 .ten-cong-ty {
   margin: 0;
-  font-size: var(--co-chu-dl-lien-he);
+  font-size: var(--co-chu-chan-trang);
   font-weight: var(--do-dam-dam);
   line-height: 1.45;
   color: var(--mau-trang);
-  max-width: 34ch;
 }
 
 .ds-thong-tin {
   display: grid;
-  grid-template-columns: 1.7fr 1fr 1.25fr;
-  gap: var(--k-5);
+  gap: var(--k-3-5);
 }
 
 .ds-thong-tin li {
   display: grid;
-  grid-template-columns: 34px 1fr;
+  grid-template-columns: 32px 1fr;
   gap: var(--k-3);
   align-items: start;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .ds-thong-tin .bt {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   background: var(--mau-trang-07);
   border: 1px solid var(--p2-rgba-53-194-240-3);
   color: var(--mau-xanh-ngoc);
@@ -330,35 +314,43 @@ nav li a:focus-visible {
   text-decoration: underline;
 }
 
+/* ≤1100px: cột nhận diện chiếm cả hàng trên (ba thông tin liên hệ xếp ngang), ba cột liên kết ở hàng dưới */
 @media (max-width: 1100px) {
-  .chan-tren {
-    grid-template-columns: 1fr;
-  }
-
   .fgrid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
   }
 
-  .cot-cong-ty {
+  .nhan-dien {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .cot-nhan-dien {
     grid-column: 1 / -1;
+    padding-bottom: var(--k-6);
+    border-bottom: 1px solid var(--mau-trang-14);
+  }
+
+  .ds-thong-tin {
+    grid-template-columns: 1.6fr 1fr 1.2fr;
+    gap: var(--k-5);
   }
 }
 
 @media (max-width: 980px) {
+  .fgrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .ds-thong-tin {
     grid-template-columns: 1fr;
-    gap: var(--k-4);
+    gap: var(--k-3-5);
   }
 }
 
 @media (max-width: 640px) {
   .fgrid {
     grid-template-columns: 1fr;
-  }
-
-  .nhan-dien {
-    flex-direction: column;
-    align-items: flex-start;
   }
 }
 </style>

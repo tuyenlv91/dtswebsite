@@ -13,7 +13,8 @@
 //      113 (menu 1x), 224 (menu 2x, chân trang 1x), 337 (menu 3x, chân trang 2x), 448 (chân trang 3x).
 //    Bề rộng chọn sao cho chiều cao làm tròn gần đúng tỉ lệ (soát bước 6, U8: 112×55 méo dọc 0,9%, 336×164 méo 0,3%;
 //    113×55, 224×109, 337×164, 448×218 lệch ≤ 0,05%).
-// 2. Biểu tượng trang TẠM (chờ chủ dự án duyệt; DAC-TA mục 10 ghi "chưa có favicon"): logo không có phần biểu tượng tách riêng
+// 2. (ĐÃ THAY 02/12/2026: favicon chính thức phương án A, scripts/tao-favicon.mjs; phần dưới chỉ còn để ghi lại cách làm cũ, không chạy)
+//    Biểu tượng trang TẠM (chờ chủ dự án duyệt; DAC-TA mục 10 ghi "chưa có favicon"): logo không có phần biểu tượng tách riêng
 //    (chữ DTS kẻ sọc và dòng "Industrial Digital" là một khối), nên chỉ THU NHỎ CẢ PHẦN CÓ HÌNH của logo (bỏ lề trong suốt
 //    x 0–3848, y 257–1995 — không cắt phần nào có hình), đặt giữa ô vuông nền trắng (DEC-01: logo trên nền trắng).
 //    Không vẽ mới. Ra public/favicon.ico (16, 32, 48 px, mỗi cỡ một ảnh PNG trong ICO), public/favicon-32.png,
@@ -70,6 +71,7 @@ export async function anhBieuTuong(co) {
     .toBuffer()
 }
 
+// eslint-disable-next-line no-unused-vars
 async function taoBieuTuong() {
   const ico = []
   for (const co of [16, 32, 48]) ico.push({ co, png: await anhBieuTuong(co) })
@@ -80,7 +82,5 @@ async function taoBieuTuong() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await taoLogo()
-  await taoBieuTuong()
   for (const f of fs.readdirSync(RA)) console.log(`public/logo/${f}: ${fs.statSync(path.join(RA, f)).size} byte`)
-  for (const f of ['favicon.ico', 'favicon-32.png', 'apple-touch-icon.png']) console.log(`public/${f}: ${fs.statSync(path.join(WEB, 'public', f)).size} byte`)
 }

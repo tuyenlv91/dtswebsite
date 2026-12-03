@@ -3,6 +3,8 @@ ma: ai-trong-cong-nghiep
 ma_en: ai-in-industry
 # Nhãn công nghệ của trang tổng hợp (mục 2.5; nhan-cong-nghe.mjs). Vòng sửa 1 bước 3: khuôn dùng chung cho mọi nhãn.
 nhan: ai
+# 02/12/2026 (góp ý đợt 5, mục 11): hình đầu trang riêng — vi xử lý và mạng nơ-ron
+hinh_dau_trang: p2-dau-trang-ai.svg
 ten:
   vi: "AI trong công nghiệp"
   en: "AI in Industry"

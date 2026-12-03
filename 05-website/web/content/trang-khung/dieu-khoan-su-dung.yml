@@ -7,6 +7,84 @@ ten:
 mo_ta:
   vi: "Điều khoản sử dụng website của DTS."
   en: "Terms of use of the DTS website."
+# 02/12/2026 (góp ý đợt 4, mục 11): bản nháp điều khoản sử dụng do Claude soạn theo cấu trúc thường gặp ở website doanh nghiệp
+# (chấp nhận, thông tin, sở hữu trí tuệ, sử dụng, liên kết ngoài, giới hạn trách nhiệm, thay đổi, luật áp dụng, liên hệ). Trạng thái
+# nhap, chờ DTS và luật sư soát; ngoặc vuông là chỗ cần xác nhận.
+doan:
+  - vi: "Các điều khoản dưới đây quy định việc truy cập và sử dụng website của DTS."
+    en: "[English draft pending Vietnamese approval]"
+khoi:
+  - ma: muc-1
+    tieu_de:
+      vi: "Chấp nhận điều khoản"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      - vi: "Website này do Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam (DTS) quản lý. Khi truy cập và sử dụng website, người dùng đồng ý với các điều khoản dưới đây. Nếu không đồng ý, người dùng vui lòng ngừng sử dụng website."
+        en: "[English draft pending Vietnamese approval]"
+  - ma: muc-2
+    tieu_de:
+      vi: "Thông tin trên website"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      - vi: "Nội dung trên website nhằm giới thiệu năng lực, giải pháp và sản phẩm của DTS. Thông số, phạm vi cung cấp và kết quả thực tế của từng dự án được xác định trong đề xuất kỹ thuật và hợp đồng ký với khách hàng."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "DTS cố gắng giữ thông tin chính xác và cập nhật, nhưng nội dung có thể thay đổi mà không báo trước. Bài viết kỹ thuật mang tính tham khảo, không thay thế khảo sát và đánh giá kỹ thuật cho từng trường hợp cụ thể."
+        en: "[English draft pending Vietnamese approval]"
+  - ma: muc-3
+    tieu_de:
+      vi: "Quyền sở hữu trí tuệ"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      - vi: "Chữ viết, hình minh họa, sơ đồ, biểu tượng và logo DTS trên website thuộc quyền sở hữu của DTS, trừ khi ghi rõ nguồn khác. Người dùng được xem, in hoặc trích dẫn cho mục đích tham khảo cá nhân, có ghi nguồn. Sao chép, chỉnh sửa hoặc dùng cho mục đích thương mại cần có sự đồng ý bằng văn bản của DTS."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Tên và nhãn hiệu của hãng thiết bị, phần mềm khác được nhắc tới trên website thuộc về chủ sở hữu tương ứng."
+        en: "[English draft pending Vietnamese approval]"
+  - ma: muc-4
+    tieu_de:
+      vi: "Sử dụng website"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      - vi: "Người dùng không được dùng website để gửi nội dung vi phạm pháp luật, gửi thư rác qua biểu mẫu, dò quét, tấn công hoặc làm gián đoạn hoạt động của website."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Thông tin gửi qua biểu mẫu liên hệ phải đúng sự thật. Việc DTS thu thập và sử dụng thông tin này tuân theo Chính sách bảo mật."
+        en: "[English draft pending Vietnamese approval]"
+  - ma: muc-5
+    tieu_de:
+      vi: "Liên kết tới website khác"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      - vi: "Website có thể dẫn tới trang của bên thứ ba, ví dụ trang tra cứu của cơ quan nhà nước. DTS không kiểm soát và không chịu trách nhiệm về nội dung của các trang đó."
+        en: "[English draft pending Vietnamese approval]"
+  - ma: muc-6
+    tieu_de:
+      vi: "Giới hạn trách nhiệm"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      - vi: "DTS không chịu trách nhiệm về thiệt hại phát sinh từ việc người dùng tự áp dụng thông tin trên website mà chưa trao đổi với kỹ sư DTS, hoặc từ việc website tạm thời gián đoạn vì lý do kỹ thuật."
+        en: "[English draft pending Vietnamese approval]"
+  - ma: muc-7
+    tieu_de:
+      vi: "Thay đổi điều khoản"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      - vi: "DTS có thể sửa đổi các điều khoản này. Bản sửa đổi có hiệu lực từ khi đăng trên trang này. Ngày hiệu lực: [ngày hiệu lực]."
+        en: "[English draft pending Vietnamese approval]"
+  - ma: muc-8
+    tieu_de:
+      vi: "Luật áp dụng"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      - vi: "Các điều khoản này được điều chỉnh theo pháp luật Việt Nam. Tranh chấp phát sinh trước hết được giải quyết bằng thương lượng; không thương lượng được thì đưa ra cơ quan có thẩm quyền tại Việt Nam. [cần DTS hoặc luật sư xác nhận]"
+        en: "[English draft pending Vietnamese approval]"
+  - ma: muc-9
+    tieu_de:
+      vi: "Liên hệ"
+      en: "[English draft pending Vietnamese approval]"
+    mo_ta:
+      - vi: "Câu hỏi về các điều khoản này xin gửi tới DTS theo thư điện tử dtstech.contact@gmail.com hoặc số điện thoại 0985.858.079."
+        en: "[English draft pending Vietnamese approval]"
+# 02/12/2026 (góp ý đợt 5, mục 3): tạm ẩn tới khi văn bản hoàn thiện; bỏ dòng tam_an để hiện
+tam_an: true
 trang_thai:
   vi: nhap
   en: nhap

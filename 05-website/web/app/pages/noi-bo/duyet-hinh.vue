@@ -101,13 +101,13 @@ const dot3: Record<string, MucDot3> = {
     ma: 'dau-trang-san-pham',
     ten: 'Đầu trang Sản phẩm',
     xuLy: 'Mới (mục 14.2), vòng sửa 1 vẽ lại trên bệ chung của các đầu trang p2 (cùng cỡ với các đầu trang nhóm): ghép từ hai hình đang có — vi mạch, đường mạch của thiet-bi-gateway.svg đặt dưới ô kính trên nắp hộp gateway, và màn hình của man-hinh-phan-mem.svg (bỏ chữ: quá nhỏ để đọc và lệ thuộc ngôn ngữ). Trang Sản phẩm hiện dùng tạm dau-trang-tai-lieu.svg.',
-    vatThe: 'DTS Gateway: hộp thiết bị có vỏ, hai ăng-ten, mặt trước có cổng nối và đèn báo, ô kính trên nắp thấy vi mạch; DTS Monitor: màn hình để bàn (ô chỉ số, biểu đồ phụ tải, biểu đồ cột) trên chân đế ngắn; cáp nối hai thiết bị trên bệ.',
+    vatThe: 'DTS Gateway: hộp thiết bị có vỏ, hai ăng-ten, mặt trước có cổng nối và đèn báo, ô kính trên nắp thấy vi mạch; DTS EMS: màn hình để bàn (ô chỉ số, biểu đồ phụ tải, biểu đồ cột) trên chân đế ngắn; cáp nối hai thiết bị trên bệ.',
     chuyenDong: 'Một gói dữ liệu chạy dọc cáp từ gateway tới màn hình, lặp lại (2,4 giây). Khi giảm chuyển động: gói ẩn, hai thiết bị và cáp vẫn đủ nghĩa.',
-    giaiThich: 'Hai sản phẩm của DTS làm việc cùng nhau: DTS Gateway thu thập dữ liệu, DTS Monitor hiện dữ liệu cho người vận hành.',
+    giaiThich: 'Hai sản phẩm của DTS làm việc cùng nhau: DTS Gateway thu thập dữ liệu, DTS EMS hiện dữ liệu cho người vận hành.',
   },
   'luc-giac': {
     ma: 'luc-giac',
-    ten: 'Biểu tượng lục giác: 15 hạng mục và trang AI trong công nghiệp',
+    ten: 'Biểu tượng lục giác: 16 hạng mục và trang AI trong công nghiệp (2.5 Tủ điện và tủ điều khiển vẽ mới 02/12/2026)',
     xuLy: 'Vẽ thêm (mục 14.2) theo đúng kiểu nét đang có: khung 56, lục giác ngoài viền chuyển sắc dày 2, lục giác trong mờ, hình nét trắng dày 2 đầu tròn. 16 biểu tượng mới, mỗi hạng mục một vật thể riêng (bốn hạng mục đang mượn biểu tượng của nhóm — 1.1 tia điện, 2.1 bánh răng, 3.1 </>, 4.2 vi mạch — có biểu tượng riêng; biểu tượng nhóm giữ nguyên). Vòng sửa 1: vẽ lại 2.1 (bớt giống pin), 2.2 (tay máy to, cân giữa), 4.3 (ký hiệu ~ và = to). Chủ dự án xem giúp: dấu tích trên biểu tượng 1.4 có gợi "được chứng nhận" không (DTS không viết về chứng nhận). File tĩnh: hinh-duyet/luc-giac/.',
     vatThe: 'Xem lưới: mỗi ô ghi số hiệu, tên hạng mục và vật thể.',
     chuyenDong: 'Tự vẽ nét một lần khi biểu tượng hiện gần trọn trên màn hình (mục 14.3 điểm 5): viền lục giác trước, hình bên trong sau, khoảng 1,2 giây, rồi đứng yên. Không lặp. Giảm chuyển động: hiện đủ nét ngay.',
@@ -148,6 +148,23 @@ const { data: soDoHangMuc } = await useAsyncData('noi-bo:so-do-kien-truc', async
 })
 const tenHinh = (k: string) => HINH_LUC_GIAC[k as keyof typeof HINH_LUC_GIAC]?.ten ?? k
 
+// ===== Đợt 5 (góp ý đợt 5, 02/12/2026) =====
+const phuongAnTab = [
+  { ma: 'a', ten: 'A.', moTa: 'Chữ DTS trắng trên ô xanh đậm bo góc, vạch xanh ngọc dưới chân. Rõ trên thẻ sáng lẫn tối (đề xuất).' },
+  { ma: 'b', ten: 'B.', moTa: 'Chữ D sọc ngang của logo trên nền trong suốt (thêm nền trắng để còn thấy trên thẻ tối).' },
+  { ma: 'c', ten: 'C.', moTa: 'Lục giác viền chuyển sắc có chữ D, cùng họ với bộ biểu tượng lục giác.' },
+]
+const bieuTuongMenuMoi = [
+  { ten: 'Hỗ trợ và bảo hành', cu: 'tro-ly', moi: 'khien-bao-hanh' },
+  { ten: 'Năng lực và quy trình', cu: 'muc-tieu', moi: 'tang-nang-luc' },
+]
+const dauTrangMoi = [
+  { ma: 'ai', tieuDe: 'AI trong công nghiệp', tenPhu: 'AI in Industry', xuLy: 'Thay hình dau-trang-giai-phap.svg của Phase 1 (có phiến khiên) đang mượn.', vatThe: 'Vi xử lý trên bệ (chân chip, lõi sáng); phía trên là mạng nơ-ron ba lớp nút nối nhau, cột sáng nối chip lên mạng.', chuyenDong: 'Xung sáng chạy dọc các đường nối giữa các lớp nút, lặp 2,6 giây. Đứng yên: mạng và chip đủ nghĩa.' },
+  { ma: 'ho-tro', tieuDe: 'Hỗ trợ và bảo hành', tenPhu: 'Support and Warranty', xuLy: 'Trang chưa có hình đầu trang.', vatThe: 'Khiên có dấu tích đứng trên bệ nhỏ; hộp dụng cụ có quai phía sau; cờ lê nằm trên bệ.', chuyenDong: 'Dấu tích tự vẽ lại theo nhịp 3 giây, quầng sáng sau khiên thở nhẹ.' },
+  { ma: 'kien-thuc', tieuDe: 'Kiến thức', tenPhu: 'Knowledge', xuLy: 'Thay hình dau-trang-tai-lieu.svg (hình Tài liệu) đang dùng chung.', vatThe: 'Cuốn sách mở: trang trái có dòng chữ, trang phải có đường mạch; bóng đèn ý tưởng phía trên gáy sách.', chuyenDong: 'Bóng đèn và tia sáng sáng lên dịu xuống, 2,8 giây.' },
+  { ma: 'nang-luc', tieuDe: 'Năng lực và quy trình', tenPhu: 'Capabilities and Process', xuLy: 'Thay hình tòa nhà của trang Giới thiệu đang mượn.', vatThe: 'Ba tầng xếp chồng nối bằng cột: thiết bị hiện trường (cảm biến) → điều khiển (bộ điều khiển có đèn) → điều hành (biểu đồ), như mô hình ISA-95.', chuyenDong: 'Một gói dữ liệu đi từ tầng dưới lên tầng trên, 2,6 giây.' },
+]
+
 const tenCheDo: Record<CheDo, string> = {
   'lien-tuc': 'Như trang thật',
   'mot-chu-ky': 'Một chu kỳ (như khi rê chuột)',
@@ -162,7 +179,7 @@ const tenCheDo: Record<CheDo, string> = {
         <p class="nhan-noi-bo">Trang nội bộ · không có trong menu · không lập chỉ mục · không có ở bản chạy thật</p>
         <h1>Bảng duyệt hình</h1>
         <p class="dan">
-          Đợt 1: bốn hình lĩnh vực (đã duyệt 30/11). Đợt 2: màn hình giám sát minh họa. Đợt 3 (bước 6, chờ duyệt): đầu trang Giải pháp,
+          Đợt 5 (02/12/2026, ngay dưới đây, chờ duyệt): biểu tượng trên thẻ trình duyệt, bốn hình đầu trang, hai biểu tượng menu. Đợt 1: bốn hình lĩnh vực (đã duyệt 30/11). Đợt 2: màn hình giám sát minh họa. Đợt 3 (bước 6, chờ duyệt): đầu trang Giải pháp,
           đầu trang Sản phẩm, biểu tượng lục giác, sơ đồ kể chuyện theo cuộn, sơ đồ kiến trúc của bốn hạng mục năng lượng.
         </p>
         <p class="dan">
@@ -186,6 +203,52 @@ const tenCheDo: Record<CheDo, string> = {
             {{ nhan }}
           </button>
           <button type="button" class="nut-che-do phat-lai" @click="lanPhat++">Phát lại từ đầu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Đợt 5 (02/12/2026, góp ý đợt 5 mục 1, 11, 13): chờ duyệt, chưa gắn lên trang thật ===== -->
+    <section class="sec sec-xam" aria-labelledby="dot-5" data-duyet-dot-5>
+      <div class="khung">
+        <h2 id="dot-5">Đợt 5: biểu tượng trên thẻ trình duyệt, bốn hình đầu trang, hai biểu tượng menu (chờ duyệt)</h2>
+        <p class="dan">
+          Chưa hình nào ở đợt này lên trang thật. Chủ dự án chọn / duyệt từng mục; mục nào đạt thì Claude gắn vào trang và bỏ bản cũ.
+        </p>
+
+        <h3 class="tieu-de-muc">5.1. Biểu tượng trên thẻ trình duyệt (favicon) — chọn một phương án</h3>
+        <div class="luoi-tab">
+          <figure v-for="pa in phuongAnTab" :key="pa.ma" class="o-tab" :data-phuong-an-tab="pa.ma">
+            <figcaption><b>{{ pa.ten }}</b> {{ pa.moTa }}</figcaption>
+            <div class="the-tab sang"><span class="ico-16"><HinhSvg :ten="`bieu-tuong-tab-${pa.ma}.svg`" /></span><span>DTS Gateway – DTS</span></div>
+            <div class="the-tab toi"><span class="ico-16"><HinhSvg :ten="`bieu-tuong-tab-${pa.ma}.svg`" /></span><span>DTS Gateway – DTS</span></div>
+            <div class="cac-co">
+              <span class="co-32"><HinhSvg :ten="`bieu-tuong-tab-${pa.ma}.svg`" /></span>
+              <span class="co-64"><HinhSvg :ten="`bieu-tuong-tab-${pa.ma}.svg`" /></span>
+            </div>
+          </figure>
+        </div>
+        <p class="dan">02/12/2026: chủ dự án chọn phương án A, đã lên trang (thay bản cũ thu nhỏ cả logo trên ô trắng). Đã xuất favicon.ico (16, 32, 48), favicon-32.png, apple-touch-icon.png và bản SVG.</p>
+
+        <h3 class="tieu-de-muc">5.2. Hai biểu tượng trong bảng xổ menu (bản cũ → bản mới)</h3>
+        <div class="luoi-tab">
+          <figure v-for="m in bieuTuongMenuMoi" :key="m.moi" class="o-tab">
+            <figcaption><b>{{ m.ten }}</b></figcaption>
+            <div class="cu-moi">
+              <span><BieuTuongLucGiac :hinh="m.cu" :co="64" /><small>Cũ: {{ tenHinh(m.cu) }}</small></span>
+              <span><BieuTuongLucGiac :hinh="m.moi" :co="64" /><small>Mới: {{ tenHinh(m.moi) }}</small></span>
+            </div>
+          </figure>
+        </div>
+      </div>
+      <div v-for="h in dauTrangMoi" :key="`${h.ma}-${lanPhat}`" class="mot-hinh" :data-dau-trang-moi="h.ma">
+        <DauTrangCon :tieu-de="h.tieuDe" :ten-phu="h.tenPhu" ten-phu-lang="en" :hinh="`p2-dau-trang-${h.ma}.svg`" />
+        <div class="khung ghi-chu">
+          <dl>
+            <div><dt>Đầu trang</dt><dd>{{ h.xuLy }}</dd></div>
+            <div><dt>Vật thể</dt><dd>{{ h.vatThe }}</dd></div>
+            <div><dt>Chuyển động</dt><dd>{{ h.chuyenDong }}</dd></div>
+            <div><dt>Duyệt</dt><dd>[đạt / sửa: chủ dự án ghi]</dd></div>
+          </dl>
         </div>
       </div>
     </section>
@@ -423,6 +486,74 @@ const tenCheDo: Record<CheDo, string> = {
 </template>
 
 <style scoped>
+/* Đợt 5 */
+.luoi-tab {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--k-6);
+  margin: var(--k-4) 0 var(--k-6);
+}
+
+.o-tab {
+  margin: 0;
+  padding: var(--k-4);
+  background: var(--mau-trang);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-the);
+  display: grid;
+  gap: var(--k-3);
+}
+
+.the-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--k-2);
+  padding: var(--k-2) var(--k-3);
+  border-radius: var(--bo-nut) var(--bo-nut) 0 0;
+  font-size: var(--co-chu-ghi-chu);
+}
+
+.the-tab.sang {
+  background: var(--mau-nen-phu);
+  color: var(--mau-chu);
+}
+
+.the-tab.toi {
+  background: var(--mau-nen-dam);
+  color: var(--mau-trang);
+}
+
+.ico-16,
+.co-32,
+.co-64 {
+  display: inline-block;
+  flex: none;
+}
+
+.ico-16 { width: 16px; height: 16px; }
+.co-32 { width: 32px; height: 32px; }
+.co-64 { width: 64px; height: 64px; }
+
+.cac-co,
+.cu-moi {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--k-4);
+}
+
+.cu-moi > span {
+  display: grid;
+  justify-items: center;
+  gap: var(--k-1);
+  font-size: var(--co-chu-ghi-chu);
+}
+
+@media (max-width: 980px) {
+  .luoi-tab {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Đợt 3 */
 .tieu-de-muc {
   color: var(--mau-nen-dam);

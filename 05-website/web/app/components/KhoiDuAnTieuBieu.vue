@@ -24,7 +24,8 @@ const duAnHien = computed(() => loc([...props.duAn].sort((a, b) => Number(!!a.ma
 const nhomLogo = computed(() => [
   { ma: 'khach-hang', ten: t('trangChu.khachHang'), ds: loc([...props.khachHang].sort(theoThuTu)) },
   { ma: 'doi-tac', ten: t('trangChu.doiTac'), ds: loc([...props.doiTac].sort(theoThuTu)) },
-].filter((n) => n.ds.length))
+  // 02/12/2026 (góp ý đợt 4, mục 12): trang Đối tác tạm ẩn (tam_an) thì dải logo khách hàng, đối tác cũng ẩn
+].filter((n) => n.ds.length && hien('doi-tac')))
 const coMuc = computed(() => duAnHien.value.length > 0 || nhomLogo.value.length > 0)
 const denDuAn = (da: DuAnCollectionItem) => localePath({ name: 'du-an-ten', params: { ten: locale.value === 'en' ? da.ma_en : da.ma } })
 </script>
@@ -59,9 +60,11 @@ const denDuAn = (da: DuAnCollectionItem) => localePath({ name: 'du-an-ten', para
 </template>
 
 <style scoped>
+/* Góp ý đợt 9c: hiện tối đa 3 thẻ; có 1–2 thẻ thì các thẻ chia đều hết khung (không để ô trống) */
 .luoi-du-an {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: var(--k-6-5);
 }
 
@@ -143,6 +146,7 @@ const denDuAn = (da: DuAnCollectionItem) => localePath({ name: 'du-an-ten', para
 
 @media (max-width: 980px) {
   .luoi-du-an {
+    grid-auto-flow: row;
     grid-template-columns: 1fr;
   }
 }

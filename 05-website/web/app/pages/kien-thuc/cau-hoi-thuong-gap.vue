@@ -58,7 +58,7 @@ useDuLieuCauTruc('cau-hoi', () => (cauHoiDaDuyet.value.length
 </script>
 
 <template>
-  <TrangKhung ma="kien-thuc-cau-hoi-thuong-gap" hinh="dau-trang-tai-lieu.svg" :duong-dan="duongDan">
+  <TrangKhung ma="kien-thuc-cau-hoi-thuong-gap" hinh="p2-dau-trang-kien-thuc.svg" :duong-dan="duongDan">
     <template #noi-dung="{ trang: tr }">
       <section v-for="(k, i) in theoNhom" :key="k.ma" class="sec" :class="{ nhat: i % 2 }" :data-khoi="`cau-hoi-${k.ma}`">
         <div class="khung">

@@ -217,7 +217,7 @@ export function tepKhongNapChayThat(thuMucWeb = THU_MUC_WEB) {
       if (f.endsWith('.md') && existsSync(join(goc, en))) ra.push(`${thuMuc}/${en}`)
     }
   }
-  for (const thuMuc of ['nhom', 'hang-muc', 'trang-nhan', 'du-an', 'bai-viet', 'san-pham', 'doi-tac', 'khach-hang', 'chung-chi', 'doi-ngu', 'cau-hoi', 'tai-lieu', 'trang', 'trang-khung']) xet(thuMuc)
+  for (const thuMuc of ['nhom', 'hang-muc', 'trang-nhan', 'du-an', 'bai-viet', 'san-pham', 'nhom-san-pham', 'doi-tac', 'khach-hang', 'chung-chi', 'doi-ngu', 'cau-hoi', 'tai-lieu', 'trang', 'trang-khung']) xet(thuMuc)
   return ra
 }
 

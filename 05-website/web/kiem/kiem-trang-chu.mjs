@@ -47,7 +47,9 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
   const the = nhom.filter((n) => !n.dai_rieng)
   const dai = nhom.filter((n) => n.dai_rieng)
   const duAn = ban.filter((b) => b.bst === 'du_an').map((b) => b.du_lieu)
-  const doiNgu = ban.filter((b) => b.bst === 'doi_ngu').map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu)
+  // 02/12/2026 (góp ý đợt 4, mục 12): trang Đội ngũ tạm ẩn (tam_an) thì trang chủ không có dải đội ngũ
+  const doiNguAn = ban.find((b) => b.bst === 'trang_khung' && b.du_lieu.ma === 'doi-ngu')?.du_lieu.tam_an === true
+  const doiNgu = doiNguAn ? [] : ban.filter((b) => b.bst === 'doi_ngu').map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu)
   const bai = ban.filter((b) => b.bst === 'bai_viet').map((b) => b.du_lieu)
   if (!tc) return ketQua(['không đọc được content/trang/trang-chu.yml'])
   // Cụm chuyển sắc phải là một đoạn của câu chủ đề ở cả hai ngôn ngữ
@@ -94,7 +96,7 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
         doiNgu: ts(`${k('doi-ngu')} [data-dai-doi-ngu] li .vai-tro`), mauDoiNgu: document.querySelectorAll(`${k('doi-ngu')} [data-dai-doi-ngu] [data-nhan-mau]`).length,
         moTaDoiNgu: t(`${k('doi-ngu')} .shead p`), tin: ts('[data-khoi-cap-nhat] .ncard h3'), xemTatCa: t('[data-khoi-cap-nhat] .bai-moi-dau a'),
         soKeuGoi: document.querySelectorAll('[data-keu-goi]').length, keuGoi: t('[data-keu-goi] h2'), moTaKeuGoi: t('[data-keu-goi] h2 + p'),
-        tuKiemTra: t('[data-tu-kiem-tra]'), tuKiemTraDen: den('[data-tu-kiem-tra] a')[0] ?? null,
+        tuKiemTra: t('[data-tu-kiem-tra]'), tuKiemTraDen: den('[data-tu-kiem-tra] a')[0] ?? null, tuKiemTraHref: document.querySelector('[data-tu-kiem-tra] a')?.href ?? null,
         chuKhoi: ban?.textContent ?? '',
       }
     })
@@ -119,7 +121,7 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
     bang('dải nhóm Thiết kế và phát triển theo yêu cầu', d.dai, dai.map((n) => n.ten[nn]))
     bang('mỗi thẻ mở bằng nhu cầu của doanh nghiệp', d.nhuCau, [...the, ...dai].map((n) => n.nhu_cau[nn]))
     // Tiêu đề các khối (h2) theo thứ tự; khối 6 chỉ khi có đội ngũ hoặc bài viết
-    bang('tiêu đề các khối', d.tieuDeKhoi, [tc.linh_vuc.tieu_de[nn], tc.nen_tang.tieu_de[nn], cd.quy_trinh.tieu_de[nn], tc.du_an.tieu_de[nn], ...(doiNgu.length || bai.length ? [tc.doi_ngu.tieu_de[nn]] : []), cd.keu_goi.tieu_de[nn]])
+    bang('tiêu đề các khối', d.tieuDeKhoi, [tc.linh_vuc.tieu_de[nn], tc.nen_tang.tieu_de[nn], cd.quy_trinh.tieu_de[nn], tc.du_an.tieu_de[nn], ...(doiNgu.length ? [tc.doi_ngu.tieu_de[nn]] : bai.length ? [tc.doi_ngu.bai_viet_tieu_de[nn]] : []), cd.keu_goi.tieu_de[nn]])
     // Khối 3
     bang('câu khối 3 (DEC-66)', d.moTaNenTang, mo(tc.nen_tang.mo_ta[nn]))
     bang('chuỗi Đo → Kết nối → Phân tích → Tối ưu', d.chuoi, tc.nen_tang.chuoi.map((x) => x[nn]))
@@ -159,8 +161,14 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
     bang('số dải kêu gọi', d.soKeuGoi, 1)
     bang('dải kêu gọi', d.keuGoi, cd.keu_goi.tieu_de[nn])
     bang('lời mời khối 7', d.moTaKeuGoi, tc.lien_he.mo_ta[nn])
-    bang('liên kết công cụ tự kiểm tra', d.tuKiemTraDen, nn === 'vi' ? '/kien-thuc/cong-cu-tu-kiem-tra' : '/en/knowledge/self-check')
-    if (d.tuKiemTra && !d.tuKiemTra.includes(tc.lien_he.tu_kiem_tra.ghi_chu[nn])) loi.push(`${u}: dòng công cụ tự kiểm tra thiếu "${tc.lien_he.tu_kiem_tra.ghi_chu[nn]}"`)
+    // 02/12/2026 (góp ý đợt 4, mục 10): có dia_chi thì liên kết ra trang chính thống, không có ghi chú
+    if (tc.lien_he.tu_kiem_tra.dia_chi) {
+      bang('liên kết tra cứu cơ sở trọng điểm', d.tuKiemTraHref, tc.lien_he.tu_kiem_tra.dia_chi)
+      if (d.tuKiemTra && d.tuKiemTra.includes(tc.lien_he.tu_kiem_tra.ghi_chu[nn])) loi.push(`${u}: dòng tra cứu cơ sở trọng điểm còn ghi chú "${tc.lien_he.tu_kiem_tra.ghi_chu[nn]}"`)
+    } else {
+      bang('liên kết công cụ tự kiểm tra', d.tuKiemTraDen, nn === 'vi' ? '/kien-thuc/cong-cu-tu-kiem-tra' : '/en/knowledge/self-check')
+      if (d.tuKiemTra && !d.tuKiemTra.includes(tc.lien_he.tu_kiem_tra.ghi_chu[nn])) loi.push(`${u}: dòng công cụ tự kiểm tra thiếu "${tc.lien_he.tu_kiem_tra.ghi_chu[nn]}"`)
+    }
     bang('<title>', d.title, `DTS – ${tc.dau_trang.tieu_de[nn].replace(/\.$/, '')}`)
     bang('mô tả trang (meta description)', d.moTa, tc.dau_trang.mo_ta[nn])
     bang('og:description', d.og, tc.dau_trang.mo_ta[nn])

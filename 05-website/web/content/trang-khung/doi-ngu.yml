@@ -18,6 +18,8 @@ khoi:
     tieu_de:
       vi: "Đội ngũ theo nhóm chuyên môn"
       en: "Team by area of expertise"
+# 02/12/2026 (góp ý đợt 4, mục 12): tạm ẩn ở mọi chế độ — chưa có thông tin đội ngũ. Bỏ dòng tam_an để hiện lại.
+tam_an: true
 trang_thai:
   vi: nhap
   en: nhap

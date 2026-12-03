@@ -32,12 +32,15 @@ export function cheDoTuBien(giaTri) {
  * - Bản thử: luôn hiện (kể cả nháp, để chủ dự án xem tổng thể — mục 6).
  * - Chạy thật: chỉ hiện khi bản của ngôn ngữ đó đã duyệt. Mục không có trường trạng thái coi như nháp.
  *   Phase 2, bước 4 (mục 6): dữ liệu mẫu (`mau: true`, nhãn MẪU) không bao giờ hiện ở chế độ chạy thật, kể cả khi lỡ đặt da-duyet.
- * @param {{ trang_thai?: Partial<TrangThai> | null, mau?: boolean | null } | null | undefined} muc
+ * @param {{ trang_thai?: Partial<TrangThai> | null, mau?: boolean | null, tam_an?: boolean | null } | null | undefined} muc
  * @param {'vi' | 'en'} ngonNgu
  * @param {CheDo} cheDo
  */
 export function coHien(muc, ngonNgu, cheDo) {
   if (!muc) return false
+  // 02/12/2026 (góp ý đợt 4, mục 11–12): `tam_an: true` — tạm ẩn ở mọi chế độ (kể cả bản thử): trang không được dựng, không có mục
+  // menu, chân trang, liên kết. Bỏ cờ (hoặc đặt false) là hiện lại theo trạng thái như cũ.
+  if (muc.tam_an === true) return false
   if (cheDo !== 'chay-that') return true
   if (muc.mau === true) return false
   return muc.trang_thai?.[ngonNgu] === 'da-duyet'

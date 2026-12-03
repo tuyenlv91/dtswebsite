@@ -102,7 +102,7 @@ const choSoat = computed(() => !laChayThat && !bv.value.mau && bv.value.trang_th
   font-weight: var(--do-dam-dam-vua);
   line-height: var(--gian-dong-gon);
   color: var(--mau-xanh-chu-dao);
-  background: var(--chuyen-sac-the-tin);
+  background: var(--mau-nen-the-tin-1);
   padding: var(--k-1) var(--k-2-5);
   border-radius: var(--bo-vien-thuoc);
 }
@@ -118,7 +118,8 @@ const choSoat = computed(() => !laChayThat && !bv.value.mau && bv.value.trang_th
   line-height: var(--gian-dong-gon);
   color: var(--mau-nen-dam);
   background: var(--mau-nen-thong-bao);
-  border-left: 3px solid var(--mau-ho-phach);
+  border: 1px solid var(--mau-vien-ho-phach);
+  border-radius: var(--bo-vien-thuoc);
   padding: var(--k-1) var(--k-2-5);
 }
 

@@ -19,12 +19,12 @@ hinh_dau_trang: p2-dau-trang-thiet-ke-theo-yeu-cau.svg
 dai_rieng: true
 # --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
 tong_quan:
-  vi: "Khi bài toán cần phần cứng hoặc phần mềm chuyên dụng, DTS phát triển theo đặc tả của doanh nghiệp ở ba chuyên ngành: phần mềm, hệ thống nhúng và thiết bị IoT (Internet vạn vật), điện tử công suất."
+  vi: "Phần cứng, phần mềm chuyên dụng theo đặc tả: phần mềm, hệ thống nhúng và IoT, điện tử công suất."
   en: "[English draft pending Vietnamese approval]"
 tong_quan_chi_tiet:
-  - vi: "Công việc đi qua các giai đoạn phân tích yêu cầu, thiết kế, chế tạo mẫu, thử nghiệm và hoàn thiện; doanh nghiệp xem xét và nghiệm thu kết quả ở cuối mỗi giai đoạn."
+  - vi: "Phân tích → thiết kế → chế tạo mẫu → thử nghiệm → hoàn thiện; nghiệm thu cuối mỗi giai đoạn."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Nền tảng DTS, gồm thiết bị DTS Gateway và phần mềm DTS Monitor dùng trong các giải pháp đo đếm và giám sát, do DTS thiết kế phần cứng và phát triển phần mềm trên cùng năng lực này."
+  - vi: "DTS Gateway và DTS EMS do DTS tự thiết kế, phát triển trên cùng năng lực này."
     en: "[English draft pending Vietnamese approval]"
 # 02/12/2026: ứng dụng AI trong lĩnh vực (hồ sơ năng lực bản 7 mục 8; chủ dự án cho dùng tạm, chờ kỹ sư DTS soát)
 ai_linh_vuc:

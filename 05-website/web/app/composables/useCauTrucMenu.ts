@@ -3,22 +3,26 @@
 //   [Logo] Trang chủ · Giải pháp ▾ · Sản phẩm ▾ · Dự án · Kiến thức · Về DTS ▾   ☎  VI/EN  [Liên hệ]
 // - Giải pháp ▾: một cột cho mỗi nhóm đang hiện (đọc từ content/nhom, 3–5 nhóm): tên nhóm dẫn tới trang nhóm và các hạng mục
 //   của nhóm; chân bảng có MỘT liên kết "AI trong công nghiệp". Không có dòng "Theo công nghệ" (DEC-61).
-// - Sản phẩm ▾: DTS Gateway, DTS Monitor (content/san-pham), Tài liệu và tải về, Hỗ trợ và bảo hành.
+// - Sản phẩm ▾: DTS Gateway, DTS EMS (content/san-pham), Tài liệu và tải về, Hỗ trợ và bảo hành.
 // - Về DTS ▾: Giới thiệu, Năng lực và quy trình, Đội ngũ, Đối tác · Khách hàng · Chứng chỉ.
 // Mọi mục đọc trạng thái (useHienThi, useTrangDon): chế độ chạy thật bỏ mục chưa duyệt ở ngôn ngữ đang xem; nhóm menu không còn
 // mục con nào thì không mở bảng (còn trang tổng của nhóm thì thành liên kết thường, không còn thì ẩn hẳn).
 import { duongDanBieuTuong } from '~/utils/linh-vuc'
 import { NHAN_TREN_MENU } from '~~/nhan-cong-nghe.mjs'
 
-export type LienKetMenu = { ma: string, ten: string, den: string }
-export type CotNhomMenu = LienKetMenu & { bieuTuong: string, hangMuc: (LienKetMenu & { so: string })[] }
+/** Biểu tượng lục giác (nền tối, public/bieu-tuong/) của nhóm sản phẩm trên bảng xổ */
+
+/** `phu`: dòng nhỏ dưới tên (góp ý đợt 5: nhóm của sản phẩm trong bảng Sản phẩm) */
+export type LienKetMenu = { ma: string, ten: string, den: string, phu?: string }
+/** Một dòng nhóm của bảng xổ (Giải pháp, Sản phẩm) và các mục của bảng con. `hinh`: tên biểu tượng lục giác của mục (bộ bước 6). */
+export type CotNhomMenu = LienKetMenu & { bieuTuong: string, hangMuc: (LienKetMenu & { so: string, hinh?: string })[] }
 /** Mục cấp một. `con` có phần tử thì là nhóm mở bảng; `den` null là mục không có trang tổng (Về DTS). */
 export type MucMenuCap1 = {
   ma: 'trang-chu' | 'giai-phap' | 'san-pham' | 'du-an' | 'kien-thuc' | 've-dts'
   ten: string
   den: string | null
   con: LienKetMenu[]
-  /** Chỉ Giải pháp: các cột theo nhóm và liên kết AI ở chân bảng */
+  /** Giải pháp, Sản phẩm: danh sách nhóm (mỗi nhóm một bảng con); Giải pháp có thêm liên kết AI ở chân bảng */
   cot?: CotNhomMenu[]
   ai?: LienKetMenu | null
   /** Liên kết "tất cả" đầu nhóm trên điện thoại (trang tổng của nhóm) */
@@ -35,6 +39,7 @@ export function useCauTrucMenu() {
   const nhom = useNhom()
   const hangMuc = useHangMuc()
   const sanPham = useSanPham()
+  const nhomSanPham = useNhomSanPham()
   const trangNhan = useTrangNhan()
   const coHienGp = useCoHienTrangGiaiPhap()
   const { locale } = useI18n()
@@ -68,12 +73,21 @@ export function useCauTrucMenu() {
 
   const sanPhamMenu = computed<MucMenuCap1>(() => {
     const tong = trangDon('san-pham', t('menu.sanPham'))
-    const con = bo<LienKetMenu>([
-      ...loc(sanPham.value).map((sp) => ({ ma: `san-pham-${sp.ma}`, ten: chu(sp.ten), den: duongDanSanPham(sp) })),
-      trangDon('san-pham-tai-lieu', t('menu.taiLieuTaiVe')),
-      trangDon('san-pham-ho-tro-bao-hanh'),
-    ])
-    return { ma: 'san-pham', ten: t('menu.sanPham'), den: tong?.den ?? con[0]?.den ?? null, con, tatCa: tong ? t('menu.tatCaSanPham') : undefined }
+    // 02/12/2026 (góp ý đợt 7, mục 2): bảng Sản phẩm cùng kiểu bảng Giải pháp — danh sách nhóm lớn rồi "Tài liệu và hỗ trợ"; rê / focus
+    // một nhóm thì bảng con các mục của nhóm xổ sang phải. Tên nhóm dẫn tới khu của nhóm trên trang Sản phẩm (#nhom-<ma>). Nhóm chưa có
+    // mục đang hiện thì bỏ. Góp ý đợt 9c: nhóm đọc từ content/nhom-san-pham/ (thêm nhóm = thêm file); sản phẩm khai `loai: <mã nhóm>`.
+    const neo = (ma: string, dauTien?: string) => (tong ? `${tong.den}#nhom-${ma}` : dauTien ?? '')
+    const spTheoNhom: CotNhomMenu[] = loc(nhomSanPham.value).map((g) => {
+      const ds = [...loc(sanPham.value)].filter((sp) => sp.loai === g.ma).sort((a, b) => a.thu_tu - b.thu_tu)
+        .map((sp) => ({ ma: `san-pham-${sp.ma}`, so: '', ten: chu(sp.ten), den: duongDanSanPham(sp), hinh: g.hinh }))
+      return { ma: `sp-${g.ma}`, ten: chu(g.ten), den: neo(g.ma, ds[0]?.den), bieuTuong: duongDanBieuTuong(g.bieu_tuong), hangMuc: ds }
+    })
+    const hoTro = bo<LienKetMenu>([trangDon('san-pham-tai-lieu', t('menu.taiLieuTaiVe')), trangDon('san-pham-ho-tro-bao-hanh')])
+      .map((l) => ({ ...l, so: '', hinh: l.ma === 'san-pham-tai-lieu' ? 'bao-cao' : 'khien-bao-hanh' }))
+    const cot = [...spTheoNhom, { ma: 'sp-ho-tro', ten: t('sanPham.nhomHoTro'), den: neo('ho-tro', hoTro[0]?.den), bieuTuong: duongDanBieuTuong('luc-giac-support.svg'), hangMuc: hoTro }]
+      .filter((n) => n.hangMuc.length)
+    const con = cot.flatMap((n) => n.hangMuc)
+    return { ma: 'san-pham', ten: t('menu.sanPham'), den: tong?.den ?? con[0]?.den ?? null, con, cot, tatCa: tong ? t('menu.tatCaSanPham') : undefined }
   })
 
   const veDts = computed<MucMenuCap1>(() => {

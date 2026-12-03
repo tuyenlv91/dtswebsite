@@ -14,7 +14,12 @@ const { hien } = useTrangDon()
 
 <template>
   <DaiKeuGoi :mo-ta="chu(khoi.mo_ta)" data-khoi-trang-chu="lien-he">
-    <p v-if="hien('kien-thuc-cong-cu-tu-kiem-tra')" class="tu-kiem-tra" data-tu-kiem-tra>
+    <!-- 02/12/2026 (góp ý đợt 4, mục 10): có dia_chi thì dẫn tới danh sách chính thống của Bộ Công Thương (thẻ mới) -->
+    <p v-if="khoi.tu_kiem_tra.dia_chi" class="tu-kiem-tra" data-tu-kiem-tra>
+      {{ chu(khoi.tu_kiem_tra.cau_hoi) }}
+      <a class="lien-ket-them" :href="khoi.tu_kiem_tra.dia_chi" target="_blank" rel="noopener noreferrer">{{ chu(khoi.tu_kiem_tra.lien_ket) }}</a>
+    </p>
+    <p v-else-if="hien('kien-thuc-cong-cu-tu-kiem-tra')" class="tu-kiem-tra" data-tu-kiem-tra>
       {{ chu(khoi.tu_kiem_tra.cau_hoi) }}
       <NuxtLink class="lien-ket-them" :to="localePath('kien-thuc-cong-cu-tu-kiem-tra')">{{ chu(khoi.tu_kiem_tra.lien_ket) }}</NuxtLink>
       <span class="ghi-chu">{{ chu(khoi.tu_kiem_tra.ghi_chu) }}</span>

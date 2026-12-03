@@ -101,6 +101,9 @@ lien_he:
     lien_ket:
       vi: Kiểm tra tại đây.
       en: Check here.
+    # 02/12/2026 (góp ý đợt 4, mục 10): danh sách doanh nghiệp trọng điểm chính thống (Bộ Công Thương); có địa chỉ này thì
+    # liên kết mở trang đó ở thẻ mới và không hiện ghi_chu
+    dia_chi: https://dataenergy.vn/danh-sach-dn-trong-diem/
     ghi_chu:
       vi: "[cần đối chiếu luật trước khi làm công cụ]"
       en: "[legal review required before building the tool]"

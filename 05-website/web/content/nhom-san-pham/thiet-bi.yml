@@ -1,0 +1,16 @@
+# Góp ý đợt 9c (03/12/2026): nhóm sản phẩm là file nội dung (trước viết cứng trong app/utils/nhom-san-pham.ts). Thêm nhóm mới: thêm một
+# file ở thư mục này; sản phẩm khai `loai: <ma>` (content/san-pham/<ma>.yml). Menu Sản phẩm, trang Sản phẩm, sơ đồ trang tự cập nhật.
+# Câu chữ do Claude soạn: trạng thái nhap, chờ chủ dự án duyệt.
+ma: thiet-bi
+thu_tu: 1
+ten:
+  vi: "Thiết bị"
+  en: "Devices"
+mo_ta:
+  vi: "Thiết bị phần cứng do DTS phát triển, đặt tại hiện trường: thu thập dữ liệu từ đồng hồ đo, cảm biến, PLC và kết nối về hệ thống."
+  en: "Hardware developed by DTS for the field: it collects data from meters, sensors and PLCs and connects it to the system."
+hinh: gateway
+bieu_tuong: luc-giac-board.svg
+trang_thai:
+  vi: nhap
+  en: nhap

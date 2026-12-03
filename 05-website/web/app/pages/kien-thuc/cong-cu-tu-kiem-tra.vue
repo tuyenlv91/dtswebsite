@@ -10,5 +10,5 @@ const duongDan = computed(() => [{ ten: t('menu.kienThuc'), den: hien('kien-thuc
 </script>
 
 <template>
-  <TrangKhung ma="kien-thuc-cong-cu-tu-kiem-tra" hinh="dau-trang-tai-lieu.svg" :duong-dan="duongDan" />
+  <TrangKhung ma="kien-thuc-cong-cu-tu-kiem-tra" hinh="p2-dau-trang-kien-thuc.svg" :duong-dan="duongDan" />
 </template>

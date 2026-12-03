@@ -14,6 +14,7 @@
     "nhap-csv": "node scripts/nhap-csv.mjs",
     "chuyen-svg": "node scripts/chuyen-svg.mjs",
     "tao-logo": "node scripts/tao-logo-nhe.mjs",
+    "tao-favicon": "node scripts/tao-favicon.mjs",
     "anh-doi-chieu": "node kiem/tao-anh-doi-chieu.mjs",
     "tao-moc": "node kiem/tao-anh-doi-chieu.mjs",
     "nhan-moc": "node kiem/nhan-moc.mjs",

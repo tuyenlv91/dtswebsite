@@ -17,9 +17,11 @@ ten_mo_dau:
     en: Delivery capability
   - vi: Cam kết
     en: Commitment
+# 02/12/2026 (CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 14.1, DEC-81): không nêu thời gian thành lập. Câu chữ mục 14.1 chủ dự án duyệt,
+# trang giữ da-duyet (chủ dự án chọn phương án a, bao-cao/phase-2/muc-14-bang-sua.md).
 mo_dau:
-  - vi: "Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam (DTS) được thành lập ngày 22/08/2025 tại Hà Nội. Lĩnh vực hoạt động chính: phần mềm, tự động hóa, năng lượng và trí tuệ nhân tạo (AI)."
-    en: "Vietnam Industrial Digital Transformation and Services Joint Stock Company (DTS) was established on 22 August 2025 in Hanoi. Core fields: software, automation, energy and artificial intelligence (AI)."
+  - vi: "Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam (DTS) là doanh nghiệp công nghệ có trụ sở tại Hà Nội. Lĩnh vực hoạt động chính: phần mềm, tự động hóa, năng lượng và trí tuệ nhân tạo (AI)."
+    en: "Vietnam Industrial Digital Transformation and Services Joint Stock Company (DTS) is a technology company headquartered in Hanoi. Core fields: software, automation, energy and artificial intelligence (AI)."
   - vi: "DTS đảm nhận trọn vẹn một dự án, từ khảo sát, thiết kế phần cứng, phát triển phần mềm đến lắp đặt, tích hợp và hỗ trợ vận hành. Làm chủ cả phần cứng lẫn phần mềm, DTS triển khai trọn gói hệ thống thu thập dữ liệu, giám sát, điều khiển và tự động hóa, tùy biến theo yêu cầu của từng khách hàng."
     en: "DTS takes full responsibility for a project, from survey, hardware design and software development to installation, integration and operational support. With command of both hardware and software, DTS delivers complete data acquisition, monitoring, control and automation systems tailored to each customer’s requirements."
   - vi: "DTS cam kết bàn giao hệ thống hoạt động ổn định, tin cậy và hiệu quả, với kết quả được kiểm chứng bằng số liệu vận hành và tài liệu đầy đủ; đồng thời đồng hành kỹ thuật cùng khách hàng trong suốt quá trình vận hành, bảo trì và nâng cấp hệ thống."
@@ -29,6 +31,7 @@ thong_tin_nhan:
     vi: Tên doanh nghiệp
     en: Company name
     ma: gioi-thieu-007
+  # 02/12/2026 (mục 14.1): nhãn giữ làm dữ liệu, không hiển thị ở trang nào
   ngay_thanh_lap:
     vi: Ngày thành lập
     en: Date of establishment
@@ -121,7 +124,7 @@ thu_ngo:
       en: "[English draft pending Vietnamese approval]"
     - vi: "Lời đầu tiên, Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam (DTS) xin gửi tới Quý vị lời chào trân trọng và lời cảm ơn vì đã dành thời gian tìm hiểu về chúng tôi."
       en: "[English draft pending Vietnamese approval]"
-    - vi: "DTS được thành lập với mong muốn đồng hành cùng doanh nghiệp Việt Nam trên hành trình tự động hóa và chuyển đổi số. Chúng tôi lấy phần mềm, tự động hóa, năng lượng và trí tuệ nhân tạo (AI) làm nền tảng; từ đó nghiên cứu và thiết kế phần cứng, phát triển phần mềm và triển khai trọn gói hệ thống thu thập dữ liệu, giám sát, điều khiển và tự động hóa."
+    - vi: "DTS mong muốn đồng hành cùng doanh nghiệp Việt Nam trên hành trình tự động hóa và chuyển đổi số. Chúng tôi lấy phần mềm, tự động hóa, năng lượng và trí tuệ nhân tạo (AI) làm nền tảng; từ đó nghiên cứu và thiết kế phần cứng, phát triển phần mềm và triển khai trọn gói hệ thống thu thập dữ liệu, giám sát, điều khiển và tự động hóa."
       en: "[English draft pending Vietnamese approval]"
     - vi: "Chúng tôi tin rằng mọi quyết định cải tiến đều bắt đầu từ số liệu chính xác. Vì vậy, ở mỗi dự án, đội ngũ kỹ sư DTS khảo sát kỹ hiện trạng, thống nhất rõ yêu cầu kỹ thuật với doanh nghiệp, bàn giao hệ thống hoạt động ổn định, tin cậy và hiệu quả cùng tài liệu đầy đủ và tiếp tục hỗ trợ kỹ thuật sau bàn giao."
       en: "[English draft pending Vietnamese approval]"

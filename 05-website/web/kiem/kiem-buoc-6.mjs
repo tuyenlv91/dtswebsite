@@ -199,7 +199,7 @@ export async function kiemLogoNhe(trinhDuyet) {
   return ketQua(loi, ghiChu)
 }
 
-// ===================================================================== 2. Biểu tượng trang (favicon tạm)
+// ===================================================================== 2. Biểu tượng trang (favicon, phương án A đã duyệt)
 function docIco(buf) {
   if (buf.readUInt16LE(0) !== 0 || buf.readUInt16LE(2) !== 1) return null
   const so = buf.readUInt16LE(4)
@@ -214,22 +214,19 @@ function docIco(buf) {
 export async function kiemBieuTuongTrang() {
   const loi = []
   const ghiChu = []
-  const PHAN_CO_HINH = { left: 0, top: 257, width: 3848, height: 1995 - 257 }
-  // Tham chiếu dựng độc lập: phần có hình của logo gốc, thu nhỏ bằng bộ lọc khác (mitchell), đặt giữa ô vuông trắng
-  const thamChieu = async (co) => {
-    const le = Math.max(1, Math.round(co / 16)); const rong = co - 2 * le
-    const cao = Math.round(rong * PHAN_CO_HINH.height / PHAN_CO_HINH.width)
-    const logo = await sharp(LOGO_GOC).extract(PHAN_CO_HINH).resize(rong, cao, { fit: 'fill', kernel: 'mitchell' }).png().toBuffer()
-    return sharp({ create: { width: co, height: co, channels: 4, background: '#ffffff' } }).composite([{ input: logo, left: le, top: Math.round((co - cao) / 2) }]).raw().toBuffer()
-  }
-  const soVoiLogo = async (ten, png, co, nguong) => {
+  // 02/12/2026 (góp ý đợt 5, mục 1): favicon chính thức phương án A — nguồn public/favicon.svg (scripts/tao-favicon.mjs).
+  // Tham chiếu dựng độc lập: vẽ lại SVG nguồn bằng bộ lọc thu nhỏ khác (mitchell); apple-touch-icon dùng bản ô vuông không bo góc.
+  const svgNguon = fs.readFileSync(path.join(THU_MUC_WEB, 'public', 'favicon.svg'), 'utf8')
+  const svgVuong = svgNguon.replace(/(<rect width="64" height="64") rx="14"/, '$1')
+  const thamChieu = async (co, svg) => sharp(Buffer.from(svg), { density: Math.ceil((72 * co * 4) / 64) }).resize(co, co, { fit: 'fill', kernel: 'mitchell' }).ensureAlpha().raw().toBuffer()
+  const soVoiLogo = async (ten, png, co, nguong, vuong = false) => {
     const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
     if (info.width !== co || info.height !== co) { loi.push(`${ten}: ${info.width}×${info.height}, phải ${co}×${co}`); return }
-    const d = chenhAnh(data, await thamChieu(co), co, co)
-    ghiChu.push(`${ten}: chênh với logo gốc thu nhỏ ${d.tong.toFixed(2)}/255`)
-    if (d.tong > nguong || d.alpha > 1) loi.push(`${ten}: khác logo gốc thu nhỏ ${d.tong.toFixed(2)}/255 (ngưỡng ${nguong}): không phải thu nhỏ từ logo, hay vẽ mới?`)
-    // nền trắng đục ở góc (DEC-01: logo trên nền trắng)
-    if (data[3] !== 255 || data[0] < 250 || data[1] < 250 || data[2] < 250) loi.push(`${ten}: góc không phải nền trắng đục`)
+    const d = chenhAnh(data, await thamChieu(co, vuong ? svgVuong : svgNguon), co, co)
+    ghiChu.push(`${ten}: chênh với favicon.svg vẽ lại ${d.tong.toFixed(2)}/255`)
+    if (d.tong > nguong || d.alpha > 2) loi.push(`${ten}: khác public/favicon.svg ${d.tong.toFixed(2)}/255 (ngưỡng ${nguong}): chưa chạy npm run tao-favicon?`)
+    // apple-touch-icon: góc đục (iOS tô đen chỗ trong suốt)
+    if (vuong && data[3] !== 255) loi.push(`${ten}: góc trong suốt (iOS sẽ tô đen)`)
   }
   const pub = (f) => path.join(THU_MUC_BAN_DUNG, f)
   for (const f of ['favicon.ico', 'favicon-32.png', 'apple-touch-icon.png']) if (!fs.existsSync(pub(f))) loi.push(`bản dựng không có /${f}`)
@@ -243,7 +240,8 @@ export async function kiemBieuTuongTrang() {
     }
   }
   if (fs.existsSync(pub('favicon-32.png'))) await soVoiLogo('/favicon-32.png', fs.readFileSync(pub('favicon-32.png')), 32, 8)
-  if (fs.existsSync(pub('apple-touch-icon.png'))) await soVoiLogo('/apple-touch-icon.png', fs.readFileSync(pub('apple-touch-icon.png')), 180, 4)
+  if (fs.existsSync(pub('apple-touch-icon.png'))) await soVoiLogo('/apple-touch-icon.png', fs.readFileSync(pub('apple-touch-icon.png')), 180, 4, true)
+  if (!fs.existsSync(pub('favicon.svg'))) loi.push('bản dựng không có /favicon.svg')
   // Mọi trang dựng sẵn khai báo biểu tượng; máy chủ tĩnh trả được, đúng kiểu
   let soTrang = 0
   for (const u of MOI_TRANG) {
@@ -251,14 +249,15 @@ export async function kiemBieuTuongTrang() {
     if (!fs.existsSync(f)) { loi.push(`${u}: không có ${path.relative(THU_MUC_BAN_DUNG, f)}`); continue }
     const html = fs.readFileSync(f, 'utf8')
     soTrang++
-    if (!/<link[^>]+rel="icon"[^>]+href="\/favicon\.ico"/.test(html)) loi.push(`${u}: thiếu <link rel="icon" href="/favicon.ico">`)
-    if (!/<link[^>]+rel="apple-touch-icon"[^>]+href="\/apple-touch-icon\.png"/.test(html)) loi.push(`${u}: thiếu <link rel="apple-touch-icon">`)
+    if (!/<link[^>]+rel="icon"[^>]+href="\/favicon\.ico\?v=[0-9a-f]{8}"/.test(html)) loi.push(`${u}: thiếu <link rel="icon" href="/favicon.ico?v=…">`)
+    if (!/<link[^>]+rel="apple-touch-icon"[^>]+href="\/apple-touch-icon\.png\?v=[0-9a-f]{8}"/.test(html)) loi.push(`${u}: thiếu <link rel="apple-touch-icon">`)
+    if (!/<link[^>]+rel="icon"[^>]+type="image\/svg\+xml"[^>]+href="\/favicon\.svg\?v=[0-9a-f]{8}"/.test(html)) loi.push(`${u}: thiếu <link rel="icon" type="image/svg+xml" href="/favicon.svg">`)
   }
   for (const [f, kieu] of [['/favicon.ico', 'image/x-icon'], ['/favicon-32.png', 'image/png'], ['/apple-touch-icon.png', 'image/png']]) {
     const r = await fetch(GOC_URL + f)
     if (r.status !== 200 || r.headers.get('content-type') !== kieu) loi.push(`${f}: mã ${r.status}, kiểu ${r.headers.get('content-type')}`)
   }
-  ghiChu.push(`${soTrang} trang khai báo favicon.ico (16/32/48) và apple-touch-icon (180); BẢN TẠM chờ chủ dự án duyệt: thu nhỏ phần có hình của logo gốc lên ô vuông trắng, không vẽ mới`)
+  ghiChu.push(`${soTrang} trang khai báo favicon.svg, favicon.ico (16/32/48) và apple-touch-icon (180); phương án A đã duyệt 02/12/2026`)
   return ketQua(loi, ghiChu)
 }
 
@@ -747,8 +746,10 @@ export async function kiemFirefoxWebkit(chiLoai) {
         await trang.keyboard.press('ArrowDown')
         if (!(await trang.evaluate(() => document.querySelector('[data-bang-linh-vuc]').contains(document.activeElement)))) bao('mũi tên xuống không đưa focus vào bảng lĩnh vực')
         await trang.keyboard.press('Escape')
-        await trang.waitForTimeout(400)
-        if (await hien()) bao('Esc không đóng bảng lĩnh vực')
+        // 02/12/2026: chờ tới khi bảng ẩn (tối đa 1 s) thay cho chờ cố định 400 ms — chuyển tiếp đóng 220 ms, Edge lượt đầu (trình duyệt
+        // vừa mở) đo được 444 ms, các lượt sau 260–280 ms
+        await trang.waitForFunction(() => getComputedStyle(document.querySelector('[data-bang-linh-vuc]')).visibility === 'hidden', null, { timeout: 1000, polling: 50 }).catch(() => {})
+        if (await hien()) bao('Esc không đóng bảng lĩnh vực trong 1 s')
         if (!(await trang.evaluate(() => document.activeElement?.getAttribute('data-nut-bang') === 'giai-phap'))) bao('Esc không trả focus về nút ▾ của "Giải pháp"')
         // bấm một lĩnh vực trong bảng: tới đúng trang
         await trang.hover('[data-muc-giai-phap]')

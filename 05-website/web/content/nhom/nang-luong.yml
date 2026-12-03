@@ -21,14 +21,14 @@ keu_goi_tieu_de:
   ma: nang-luong-031
 # --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
 tong_quan:
-  vi: "Các hạng mục của lĩnh vực đi theo chu trình Đo → Quản lý → Tiết kiệm → Tuân thủ: đo đếm để có số liệu, quản lý năng lượng theo hệ thống, thực hiện giải pháp tiết kiệm tại các phụ tải tiêu thụ lớn, và lập hồ sơ đáp ứng quy định đối với cơ sở sử dụng năng lượng trọng điểm. Doanh nghiệp bắt đầu được từ bất kỳ hạng mục nào; số liệu đo đếm là nền chung cho các bước sau."
+  vi: "Chu trình Đo → Quản lý → Tiết kiệm → Tuân thủ; bắt đầu từ hạng mục nào cũng được, số liệu đo đếm là nền chung."
   en: "[English draft pending Vietnamese approval]"
 tong_quan_chi_tiet:
-  - vi: "Với người quản lý, hệ thống cho thấy tiêu thụ năng lượng theo khu vực, dây chuyền và ca sản xuất, suất tiêu hao năng lượng trên mỗi đơn vị sản phẩm và các phụ tải tiêu thụ bất thường. Đây là căn cứ để xếp thứ tự ưu tiên các giải pháp tiết kiệm và kiểm chứng kết quả sau khi thực hiện."
+  - vi: "Người quản lý thấy tiêu thụ theo khu vực, ca, suất tiêu hao và phụ tải bất thường để ưu tiên giải pháp."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Đối với cơ sở sử dụng năng lượng trọng điểm, số liệu đo đếm và mô hình quản lý năng lượng là đầu vào cho hồ sơ báo cáo và kế hoạch sử dụng năng lượng theo quy định [cần đối chiếu Luật 77/2025/QH15 và văn bản hướng dẫn]."
+  - vi: "Cơ sở trọng điểm có số liệu và mô hình quản lý cho hồ sơ, kế hoạch theo quy định [cần đối chiếu Luật 77/2025/QH15 và văn bản hướng dẫn]."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "DTS triển khai theo quy mô linh hoạt, từ một khu vực, một dây chuyền đến toàn nhà máy, và mở rộng hệ thống khi doanh nghiệp bổ sung điểm đo."
+  - vi: "Triển khai từ một khu vực đến toàn nhà máy, mở rộng khi thêm điểm đo."
     en: "[English draft pending Vietnamese approval]"
 # 02/12/2026: ứng dụng AI trong lĩnh vực (hồ sơ năng lực bản 7 mục 8; chủ dự án cho dùng tạm, chờ kỹ sư DTS soát)
 ai_linh_vuc:

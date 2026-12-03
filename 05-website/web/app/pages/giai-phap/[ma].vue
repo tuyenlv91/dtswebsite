@@ -28,7 +28,7 @@ const caiDat = useCaiDat()
 const nhom = useNhom()
 const hangMuc = useHangMuc()
 const trangNhanGon = useTrangNhan()
-const { coHien, loc, locDuLieu, laChayThat } = useHienThi()
+const { coHien, loc, locDuLieu, hienCho } = useHienThi()
 const tra = useTraTrangGiaiPhap()
 const coHienGp = useCoHienTrangGiaiPhap()
 const { hien } = useTrangDon()
@@ -51,7 +51,7 @@ const { data: cauHoiTatCa } = await useAsyncData(`noi-dung:cau-hoi-gan:${maNoiBo
 // Bước 8: khối "Sản phẩm DTS liên quan" đọc trường `nhom` của sản phẩm (mã nhóm hoặc hạng mục dùng sản phẩm; content/san-pham/) —
 // cùng trường trang sản phẩm dùng cho dòng "Dùng trong giải pháp", nên liên kết hai chiều không phải ghi hai lần.
 const { data: sanPhamTatCa } = await useAsyncData(`noi-dung:san-pham-gan:${maNoiBo}`, async () => (loai === 'nhom' || loai === 'hang-muc'
-  ? locDuLieu(await queryCollection('san_pham').select('ma', 'ma_en', 'thu_tu', 'ten', 'tom_tat', 'nhom', 'trang_thai').order('thu_tu', 'ASC').all())
+  ? locDuLieu(await queryCollection('san_pham').select('ma', 'ma_en', 'thu_tu', 'ten', 'tom_tat', 'nhom', 'loai', 'trang_thai').order('thu_tu', 'ASC').all())
   : []))
 
 // Phase 2, bước 5 (mục 16): bài viết cùng chủ đề (trường nhom, lien_quan của bài) và dự án của nhóm — liên kết nội bộ hai chiều
@@ -147,6 +147,10 @@ const aiLinhVuc = computed(() => (n.value?.ai_linh_vuc ?? []).map((a) => {
 }))
 // 01/12/2026: biểu tượng lục giác của từng hạng mục (bieu-tuong-luc-giac.mjs, mục 14.2)
 const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)?.hinh
+// Góp ý đợt 7 (mục 5): hạng mục liên quan AI có nhãn AI
+// Góp ý đợt 7 (mục 8): các ý ngang nhau của một khối (đoạn tổng quan, nhu cầu) trình bày thành THẺ Ý thay cho đoạn văn nối tiếp —
+// 3 ý (hoặc bội của 3): ba cột; còn lại: hai cột (hàng cuối thiếu thẻ thì thẻ giãn rộng, lưới đều khoi.css)
+const soCotY = (n: number) => (n % 3 === 0 ? 3 : Math.min(2, n))
 </script>
 
 <template>
@@ -159,11 +163,14 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
     <section v-if="bat('khuon_giai_phap', 'tong-quan')" class="sec" data-khoi="tong-quan" aria-labelledby="khoi-tong-quan">
       <div class="khung">
         <h2 id="khoi-tong-quan" class="nhan-khoi">{{ chu(caiDat?.nhan.tong_quan) }}</h2>
-        <p class="nhu-cau">{{ chu(n.nhu_cau) }}</p>
+        <!-- Góp ý đợt 7 (mục 8): mục tiêu thành nhãn nổi, câu tóm tắt là câu dẫn, các đoạn tổng quan thành thẻ ý đánh số -->
+        <p class="nhu-cau"><span class="nhan-muc-tieu">{{ t('khuonGiaiPhap.mucTieu') }}</span>{{ chu(n.nhu_cau) }}</p>
         <p class="ovl">{{ chu(n.tom_tat) }}</p>
-        <template v-if="n.tong_quan">
-          <p v-for="(d, i) in doanTongQuan" :key="i" :class="[i ? 'doan' : 'ovl', { 'cho-noi-dung': laChuCho(d) }]">{{ d }}</p>
-        </template>
+        <ul v-if="n.tong_quan" class="the-y luoi-deu" :style="{ '--so-cot': soCotY(doanTongQuan.length) }" data-y-tong-quan>
+          <li v-for="(d, i) in doanTongQuan" :key="i" class="the-chi-thi" :class="{ 'cho-noi-dung': laChuCho(d) }">
+            <p>{{ d }}</p>
+          </li>
+        </ul>
         <p v-else class="cho" data-cho>{{ cho }}</p>
       </div>
     </section>
@@ -171,7 +178,7 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
     <section v-if="bat('khuon_giai_phap', 'hang-muc')" class="sec nhat" data-khoi="hang-muc" aria-labelledby="khoi-hang-muc">
       <div class="khung">
         <h2 id="khoi-hang-muc" class="nhan-khoi">{{ t('khuonGiaiPhap.cacHangMuc') }}</h2>
-        <ul class="ds-hang-muc">
+        <ul class="ds-hang-muc luoi-deu" :style="{ '--so-cot': soCotDeu(dsHangMuc.length) }">
           <li v-for="h in dsHangMuc" :key="h.ma" :data-hang-muc="h.ma">
             <NuxtLink :to="duongDanGiaiPhap(h)" class="the-hang-muc">
               <VienNangLuong kieu="the" />
@@ -194,13 +201,12 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
     <section v-if="bat('khuon_giai_phap', 'ai-linh-vuc') && aiLinhVuc.length" class="sec" data-khoi="ai-linh-vuc" aria-labelledby="khoi-ai-linh-vuc">
       <div class="khung">
         <h2 id="khoi-ai-linh-vuc" class="nhan-khoi">{{ t('khuonGiaiPhap.ungDungAiLinhVuc') }}</h2>
-        <ul class="ds-hang-muc ds-ai">
+        <ul class="ds-hang-muc ds-ai luoi-deu" :style="{ '--so-cot': soCotDeu(aiLinhVuc.length) }">
           <li v-for="(a, i) in aiLinhVuc" :key="i" data-ai-linh-vuc>
             <component :is="a.den ? NuxtLinkCp : 'div'" :to="a.den" class="the-hang-muc the-ai">
               <VienNangLuong v-if="a.den" kieu="the" />
               <span class="dau-the">
                 <BieuTuongLucGiac hinh="mang-ai" :co="56" sang class="hx" />
-                <span class="nhan-ai" aria-hidden="true">AI</span>
               </span>
               <b class="ten">{{ chu(a.ten) }}</b>
               <span class="pham-vi">{{ chu(a.mo_ta) }}</span>
@@ -212,23 +218,23 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
     </section>
 
     <!-- Vòng sửa 1 bước 5 (soát S4): khối chỉ có chỗ chờ trình bày gọn (.chi-cho, gộp với khối chờ liền kề), chạy thật tự ẩn -->
-    <KhoiSanPhamLienQuan v-if="bat('khuon_giai_phap', 'san-pham') && (sanPhamLienQuan.length || !laChayThat)" :san-pham="sanPhamLienQuan" :cho="cho" />
+    <KhoiSanPhamLienQuan v-if="bat('khuon_giai_phap', 'san-pham') && (sanPhamLienQuan.length || hienCho)" :san-pham="sanPhamLienQuan" :cho="cho" />
 
-    <section v-if="bat('khuon_giai_phap', 'du-an-bai-viet') && (duAnLienQuan.length || baiLienQuan.length || !laChayThat)" class="sec" :class="duAnLienQuan.length || baiLienQuan.length ? 'nhat' : 'chi-cho'" data-khoi="du-an-bai-viet" aria-labelledby="khoi-du-an-bai-viet">
+    <section v-if="bat('khuon_giai_phap', 'du-an-bai-viet') && (duAnLienQuan.length || baiLienQuan.length || hienCho)" class="sec" :class="duAnLienQuan.length || baiLienQuan.length ? 'nhat' : 'chi-cho'" data-khoi="du-an-bai-viet" aria-labelledby="khoi-du-an-bai-viet">
       <div class="khung">
         <p v-if="!duAnLienQuan.length && !baiLienQuan.length" class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-du-an-bai-viet" class="nhan-khoi">{{ t('khuonGiaiPhap.duAnBaiViet') }}</h2>
         <template v-if="duAnLienQuan.length || baiLienQuan.length">
           <h3 v-if="duAnLienQuan.length" class="tieu-de-phu">{{ t('khuonGiaiPhap.duAnLienQuan') }}</h3>
           <ul v-if="duAnLienQuan.length" class="ds-bai-viet" data-du-an-lien-quan>
-            <li v-for="d in duAnLienQuan" :key="d.ma" :data-du-an="d.ma">
+            <li v-for="d in duAnLienQuan" :key="d.ma" :data-du-an="d.ma" class="the-chi-thi">
               <NuxtLink class="lien-ket-them" :to="duongDanDuAn(d)">{{ chu(d.ten) }}</NuxtLink>
               <NhanMau v-if="d.mau" />
             </li>
           </ul>
           <h3 v-if="baiLienQuan.length" class="tieu-de-phu">{{ t('khuonGiaiPhap.baiVietLienQuan') }}</h3>
           <ul v-if="baiLienQuan.length" class="ds-bai-viet" data-bai-viet-lien-quan>
-            <li v-for="b in baiLienQuan" :key="b.ma" :data-bai-viet="b.ma">
+            <li v-for="b in baiLienQuan" :key="b.ma" :data-bai-viet="b.ma" class="the-chi-thi">
               <NuxtLink class="lien-ket-them" :to="duongDanBai(b)">{{ chu(b.tieu_de) }}</NuxtLink>
               <p>{{ chu(b.tom_tat) }}</p>
             </li>
@@ -242,7 +248,7 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
       <div class="khung">
         <h2 id="khoi-lien-quan" class="nhan-khoi">{{ t('khuonGiaiPhap.lienQuan') }}</h2>
         <ul class="ds-lien-quan">
-          <li v-for="lq in lienQuan" :key="lq.ma" :data-lien-quan="lq.ma">
+          <li v-for="lq in lienQuan" :key="lq.ma" :data-lien-quan="lq.ma" class="the-chi-thi">
             <p>{{ chu(lq.khacBiet) }}</p>
             <NuxtLink class="lien-ket-them" :to="lq.den">{{ chu(lq.ten) }}</NuxtLink>
           </li>
@@ -258,17 +264,21 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
     <section v-if="bat('khuon_giai_phap', 'nhu-cau')" class="sec" data-khoi="nhu-cau" aria-labelledby="khoi-nhu-cau">
       <div class="khung">
         <h2 id="khoi-nhu-cau" class="nhan-khoi">{{ t('khuonGiaiPhap.nhuCau') }}</h2>
-        <template v-if="hm.nhu_cau?.length">
-          <p v-for="(d, i) in cacDoan(hm.nhu_cau)" :key="i" :class="[i ? 'doan' : 'ovl', { 'cho-noi-dung': laChuCho(d) }]">{{ d }}</p>
-        </template>
-        <p v-else class="cho" data-cho>{{ cho }}</p>
+        <!-- Góp ý đợt 7: nhãn công nghệ đứng ngay dưới tiêu đề khối (trước ở cuối khối, sau các thẻ, nhìn lạc chỗ) -->
         <p v-if="nhanCongNghe.length" class="nhan-cong-nghe" data-nhan-cong-nghe>
-          <span class="an-cho-trinh-doc">{{ t('khuonGiaiPhap.congNghe') }}:</span>
+          <span class="nhan-cn">{{ t('khuonGiaiPhap.congNghe') }}:</span>
           <template v-for="nh in nhanCongNghe" :key="nh.ma">
             <NuxtLink v-if="nh.den" class="tag" :to="nh.den" :data-cong-nghe="nh.ma">{{ nh.ten }}</NuxtLink>
             <span v-else class="tag" :data-cong-nghe="nh.ma">{{ nh.ten }}</span>
           </template>
         </p>
+        <!-- Góp ý đợt 7 (mục 8): mỗi nhu cầu một thẻ ý đánh số -->
+        <ul v-if="hm.nhu_cau?.length" class="the-y luoi-deu" :style="{ '--so-cot': soCotY(cacDoan(hm.nhu_cau).length) }" data-y-nhu-cau>
+          <li v-for="(d, i) in cacDoan(hm.nhu_cau)" :key="i" class="the-chi-thi" :class="{ 'cho-noi-dung': laChuCho(d) }">
+            <p>{{ d }}</p>
+          </li>
+        </ul>
+        <p v-else class="cho" data-cho>{{ cho }}</p>
       </div>
     </section>
 
@@ -278,14 +288,18 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
     <section v-if="bat('khuon_giai_phap', 'giai-phap-so-do') && (hm.so_do?.da_duyet || hm.giai_phap?.length)" class="sec" data-khoi="giai-phap-so-do" aria-labelledby="khoi-giai-phap">
       <div class="khung">
         <h2 id="khoi-giai-phap" class="nhan-khoi">{{ t('khuonGiaiPhap.giaiPhapSoDo') }}</h2>
-        <template v-if="hm.giai_phap?.length">
-          <p v-for="(d, i) in cacDoan(hm.giai_phap)" :key="i" :class="[i ? 'doan' : 'ovl', { 'cho-noi-dung': laChuCho(d) }]">{{ d }}</p>
-        </template>
-        <p v-else-if="!laChayThat" class="cho" data-cho>{{ cho }}</p>
+        <!-- Góp ý đợt 7 (mục 8): các đoạn giải pháp thành LƯU ĐỒ dọc — mỗi đoạn một bước, nút số nối bằng đường dẫn -->
+        <ol v-if="hm.giai_phap?.length" class="luu-do" data-luu-do-giai-phap>
+          <li v-for="(d, i) in cacDoan(hm.giai_phap)" :key="i" :class="{ 'cho-noi-dung': laChuCho(d) }">
+            <span class="nut-buoc" aria-hidden="true">{{ i + 1 }}</span>
+            <p>{{ d }}</p>
+          </li>
+        </ol>
+        <p v-else-if="hienCho" class="cho" data-cho>{{ cho }}</p>
         <LazySoDoKienTruc v-if="hm.so_do?.da_duyet" :so-do="hm.so_do" :ma="hm.ma" :tieu-de="t('khuonGiaiPhap.giaiPhapSoDo')" />
       </div>
     </section>
-    <section v-else-if="bat('khuon_giai_phap', 'giai-phap-so-do') && (!laChayThat)" class="sec chi-cho" data-khoi="giai-phap-so-do" aria-labelledby="khoi-giai-phap">
+    <section v-else-if="bat('khuon_giai_phap', 'giai-phap-so-do') && (hienCho)" class="sec chi-cho" data-khoi="giai-phap-so-do" aria-labelledby="khoi-giai-phap">
       <div class="khung">
         <p class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-giai-phap" class="nhan-khoi">{{ t('khuonGiaiPhap.giaiPhapSoDo') }}</h2>
@@ -297,7 +311,8 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
       <div class="khung">
         <h2 id="khoi-pham-vi" class="nhan-khoi">{{ chu(caiDat?.nhan.pham_vi_cung_cap) }}</h2>
         <p class="ovl">{{ chu(hm.pham_vi) }}</p>
-        <ul v-if="hm.pham_vi_cung_cap?.length" class="ds-dong" data-pham-vi-cung-cap>
+        <!-- Góp ý đợt 7 (mục 8): danh sách thành lưới ô có dấu tích -->
+        <ul v-if="hm.pham_vi_cung_cap?.length" class="luoi-tich" data-pham-vi-cung-cap>
           <li v-for="(d, i) in cacDoan(hm.pham_vi_cung_cap)" :key="i" :class="{ 'cho-noi-dung': laChuCho(d) }">{{ d }}</li>
         </ul>
       </div>
@@ -306,12 +321,12 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
     <section v-if="bat('khuon_giai_phap', 'ket-qua') && hm.ket_qua_ban_giao?.length" class="sec" data-khoi="ket-qua" aria-labelledby="khoi-ket-qua">
       <div class="khung">
         <h2 id="khoi-ket-qua" class="nhan-khoi">{{ chu(caiDat?.nhan.ket_qua_ban_giao) }}</h2>
-        <ul class="ds-dong" data-ket-qua-ban-giao>
+        <ul class="luoi-tich luoi-tai-lieu" data-ket-qua-ban-giao>
           <li v-for="(d, i) in cacDoan(hm.ket_qua_ban_giao)" :key="i" :class="{ 'cho-noi-dung': laChuCho(d) }">{{ d }}</li>
         </ul>
       </div>
     </section>
-    <section v-else-if="bat('khuon_giai_phap', 'ket-qua') && (!laChayThat)" class="sec chi-cho" data-khoi="ket-qua" aria-labelledby="khoi-ket-qua">
+    <section v-else-if="bat('khuon_giai_phap', 'ket-qua') && (hienCho)" class="sec chi-cho" data-khoi="ket-qua" aria-labelledby="khoi-ket-qua">
       <div class="khung">
         <p class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-ket-qua" class="nhan-khoi">{{ chu(caiDat?.nhan.ket_qua_ban_giao) }}</h2>
@@ -322,10 +337,16 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
     <section v-if="bat('khuon_giai_phap', 'ung-dung-ai') && hm.cong_nghe?.includes('ai') && hm.ung_dung_ai?.length" class="sec" data-khoi="ung-dung-ai" aria-labelledby="khoi-ung-dung-ai">
       <div class="khung">
         <h2 id="khoi-ung-dung-ai" class="nhan-khoi">{{ t('khuonGiaiPhap.ungDungAi') }}</h2>
-        <p v-for="(d, i) in cacDoan(hm.ung_dung_ai)" :key="i" :class="[i ? 'doan' : 'ovl', { 'cho-noi-dung': laChuCho(d) }]">{{ d }}</p>
+        <!-- Góp ý đợt 7 (mục 8): một thẻ nền nhạt có biểu tượng mạng AI, mỗi đoạn một dòng ý -->
+        <div class="the-ung-dung-ai">
+          <BieuTuongLucGiac hinh="mang-ai" :co="56" sang class="hx" />
+          <ul>
+            <li v-for="(d, i) in cacDoan(hm.ung_dung_ai)" :key="i" :class="{ 'cho-noi-dung': laChuCho(d) }">{{ d }}</li>
+          </ul>
+        </div>
       </div>
     </section>
-    <section v-else-if="bat('khuon_giai_phap', 'ung-dung-ai') && (hm.cong_nghe?.includes('ai') && !laChayThat)" class="sec chi-cho" data-khoi="ung-dung-ai" aria-labelledby="khoi-ung-dung-ai">
+    <section v-else-if="bat('khuon_giai_phap', 'ung-dung-ai') && (hm.cong_nghe?.includes('ai') && hienCho)" class="sec chi-cho" data-khoi="ung-dung-ai" aria-labelledby="khoi-ung-dung-ai">
       <div class="khung">
         <p class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-ung-dung-ai" class="nhan-khoi">{{ t('khuonGiaiPhap.ungDungAi') }}</h2>
@@ -333,9 +354,9 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
       </div>
     </section>
 
-    <KhoiSanPhamLienQuan v-if="bat('khuon_giai_phap', 'san-pham') && (sanPhamLienQuan.length || !laChayThat)" :san-pham="sanPhamLienQuan" :cho="cho" />
+    <KhoiSanPhamLienQuan v-if="bat('khuon_giai_phap', 'san-pham') && (sanPhamLienQuan.length || hienCho)" :san-pham="sanPhamLienQuan" :cho="cho" />
 
-    <section v-if="bat('khuon_giai_phap', 'cau-hoi') && (cauHoi.length || !laChayThat)" class="sec" :class="cauHoi.length ? 'nhat' : 'chi-cho'" data-khoi="cau-hoi">
+    <section v-if="bat('khuon_giai_phap', 'cau-hoi') && (cauHoi.length || hienCho)" class="sec" :class="cauHoi.length ? 'nhat' : 'chi-cho'" data-khoi="cau-hoi">
       <div class="khung">
         <CauHoiThuongGap v-if="cauHoi.length" :tieu-de="chu(caiDat?.nhan.cau_hoi_thuong_gap)" :cau-hoi="cauHoi" :ma="`cau-hoi-${hm.ma}`" cap="h2" />
         <template v-else>
@@ -350,7 +371,7 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
       <div class="khung">
         <h2 id="khoi-bai-viet" class="nhan-khoi">{{ t('khuonGiaiPhap.baiVietLienQuan') }}</h2>
         <ul class="ds-bai-viet" data-bai-viet-lien-quan>
-          <li v-for="b in baiLienQuan" :key="b.ma" :data-bai-viet="b.ma">
+          <li v-for="b in baiLienQuan" :key="b.ma" :data-bai-viet="b.ma" class="the-chi-thi">
             <NuxtLink class="lien-ket-them" :to="duongDanBai(b)">{{ chu(b.tieu_de) }}</NuxtLink>
             <p>{{ chu(b.tom_tat) }}</p>
           </li>
@@ -362,7 +383,7 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
       <div class="khung">
         <h2 id="khoi-lien-quan" class="nhan-khoi">{{ t('khuonGiaiPhap.lienQuan') }}</h2>
         <ul class="ds-lien-quan">
-          <li v-for="lq in lienQuan" :key="lq.ma" :data-lien-quan="lq.ma">
+          <li v-for="lq in lienQuan" :key="lq.ma" :data-lien-quan="lq.ma" class="the-chi-thi">
             <p>{{ chu(lq.khacBiet) }}</p>
             <NuxtLink class="lien-ket-them" :to="lq.den">{{ chu(lq.ten) }}</NuxtLink>
           </li>
@@ -377,20 +398,20 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
 
 <style scoped>
 .ovl {
-  max-width: 860px;
   font-size: var(--co-chu-tong-quan);
   line-height: var(--gian-dong-tong-quan);
   color: var(--mau-chu);
   margin: var(--k-3-5) 0 0;
 }
 
+/* Góp ý đợt 4: đoạn sau cùng cỡ chữ với đoạn đầu (.ovl) — các đoạn của một khối là các ý ngang nhau */
 .doan {
-  max-width: 860px;
+  font-size: var(--co-chu-tong-quan);
+  line-height: var(--gian-dong-tong-quan);
   margin: var(--k-3) 0 0;
 }
 
 .ds-dong {
-  max-width: 860px;
   margin: var(--k-4) 0 0;
   padding-left: var(--k-5);
 }
@@ -400,14 +421,193 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
 }
 
 .nhu-cau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-2) var(--k-3);
   margin: var(--k-3-5) 0 0;
   font-weight: var(--do-dam-dam-vua);
   color: var(--mau-nen-dam);
 }
 
+/* Góp ý đợt 7: nhãn "Mục tiêu" trước câu nhu cầu của nhóm */
+.nhan-muc-tieu {
+  font-size: var(--co-chu-nhan-the-tin);
+  font-weight: var(--do-dam-dam);
+  color: var(--mau-trang);
+  background: var(--mau-xanh-chu-dao);
+  border-radius: 999px;
+  padding: 3px var(--k-2-5);
+}
+
+/* ===== Góp ý đợt 7 (mục 8): ít chữ liền khối — thẻ ý, lưu đồ, lưới dấu tích ===== */
+
+/* Thẻ ý đánh số (đoạn tổng quan của nhóm, nhu cầu của hạng mục) */
+.the-y {
+  margin: var(--k-6) 0 0;
+}
+
+.the-y > li {
+  position: relative;
+  /* góp ý đợt 9b: các ý ngang hàng, không phải trình tự — bỏ số 01, 02…; đợt 9c: điểm nhấn là vạch chỉ thị (.the-chi-thi) */
+  display: flex;
+  flex-direction: column;
+  padding: var(--k-5);
+  background: var(--mau-nen-phu);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-the);
+}
+
+.the-y p {
+  margin: 0;
+  font-size: var(--co-chu-bang);
+  color: var(--mau-chu);
+}
+
+/* Lưu đồ dọc: nút số tròn, đường nối giữa các bước */
+.luu-do {
+  list-style: none;
+  margin: var(--k-6) 0 0;
+  padding: 0;
+}
+
+.luu-do > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: var(--k-4);
+  padding-bottom: var(--k-5);
+}
+
+.luu-do > li:last-child {
+  padding-bottom: 0;
+}
+
+.luu-do > li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: var(--k-5-5);
+  margin-left: -1px;
+  top: var(--k-11);
+  bottom: 0;
+  width: 2px;
+  background: var(--mau-vach-thuoc);
+}
+
+.nut-buoc {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--mau-xanh-chu-dao);
+  color: var(--mau-trang);
+  font-weight: var(--do-dam-dam);
+  font-size: var(--co-chu-tieu-de-the-tin);
+  box-shadow: 0 0 0 5px var(--p2-rgba-53-194-240-14);
+}
+
+.luu-do p {
+  margin: 0;
+  padding: var(--k-4) var(--k-5);
+  background: var(--mau-trang);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-the);
+  font-size: var(--co-chu-bang);
+}
+
+.luu-do > li.cho-noi-dung {
+  border: 0;
+  padding: 0 0 var(--k-5);
+  margin: 0;
+}
+
+/* Lưới ô dấu tích (phạm vi cung cấp), ô tài liệu (kết quả bàn giao) */
+.luoi-tich {
+  list-style: none;
+  margin: var(--k-5) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--k-3);
+}
+
+.luoi-tich > li {
+  position: relative;
+  padding: var(--k-3-5) var(--k-4) var(--k-3-5) var(--k-12);
+  background: var(--mau-trang);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-the);
+  font-size: var(--co-chu-bang);
+}
+
+.sec.nhat .luoi-tich > li {
+  background: var(--mau-trang);
+}
+
+.luoi-tich > li::before {
+  content: '';
+  position: absolute;
+  left: var(--k-4);
+  top: var(--k-3-5);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--mau-xanh-chu-dao);
+}
+
+.luoi-tich > li::after {
+  content: '';
+  position: absolute;
+  left: var(--k-6);
+  top: var(--k-4-5);
+  width: 6px;
+  height: 10px;
+  border: solid var(--mau-trang);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* ô tài liệu: dấu là trang giấy góc gấp (nền ngọc) */
+.luoi-tai-lieu > li::before {
+  border-radius: 3px 8px 3px 3px;
+  background: var(--mau-ngoc-nut-re);
+}
+
+/* Ứng dụng AI: thẻ nền nhạt, biểu tượng mạng AI bên trái */
+.the-ung-dung-ai {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: var(--k-5);
+  align-items: start;
+  margin-top: var(--k-5);
+  padding: var(--k-5) var(--k-6);
+  background: var(--mau-nen-muc-chon-1);
+  border: 1px solid var(--p2-rgba-27-63-160-15);
+  border-radius: var(--bo-the);
+}
+
+.the-ung-dung-ai ul {
+  margin: 0;
+  padding-left: var(--k-5);
+}
+
+.the-ung-dung-ai li + li {
+  margin-top: var(--k-2);
+}
+
+@media (max-width: 640px) {
+  .luoi-tich {
+    grid-template-columns: 1fr;
+  }
+
+  .the-ung-dung-ai {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Chỗ chờ nội dung (ngoặc vuông): khung nét đứt để người duyệt thấy ngay khối nào còn trống */
 .cho {
-  max-width: 860px;
   margin: var(--k-3-5) 0 0;
   padding: var(--k-3) var(--k-4);
   border: 1px dashed var(--mau-vien);
@@ -416,12 +616,7 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
 }
 
 .ds-hang-muc {
-  list-style: none;
   margin: var(--k-5) 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--k-5);
 }
 
 .the-hang-muc {
@@ -454,20 +649,6 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
   margin-bottom: var(--k-2);
 }
 
-.the-ai .dau-the {
-  justify-content: space-between;
-}
-
-.nhan-ai {
-  font-size: var(--co-chu-nhan-the-tin);
-  font-weight: var(--do-dam-dam);
-  letter-spacing: .08em;
-  color: var(--mau-xanh-chu-dao);
-  background: var(--chuyen-sac-muc-chon);
-  border: 1px solid var(--p2-rgba-27-63-160-15);
-  border-radius: 999px;
-  padding: 2px var(--k-2-5);
-}
 
 .the-hang-muc .hx {
   width: 56px;
@@ -497,41 +678,70 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
   color: var(--mau-nen-dam);
 }
 
-.ds-bai-viet {
-  list-style: none;
-  margin: var(--k-4) 0 0;
-  padding: 0;
-  max-width: 860px;
-}
-
-.ds-bai-viet li + li {
-  margin-top: var(--k-5);
-}
-
-.ds-bai-viet p {
-  margin: var(--k-2) 0 0;
-}
-
+/* Góp ý đợt 7 (mục 9): dự án, bài viết, mục liên quan thành THẺ hai cột (trước là dòng liên kết + đoạn văn nối nhau) */
+.ds-bai-viet,
 .ds-lien-quan {
   list-style: none;
   margin: var(--k-4) 0 0;
   padding: 0;
-  max-width: 860px;
+  /* góp ý đợt 9 (mục 3): hai cột; một thẻ hoặc thẻ lẻ cuối giãn hết khung — không để nửa khung trống */
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-4);
 }
 
-.ds-lien-quan li + li {
-  margin-top: var(--k-5);
+.ds-bai-viet > li,
+.ds-lien-quan > li {
+  flex: 1 1 calc(50% - var(--k-4));
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--k-2);
+  padding: var(--k-4) var(--k-5);
+  background: var(--mau-trang);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-the);
+  transition: border-color var(--tg-nhanh);
 }
 
+/* Góp ý đợt 9: thẻ không còn vạch màu mép trái; rê chuột vào thẻ thì viền đổi xanh chủ đạo */
+:is(.ds-bai-viet, .ds-lien-quan) > li:hover {
+  border-color: var(--mau-xanh-chu-dao);
+
+}
+
+/* mục liên quan: tên (liên kết) đứng trên câu nói khác biệt */
+.ds-lien-quan > li {
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.ds-bai-viet p,
 .ds-lien-quan p {
-  margin: 0 0 var(--k-2);
+  margin: 0;
+  font-size: var(--co-chu-ghi-chu);
+  color: var(--mau-chu-phu);
+}
+
+@media (max-width: 640px) {
+  .ds-bai-viet,
+  .ds-lien-quan {
+    flex-direction: column;
+  }
 }
 
 .nhan-cong-nghe {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--k-2);
-  margin: var(--k-4) 0 0;
+  margin: calc(-1 * var(--k-2)) 0 0;
+}
+
+.nhan-cn {
+  font-size: var(--co-chu-ghi-chu);
+  color: var(--mau-chu-phu);
 }
 
 .tag {
@@ -539,7 +749,7 @@ const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)
   font-weight: var(--do-dam-dam-vua);
   line-height: var(--gian-dong-gon);
   color: var(--mau-xanh-chu-dao);
-  background: var(--chuyen-sac-the-tin);
+  background: var(--mau-nen-the-tin-1);
   padding: var(--k-1) var(--k-2-5);
   border-radius: var(--bo-vien-thuoc);
   text-decoration: none;

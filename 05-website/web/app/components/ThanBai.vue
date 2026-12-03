@@ -15,7 +15,6 @@ defineProps<{
 
 <style scoped>
 .than-bai {
-  max-width: 860px;
 }
 
 .than-bai :deep(h2) {

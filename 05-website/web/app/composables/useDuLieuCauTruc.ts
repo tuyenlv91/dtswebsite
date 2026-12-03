@@ -42,7 +42,7 @@ export function useToChucDts() {
       ...(diaChi ? { address: { '@type': 'PostalAddress', streetAddress: diaChi, addressCountry: 'VN' } } : {}),
       telephone: lay(cd.dien_thoai),
       email: lay(cd.email),
-      foundingDate: /^\d{4}-\d{2}-\d{2}$/.test(String(cd.ngay_thanh_lap ?? '')) ? String(cd.ngay_thanh_lap) : undefined,
+      // 02/12/2026 (mục 14.1, DEC-81): không đặt foundingDate
     }
   })
 }

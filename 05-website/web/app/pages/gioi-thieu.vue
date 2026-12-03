@@ -11,7 +11,7 @@
 //  - trang đọc trạng thái (useTrangDon): chạy thật mà trang chưa duyệt ở ngôn ngữ này thì 404.
 // Câu chữ: content/trang/gioi-thieu.yml, content/cai-dat.yml.
 const { t, locale } = useI18n()
-const { chu, ngay } = useChu()
+const { chu } = useChu()
 const caiDat = useCaiDat()
 const { trang: trangDon, hien } = useTrangDon()
 const localePath = useLocalePath()
@@ -25,7 +25,9 @@ const hienDinhHuong = computed(() => !!trang.value?.dinh_huong && hienKhoiCho(ch
 const hienVanHoa = computed(() => !!trang.value && hienKhoiCho(chu(trang.value.van_hoa.mo_ta), ...trang.value.van_hoa.gia_tri.flatMap((g) => [chu(g.ten), chu(g.mo_ta)])))
 const hienThuNgo = computed(() => !!trang.value?.thu_ngo && hienKhoiCho(...trang.value.thu_ngo.noi_dung.map((d) => chu(d))))
 // Các trang khác của nhóm Về DTS (menu mục 3.1), chỉ trang đang hiện
-const veDts = computed(() => ['nang-luc', 'doi-ngu', 'doi-tac'].filter((ten) => hien(ten)).map((ten) => ({ ten, nhan: chu(trangDon(ten)?.ten), den: localePath(ten) })))
+// Góp ý đợt 9d: các trang khác của Về DTS là thẻ liên kết dùng chung (TheLienKet), cùng kiểu "Tài liệu và hỗ trợ" ở trang Sản phẩm
+const HINH_VE_DTS: Record<string, string> = { 'nang-luc': 'tang-nang-luc', 'doi-ngu': 'muc-tieu', 'doi-tac': 'tich-hop' }
+const veDts = computed(() => ['nang-luc', 'doi-ngu', 'doi-tac'].filter((ten) => hien(ten)).map((ten) => ({ ten, nhan: chu(trangDon(ten)?.ten), moTa: chu(trangDon(ten)?.mo_ta), hinh: HINH_VE_DTS[ten]!, den: localePath(ten) })))
 
 // Biểu tượng nhỏ trên nhãn số (v9: lá cờ, đích ngắm, khiên có dấu tích, khối mở rộng) — nét trắng 48×48
 const BIEU_TUONG = [
@@ -81,10 +83,7 @@ useSeoMeta({
             <dt>{{ chu(trang.thong_tin_nhan.ten_doanh_nghiep) }}</dt>
             <dd>{{ chu(caiDat?.ten_cong_ty) }}</dd>
           </div>
-          <div>
-            <dt>{{ chu(trang.thong_tin_nhan.ngay_thanh_lap) }}</dt>
-            <dd>{{ ngay(caiDat?.ngay_thanh_lap) }}</dd>
-          </div>
+          <!-- 02/12/2026 (mục 14.1, DEC-81): bỏ dòng Ngày thành lập; cai-dat.yml ngay_thanh_lap giữ làm dữ liệu, không hiển thị -->
           <div>
             <dt>{{ chu(trang.thong_tin_nhan.tru_so) }}</dt>
             <dd>{{ chu(caiDat?.dia_chi) }}</dd>
@@ -100,7 +99,7 @@ useSeoMeta({
       <div class="khung">
         <KhoiTieuDe id-tieu-de="dinh-huong-tieu-de" :nhan="chu(trang.dinh_huong.nhan)" :tieu-de="chu(trang.dinh_huong.tieu_de)" />
         <ul class="ben hai-cot" data-tam-nhin-su-menh>
-          <li v-for="(m, i) in [trang.dinh_huong.tam_nhin, trang.dinh_huong.su_menh]" :key="i" v-hien-dan="i">
+          <li v-for="(m, i) in [trang.dinh_huong.tam_nhin, trang.dinh_huong.su_menh]" :key="i" v-hien-dan="i" class="the-chi-thi">
             <h3>{{ chu(m.ten) }}</h3>
             <p :class="{ cho: laCho(chu(m.mo_ta)) }">{{ chu(m.mo_ta) }}</p>
           </li>
@@ -116,7 +115,7 @@ useSeoMeta({
           :mo-ta="chu(trang.van_hoa.mo_ta)"
         />
         <ul class="ben" data-gia-tri>
-          <li v-for="(gt, i) in trang.van_hoa.gia_tri" :key="i" v-hien-dan="i">
+          <li v-for="(gt, i) in trang.van_hoa.gia_tri" :key="i" v-hien-dan="i" class="the-chi-thi">
             <h3>{{ chu(gt.ten) }}</h3>
             <p>{{ chu(gt.mo_ta) }}</p>
           </li>
@@ -147,7 +146,7 @@ useSeoMeta({
       <div class="khung">
         <h2 id="ve-dts-tieu-de" class="nhan-khoi">{{ chu(trang.ve_dts.tieu_de) }}</h2>
         <ul class="ds-ve-dts">
-          <li v-for="x in veDts" :key="x.ten"><NuxtLink class="lien-ket-them" :to="x.den">{{ x.nhan }} →</NuxtLink></li>
+          <li v-for="x in veDts" :key="x.ten"><TheLienKet :den="x.den" :hinh="x.hinh" :ten="x.nhan" :mo-ta="x.moTa" /></li>
         </ul>
       </div>
     </section>
@@ -181,9 +180,11 @@ useSeoMeta({
   gap: var(--k-4);
   padding: var(--k-6);
   border-radius: var(--bo-the);
-  background: linear-gradient(135deg, var(--mau-nen-dam), var(--p2-mau-17337e));
-  border: 1px solid var(--p2-rgba-53-194-240-3);
-  box-shadow: 0 14px 34px var(--p2-rgba-11-27-63-18);
+  /* góp ý đợt 9 (mục 1): nền vàng NHẠT (tông vàng của uy tín, không chói), viền mảnh vàng, không đổ bóng. Phối màu theo đúng cặp
+     của nút hành động chính "Liên hệ DTS": vàng hổ phách + xanh đậm. Biểu tượng nằm trong lục giác vàng hổ phách, nét xanh đậm —
+     cùng hình lục giác với bộ biểu tượng DTS, không còn ô vuông nền đen */
+  background: var(--mau-nen-thong-bao);
+  border: 1px solid var(--mau-vien-ho-phach);
 }
 
 .dau-cam-ket {
@@ -191,11 +192,10 @@ useSeoMeta({
   display: grid;
   place-items: center;
   width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: var(--p2-rgba-53-194-240-14);
-  border: 1px solid var(--p2-rgba-53-194-240-45);
-  color: var(--mau-xanh-ngoc);
+  height: 58px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--mau-ho-phach);
+  color: var(--mau-nen-dam);
 }
 
 .dau-cam-ket svg {
@@ -213,7 +213,7 @@ useSeoMeta({
   font-size: var(--co-chu-tieu-de-the-tin);
   font-weight: var(--do-dam-dam-vua);
   line-height: 1.45;
-  color: var(--mau-trang);
+  color: var(--mau-nen-dam);
 }
 
 @media (max-width: 980px) {
@@ -270,7 +270,8 @@ useSeoMeta({
 .facts {
   margin: var(--k-11) 0 0;
   background: var(--mau-nen-phu);
-  border-left: var(--vien-trai-facts) solid var(--mau-ho-phach);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-the);
   padding: var(--k-5-5) var(--k-6-5);
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -304,7 +305,6 @@ useSeoMeta({
 
 .ben > li {
   position: relative;
-  overflow: hidden;
   background: var(--mau-trang);
   border: 1px solid var(--mau-vien);
   border-radius: var(--bo-the);
@@ -312,16 +312,6 @@ useSeoMeta({
   display: flex;
   flex-direction: column;
   gap: var(--k-2);
-}
-
-.ben > li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  height: 3px;
-  background: var(--chuyen-sac);
 }
 
 .ben h3 {
@@ -349,13 +339,19 @@ useSeoMeta({
   color: var(--mau-chu-phu);
 }
 
+/* Góp ý đợt 9b, 9d: các trang khác của "Về DTS" là thẻ liên kết dùng chung (TheLienKet) giãn hết khung */
 .ds-ve-dts {
   list-style: none;
   margin: var(--k-4) 0 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--k-4) var(--k-8);
+  gap: var(--k-4);
+}
+
+.ds-ve-dts > li {
+  flex: 1 1 calc(33.333% - var(--k-4));
+  min-width: 0;
 }
 
 @media (max-width: 980px) {

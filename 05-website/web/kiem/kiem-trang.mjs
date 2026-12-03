@@ -176,7 +176,7 @@ export async function kiemDichTrenTrang(trinhDuyet) {
     const cd = CAI_DAT_ND
     for (const t of [cd.ten_cong_ty[nn], cd.dia_chi[nn], cd.dien_thoai[nn], cd.email[nn]]) if (!chan.includes(t)) loi.push(`${duongDan}: chân trang thiếu "${t}" (cai-dat.yml, ${nn})`)
     // Góp ý 4 (25/11/2026): chủ dự án bỏ mã số thuế khỏi website
-    if (/0111191430|MST|Mã số thuế|Tax code/.test(chan)) loi.push(`${duongDan}: chân trang còn mã số thuế`)
+    if (/0111191430|\bMST\b|Mã số thuế|Tax code/.test(chan)) loi.push(`${duongDan}: chân trang còn mã số thuế`)
     const keuGoi = (await trang.$('[data-keu-goi]')) ? ((await trang.textContent('[data-keu-goi]')) || '') : null
     // Bước 3: trang nhóm (và hạng mục của nó) có thể có tiêu đề kêu gọi riêng (keu_goi_tieu_de). Phase 2: địa chỉ phẳng,
     // tiếng Anh dùng ma_en; hạng mục lấy tiêu đề của nhóm (trường nhom)
@@ -455,8 +455,9 @@ export async function kiemBanPhim(trinhDuyet) {
     const trongBang = await trang.evaluate(() => document.querySelector('[data-bang-linh-vuc]').contains(document.activeElement))
     if (!trongBang) loi.push('phím mũi tên xuống không đưa focus vào bảng lĩnh vực')
     await trang.keyboard.press('Escape')
-    await trang.waitForTimeout(350)
-    if (await hien()) loi.push('Esc không đóng bảng lĩnh vực')
+    // 02/12/2026: chờ tới khi bảng ẩn (tối đa 1 s) thay vì chờ cứng 350 ms — hiệu ứng đóng 260–450 ms tùy máy (như kiem-buoc-6.mjs)
+    for (let i = 0; i < 20 && (await hien()); i++) await trang.waitForTimeout(50)
+    if (await hien()) loi.push('Esc không đóng bảng lĩnh vực trong 1 s')
     if (!(await trang.evaluate((s) => document.activeElement?.matches(s), nut))) loi.push('Esc không trả focus về nút ▾ của "Giải pháp"')
     // Liên kết bỏ qua menu
     await trang.goto(GOC_URL + '/gioi-thieu', { waitUntil: 'networkidle' })

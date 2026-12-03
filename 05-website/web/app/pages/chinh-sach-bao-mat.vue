@@ -28,15 +28,11 @@ useSeoMeta({
       :ten-phu-lang="locale === 'vi' ? 'en' : 'vi'"
     />
     <section class="sec" :aria-label="t('trang.chinhSach.tieuDe')" data-khoi="chinh-sach">
-      <div class="khung hep van-ban">
-        <p v-for="(doan, i) in trang.noi_dung" :key="i">{{ chu(doan) }}</p>
+      <!-- 02/12/2026 (góp ý đợt 4, mục 11): bản nháp có các mục đánh số (trường muc) -->
+      <div class="khung">
+        <VanBanPhapLy :mo-dau="trang.noi_dung.map((d) => chu(d))" :muc="(trang.muc ?? []).map((m) => ({ tieu_de: chu(m.tieu_de), doan: m.doan.map((d) => chu(d)) }))" />
       </div>
     </section>
   </div>
 </template>
 
-<style scoped>
-.van-ban p + p {
-  margin-top: var(--k-4);
-}
-</style>

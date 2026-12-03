@@ -9,22 +9,23 @@ nhu_cau:
   vi: "Nâng cao năng suất và độ ổn định của dây chuyền"
   en: "Improve line productivity and stability"
 # Mô tả: câu chữ khối 2 trang chủ (mục 4, đã chốt); vẫn để nhap vì chủ dự án duyệt trang nhóm.
+# 02/12/2026 (mục 14.2, DEC-81): thêm hạng mục 2.5 Tủ điện và tủ điều khiển vào câu tóm tắt, tổng quan, SEO
 tom_tat:
-  vi: "Thiết kế, tích hợp hệ thống điều khiển PLC, HMI, SCADA; tự động hóa máy và dây chuyền; kiểm tra chất lượng bằng thị giác máy."
+  vi: "Thiết kế, tích hợp hệ thống điều khiển PLC, HMI, SCADA; tự động hóa máy và dây chuyền; kiểm tra chất lượng bằng thị giác máy; thiết kế, lắp ráp tủ điện và tủ điều khiển."
   en: "[English draft pending Vietnamese approval]"
 bieu_tuong: luc-giac-gear.svg
 hinh_the: p2-linh-vuc-tu-dong-hoa.svg
 hinh_dau_trang: p2-dau-trang-tu-dong-hoa.svg
 # --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
 tong_quan:
-  vi: "Các hạng mục của lĩnh vực nằm ở tầng thiết bị và điều khiển (cấp 0–2) của mô hình ISA-95: hệ thống điều khiển và giám sát, tự động hóa máy và dây chuyền, thị giác máy cho kiểm tra chất lượng, kho tự động và vận chuyển nội bộ. DTS thiết kế các hệ thống này theo mô hình ISA-95, lập trình, lắp đặt và chạy thử tại nhà máy."
+  vi: "Tầng thiết bị và điều khiển (cấp 0–2) của mô hình ISA-95; DTS thiết kế theo mô hình ISA-95, lập trình, lắp đặt, chạy thử tại nhà máy."
   en: "[English draft pending Vietnamese approval]"
 tong_quan_chi_tiet:
-  - vi: "Với người quản lý sản xuất, tự động hóa giúp dây chuyền chạy theo thông số cài đặt, giảm phụ thuộc vào thao tác thủ công ở các công đoạn lặp lại và ghi nhận trạng thái máy theo thời gian thực."
+  - vi: "Dây chuyền chạy theo thông số cài đặt, bớt thao tác thủ công, ghi trạng thái máy theo thời gian thực."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Khi cải tạo dây chuyền đang vận hành, DTS khảo sát hiện trạng thiết bị và lập kế hoạch thi công theo lịch sản xuất của doanh nghiệp để hạn chế thời gian dừng máy."
+  - vi: "Cải tạo dây chuyền đang chạy theo lịch sản xuất để hạn chế dừng máy."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Dữ liệu từ tầng điều khiển được kết nối lên các hệ thống điều hành sản xuất và quản trị của lĩnh vực Phần mềm và chuyển đổi số."
+  - vi: "Dữ liệu điều khiển nối lên hệ thống điều hành, quản trị của lĩnh vực Phần mềm."
     en: "[English draft pending Vietnamese approval]"
 # 02/12/2026: ứng dụng AI trong lĩnh vực (hồ sơ năng lực bản 7 mục 8; chủ dự án cho dùng tạm, chờ kỹ sư DTS soát)
 ai_linh_vuc:
@@ -54,8 +55,8 @@ seo:
     vi: "Tự động hóa công nghiệp: PLC, SCADA, robot, thị giác máy"
     en: "Industrial Automation: PLC, SCADA, Robotics, Machine Vision"
   mo_ta:
-    vi: "DTS thiết kế, tích hợp hệ thống điều khiển PLC, HMI, SCADA; tự động hóa máy, dây chuyền, robot; kiểm tra chất lượng bằng thị giác máy; kho tự động."
-    en: "DTS designs and integrates PLC, HMI and SCADA control systems, machine and line automation, machine vision inspection and warehouse automation for factories."
+    vi: "DTS thiết kế, tích hợp hệ thống PLC, HMI, SCADA; tự động hóa máy, dây chuyền, robot; thị giác máy; kho tự động; tủ điện và tủ điều khiển."
+    en: "DTS designs PLC, HMI and SCADA control systems, machine and line automation, machine vision, warehouse automation and electrical and control panels."
 # --- hết nội dung bước 8 ---
 trang_thai:
   vi: nhap

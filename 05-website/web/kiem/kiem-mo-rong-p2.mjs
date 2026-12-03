@@ -43,7 +43,8 @@ export const TAT_THU = [
   ['khuon_giai_phap', 'pham_vi', 'data-khoi="pham-vi"', ['/giai-phap/mes', '/en/solutions/manufacturing-execution-system']],
   ['san_pham', 'so_do', 'data-khoi="so-do"', ['/san-pham/dts-gateway']],
   ['kien_thuc', 'tin_tuc_su_kien', 'data-khoi="tin-tuc-su-kien"', ['/kien-thuc']],
-  ['doi_tac', 'chung_chi', 'data-khoi-con="chung-chi"', ['/doi-tac']],
+  // 02/12/2026 (góp ý đợt 5): trang Đối tác tạm ẩn — thử tắt khối Cam kết ở Giới thiệu thay
+  ['gioi_thieu', 'cam_ket', 'data-khoi="cam-ket"', ['/gioi-thieu']],
   ['lien_he', 'ban_do', 'data-ban-do', ['/lien-he']],
   ['chung', 'dai_keu_goi', 'data-keu-goi', ['/gioi-thieu', '/giai-phap']],
 ]

@@ -496,7 +496,7 @@ function veDauTrangGiaiPhap() {
 // Ghép hai hình đang có, vẽ lại trên bệ chung của các đầu trang p2 (cùng cỡ, cùng phép chiếu với bốn đầu trang nhóm):
 // - DTS Gateway: thiết bị có vỏ hộp (đọc là thiết bị, không phải bo mạch trần — soát vòng 1), hai ăng-ten, mặt trước có cổng nối
 //   và đèn báo; mặt trên có ô kính nhìn thấy vi mạch chính và đường mạch lấy từ thiet-bi-gateway.svg.
-// - DTS Monitor: màn hình để bàn (trụ ngắn), nội dung lấy từ man-hinh-phan-mem.svg, bỏ chữ (quá nhỏ để đọc và lệ thuộc ngôn ngữ),
+// - DTS EMS: màn hình để bàn (trụ ngắn), nội dung lấy từ man-hinh-phan-mem.svg, bỏ chữ (quá nhỏ để đọc và lệ thuộc ngôn ngữ),
 //   ba con số thay bằng vạch đậm, chiếu lên mặt đứng quay về trước trái.
 // Một điểm động chính: gói dữ liệu chạy dọc cáp trên bệ, từ gateway tới chân màn hình. Khung đứng yên: gói ẩn.
 function veDauTrangSanPham() {
@@ -544,6 +544,134 @@ function veDauTrangSanPham() {
   void da
   const them = `<filter id="${id('glow-s')}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>`
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 250" aria-hidden="true"><defs><style>/* Sinh bởi scripts/ve-hinh-phase-2.mjs */\n${v.css.join('\n')}\n</style>${defs}${them}</defs>${nen}${s}</svg>\n`
+}
+
+// ===================== Góp ý đợt 5 (02/12/2026): bốn đầu trang còn thiếu hình riêng =====================
+// AI trong công nghiệp (đang mượn hình Giải pháp Phase 1), Hỗ trợ và bảo hành (chưa có hình), Kiến thức (đang dùng hình Tài liệu),
+// Năng lực và quy trình (đang mượn hình tòa nhà của Giới thiệu). Cùng bệ, cùng phép chiếu với các đầu trang p2; mỗi hình một điểm
+// động chính; khung đứng yên (giảm chuyển động) vẫn đủ nghĩa.
+const boc = (v, defs, nen, s, them = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 250" aria-hidden="true"><defs><style>/* Sinh bởi scripts/ve-hinh-phase-2.mjs (góp ý đợt 5) */\n${v.css.join('\n')}\n</style>${defs}${them}</defs>${nen}${s}</svg>\n`
+
+// ---- AI trong công nghiệp: vi xử lý trên bệ, mạng nơ-ron sáng nổi phía trên; xung dữ liệu chạy từ chip lên các lớp nút ----
+function veDauTrangAi() {
+  const v = boVe('p2-dau-trang-ai')
+  const { P, hop, matTren, hoatAnh, id } = v
+  const { defs, nen } = nenVaBe(v, 'dau-trang')
+  let s = ''
+  // chân chip (sau thân để đúng lớp ở mặt trước)
+  s += hop(26, 26, 0, 60, 60, 9, MAU.toi)
+  for (let i = 0; i < 6; i++) {
+    const t = 30 + i * 9.4
+    s += hop(t, 86, 0, 3.2, 5, 2.4, MAU.thep) + hop(86, t, 0, 5, 3.2, 2.4, MAU.thep)
+  }
+  s += `<g transform="${matTren(34, 34, 9)}"><rect width="44" height="44" rx="2.5" fill="#12307E" stroke="#35C2F0" stroke-width="1"/>`
+    + [[6, 6, 14, 6], [38, 6, 30, 6], [6, 38, 14, 38], [38, 38, 30, 38]].map(([x1, y1, x2, y2]) => `<path d="M${x1} ${y1}H${x2}V${y1 === 6 ? 14 : 30}" fill="none" stroke="#7FD8FF" stroke-opacity=".8" stroke-width=".9"/>`).join('')
+    + '<rect x="14" y="14" width="16" height="16" rx="1.5" fill="#0B1B3F" stroke="#9FF5E6" stroke-width=".8"/><rect x="18" y="18" width="8" height="8" fill="#2DD4BF"/></g>'
+  // mạng nơ-ron (mặt phẳng đứng nhìn thẳng, phía trên chip)
+  const [cx, cy] = P(56, 56, 9)
+  const lop = [[cx - 40, [52, 74, 96]], [cx, [40, 62, 84]], [cx + 40, [52, 78]]]
+  const nut = lop.flatMap(([x, ys]) => ys.map((y) => [x, y]))
+  let day = ''
+  for (let a = 0; a < lop.length - 1; a++) for (const y1 of lop[a][1]) for (const y2 of lop[a + 1][1]) day += `<line x1="${lop[a][0]}" y1="${y1}" x2="${lop[a + 1][0]}" y2="${y2}"/>`
+  s += `<line x1="${cx}" y1="${f(cy - 10)}" x2="${cx}" y2="96" stroke="#35C2F0" stroke-opacity=".35" stroke-width="6" filter="url(#${id('glow-s')})"/>`
+  s += `<g stroke="#35C2F0" stroke-opacity=".55" stroke-width="1">${day}</g>`
+  const xung = hoatAnh('xung', '0%{stroke-dashoffset:60;opacity:0}15%{opacity:1}85%{opacity:1}100%{stroke-dashoffset:0;opacity:0}', '2.6s', 'linear infinite')
+  s += `<g class="${xung}" stroke="#E4FFF8" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="6 54" opacity="0">${day}</g>`
+  s += nut.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i === nut.length - 1 || i === nut.length - 2 ? 5 : 4.2}" fill="#0B1B3F" stroke="#2DD4BF" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="1.8" fill="#9FF5E6"/>`).join('')
+  return boc(v, defs, nen, s)
+}
+
+// ---- Hỗ trợ và bảo hành: khiên có dấu tích đứng trên bệ nhỏ, hộp dụng cụ và cờ lê; dấu tích vẽ lại theo nhịp, quầng sáng thở ----
+function veDauTrangHoTro() {
+  const v = boVe('p2-dau-trang-ho-tro')
+  const { P, hop, matTrai, matTren, hoatAnh, id } = v
+  const { defs, nen } = nenVaBe(v, 'dau-trang')
+  let s = ''
+  // hộp dụng cụ (sau phải) có quai
+  s += hop(68, 12, 0, 30, 18, 12, MAU.hoPhach)
+  { const [x1, y1] = P(76, 21, 12); const [x2, y2] = P(90, 21, 12); s += `<path d="M${x1} ${y1}v-7l${f(x2 - x1)} ${f(y2 - y1)}v7" fill="none" stroke="#B9CCEB" stroke-width="2.4" stroke-linejoin="round"/>` }
+  // bệ khiên ở giữa
+  s += hop(36, 46, 0, 40, 16, 6, MAU.thep)
+  // quầng sáng thở sau khiên
+  const tho = hoatAnh('tho', '0%,100%{opacity:.35}50%{opacity:.8}', '3s', 'ease-in-out infinite')
+  const [qx, qy] = P(56, 54, 32)
+  s += `<ellipse class="${tho}" cx="${qx}" cy="${qy}" rx="36" ry="40" fill="#2DD4BF" opacity=".5" filter="url(#${id('glow')})"/>`
+  // khiên đứng giữa bệ (mặt phẳng y = 54), chân khiên chạm mặt bệ (z = 6), cao 47
+  const ve = hoatAnh('tich', '0%,15%{stroke-dashoffset:40}45%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:40}', '3s', 'ease-in-out infinite')
+  s += `<g transform="${matTrai(39, 54, 53)}">`
+    + '<path d="M17 0L34 6V22C34 34 26.5 42.5 17 47C7.5 42.5 0 34 0 22V6Z" fill="#12307E" stroke="#35C2F0" stroke-width="1.6"/>'
+    + '<path d="M17 4.5L30 9.2V22C30 31.6 24.3 38.6 17 42.4C9.7 38.6 4 31.6 4 22V9.2Z" fill="none" stroke="#7FD8FF" stroke-opacity=".45" stroke-width=".8"/>'
+    + `<path class="${ve}" d="M9.5 23.5l5.2 5.2 10.2-11" fill="none" stroke="#6EE7A8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="40" stroke-dashoffset="0"/>`
+    + '</g>'
+  // cờ lê nằm trên bệ (trước trái)
+  s += `<g transform="${matTren(12, 82, 0.6)}"><path d="M3 6h20" stroke="#B9CCEB" stroke-width="4.4" stroke-linecap="round"/><path d="M23 0.8a5.6 5.6 0 1 1 0 10.4" fill="none" stroke="#B9CCEB" stroke-width="3.6" stroke-linecap="round"/><circle cx="3.5" cy="6" r="3.4" fill="#B9CCEB"/></g>`
+  return boc(v, defs, nen, s)
+}
+
+// ---- Kiến thức: cuốn sách mở trên bệ, trang trái có dòng chữ, trang phải có đường mạch; bóng đèn ý tưởng sáng lên phía trên ----
+function veDauTrangKienThuc() {
+  const v = boVe('p2-dau-trang-kien-thuc')
+  const { P, da, matTren, hoatAnh, id } = v
+  const { defs, nen } = nenVaBe(v, 'dau-trang')
+  let s = ''
+  // bìa (dưới trang)
+  s += da([P(18, 22, 1), P(94, 22, 1), P(94, 90, 1), P(18, 90, 1)], 'fill="#0C2158" stroke="#35C2F0" stroke-width="1"')
+  s += da([P(18, 90, 1), P(94, 90, 1), P(94, 90, 3), P(18, 90, 3)], 'fill="#12307E"')
+  // hai trang hơi cong lên (gáy ở x = 56)
+  s += da([P(22, 25, 7), P(56, 25, 3), P(56, 87, 3), P(22, 87, 7)], 'fill="#F2F6FC"')
+  s += da([P(56, 25, 3), P(90, 25, 7), P(90, 87, 7), P(56, 87, 3)], 'fill="#CBD8EE"')
+  s += `<line x1="${P(56, 25, 3)[0]}" y1="${P(56, 25, 3)[1]}" x2="${P(56, 87, 3)[0]}" y2="${P(56, 87, 3)[1]}" stroke="#93A7CA" stroke-width="1.2"/>`
+  // dòng chữ trang trái, đường mạch trang phải (vẽ trên mặt phẳng z = 5, xấp xỉ mặt trang)
+  s += `<g transform="${matTren(26, 31, 5.5)}" stroke="#7F97BF" stroke-width="2" stroke-linecap="round">`
+    + [0, 9, 18, 27, 36, 45].map((y, i) => `<line x1="0" y1="${y}" x2="${i % 3 === 2 ? 16 : 24}" y2="${y}"/>`).join('') + '</g>'
+  s += `<g transform="${matTren(62, 31, 5.5)}" fill="none" stroke="#2A72A6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">`
+    + '<path d="M2 4h10l6 6h6M2 20h6l6-6M2 34h14l6 6h2M12 48h12"/>' + '</g>'
+    + `<g transform="${matTren(62, 31, 5.5)}" fill="#2DD4BF">` + [[24, 10], [14, 14], [24, 40], [12, 48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join('') + '</g>'
+  // bóng đèn phía trên gáy sách
+  const [bx, by] = P(56, 56, 78)
+  const sang = hoatAnh('sang', '0%,100%{opacity:.35}50%{opacity:.95}', '2.8s', 'ease-in-out infinite')
+  s += `<circle class="${sang}" cx="${bx}" cy="${by}" r="30" fill="#FFC21A" opacity=".6" filter="url(#${id('glow')})"/>`
+  s += `<path d="M${f(bx - 12)} ${f(by + 3)}a13 13 0 1 1 24 0c-2.5 4-5 6-5 11h-14c0-5-2.5-7-5-11z" fill="#FFD34D" stroke="#FFF3C4" stroke-width="1.4"/>`
+    + `<path d="M${f(bx - 4)} ${f(by + 13)}v-6l4 -4 4 4v6" fill="none" stroke="#A37D13" stroke-width="1.4" stroke-linejoin="round"/>`
+    + `<rect x="${f(bx - 7)}" y="${f(by + 14.5)}" width="14" height="4" rx="1.2" fill="#B9CCEB"/><rect x="${f(bx - 5.5)}" y="${f(by + 19.5)}" width="11" height="3.6" rx="1.4" fill="#7F97BF"/>`
+  // tia sáng nhỏ quanh bóng
+  s += `<g class="${sang}" stroke="#FFE07A" stroke-width="2" stroke-linecap="round" opacity=".6">` + [-60, -30, 0, 30, 60].map((g) => { const r = (g * Math.PI) / 180; return `<line x1="${f(bx + Math.sin(r) * 20)}" y1="${f(by - 2 - Math.cos(r) * 20)}" x2="${f(bx + Math.sin(r) * 26)}" y2="${f(by - 2 - Math.cos(r) * 26)}"/>` }).join('') + '</g>'
+  return boc(v, defs, nen, s)
+}
+
+// ---- Năng lực và quy trình: ba tầng xếp chồng (thiết bị hiện trường → điều khiển → điều hành, như mô hình ISA-95), cột nối bốn
+// góc; một gói dữ liệu đi từ tầng dưới lên tầng trên ----
+function veDauTrangNangLuc() {
+  const v = boVe('p2-dau-trang-nang-luc')
+  const { P, hop, matTrai, hoatAnh, id } = v
+  const { defs, nen } = nenVaBe(v, 'dau-trang')
+  let s = ''
+  // trục dữ liệu ở giữa (sau các tầng ở đoạn dưới, trước ở đoạn trên — vẽ một lần, mờ)
+  const [ax, ay0] = P(56, 56, 6)
+  const [, ay1] = P(56, 56, 78)
+  // tầng 1: thiết bị hiện trường (rộng nhất) — bốn cảm biến ở bốn góc
+  s += hop(22, 22, 0, 68, 68, 6, MAU.toi)
+  s += [[26, 26], [79, 26], [26, 79], [79, 79]].map(([x, y]) => hop(x, y, 6, 7, 7, 7, MAU.sang)).join('')
+  // cột nối tầng 1 → tầng 2 (sau)
+  s += `<line x1="${ax}" y1="${ay0}" x2="${ax}" y2="${ay1}" stroke="#35C2F0" stroke-opacity=".45" stroke-width="1.4" stroke-dasharray="3 4"/>`
+  // tầng 2: điều khiển — bộ điều khiển có hàng đèn
+  s += hop(30, 30, 30, 52, 52, 6, MAU.khoi)
+  s += hop(40, 44, 36, 32, 16, 10, MAU.toi)
+  s += `<g transform="${matTrai(40, 60, 46)}">${[5, 11, 17, 23, 29].map((u) => `<circle cx="${u}" cy="5" r="1.4" fill="${u === 29 ? '#FFC21A' : '#6EE7A8'}"/>`).join('')}</g>`
+  // tầng 3: điều hành (hẹp nhất) — biểu đồ cột dựng đứng
+  s += hop(38, 38, 62, 36, 36, 6, MAU.ngoc)
+  s += [[44, 6], [52, 12], [60, 9], [68, 16]].map(([x, h], i) => hop(x - 2, 52, 68, 5, 5, h, i === 3 ? MAU.hoPhach : MAU.sang)).join('')
+  // gói dữ liệu đi lên theo trục giữa
+  const len = hoatAnh('len', `0%{transform:translateY(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(${f(ay1 - ay0)}px);opacity:0}`, '2.6s', 'ease-in-out infinite')
+  s += `<g class="${len}" opacity="0"><circle cx="${ax}" cy="${ay0}" r="5" fill="#6EE7A8" opacity=".45" filter="url(#${id('glow-s')})"/><circle cx="${ax}" cy="${ay0}" r="2.6" fill="#E4FFF8"/></g>`
+  return boc(v, defs, nen, s)
+}
+
+for (const [ten, ve] of [['p2-dau-trang-ai', veDauTrangAi], ['p2-dau-trang-ho-tro', veDauTrangHoTro], ['p2-dau-trang-kien-thuc', veDauTrangKienThuc], ['p2-dau-trang-nang-luc', veDauTrangNangLuc]]) {
+  const svg = ve()
+  // 02/12/2026: chủ dự án đã duyệt (góp ý đợt 5) — ghi thẳng vào thư mục hình đang dùng
+  fs.writeFileSync(path.join(HINH_DANG_DUNG, `${ten}.svg`), svg)
+  console.log(`${ten}.svg  ${svg.length} byte`)
 }
 
 for (const [ten, ve] of [['p2-dau-trang-giai-phap', veDauTrangGiaiPhap], ['p2-dau-trang-san-pham', veDauTrangSanPham]]) {

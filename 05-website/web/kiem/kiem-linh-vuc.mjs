@@ -49,6 +49,8 @@ export async function kiemChuyenDongHinh(trinhDuyet) {
   const trangMoi = ['/', '/en', '/giai-phap', ...NHOM_ND.map((n) => `/giai-phap/${n.ma}`), `/en/solutions/${NHOM_ND[0].ma_en}`,
     // Bước 5: các trang còn lại (đầu trang con có lưới hạt)
     '/gioi-thieu', '/du-an', '/du-an/mau-1', '/san-pham/tai-lieu', '/kien-thuc', '/en/projects/mau-1', '/lien-he', '/chinh-sach-bao-mat']
+    // 02/12/2026 (góp ý đợt 5): trang tạm ẩn không được dựng
+    .filter((u) => u !== '/chinh-sach-bao-mat' || !docNoiDung().ban.find((b) => b.bst === 'chinh_sach_trang')?.du_lieu.tam_an)
   // 2. Giảm chuyển động: không SMIL trong DOM, không hoạt ảnh, không requestAnimationFrame lặp
   {
     const ctx = await trinhDuyet.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })

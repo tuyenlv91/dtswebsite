@@ -12,7 +12,7 @@ const duongDan = computed(() => [{ ten: t('menu.sanPham'), den: hien('san-pham')
 </script>
 
 <template>
-  <TrangKhung ma="san-pham-ho-tro-bao-hanh" :duong-dan="duongDan">
+  <TrangKhung ma="san-pham-ho-tro-bao-hanh" hinh="p2-dau-trang-ho-tro.svg" :duong-dan="duongDan">
     <template #noi-dung="{ trang: tr }">
       <KhoiTrangKhung v-for="(k, i) in tr?.khoi ?? []" :key="k.ma" :khoi="k" :nen="i % 2 ? 'nhat' : 'trang'">
         <dl v-if="k.ma === 'ho-tro'" class="bang-dl lien-he-ho-tro" data-kenh-ho-tro>
@@ -28,7 +28,6 @@ const duongDan = computed(() => [{ ten: t('menu.sanPham'), den: hien('san-pham')
 <style scoped>
 .lien-he-ho-tro {
   margin-top: var(--k-5);
-  max-width: 860px;
 }
 
 .lien-ket-lh {

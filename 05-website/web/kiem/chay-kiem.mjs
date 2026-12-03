@@ -71,7 +71,7 @@ const MUC_BUOC_5 = [
 // Bước 6: tốc độ, trợ năng, trình duyệt
 const MUC_BUOC_6 = [
   'Logo bản nhẹ: so điểm ảnh với logo gốc (1x/2x/3x), không tải file gốc',
-  'Biểu tượng trang (favicon tạm, thu nhỏ từ logo gốc)',
+  'Biểu tượng trang (favicon phương án A, xuất từ favicon.svg)',
   'Phông: chỉ nạp kiểu cần dùng, không nghiêng / đậm giả',
   'Bàn phím mọi trang: bỏ qua menu, thứ tự Tab, viền focus, không bị che, bẫy focus menu điện thoại',
   'Cấu trúc trang: landmark, một h1, thứ tự tiêu đề, ảnh có mô tả, ngôn ngữ',
@@ -113,7 +113,7 @@ const MUC_P2_BUOC_5 = [
 ]
 // Phase 2, bước 6: hình và chuyển động còn lại, chỉ bày trên Bảng duyệt hình (kiem/kiem-buoc-6-p2.mjs; bản quyết định mục 14.2–14.4)
 const MUC_P2_BUOC_6 = [
-  'Phase 2 bước 6: đủ 16 biểu tượng lục giác (15 hạng mục, trang AI), đúng kiểu nét; sơ đồ kiến trúc đúng bốn hạng mục 1.1–1.4, dữ liệu hợp lệ',
+  'Phase 2 bước 6: đủ 17 biểu tượng lục giác (16 hạng mục, trang AI), đúng kiểu nét; sơ đồ kiến trúc đúng bốn hạng mục 1.1–1.4, dữ liệu hợp lệ',
   'Phase 2 bước 6: trang thật không dùng hình chờ duyệt (hinh-duyet ngoài tám hình p2 đã duyệt), sơ đồ kể chuyện, lục giác tự vẽ; sơ đồ kiến trúc chỉ khi đã duyệt',
   'Phase 2 bước 6: Bảng duyệt hình đủ mục Đợt 3; giảm chuyển động tắt hết; lục giác vẽ một lần; sơ đồ kể chuyện theo cuộn; sơ đồ kiến trúc dừng khi ra khỏi màn hình',
   // vòng sửa 1 bước 6 (soát: hình so sánh trần trên trang duyệt chạy cả khi ngoài màn hình)

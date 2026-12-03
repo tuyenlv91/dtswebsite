@@ -40,7 +40,7 @@ useSeoMeta({
     <section class="sec" :aria-label="t('trang.duAn.tieuDe')" data-khoi="du-an">
       <div class="khung">
         <p v-if="coMau" v-hien-dan class="banner" role="note">{{ chu(trang.thong_bao_mau) }}</p>
-        <div class="pcards">
+        <div class="pcards luoi-deu luoi-the-anh" style="--so-cot: 3; --khe-luoi: var(--k-6-5)">
           <TheDuAn
             v-for="(da, i) in danhSach"
             :key="da.ma"
@@ -55,17 +55,3 @@ useSeoMeta({
     </section>
   </div>
 </template>
-
-<style scoped>
-.pcards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--k-6-5);
-}
-
-@media (max-width: 980px) {
-  .pcards {
-    grid-template-columns: 1fr;
-  }
-}
-</style>

@@ -2,7 +2,7 @@
 // bài viết, thông tin chung (content/cai-dat.yml). app.vue tải một lần (taiNoiDungChung); thành phần đọc lại bằng useNhom(),
 // useHangMuc(), useCaiDat()… Khi dựng sẵn, dữ liệu nằm trong payload của từng trang; trình duyệt không phải truy vấn cơ sở dữ liệu.
 // Phase 2 (bước 2): nhóm thay lĩnh vực; số nhóm đọc từ content (3–5), không viết cứng.
-import type { CaiDatCollectionItem, NhomCollectionItem } from '@nuxt/content'
+import type { CaiDatCollectionItem, NhomCollectionItem, NhomSanPhamCollectionItem } from '@nuxt/content'
 import { trangNhanBat } from '~~/nhan-cong-nghe.mjs'
 import { trangThaiCoMuc } from '~~/trang-thai.mjs'
 
@@ -15,6 +15,7 @@ const KHOA_HANG_MUC = 'noi-dung:chi-muc-hang-muc'
 const KHOA_TRANG_NHAN = 'noi-dung:chi-muc-trang-nhan'
 const KHOA_MA_CHI_TIET = 'noi-dung:ma-chi-tiet'
 const KHOA_SAN_PHAM = 'noi-dung:chi-muc-san-pham'
+const KHOA_NHOM_SAN_PHAM = 'noi-dung:nhom-san-pham'
 const KHOA_TRANG_DON = 'noi-dung:trang-thai-trang-don'
 
 /** Hạng mục ở dạng gọn (đủ để dựng menu, lưới, chân trang, nhận biết trang 404 và nối mã hai ngôn ngữ). */
@@ -32,9 +33,9 @@ export type HangMucGon = {
 /** Trang tổng hợp theo nhãn công nghệ (content/trang-nhan/; vòng sửa 1 bước 3) ở dạng gọn */
 export type TrangNhanGon = { ma: string, ma_en: string, nhan: string, ten: KhoiChu, trang_thai: TrangThai }
 /** Sản phẩm ở dạng gọn (menu, chân trang, sơ đồ trang, trang /san-pham/<ma>). */
-export type SanPhamGon = { ma: string, ma_en: string, thu_tu: number, ten: KhoiChu, trang_thai: TrangThai }
+export type SanPhamGon = { ma: string, ma_en: string, thu_tu: number, ten: KhoiChu, loai?: string | null, trang_thai: TrangThai }
 /** Trạng thái một trang đơn theo tên trang Nuxt; trang khung có thêm tiêu đề (content/trang-khung/). */
-export type TrangDon = { ma: string, ten?: KhoiChu, mo_ta?: KhoiChu, trang_thai: TrangThai }
+export type TrangDon = { ma: string, ten?: KhoiChu, mo_ta?: KhoiChu, trang_thai: TrangThai, tam_an?: boolean }
 /** Mã nội bộ, mã tiếng Anh và trạng thái của một trang chi tiết (dự án, bài viết). */
 export type MaChiTiet = { ma: string, ma_en: string, trang_thai: TrangThai }
 
@@ -48,8 +49,10 @@ export function taiNoiDungChung() {
       .select('ma', 'ma_en', 'nhom', 'thu_tu', 'so_hieu', 'ten', 'cong_nghe', 'bieu_tuong', 'trang_thai')
       .order('thu_tu', 'ASC').all())),
     useAsyncData(KHOA_TRANG_NHAN, async () => locDuLieu(await queryCollection('trang_nhan').select('ma', 'ma_en', 'nhan', 'ten', 'trang_thai').all())),
+    // Góp ý đợt 9c: nhóm sản phẩm đọc từ content/nhom-san-pham/ (menu, trang Sản phẩm, khối Sản phẩm DTS liên quan)
+    useAsyncData(KHOA_NHOM_SAN_PHAM, async () => locDuLieu(await queryCollection('nhom_san_pham').order('thu_tu', 'ASC').all())),
     useAsyncData(KHOA_SAN_PHAM, async () => locDuLieu(await queryCollection('san_pham')
-      .select('ma', 'ma_en', 'thu_tu', 'ten', 'trang_thai').order('thu_tu', 'ASC').all())),
+      .select('ma', 'ma_en', 'thu_tu', 'ten', 'loai', 'trang_thai').order('thu_tu', 'ASC').all())),
     // Phase 2, bước 3: trạng thái các trang đơn (menu, chân trang, sơ đồ trang đọc để bỏ trang chưa duyệt khi chạy thật).
     // Khóa là tên trang Nuxt. Trang khung (content/trang-khung/) kèm tiêu đề; chạy thật bỏ trang khung chưa duyệt khỏi payload.
     useAsyncData(KHOA_TRANG_DON, async () => {
@@ -81,10 +84,14 @@ export function taiNoiDungChung() {
           if (hs) ds.push({ ma: 'tai-lieu-ho-so-nang-luc', trang_thai: trangThaiCoMuc(tr.trang_thai, [hs]) as TrangThai })
         })(),
         motTrang('lien-he', queryCollection('lien_he_trang').select('trang_thai').first()),
-        motTrang('chinh-sach-bao-mat', queryCollection('chinh_sach_trang').select('trang_thai').first()),
+        // 02/12/2026 (góp ý đợt 5, mục 3): trang chính sách có thể tạm ẩn (tam_an)
+        (async () => {
+          const x = await queryCollection('chinh_sach_trang').select('trang_thai', 'tam_an').first()
+          if (x) ds.push({ ma: 'chinh-sach-bao-mat', trang_thai: x.trang_thai, ...(x.tam_an ? { tam_an: true } : {}) })
+        })(),
       ])
-      const khung = locDuLieu(await queryCollection('trang_khung').select('ma', 'ten', 'mo_ta', 'trang_thai').all())
-      return [...ds, ...khung.map((x) => ({ ma: x.ma, ten: x.ten, mo_ta: x.mo_ta, trang_thai: x.trang_thai }))]
+      const khung = locDuLieu(await queryCollection('trang_khung').select('ma', 'ten', 'mo_ta', 'tam_an', 'trang_thai').all())
+      return [...ds, ...khung.map((x) => ({ ma: x.ma, ten: x.ten, mo_ta: x.mo_ta, trang_thai: x.trang_thai, ...(x.tam_an ? { tam_an: true } : {}) }))]
     }),
     useAsyncData(KHOA_MA_CHI_TIET, async () => ({
       duAn: locDuLieu(await queryCollection('du_an').select('ma', 'ma_en', 'trang_thai').all()),
@@ -96,6 +103,12 @@ export function taiNoiDungChung() {
 /** Mọi nhóm theo thu_tu (không lọc trạng thái; lọc bằng useHienThi()). */
 export function useNhom() {
   const { data } = useNuxtData<NhomCollectionItem[]>(KHOA_NHOM)
+  return computed(() => data.value ?? [])
+}
+
+/** Nhóm sản phẩm theo thu_tu (content/nhom-san-pham/; góp ý đợt 9c). Không lọc trạng thái; lọc bằng useHienThi(). */
+export function useNhomSanPham() {
+  const { data } = useNuxtData<NhomSanPhamCollectionItem[]>(KHOA_NHOM_SAN_PHAM)
   return computed(() => data.value ?? [])
 }
 

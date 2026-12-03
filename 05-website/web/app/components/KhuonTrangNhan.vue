@@ -8,11 +8,15 @@
 // Chế độ chạy thật: chỉ mục đã duyệt ở ngôn ngữ đang xem (useHienThi).
 import { hangMucCoNhan } from '~~/nhan-cong-nghe.mjs'
 import type { KhoiChu } from '~/composables/useNoiDungChung'
+import { BIEU_TUONG_HANG_MUC } from '~~/bieu-tuong-luc-giac.mjs'
+
+// Góp ý đợt 7 (mục 9): thẻ hạng mục có biểu tượng lục giác như trang nhóm; bài viết thành thẻ hai cột
+const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)?.hinh
 
 const props = defineProps<{
   /** mã nhãn: ai | iot | ban-sao-so */
   nhan: string
-  trang: { ma: string, ten: KhoiChu, mo_ta: KhoiChu }
+  trang: { ma: string, ten: KhoiChu, mo_ta: KhoiChu, hinh_dau_trang?: string | null }
 }>()
 
 const { t, locale } = useI18n()
@@ -43,7 +47,7 @@ const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
 
 <template>
   <div :data-trang-nhan="props.nhan" :data-ma-trang="props.trang.ma" data-trang-giai-phap-ma>
-    <DauTrangCon :tieu-de="chu(props.trang.ten)" :ten-phu="chuKia(props.trang.ten)" :ten-phu-lang="ngonNguKia" hinh="dau-trang-giai-phap.svg" :duong-dan="duongDan" />
+    <DauTrangCon :tieu-de="chu(props.trang.ten)" :ten-phu="chuKia(props.trang.ten)" :ten-phu-lang="ngonNguKia" :hinh="props.trang.hinh_dau_trang ?? 'dau-trang-giai-phap.svg'" :duong-dan="duongDan" />
     <section class="sec" data-khoi="tong-quan" aria-labelledby="khoi-tong-quan">
       <div class="khung">
         <h2 id="khoi-tong-quan" class="nhan-khoi">{{ chu(caiDat?.nhan.tong_quan) }}</h2>
@@ -53,11 +57,14 @@ const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
     <section class="sec nhat" data-khoi="hang-muc" aria-labelledby="khoi-hang-muc">
       <div class="khung">
         <h2 id="khoi-hang-muc" class="nhan-khoi">{{ t('khuonGiaiPhap.hangMucTheoNhan', { nhan: tenNhan }) }}</h2>
-        <ul class="ds-hang-muc">
+        <ul class="ds-hang-muc luoi-deu" :style="{ '--so-cot': soCotDeu(dsHangMuc.length) }">
           <li v-for="h in dsHangMuc" :key="h.ma" :data-hang-muc="h.ma">
             <NuxtLink :to="duongDanGiaiPhap(h)" class="the-hang-muc">
               <VienNangLuong kieu="the" />
-              <span v-if="h.tenNhom" class="so">{{ h.tenNhom }}</span>
+              <span class="dau-the">
+                <BieuTuongLucGiac v-if="hinhHangMuc(h.ma)" :hinh="hinhHangMuc(h.ma)!" :co="48" sang class="hx" />
+                <span v-if="h.tenNhom" class="so">{{ h.tenNhom }}</span>
+              </span>
               <b class="ten">{{ chu(h.ten) }}</b>
               <span class="lien-ket-them more">{{ chu(caiDat?.nhan.xem_chi_tiet) }}</span>
             </NuxtLink>
@@ -69,7 +76,7 @@ const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
       <div class="khung">
         <h2 id="khoi-bai-viet" class="nhan-khoi">{{ t('khuonGiaiPhap.baiVietTheoNhan', { nhan: tenNhan }) }}</h2>
         <ul v-if="baiViet.length" class="ds-bai-viet">
-          <li v-for="b in baiViet" :key="b.ma" :data-bai-viet="b.ma">
+          <li v-for="b in baiViet" :key="b.ma" :data-bai-viet="b.ma" class="the-chi-thi">
             <NuxtLink class="lien-ket-them" :to="duongDanBai(b)">{{ chu(b.tieu_de) }}</NuxtLink>
             <p>{{ chu(b.tom_tat) }}</p>
           </li>
@@ -82,7 +89,6 @@ const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
 
 <style scoped>
 .ovl {
-  max-width: 860px;
   font-size: var(--co-chu-tong-quan);
   line-height: var(--gian-dong-tong-quan);
   color: var(--mau-chu);
@@ -90,7 +96,6 @@ const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
 }
 
 .cho {
-  max-width: 860px;
   margin: var(--k-3-5) 0 0;
   padding: var(--k-3) var(--k-4);
   border: 1px dashed var(--mau-vien);
@@ -99,12 +104,7 @@ const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
 }
 
 .ds-hang-muc {
-  list-style: none;
   margin: var(--k-5) 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--k-5);
 }
 
 .the-hang-muc {
@@ -129,8 +129,21 @@ const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
   color: var(--mau-chu);
 }
 
+.the-hang-muc .dau-the {
+  display: flex;
+  align-items: center;
+  gap: var(--k-3);
+}
+
+.the-hang-muc .hx {
+  flex: none;
+}
+
 .the-hang-muc .so {
+  font-size: var(--co-chu-nhan-the-tin);
   font-weight: var(--do-dam-dam);
+  letter-spacing: .06em;
+  text-transform: uppercase;
   color: var(--mau-xanh-chu-dao);
 }
 
@@ -148,15 +161,42 @@ const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
   list-style: none;
   margin: var(--k-4) 0 0;
   padding: 0;
-  max-width: 860px;
+  /* góp ý đợt 9 (mục 3): hai cột; một thẻ hoặc thẻ lẻ cuối giãn hết khung — không để nửa khung trống */
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-4);
 }
 
-.ds-bai-viet li + li {
-  margin-top: var(--k-5);
+.ds-bai-viet > li {
+  flex: 1 1 calc(50% - var(--k-4));
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--k-2);
+  padding: var(--k-4) var(--k-5);
+  background: var(--mau-trang);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-the);
+  transition: border-color var(--tg-nhanh);
+}
+
+/* Góp ý đợt 9: thẻ không còn vạch màu mép trái; rê chuột vào thẻ thì viền đổi xanh chủ đạo */
+.ds-bai-viet > li:hover {
+  border-color: var(--mau-xanh-chu-dao);
+
 }
 
 .ds-bai-viet p {
-  margin: var(--k-2) 0 0;
+  margin: 0;
+  font-size: var(--co-chu-ghi-chu);
+  color: var(--mau-chu-phu);
+}
+
+@media (max-width: 640px) {
+  .ds-bai-viet {
+    flex-direction: column;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -320,7 +320,9 @@ const trangThai = (k: number) => ({
   flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  /* góp ý đợt 8 (mục 1): chữ trong thẻ căn trái (cột hẹp không căn đều được: trình duyệt không tách âm tiết tiếng Việt) */
+  align-items: flex-start;
+  text-align: left;
   gap: var(--k-1-5);
   padding: var(--k-3-5) var(--k-3);
   border-radius: var(--bo-the);
@@ -354,7 +356,6 @@ b {
   font-size: var(--co-chu-buoc-mo-ta);
   line-height: var(--gian-dong-buoc-mo-ta);
   color: var(--mau-chu-qt-mo-ta);
-  max-width: 210px;
 }
 
 @keyframes qt-quay {

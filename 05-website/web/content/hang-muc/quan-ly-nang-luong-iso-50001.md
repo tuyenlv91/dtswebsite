@@ -5,8 +5,9 @@ ma_en: energy-management-system
 nhom: nang-luong
 thu_tu: 2
 so_hieu: "1.2"
+# 02/12/2026: chủ dự án rút gọn tên (bỏ "theo ISO 50001"); ISO 50001 vẫn nêu trong phạm vi và nội dung trang
 ten:
-  vi: "Hệ thống quản lý năng lượng theo ISO 50001"
+  vi: "Hệ thống quản lý năng lượng"
   en: "Energy Management System"
 # Phạm vi: nháp của Claude theo bản quyết định mục 2 (chủ dự án và kỹ sư DTS soát).
 pham_vi:
@@ -77,39 +78,41 @@ so_do:
   duong_goi: [so-lieu, phan-mem, duong-co-so, muc-tieu]
 # --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
 nhu_cau:
-  - vi: "Doanh nghiệp muốn quản lý năng lượng theo một hệ thống có chính sách, mục tiêu và trách nhiệm rõ ràng, và tự nguyện áp dụng tiêu chuẩn ISO 50001 để vận hành hệ thống đó."
+  - vi: "Quản lý năng lượng có hệ thống: chính sách, mục tiêu, trách nhiệm rõ; tự nguyện áp dụng ISO 50001."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Hệ thống quản lý cần số liệu để xác lập đường cơ sở năng lượng, chọn chỉ số hiệu quả năng lượng và theo dõi mức đạt mục tiêu theo từng kỳ."
+  - vi: "Cần số liệu để xác lập đường cơ sở, chọn chỉ số hiệu quả và theo dõi mục tiêu theo kỳ."
     en: "[English draft pending Vietnamese approval]"
 giai_phap:
-  - vi: "DTS áp dụng ISO 50001 khi xây dựng hệ thống quản lý năng lượng cùng doanh nghiệp: chính sách năng lượng, phân công trách nhiệm, xem xét năng lượng, đường cơ sở năng lượng, chỉ số hiệu quả năng lượng, mục tiêu và kế hoạch hành động."
+  - vi: "DTS áp dụng ISO 50001 khi xây dựng hệ thống: chính sách, trách nhiệm, xem xét năng lượng."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Phần mềm công cụ đi kèm lấy số liệu từ hệ thống đo đếm, tính suất tiêu hao năng lượng, so sánh với đường cơ sở và theo dõi tiến độ các kế hoạch hành động. Lãnh đạo và nhóm quản lý năng lượng xem cùng một bộ số liệu trên màn hình giám sát."
+  - vi: "Xác lập đường cơ sở, chỉ số hiệu quả năng lượng, mục tiêu và kế hoạch hành động."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Phần mềm công cụ lấy số liệu đo đếm, tính suất tiêu hao, so với đường cơ sở."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Lãnh đạo và nhóm quản lý năng lượng xem chung số liệu trên màn hình giám sát."
     en: "[English draft pending Vietnamese approval]"
 pham_vi_cung_cap:
-  - vi: "Xem xét năng lượng: xác định các khu vực sử dụng năng lượng đáng kể và các yếu tố ảnh hưởng."
+  - vi: "Xem xét năng lượng: khu vực sử dụng đáng kể, yếu tố ảnh hưởng."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Soạn thảo chính sách năng lượng, quy trình, biểu mẫu của hệ thống quản lý."
+  - vi: "Chính sách, quy trình, biểu mẫu; đường cơ sở, chỉ số hiệu quả."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Xác lập đường cơ sở năng lượng và chỉ số hiệu quả năng lượng."
+  - vi: "Mục tiêu, kế hoạch hành động; phần mềm theo dõi."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Lập mục tiêu, kế hoạch hành động và phương pháp theo dõi, đo lường."
-    en: "[English draft pending Vietnamese approval]"
-  - vi: "Cài đặt phần mềm công cụ theo dõi suất tiêu hao năng lượng và kết quả thực hiện."
-    en: "[English draft pending Vietnamese approval]"
-  - vi: "Đào tạo nhóm quản lý năng lượng của doanh nghiệp."
+  - vi: "Đào tạo nhóm quản lý năng lượng."
     en: "[English draft pending Vietnamese approval]"
 ket_qua_ban_giao:
-  - vi: "Bộ tài liệu hệ thống quản lý năng lượng: chính sách, quy trình, biểu mẫu, hồ sơ xem xét năng lượng."
+  - vi: "Bộ tài liệu hệ thống: chính sách, quy trình, biểu mẫu, hồ sơ xem xét năng lượng."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Đường cơ sở năng lượng, danh mục chỉ số hiệu quả năng lượng, mục tiêu và kế hoạch hành động đã thống nhất với doanh nghiệp."
+  - vi: "Đường cơ sở, chỉ số, mục tiêu, kế hoạch hành động đã thống nhất."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Phần mềm công cụ đã cài đặt, nối với số liệu đo đếm và nghiệm thu theo các tiêu chí đã thống nhất."
+  - vi: "Phần mềm công cụ đã nối số liệu, nghiệm thu."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Bảo hành và hỗ trợ kỹ thuật sau bàn giao."
     en: "[English draft pending Vietnamese approval]"
 ung_dung_ai:
-  - vi: "DTS xây dựng mô hình học máy trong phần mềm công cụ để dự báo phụ tải và tiêu thụ năng lượng theo sản lượng kế hoạch, đồng thời phát hiện các kỳ có suất tiêu hao năng lượng lệch khỏi đường cơ sở để nhóm quản lý năng lượng xem xét nguyên nhân."
+  - vi: "Học máy dự báo phụ tải, tiêu thụ theo sản lượng kế hoạch."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Phát hiện kỳ có suất tiêu hao lệch đường cơ sở để xem xét nguyên nhân."
     en: "[English draft pending Vietnamese approval]"
 seo:
   tieu_de:

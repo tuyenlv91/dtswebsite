@@ -4,6 +4,9 @@
 // bốn mảng chéo nền, vạch quét dưới đáy, đường dẫn, tiêu đề có vạch chuyển sắc chạy ra, tên ở ngôn ngữ kia hiện dưới.
 // Mọi chuyển động tắt khi giảm chuyển động; dừng khi đầu trang ra khỏi màn hình hoặc thẻ ẩn (useDungKhiAn).
 // Dùng cho bốn trang lĩnh vực, trang hạng mục (bước 3) và các trang con khác (bước 5) — thay DauTrangTam.
+// 02/12/2026 (góp ý đợt 3): bỏ bốn mảng chéo và vạch sáng chéo của v9 (tiêu đề dài chạy qua vạch). Đầu trang chia hai vùng:
+// cột chữ bên trái (không bao giờ lấn sang vùng hình) và "sân hình" bên phải — lưới mờ, vòng quỹ đạo
+// quay chậm, hình riêng của trang ở giữa; giữa hai vùng là vạch dọc có xung sáng chạy xuống. Chuyển động chỉ dùng transform / opacity.
 interface MucDuongDan {
   ten: string
   den?: string
@@ -70,11 +73,17 @@ function khiDiChuot(e: PointerEvent) {
     <canvas ref="canvas" class="pnet" aria-hidden="true" data-luoi-hat />
     <div class="pblob b1" aria-hidden="true" />
     <div class="pblob b2" aria-hidden="true" />
-    <div v-if="props.hinh" ref="hinh" class="part" aria-hidden="true">
-      <HinhSvg :key="props.hinh" :ten="props.hinh" />
+    <div v-if="props.hinh" class="san" aria-hidden="true" data-san-hinh>
+      <span class="phan-cach"><span class="xung-doc" /></span>
+      <span class="luoi-san" />
+      <span class="vong vong-1" />
+      <span class="vong vong-2" />
+      <!-- 02/12/2026 (góp ý đợt 4, mục 2): bỏ bốn góc khung -->
+      <div ref="hinh" class="part">
+        <HinhSvg :key="props.hinh" :ten="props.hinh" />
+      </div>
     </div>
-    <HinhSvg class="pbg" ten="nen-dau-trang.svg" aria-hidden="true" />
-    <div class="khung chu">
+    <div class="khung chu" :class="{ 'co-hinh': !!props.hinh }">
       <nav class="crumb" :aria-label="t('chung.duongDan')">
         <template v-for="(muc, i) in cacMuc" :key="i">
           <span v-if="i > 0" aria-hidden="true"> / </span>
@@ -97,17 +106,6 @@ function khiDiChuot(e: PointerEvent) {
   color: var(--mau-trang);
   padding: var(--dem-tren-dau-trang) 0 var(--k-18);
   min-height: 300px;
-}
-
-.pbg {
-  position: absolute;
-  inset: 0;
-  opacity: .3;
-}
-
-.pbg :deep(svg) {
-  width: 100%;
-  height: 100%;
 }
 
 .pnet {
@@ -147,13 +145,83 @@ function khiDiChuot(e: PointerEvent) {
 
 /* .scanl (vạch quét dưới đáy): định nghĩa chung ở chuyen-dong-hinh.css (bước 4: dùng cả ở đầu trang chủ, chạy bằng transform) */
 
-.part {
+/* ---- Sân hình (bên phải) ---- */
+.san {
   position: absolute;
   z-index: 1;
   right: max(var(--le-noi-dung), calc((100% - var(--be-rong-noi-dung)) / 2));
-  bottom: var(--k-2);
-  width: 290px;
-  transform: translate(var(--px, 0px), var(--py, 0px));
+  top: calc(var(--dem-tren-dau-trang) - var(--k-6));
+  bottom: var(--k-8);
+  width: var(--rong-san-hinh);
+}
+
+.luoi-san {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--p2-rgba-53-194-240-06) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--p2-rgba-53-194-240-06) 1px, transparent 1px) 0 0 / 24px 24px;
+  -webkit-mask-image: radial-gradient(closest-side, var(--mau-trang), transparent);
+  mask-image: radial-gradient(closest-side, var(--mau-trang), transparent);
+}
+
+.vong {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.vong-1 {
+  width: 250px;
+  height: 250px;
+  margin: calc(-1 * var(--nua-vong-san-1)) 0 0 calc(-1 * var(--nua-vong-san-1));
+  border: 1px dashed var(--p2-rgba-53-194-240-45);
+  animation: san-quay 40s linear infinite;
+}
+
+.vong-2 {
+  width: 190px;
+  height: 190px;
+  margin: calc(-1 * var(--nua-vong-san-2)) 0 0 calc(-1 * var(--nua-vong-san-2));
+  border: 1px solid var(--p2-rgba-45-212-191-35);
+  border-color: var(--p2-rgba-45-212-191-55) transparent var(--p2-rgba-45-212-191-55) transparent;
+  animation: san-quay 24s linear infinite reverse;
+}
+
+/* vạch dọc ngăn cột chữ với sân hình; xung sáng chạy từ trên xuống */
+.phan-cach {
+  position: absolute;
+  top: var(--k-6);
+  bottom: var(--k-6);
+  left: calc(-1 * var(--k-10));
+  width: 1px;
+  overflow: hidden;
+  background: linear-gradient(180deg, transparent, var(--p2-rgba-53-194-240-45) 20%, var(--p2-rgba-53-194-240-45) 80%, transparent);
+}
+
+.xung-doc {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 40%;
+  background: linear-gradient(180deg, transparent, var(--mau-xanh-ngoc), transparent);
+  transform: translateY(-100%);
+  animation: san-xung 3.2s var(--duong-cong) 1s infinite;
+}
+
+/* 02/12/2026 (góp ý đợt 5, mục 12): hình 290px neo đáy cao hơn sân hình nên chui lên dưới thanh menu nổi — nay 230px, căn giữa
+   theo chiều dọc trong sân hình (sân bắt đầu dưới thanh menu) */
+.part {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  width: var(--rong-hinh-san);
+  margin-left: calc(-1 * var(--nua-hinh-san));
+  transform: translate(var(--px, 0px), calc(var(--py, 0px) - 50%));
   transition: transform var(--tg-thi-sai) ease-out;
 }
 
@@ -169,6 +237,13 @@ function khiDiChuot(e: PointerEvent) {
 .chu {
   position: relative;
   z-index: 2;
+}
+
+/* cột chữ dừng trước vạch ngăn: tiêu đề dài xuống dòng, không lấn sang sân hình */
+@media (min-width: 981px) {
+  .chu.co-hinh {
+    padding-right: calc(var(--rong-san-hinh) + var(--k-12) + var(--k-6));
+  }
 }
 
 .crumb {
@@ -218,6 +293,23 @@ h1::after {
   font-size: var(--co-chu-ten-phu);
   margin-top: var(--k-1-5);
   animation: troi-len var(--tg-hien-tieu-de) var(--duong-cong) .18s both;
+}
+
+@keyframes san-quay {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes san-xung {
+  0% {
+    transform: translateY(-100%);
+  }
+
+  60%,
+  100% {
+    transform: translateY(250%);
+  }
 }
 
 @keyframes troi-1 {
@@ -280,15 +372,43 @@ h1::after {
   }
 }
 
+/* Tăng tương phản: nền tối phẳng (đợt 3 bỏ các mảng chéo tối của v9 nên quầng sáng góc phải làm chữ đường dẫn ở 390px dưới 7:1) */
+@media (prefers-contrast: more) {
+  .phead {
+    background: var(--mau-nen-dam);
+  }
+
+  .pblob {
+    display: none;
+  }
+}
+
 @media (max-width: 980px) {
   .phead {
     padding-top: var(--dem-tren-dau-trang-hep);
     min-height: 0;
   }
 
+  /* màn hẹp: chữ trải hết bề ngang, sân hình chỉ còn hình (như trước), bỏ khung, lưới, vòng, vạch ngăn */
+  .san {
+    top: auto;
+    bottom: var(--k-2);
+    right: var(--k-1-5);
+    width: 200px;
+    height: 170px;
+  }
+
+  .san > :not(.part) {
+    display: none;
+  }
+
   .part {
     width: 200px;
-    right: var(--k-1-5);
+    left: 0;
+    top: auto;
+    bottom: 0;
+    margin-left: 0;
+    transform: translate(var(--px, 0px), var(--py, 0px));
     opacity: .75;
   }
 
@@ -303,9 +423,14 @@ h1::after {
 @media (max-width: 640px) {
   /* Vòng sửa 1 bước 3: hình đầu trang nhóm Phase 2 (p2-dau-trang-*) sáng hơn hình Phase 1; ở 390px tên phụ ba dòng nằm đè lên hình
      và xuống dưới 4,5:1 (mục "Tương phản đo bằng điểm ảnh") → hình mờ hơn trên điện thoại */
+  .san {
+    width: 150px;
+    height: 130px;
+    bottom: 2px;
+  }
+
   .part {
     width: 150px;
-    bottom: 2px;
     opacity: .3;
   }
 }

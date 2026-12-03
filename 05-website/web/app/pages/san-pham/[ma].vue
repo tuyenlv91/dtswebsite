@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// TRANG SẢN PHẨM /san-pham/<mã> (/en/products/<mã-en>): DTS Gateway, DTS Monitor (content/san-pham/; tên giữ nguyên ở hai ngôn
+// TRANG SẢN PHẨM /san-pham/<mã> (/en/products/<mã-en>): DTS Gateway, DTS EMS (content/san-pham/; tên giữ nguyên ở hai ngôn
 // ngữ, mục 12.1). Phase 2, bước 5: khuôn trang sản phẩm mục 5 của bản quyết định:
 //   tổng quan → tính năng → thông số kỹ thuật → sơ đồ đấu nối → tài liệu tải về → câu hỏi thường gặp.
-// - Tổng quan có ô ảnh thật: DTS Gateway là ảnh thiết bị chụp trên nền sạch (mục 14.5); DTS Monitor là ảnh phần mềm thật trên tài
+// - Tổng quan có ô ảnh thật: DTS Gateway là ảnh thiết bị chụp trên nền sạch (mục 14.5); DTS EMS là ảnh phần mềm thật trên tài
 //   khoản dữ liệu mô phỏng, nhãn "Dữ liệu mô phỏng" (mục 12.3, DEC-53) — KHÔNG dùng màn hình giám sát dựng bằng mã của trang chủ.
 //   Chưa có ảnh: ô chờ ghi chỗ cần bổ sung.
 // - Bảng thông số: chữ "hỗ trợ" kèm tên giao thức CHỈ có ở đây (DEC-59, mục 12.2), giá trị chờ kỹ sư DTS xác nhận; dòng cuối
@@ -51,7 +51,7 @@ const dungCho = computed(() => (sp.value?.nhom ?? []).flatMap((ma) => {
 }))
 // Vòng sửa 1 (soát S4): bỏ trường meta còn là chỗ chờ ("[Số trang]", "[Ngày cập nhật]") khỏi dòng tài liệu
 const moTaDong = (tl: TaiLieuCollectionItem) => [chu(tl.loai), so(tl.so_trang), ngay(tl.ngay_cap_nhat)].filter((x) => x && !laCho(x)).join(' · ')
-const { laChayThat } = useHienThi()
+const { hienCho } = useHienThi()
 const tinhNangChiCho = computed(() => !(sp.value?.tinh_nang ?? []).some((x) => !laCho(chu(x))))
 const soDoChiCho = computed(() => !sp.value?.so_do_dau_noi || laCho(chu(sp.value.so_do_dau_noi)))
 const kiemThuChiCho = computed(() => (sp.value?.thiet_bi_kiem_thu ?? []).every((r) => [r.loai, r.thiet_bi, r.giao_thuc, r.ket_qua].every((c) => laCho(chu(c)))))
@@ -102,7 +102,7 @@ useDuLieuCauTruc('san-pham', () => (sp.value
         </div>
         <figure v-if="sp.anh" class="anh-san-pham" data-anh-san-pham>
           <OChoAnh :nhan="chu(sp.anh)" ti-le="4 / 3" />
-          <!-- DTS Monitor: ảnh phần mềm thật trên tài khoản dữ liệu mô phỏng — nhãn "Dữ liệu mô phỏng" (mục 12.3) -->
+          <!-- DTS EMS: ảnh phần mềm thật trên tài khoản dữ liệu mô phỏng — nhãn "Dữ liệu mô phỏng" (mục 12.3) -->
           <figcaption v-if="!laThietBi">
             <span class="nhan-mo-phong" data-nhan-mo-phong>{{ t('sanPham.moPhong') }}</span>
           </figcaption>
@@ -111,7 +111,7 @@ useDuLieuCauTruc('san-pham', () => (sp.value
     </section>
 
     <!-- 2. Tính năng. Vòng sửa 1 (soát S4): khối chỉ có chỗ chờ thì trình bày gọn (.chi-cho, gộp với khối chờ liền kề), chạy thật tự ẩn -->
-    <section v-if="bat('san_pham', 'tinh-nang') && (!tinhNangChiCho || !laChayThat)" class="sec" :class="tinhNangChiCho ? 'chi-cho' : 'nhat'" data-khoi="tinh-nang" aria-labelledby="khoi-tinh-nang">
+    <section v-if="bat('san_pham', 'tinh-nang') && (!tinhNangChiCho || hienCho)" class="sec" :class="tinhNangChiCho ? 'chi-cho' : 'nhat'" data-khoi="tinh-nang" aria-labelledby="khoi-tinh-nang">
       <div class="khung">
         <p v-if="tinhNangChiCho" class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-tinh-nang" class="nhan-khoi">{{ t('sanPham.tinhNang') }}</h2>
@@ -169,7 +169,7 @@ useDuLieuCauTruc('san-pham', () => (sp.value
     </section>
 
     <!-- 4. Sơ đồ đấu nối -->
-    <section v-if="bat('san_pham', 'so-do') && (!soDoChiCho || !laChayThat)" class="sec" :class="soDoChiCho ? 'chi-cho' : 'nhat'" data-khoi="so-do" aria-labelledby="khoi-so-do">
+    <section v-if="bat('san_pham', 'so-do') && (!soDoChiCho || hienCho)" class="sec" :class="soDoChiCho ? 'chi-cho' : 'nhat'" data-khoi="so-do" aria-labelledby="khoi-so-do">
       <div class="khung">
         <p v-if="soDoChiCho" class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-so-do" class="nhan-khoi">{{ t(laThietBi ? 'sanPham.soDoDauNoi' : 'sanPham.soDoKetNoi') }}</h2>
@@ -178,7 +178,7 @@ useDuLieuCauTruc('san-pham', () => (sp.value
     </section>
 
     <!-- 5. Tài liệu tải về (trường meta còn ngoặc — số trang, ngày — không hiện trên dòng; vòng sửa 1, soát S4) -->
-    <section v-if="bat('san_pham', 'tai-lieu') && (taiLieu.length || !laChayThat)" class="sec" :class="{ 'chi-cho': !taiLieu.length }" data-khoi="tai-lieu" aria-labelledby="khoi-tai-lieu">
+    <section v-if="bat('san_pham', 'tai-lieu') && (taiLieu.length || hienCho)" class="sec" :class="{ 'chi-cho': !taiLieu.length }" data-khoi="tai-lieu" aria-labelledby="khoi-tai-lieu">
       <div class="khung">
         <p v-if="!taiLieu.length" class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-tai-lieu" class="nhan-khoi">{{ t('sanPham.taiLieu') }}</h2>
@@ -195,7 +195,7 @@ useDuLieuCauTruc('san-pham', () => (sp.value
     </section>
 
     <!-- 6. Câu hỏi thường gặp -->
-    <section v-if="bat('san_pham', 'cau-hoi') && (cauHoi.length || !laChayThat)" class="sec" :class="cauHoi.length ? 'nhat' : 'chi-cho'" data-khoi="cau-hoi">
+    <section v-if="bat('san_pham', 'cau-hoi') && (cauHoi.length || hienCho)" class="sec" :class="cauHoi.length ? 'nhat' : 'chi-cho'" data-khoi="cau-hoi">
       <div class="khung">
         <CauHoiThuongGap v-if="cauHoi.length" :tieu-de="chu(caiDat?.nhan.cau_hoi_thuong_gap)" :cau-hoi="cauHoi" :ma="`cau-hoi-${sp.ma}`" cap="h2" />
         <template v-else>
@@ -220,7 +220,6 @@ useDuLieuCauTruc('san-pham', () => (sp.value
   margin: var(--k-3-5) 0 0;
   font-weight: var(--do-dam-dam-vua);
   color: var(--mau-nen-dam);
-  max-width: 860px;
 }
 
 .dung-cho {
@@ -251,7 +250,6 @@ useDuLieuCauTruc('san-pham', () => (sp.value
 
 .ds-tinh-nang {
   margin-top: var(--k-4);
-  max-width: 860px;
 }
 
 .ds-tinh-nang li.cho {
@@ -261,7 +259,6 @@ useDuLieuCauTruc('san-pham', () => (sp.value
 .cuon-bang {
   overflow-x: auto;
   margin: var(--k-4) 0 0;
-  max-width: 960px;
 }
 
 .cuon-bang:focus-visible {
@@ -310,7 +307,6 @@ useDuLieuCauTruc('san-pham', () => (sp.value
   list-style: none;
   margin: var(--k-4) 0 0;
   padding: 0;
-  max-width: 860px;
 }
 
 .ds-tai-lieu li {

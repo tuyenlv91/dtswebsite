@@ -22,12 +22,12 @@ lien_quan:
       en: "[English draft pending Vietnamese approval]"
 # --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
 tong_quan:
-  vi: "Các hạng mục của lĩnh vực nằm ở tầng điều hành và quản trị (cấp 3–4) của mô hình ISA-95: hệ thống điều hành sản xuất (MES), tích hợp hệ thống và dữ liệu, nhà máy ảo và bản sao số, trợ lý trí tuệ nhân tạo (AI) cho doanh nghiệp. Mỗi hệ thống có chức năng xác định; DTS thiết kế theo mô hình ISA-95 và cấu hình theo quy trình của doanh nghiệp."
+  vi: "Tầng điều hành và quản trị (cấp 3–4) của mô hình ISA-95; DTS thiết kế theo mô hình ISA-95, cấu hình theo quy trình doanh nghiệp."
   en: "[English draft pending Vietnamese approval]"
 tong_quan_chi_tiet:
-  - vi: "Với lãnh đạo doanh nghiệp, các hệ thống này đưa số liệu sản xuất, chất lượng, thiết bị và năng lượng về một nơi, làm căn cứ cho quyết định trong ca và trong kỳ kế hoạch."
+  - vi: "Số liệu sản xuất, chất lượng, thiết bị, năng lượng về một nơi để lãnh đạo quyết định."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "DTS kết nối phần mềm với hệ thống điều khiển tại xưởng và với phần mềm quản trị doanh nghiệp đang dùng, để dữ liệu được nhập một lần và dùng chung giữa các bộ phận."
+  - vi: "Kết nối hệ thống điều khiển tại xưởng và phần mềm quản trị: nhập một lần, dùng chung."
     en: "[English draft pending Vietnamese approval]"
 # 02/12/2026: ứng dụng AI trong lĩnh vực (hồ sơ năng lực bản 7 mục 8; chủ dự án cho dùng tạm, chờ kỹ sư DTS soát)
 ai_linh_vuc:

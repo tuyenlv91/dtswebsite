@@ -7,6 +7,8 @@ ten:
 mo_ta:
   vi: "Danh sách các trang trên website của DTS."
   en: "List of pages on the DTS website."
+# 02/12/2026 (góp ý đợt 4, mục 11): tạm ẩn ở mọi chế độ — chủ dự án thấy không cần trang Sơ đồ trang; sitemap.xml cho máy tìm kiếm vẫn giữ. Bỏ dòng tam_an để hiện lại.
+tam_an: true
 trang_thai:
   vi: nhap
   en: nhap

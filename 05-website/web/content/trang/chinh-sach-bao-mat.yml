@@ -1,9 +1,83 @@
 # Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs. Xem QUAN-TRI.md trước khi sửa tay.
+# 02/12/2026 (góp ý đợt 4, mục 11): bản nháp chính sách bảo mật do Claude soạn theo cấu trúc thường gặp ở website doanh nghiệp
+# (phạm vi, thông tin thu thập, mục đích, chia sẻ, lưu giữ, bảo vệ, bên thứ ba, quyền, thay đổi, liên hệ), viết theo đúng những gì
+# website đang làm (biểu mẫu liên hệ gửi thư về hộp thư DTS; nhật ký chỉ ghi IP rút gọn; không phân tích, không cookie quảng cáo;
+# bản đồ Google nhúng). Chưa phải văn bản pháp lý đã soát: trạng thái nhap, chờ DTS và luật sư soát. Ngoặc vuông là chỗ cần xác nhận.
+# Câu mở đầu (noi_dung) thay chỗ chờ CSV chinh-sach-004.
 ma: chinh-sach-bao-mat
+# 02/12/2026 (góp ý đợt 5, mục 3): tạm ẩn (trang, liên kết chân trang, liên kết trên biểu mẫu) tới khi văn bản hoàn thiện; bỏ dòng này để hiện
+tam_an: true
 noi_dung:
-  - vi: "[Nội dung chính sách bảo mật do công ty cung cấp: thông tin cá nhân thu qua biểu mẫu liên hệ, mục đích sử dụng, thời gian lưu giữ, quyền của người gửi và cách liên hệ.]"
-    en: "[Privacy policy to be provided by the company: personal data collected through the contact form, purposes of use, retention period, rights of the sender and how to get in touch.]"
+  - vi: "DTS tôn trọng quyền riêng tư của người truy cập website. Chính sách này cho biết DTS thu thập thông tin gì, dùng vào việc gì, lưu bao lâu và người gửi có những quyền gì đối với thông tin của mình."
+    en: "DTS respects the privacy of visitors to this website. This policy explains what information DTS collects, what it is used for, how long it is kept and what rights senders have over their information."
     ma: chinh-sach-004
+muc:
+  - tieu_de:
+      vi: "Phạm vi áp dụng"
+      en: "[English draft pending Vietnamese approval]"
+    doan:
+      - vi: "Chính sách này áp dụng cho thông tin cá nhân mà người truy cập cung cấp cho Công ty Cổ phần Dịch vụ và Chuyển đổi số Công nghiệp Việt Nam (DTS) qua website này, chủ yếu qua biểu mẫu liên hệ."
+        en: "[English draft pending Vietnamese approval]"
+  - tieu_de:
+      vi: "Thông tin DTS thu thập"
+      en: "[English draft pending Vietnamese approval]"
+    doan:
+      - vi: "Khi gửi biểu mẫu liên hệ, người gửi cung cấp: họ và tên, tên đơn vị (không bắt buộc), số điện thoại, nhu cầu cần trao đổi và nội dung tin nhắn (không bắt buộc)."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Để chống thư rác và lạm dụng, máy chủ ghi nhận địa chỉ IP đã rút gọn và thời điểm gửi. Nhật ký máy chủ không ghi họ tên, số điện thoại hay nội dung tin nhắn."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Website không dùng công cụ phân tích hành vi người truy cập và không đặt cookie quảng cáo."
+        en: "[English draft pending Vietnamese approval]"
+  - tieu_de:
+      vi: "Mục đích sử dụng"
+      en: "[English draft pending Vietnamese approval]"
+    doan:
+      - vi: "DTS chỉ dùng thông tin nhận được để liên hệ lại, trao đổi về nhu cầu kỹ thuật, chuẩn bị đề xuất và sắp xếp buổi làm việc với người gửi. DTS không dùng thông tin này để gửi quảng cáo khi chưa được người gửi đồng ý."
+        en: "[English draft pending Vietnamese approval]"
+  - tieu_de:
+      vi: "Chia sẻ thông tin"
+      en: "[English draft pending Vietnamese approval]"
+    doan:
+      - vi: "DTS không bán, cho thuê hoặc trao đổi thông tin cá nhân của người gửi. Thông tin chỉ được chuyển cho nhân sự DTS phụ trách yêu cầu, hoặc cung cấp cho cơ quan nhà nước có thẩm quyền khi pháp luật yêu cầu."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Nội dung biểu mẫu được chuyển về hộp thư của DTS qua nhà cung cấp dịch vụ thư điện tử. Nhà cung cấp này chỉ xử lý dữ liệu để chuyển thư."
+        en: "[English draft pending Vietnamese approval]"
+  - tieu_de:
+      vi: "Thời gian lưu giữ"
+      en: "[English draft pending Vietnamese approval]"
+    doan:
+      - vi: "DTS lưu thông tin liên hệ trong thời gian cần thiết để xử lý yêu cầu và theo dõi hợp tác. [cần DTS xác nhận: thời hạn lưu giữ cụ thể, ví dụ 24 tháng kể từ lần liên hệ cuối] Hết thời hạn, hoặc khi người gửi yêu cầu, thông tin được xóa."
+        en: "[English draft pending Vietnamese approval]"
+  - tieu_de:
+      vi: "Bảo vệ thông tin"
+      en: "[English draft pending Vietnamese approval]"
+    doan:
+      - vi: "Website dùng kết nối mã hóa (HTTPS). Biểu mẫu có cơ chế chống gửi tự động. Quyền truy cập hộp thư nhận yêu cầu chỉ cấp cho nhân sự có trách nhiệm."
+        en: "[English draft pending Vietnamese approval]"
+  - tieu_de:
+      vi: "Dịch vụ bên thứ ba"
+      en: "[English draft pending Vietnamese approval]"
+    doan:
+      - vi: "Trang Liên hệ nhúng bản đồ Google Maps để chỉ đường tới văn phòng. Khi bản đồ được tải, Google có thể ghi nhận địa chỉ IP và đặt cookie theo chính sách quyền riêng tư của Google. Người truy cập có thể chặn cookie bên thứ ba trong cài đặt trình duyệt; phần còn lại của website vẫn hoạt động bình thường."
+        en: "[English draft pending Vietnamese approval]"
+  - tieu_de:
+      vi: "Quyền của người gửi thông tin"
+      en: "[English draft pending Vietnamese approval]"
+    doan:
+      - vi: "Người gửi có quyền yêu cầu DTS cho biết thông tin đang lưu, sửa thông tin sai, xóa thông tin hoặc ngừng liên hệ, bằng cách gửi yêu cầu tới địa chỉ thư điện tử ở mục Liên hệ dưới đây. DTS phản hồi trong thời hạn pháp luật quy định. [cần DTS hoặc luật sư xác nhận: văn bản pháp luật về bảo vệ dữ liệu cá nhân áp dụng và thời hạn phản hồi]"
+        en: "[English draft pending Vietnamese approval]"
+  - tieu_de:
+      vi: "Thay đổi chính sách"
+      en: "[English draft pending Vietnamese approval]"
+    doan:
+      - vi: "DTS có thể cập nhật chính sách này khi thay đổi cách xử lý thông tin hoặc khi quy định pháp luật thay đổi. Bản cập nhật có hiệu lực từ khi đăng trên trang này. Ngày hiệu lực: [ngày hiệu lực]."
+        en: "[English draft pending Vietnamese approval]"
+  - tieu_de:
+      vi: "Liên hệ"
+      en: "[English draft pending Vietnamese approval]"
+    doan:
+      - vi: "Mọi câu hỏi về chính sách này xin gửi tới DTS theo thư điện tử dtstech.contact@gmail.com hoặc số điện thoại 0985.858.079."
+        en: "[English draft pending Vietnamese approval]"
 trang_thai:
-  vi: da-duyet
+  vi: nhap
   en: nhap

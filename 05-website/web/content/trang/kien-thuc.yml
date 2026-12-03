@@ -8,9 +8,10 @@ mo_ta:
 cho_tin_tuc:
   vi: "[cần bổ sung khi có tin tức, sự kiện]"
   en: "[pending news and events]"
+# 02/12/2026 (mục 14.1 điểm 6): không viết thì tương lai
 thong_bao_mau:
-  vi: Trang mẫu. Bài viết thật sẽ thay cho các ô dưới đây.
-  en: Sample page. Actual articles will replace the items below.
+  vi: Trang mẫu. Các ô dưới đây là chỗ của bài viết thật.
+  en: Sample page. The items below are placeholders for actual articles.
   ma: tin-tuc-003
 trang_thai:
   vi: nhap

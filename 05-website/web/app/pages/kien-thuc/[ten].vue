@@ -93,7 +93,7 @@ useDuLieuCauTruc('bai-viet', () => (bv.value
       :tieu-de="chu(bv.tieu_de)"
       :ten-phu="chuKia(bv.tieu_de)"
       :ten-phu-lang="ngonNguKia"
-      hinh="dau-trang-tai-lieu.svg"
+      hinh="p2-dau-trang-kien-thuc.svg"
       :duong-dan="duongDanTren"
     />
     <article class="sec" :aria-label="chu(bv.tieu_de)" data-khoi="bai-viet">
@@ -153,7 +153,7 @@ useDuLieuCauTruc('bai-viet', () => (bv.value
   font-weight: var(--do-dam-dam-vua);
   line-height: var(--gian-dong-gon);
   color: var(--mau-xanh-chu-dao);
-  background: var(--chuyen-sac-the-tin);
+  background: var(--mau-nen-the-tin-1);
   padding: var(--k-1) var(--k-2-5);
   border-radius: var(--bo-vien-thuoc);
   text-decoration: none;
@@ -171,7 +171,8 @@ useDuLieuCauTruc('bai-viet', () => (bv.value
   line-height: var(--gian-dong-gon);
   color: var(--mau-nen-dam);
   background: var(--mau-nen-thong-bao);
-  border-left: 3px solid var(--mau-ho-phach);
+  border: 1px solid var(--mau-vien-ho-phach);
+  border-radius: var(--bo-vien-thuoc);
   padding: var(--k-1) var(--k-2-5);
 }
 
