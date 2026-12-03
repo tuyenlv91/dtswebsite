@@ -3,10 +3,10 @@
 // tên dự án, bốn dòng Khách hàng / Bài toán / DTS thực hiện / Kết quả. Cả thẻ là liên kết sang trang chi tiết (bước 5;
 // v9 chưa có trang chi tiết nên thẻ v9 không bấm được).
 // Câu chữ: content/du-an/<ma>.md; nhãn: content/trang/du-an.yml; chữ ô chờ ảnh: content/cai-dat.yml.
-import type { DuAnCollectionItem, DuAnTrangCollectionItem } from '@nuxt/content'
+import type { DuAnTrangCollectionItem } from '@nuxt/content'
 
 const props = defineProps<{
-  duAn: DuAnCollectionItem
+  duAn: DuAnThe
   nhan: DuAnTrangCollectionItem['nhan']
   den: string
   /** bậc tiêu đề tên dự án (bước 6): trang Dự án đặt thẻ ngay dưới h1 nên dùng 2, không nhảy bậc */

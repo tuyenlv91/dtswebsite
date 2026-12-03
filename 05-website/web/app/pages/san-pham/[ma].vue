@@ -37,7 +37,9 @@ const { data: phu } = await useAsyncData(`noi-dung:san-pham-phu:${maNoiBo}`, asy
     queryCollection('tai_lieu').order('thu_tu', 'ASC').all(),
     queryCollection('cau_hoi').order('thu_tu', 'ASC').all(),
   ])
-  return { taiLieu: locDuLieu(taiLieu), cauHoi: locDuLieu(cauHoi.filter((c) => c.gan_voi?.includes(maNoiBo))) }
+  // rà soát 03/12/2026: chỉ giữ tài liệu của sản phẩm này
+  const cuaSp = new Set(sp.value?.tai_lieu ?? [])
+  return { taiLieu: locDuLieu(taiLieu.filter((x) => cuaSp.has(x.ma))), cauHoi: locDuLieu(cauHoi.filter((c) => c.gan_voi?.includes(maNoiBo))) }
 })
 
 const laThietBi = computed(() => sp.value?.loai === 'thiet-bi')

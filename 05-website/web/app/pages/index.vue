@@ -32,12 +32,12 @@ const { data: trang } = await useAsyncData('noi-dung:trang-chu', async () => (hi
 // Vòng sửa 1 bước 2: chạy thật lọc ngay khi tải (locDuLieu) để payload không chứa mục nháp, dữ liệu mẫu
 const { data: duLieu } = await useAsyncData('noi-dung:trang-chu-muc', async () => {
   const [duAn, duAnTrang, khachHang, doiTac, doiNgu, baiViet] = await Promise.all([
-    queryCollection('du_an').all(),
+    queryCollection('du_an').select(...TRUONG_THE_DU_AN).all(),
     queryCollection('du_an_trang').select('nhan').first(),
     queryCollection('khach_hang').all(),
     queryCollection('doi_tac').all(),
     queryCollection('doi_ngu').all(),
-    queryCollection('bai_viet').all(),
+    queryCollection('bai_viet').select(...TRUONG_THE_TIN).all(),
   ])
   return {
     duAn: locDuLieu(duAn),

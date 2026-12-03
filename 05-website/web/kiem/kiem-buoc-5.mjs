@@ -361,6 +361,16 @@ export async function kiemBieuMauMayChu() {
           if (r.ma !== 400 || r.d?.ma !== 'het-han') loi.push(`phiếu của máy chủ thứ nhất dùng ở máy chủ thứ hai (đều không đặt khóa): ${r.ma} ${JSON.stringify(r.d)} (mong đợi het-han: khóa phải ngẫu nhiên mỗi lần khởi động)`)
         } finally { mc2.dung() }
       }
+      // Rà soát 03/12/2026 (bảo mật): yêu cầu do trang của website khác gửi (Sec-Fetch-Site: cross-site) bị từ chối dù dữ liệu, phiếu đúng
+      r = await guiThang(mc.url, { ...DU_LIEU_DUNG, phieu }, { 'sec-fetch-site': 'cross-site' })
+      if (r.ma !== 403 || r.d?.ma !== 'bi-chan') loi.push(`gửi từ website khác (Sec-Fetch-Site: cross-site): ${r.ma} ${JSON.stringify(r.d)} (mong đợi 403 bi-chan)`)
+      // Rà soát 03/12/2026 (bảo mật): header an toàn có trên trang công khai và đường API (nuxt.config.ts, HEADER_AN_TOAN)
+      for (const u of ['/', '/api/lien-he/phieu']) {
+        const h = (await fetch(mc.url + u)).headers
+        const thieu = [['x-content-type-options', 'nosniff'], ['x-frame-options', 'SAMEORIGIN'], ['referrer-policy', 'strict-origin-when-cross-origin'], ['content-security-policy', "frame-ancestors 'self'"], ['permissions-policy', 'camera=()']]
+          .filter(([k, v]) => !(h.get(k) ?? '').includes(v)).map(([k]) => k)
+        if (thieu.length) loi.push(`${u}: thiếu header an toàn ${thieu.join(', ')}`)
+      }
       await cho(300)
       if (smtp.thu.length) loi.push(`máy chủ để lọt ${smtp.thu.length} thư từ yêu cầu bị chặn/sai`)
       // đối chứng: dữ liệu đúng thì có đúng một thư

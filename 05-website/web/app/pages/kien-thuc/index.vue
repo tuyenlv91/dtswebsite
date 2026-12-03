@@ -8,7 +8,6 @@
 //  4. Công cụ tự kiểm tra cơ sở trọng điểm (trang khung, mục 9.2): thẻ dẫn tới /kien-thuc/cong-cu-tu-kiem-tra.
 // Mọi mục đọc trạng thái (useHienThi, useTrangDon): chạy thật chỉ bài / trang đã duyệt ở ngôn ngữ đang xem; trang này chưa duyệt → 404.
 // Dải "Trang mẫu" chỉ hiện khi còn bài mẫu (mau: true).
-import type { BaiVietCollectionItem } from '@nuxt/content'
 import type { TrangThai } from '~/composables/useNoiDungChung'
 
 const { t, locale } = useI18n()
@@ -23,8 +22,8 @@ const { trang: trangDon, hien } = useTrangDon()
 const { bat } = useCongTac()
 const { data: trang } = await useAsyncData('noi-dung:trang-kien-thuc', async () => (hien('kien-thuc') ? queryCollection('kien_thuc_trang').first() : null))
 const { data: duLieu } = await useAsyncData('noi-dung:kien-thuc-muc', async () => {
-  if (!hien('kien-thuc')) return { baiViet: [] as BaiVietCollectionItem[], cauHoi: [] as { ma: string, trang_thai: TrangThai }[] }
-  const [baiViet, cauHoi] = await Promise.all([queryCollection('bai_viet').all(), queryCollection('cau_hoi').select('ma', 'trang_thai').all()])
+  if (!hien('kien-thuc')) return { baiViet: [] as BaiVietThe[], cauHoi: [] as { ma: string, trang_thai: TrangThai }[] }
+  const [baiViet, cauHoi] = await Promise.all([queryCollection('bai_viet').select(...TRUONG_THE_TIN).all(), queryCollection('cau_hoi').select('ma', 'trang_thai').all()])
   return { baiViet: locDuLieu(baiViet), cauHoi: locDuLieu(cauHoi) }
 })
 const danhSach = computed(() => loc([...(duLieu.value?.baiViet ?? [])].sort(soSanhBaiViet)))

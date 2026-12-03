@@ -4,12 +4,12 @@
 // chuyên môn, vai trò, kinh nghiệm; không tên, không ảnh; dữ liệu mẫu nhãn MẪU); ba bài viết mới (content/bai-viet/).
 // Mỗi phần đọc trạng thái (useHienThi): khối con bài viết tự ẩn khi chưa có bài (bước 5 tạo bài; bản thử hiện bài nháp, chạy thật
 // chỉ bài đã duyệt); dải đội ngũ tự ẩn khi không còn mục; khối ẩn khi cả hai trống.
-import type { BaiVietCollectionItem, DoiNguCollectionItem, TrangChuCollectionItem } from '@nuxt/content'
+import type { DoiNguCollectionItem, TrangChuCollectionItem } from '@nuxt/content'
 
 const props = defineProps<{
   khoi: TrangChuCollectionItem['doi_ngu']
   doiNgu: DoiNguCollectionItem[]
-  baiViet: BaiVietCollectionItem[]
+  baiViet: BaiVietThe[]
 }>()
 const { t, locale } = useI18n()
 const { chu } = useChu()

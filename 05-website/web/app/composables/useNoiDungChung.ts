@@ -2,7 +2,7 @@
 // bài viết, thông tin chung (content/cai-dat.yml). app.vue tải một lần (taiNoiDungChung); thành phần đọc lại bằng useNhom(),
 // useHangMuc(), useCaiDat()… Khi dựng sẵn, dữ liệu nằm trong payload của từng trang; trình duyệt không phải truy vấn cơ sở dữ liệu.
 // Phase 2 (bước 2): nhóm thay lĩnh vực; số nhóm đọc từ content (3–5), không viết cứng.
-import type { CaiDatCollectionItem, NhomCollectionItem, NhomSanPhamCollectionItem } from '@nuxt/content'
+import type { BaiVietCollectionItem, CaiDatCollectionItem, DuAnCollectionItem, HangMucCollectionItem, NhomCollectionItem, NhomSanPhamCollectionItem } from '@nuxt/content'
 import { trangNhanBat } from '~~/nhan-cong-nghe.mjs'
 import { trangThaiCoMuc } from '~~/trang-thai.mjs'
 
@@ -38,6 +38,16 @@ export type SanPhamGon = { ma: string, ma_en: string, thu_tu: number, ten: KhoiC
 export type TrangDon = { ma: string, ten?: KhoiChu, mo_ta?: KhoiChu, trang_thai: TrangThai, tam_an?: boolean }
 /** Mã nội bộ, mã tiếng Anh và trạng thái của một trang chi tiết (dự án, bài viết). */
 export type MaChiTiet = { ma: string, ma_en: string, trang_thai: TrangThai }
+
+// Rà soát 03/12/2026 (tốc độ, mở rộng): trang danh sách chỉ lấy các trường mà THẺ cần — không lấy thân bài (body), SEO, các khối chi
+// tiết. Trước đây `.all()` kéo cả thân mọi bài viết / dự án vào HTML và _payload.json của trang chủ, trang Kiến thức, trang Dự án, nên
+// thêm bài nào trang nặng thêm bấy nhiêu. Thêm trường cho thẻ: thêm vào danh sách dưới đây (kiểu của thẻ tự đổi theo).
+export const TRUONG_THE_TIN = ['ma', 'ma_en', 'loai', 'ngay', 'thu_tu_dang', 'tieu_de', 'tom_tat', 'mau', 'trang_thai'] as const
+export type BaiVietThe = Pick<BaiVietCollectionItem, typeof TRUONG_THE_TIN[number]>
+export const TRUONG_THE_DU_AN = ['ma', 'ma_en', 'ten', 'the', 'nhom', 'khach_hang', 'bai_toan', 'pham_vi', 'ket_qua', 'nam', 'anh', 'mau', 'trang_thai'] as const
+export type DuAnThe = Pick<DuAnCollectionItem, typeof TRUONG_THE_DU_AN[number]>
+export const TRUONG_THE_HANG_MUC = ['ma', 'ma_en', 'nhom', 'thu_tu', 'ten', 'pham_vi', 'bieu_tuong', 'trang_thai'] as const
+export type HangMucThe = Pick<HangMucCollectionItem, typeof TRUONG_THE_HANG_MUC[number]>
 
 export function taiNoiDungChung() {
   // Vòng sửa 1 bước 2: chạy thật thì lọc ngay khi tải (useHienThi().locDuLieu) để payload không chứa mục nháp

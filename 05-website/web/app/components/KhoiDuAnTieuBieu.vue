@@ -5,11 +5,11 @@
 // không trưng logo hãng khi chưa có quan hệ chính thức (mục 12.2).
 // Mỗi mục đọc trạng thái (useHienThi): chạy thật bỏ mục chưa duyệt và mọi dữ liệu mẫu; khối không còn dự án, khách hàng, đối tác
 // nào thì tự ẩn. Dự án thật (không phải mẫu) đứng trước, rồi theo mã.
-import type { DuAnCollectionItem, DuAnTrangCollectionItem, KhachHangCollectionItem, DoiTacCollectionItem, TrangChuCollectionItem } from '@nuxt/content'
+import type { DuAnTrangCollectionItem, KhachHangCollectionItem, DoiTacCollectionItem, TrangChuCollectionItem } from '@nuxt/content'
 
 const props = defineProps<{
   khoi: TrangChuCollectionItem['du_an']
-  duAn: DuAnCollectionItem[]
+  duAn: DuAnThe[]
   nhan: DuAnTrangCollectionItem['nhan'] | undefined
   khachHang: KhachHangCollectionItem[]
   doiTac: DoiTacCollectionItem[]
@@ -27,7 +27,7 @@ const nhomLogo = computed(() => [
   // 02/12/2026 (góp ý đợt 4, mục 12): trang Đối tác tạm ẩn (tam_an) thì dải logo khách hàng, đối tác cũng ẩn
 ].filter((n) => n.ds.length && hien('doi-tac')))
 const coMuc = computed(() => duAnHien.value.length > 0 || nhomLogo.value.length > 0)
-const denDuAn = (da: DuAnCollectionItem) => localePath({ name: 'du-an-ten', params: { ten: locale.value === 'en' ? da.ma_en : da.ma } })
+const denDuAn = (da: DuAnThe) => localePath({ name: 'du-an-ten', params: { ten: locale.value === 'en' ? da.ma_en : da.ma } })
 </script>
 
 <template>

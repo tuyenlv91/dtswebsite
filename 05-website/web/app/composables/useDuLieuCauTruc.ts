@@ -38,7 +38,8 @@ export function useToChucDts() {
       name: lay(cd.ten_cong_ty),
       alternateName: cd.ten_ngan || undefined,
       url: tuyetDoi('/'),
-      logo: tuyetDoi('/logo-dts.png'),
+      // rà soát 03/12/2026 (tốc độ): bản nhẹ 448px (46 KB) thay file gốc 1,47 MB — Google cần logo tối thiểu 112px
+      logo: tuyetDoi('/logo/logo-dts-448.png'),
       ...(diaChi ? { address: { '@type': 'PostalAddress', streetAddress: diaChi, addressCountry: 'VN' } } : {}),
       telephone: lay(cd.dien_thoai),
       email: lay(cd.email),

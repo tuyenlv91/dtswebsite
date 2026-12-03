@@ -45,9 +45,12 @@ const maNoiBo = trangNay?.muc.ma ?? ''
 
 // Dữ liệu đầy đủ của trang (chỉ mục gọn đã có trong nội dung chung)
 const { data: hm } = await useAsyncData(`noi-dung:hang-muc-trang:${maNoiBo}`, async () => (loai === 'hang-muc' ? queryCollection('hang_muc').where('ma', '=', maNoiBo).first() : null))
-const { data: hangMucCuaNhom } = await useAsyncData(`noi-dung:hang-muc-cua-nhom:${maNoiBo}`, async () => (loai === 'nhom' ? locDuLieu(await queryCollection('hang_muc').where('nhom', '=', maNoiBo).order('thu_tu', 'ASC').all()) : []))
+const { data: hangMucCuaNhom } = await useAsyncData(`noi-dung:hang-muc-cua-nhom:${maNoiBo}`, async () => (loai === 'nhom' ? locDuLieu(await queryCollection('hang_muc').select(...TRUONG_THE_HANG_MUC).where('nhom', '=', maNoiBo).order('thu_tu', 'ASC').all()) : []))
 const { data: trangNhan } = await useAsyncData(`noi-dung:trang-nhan:${maNoiBo}`, async () => (loai === 'trang-nhan' ? queryCollection('trang_nhan').where('ma', '=', maNoiBo).first() : null))
-const { data: cauHoiTatCa } = await useAsyncData(`noi-dung:cau-hoi-gan:${maNoiBo}`, async () => (loai ? locDuLieu(await queryCollection('cau_hoi').order('thu_tu', 'ASC').all()) : []))
+const { data: cauHoiTatCa } = await useAsyncData(`noi-dung:cau-hoi-gan:${maNoiBo}`, async () => (loai
+  // rà soát 03/12/2026: chỉ giữ câu hỏi gắn với trang này (trước đưa mọi câu hỏi của site vào payload từng trang)
+  ? locDuLieu((await queryCollection('cau_hoi').order('thu_tu', 'ASC').all()).filter((c) => c.gan_voi?.includes(maNoiBo)))
+  : []))
 // Bước 8: khối "Sản phẩm DTS liên quan" đọc trường `nhom` của sản phẩm (mã nhóm hoặc hạng mục dùng sản phẩm; content/san-pham/) —
 // cùng trường trang sản phẩm dùng cho dòng "Dùng trong giải pháp", nên liên kết hai chiều không phải ghi hai lần.
 const { data: sanPhamTatCa } = await useAsyncData(`noi-dung:san-pham-gan:${maNoiBo}`, async () => (loai === 'nhom' || loai === 'hang-muc'

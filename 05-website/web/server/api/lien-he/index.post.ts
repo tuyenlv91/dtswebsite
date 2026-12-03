@@ -72,6 +72,14 @@ export default defineEventHandler(async (event) => {
   const c = docCauHinhLienHe(event)
   const ip = ipNguoiGui(event, c)
 
+  // 0. Rà soát 03/12/2026 (bảo mật): yêu cầu do trang của website KHÁC gửi (trình duyệt tự ghi Sec-Fetch-Site: cross-site, trang web không
+  // sửa được header này) thì từ chối — chặn việc một trang lạ mượn trình duyệt, IP của người xem để gửi biểu mẫu. Trình duyệt cũ, công
+  // cụ dòng lệnh không gửi header này thì đi tiếp qua các lớp chặn bên dưới.
+  if (getRequestHeader(event, 'sec-fetch-site') === 'cross-site') {
+    nhatKy('warn', `chặn: yêu cầu gửi từ website khác (${anIp(ip)})`)
+    return tuChoi(event, 403, 'bi-chan')
+  }
+
   // 1. Giới hạn số lần gửi theo IP
   const cho = ghiLanGui(ip, c)
   if (cho) {

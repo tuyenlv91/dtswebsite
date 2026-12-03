@@ -2,10 +2,8 @@
 // THẺ TIN (DAC-TA mục 7, "Thẻ tin"; lớp .ncard của v9): ô ảnh (chưa có ảnh thật thì ô chờ ảnh như v9), loại bài,
 // ngày đăng, tiêu đề, tóm tắt. Cả thẻ là một liên kết. Dùng ở trang chủ (bước 4) và trang Tin tức (bước 5).
 // Câu chữ: content/bai-viet/<ma>.md; nhãn loại bài và chữ ô chờ ảnh: content/cai-dat.yml.
-import type { BaiVietCollectionItem } from '@nuxt/content'
-
 const props = defineProps<{
-  baiViet: BaiVietCollectionItem
+  baiViet: BaiVietThe
   /** địa chỉ thẻ trỏ tới: trang bài viết /kien-thuc/<ma> (Phase 2) */
   den: string
   /** bậc tiêu đề bài (bước 6): trang Tin tức đặt thẻ ngay dưới h1 nên dùng 2; trang chủ dưới h2 của khối nên 3 */

@@ -7,7 +7,6 @@
     "boQuaMenu": "Bỏ qua menu, đến nội dung chính",
     "duongDan": "Đường dẫn",
     "trangChuNgan": "Trang chủ",
-    "thongSo": "Thông số kỹ thuật: {ten}",
     "mau": "MẪU",
     "mauNhan": "Dữ liệu mẫu, không phải thông tin thật",
     "noiDungCho": "Nội dung chờ bổ sung"
@@ -31,7 +30,6 @@
     "taiLieuTaiVe": "Tài liệu và tải về",
     "tatCaGiaiPhap": "Tất cả giải pháp",
     "tatCaSanPham": "Tất cả sản phẩm",
-    "goiDien": "Gọi DTS: {so}",
     "moBang": "Mở danh sách {ten}"
   },
   "ngonNgu": {
@@ -50,10 +48,6 @@
     "dienThoai": "Điện thoại"
   },
   "trang": {
-    "trangChu": {
-      "tieuDe": "Trang chủ",
-      "tenPhu": "Home"
-    },
     "gioiThieu": {
       "tieuDe": "Giới thiệu",
       "tenPhu": "About DTS"
@@ -95,7 +89,6 @@
     "veTrangChu": "Về trang chủ"
   },
   "hinh": {
-    "minhHoa": "Hình minh họa: {ten}",
     "soDoGiamSat": "Sơ đồ hệ thống giám sát điện năng: điểm đo, gateway thu thập dữ liệu, máy chủ web, người dùng trên web và điện thoại",
     "baTang": "Ba tầng năng lực của DTS: phần cứng, phần mềm, giải pháp",
     "tangPhanCung": "Phần cứng",

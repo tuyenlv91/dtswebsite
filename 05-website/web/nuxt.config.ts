@@ -81,6 +81,23 @@ const SITEMAP = [
 const BO_QUA_CHAN = boQuaChan()
 const CHO_CHAN: Array<{ diaChi: string, cho: Array<{ loai: string, doan: string }> }> = []
 
+// Rà soát 03/12/2026 (bảo mật): header an toàn cho mọi trang (routeRules '/**').
+// - X-Content-Type-Options: trình duyệt không tự đoán kiểu file.
+// - X-Frame-Options + frame-ancestors: trang không bị nhúng vào khung của website khác (chống lừa bấm). 'self' để chế độ xem trước
+//   của Nuxt Studio (cùng tên miền) vẫn chạy.
+// - Referrer-Policy: sang website khác chỉ gửi tên miền, không gửi địa chỉ trang.
+// - Permissions-Policy: website không dùng máy ảnh, micro, vị trí, thanh toán — tắt hẳn, kể cả cho khung nhúng (bản đồ Google).
+// - Content-Security-Policy ở mức hẹp, không đụng tới nguồn script / style (Nuxt chèn script nội dòng; Nuxt Studio nạp mã soạn thảo và
+//   gọi GitHub): chặn <base> lạ, <object>/<embed>, biểu mẫu gửi sang tên miền khác. Siết thêm script-src cần thử kỹ với Studio trước.
+// Strict-Transport-Security không đặt ở đây (bản thử chạy http trên máy; bật ở nginx / Cloudflare khi HTTPS đã ổn — TRIEN-KHAI.md).
+const HEADER_AN_TOAN = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Content-Security-Policy': "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'",
+}
+
 // Hai cách dựng (QUAN-TRI.md):
 // - `nuxt generate`: bản tĩnh thuần (xem thử, bộ kiểm). Không có máy chủ nên không có trang quản trị: bỏ Nuxt Studio.
 // - `nuxt build`: máy chủ Node; trang công khai vẫn dựng sẵn (prerender), /_studio và đường đăng nhập chạy động.
@@ -321,8 +338,9 @@ export default defineNuxtConfig({
   // (NUXT_LIEN_HE_SMTP_HOST, ...; xem .env.example và QUAN-TRI.md). Không ghi khóa vào mã.
   // Phase 2 (KE-HOACH-PHASE-2.md, quyết định mục 6, 16): trang nội bộ không cho máy tìm kiếm lập chỉ mục.
   routeRules: {
-    // Bước 7 (mục 16): bản thử chặn lập chỉ mục mọi trang (kèm robots.txt Disallow: /)
-    ...(CHE_DO === 'chay-that' ? {} : { '/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } } }),
+    // Rà soát 03/12/2026 (bảo mật): header an toàn do chính website gửi, để bản chạy qua Cloudflare Tunnel (không có nginx phía trước,
+    // TRIEN-KHAI.md mục 10) cũng có. HEADER_AN_TOAN ở đầu file. Bước 7 (mục 16): bản thử thêm chặn lập chỉ mục mọi trang.
+    '/**': { headers: { ...HEADER_AN_TOAN, ...(CHE_DO === 'chay-that' ? {} : { 'X-Robots-Tag': 'noindex, nofollow' }) } },
     '/noi-bo/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
     // Phase 2 (bước 2): 12 dòng chuyển hướng 301 (chuyen-huong.mjs), đích đã giải theo chế độ dựng
     ...routeRulesChuyenHuong(CHUYEN_HUONG),

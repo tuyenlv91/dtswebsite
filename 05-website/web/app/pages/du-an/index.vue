@@ -10,7 +10,7 @@ const localePath = useLocalePath()
 const { hien } = useTrangDon()
 const { data: trang } = await useAsyncData('noi-dung:trang-du-an', async () => (hien('du-an') ? queryCollection('du_an_trang').first() : null))
 const { locDuLieu } = useHienThi()
-const { data: duAn } = await useAsyncData('noi-dung:du-an', async () => locDuLieu(await queryCollection('du_an').all()))
+const { data: duAn } = await useAsyncData('noi-dung:du-an', async () => locDuLieu(await queryCollection('du_an').select(...TRUONG_THE_DU_AN).all()))
 // Phase 2 (bước 2): chế độ chạy thật chỉ hiện dự án đã duyệt ở ngôn ngữ đang xem; địa chỉ tiếng Anh dùng ma_en
 const { loc } = useHienThi()
 const danhSach = computed(() => loc([...(duAn.value ?? [])].sort(soSanhDuAn)))

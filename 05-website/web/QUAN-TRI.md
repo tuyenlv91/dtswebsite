@@ -99,13 +99,32 @@ Script ghi lại toàn bộ phần dữ liệu của các file nó sinh (thân b
 
 Lưu ý: Studio ghi lại cả file khi lưu: xếp khóa theo thứ tự chữ cái và bỏ dòng chú thích đầu file. Nội dung không mất (đã thử: mã dòng CSV ẩn khỏi biểu mẫu vẫn được giữ).
 
-## Thêm dự án, bài viết, tài liệu (bước 5)
+## Thêm dự án, bài viết, sản phẩm, tài liệu
 
-Không cần sửa mã: thêm file (bằng tay hoặc bằng trang quản trị Studio, bộ sưu tập Du An, Tin Tuc, Tai Lieu), rồi dựng lại.
+Cập nhật 03/12/2026 theo mô hình nội dung Phase 2 (`mo-hinh-noi-dung.mjs` là nơi ghi đủ các trường). Không cần sửa mã: thêm file (bằng tay
+hoặc bằng trang quản trị Studio), rồi dựng lại. Bộ kiểm nội dung (`npm run kiem`) báo lỗi nếu thiếu trường hay trỏ sai mã.
 
-- **Dự án:** `content/du-an/<mã>.md` (mã viết thường, không dấu, nối bằng gạch ngang). Trường: `ten`, `the` (nhóm giải pháp, tùy chọn), `linh_vuc` (tùy chọn: `phan-mem`, `he-thong-nhung`, `an-toan-thong-tin`, `nang-luong`), `khach_hang`, `bai_toan`, `pham_vi`, `ket_qua`, `nam` (tùy chọn), `ban_nhap`, `en_da_duyet`. Thân bài Markdown tiếng Việt dưới phần đầu file, bản tiếng Anh ở `<mã>.en.md`. Có ngay thẻ ở `/du-an` và trang `/du-an/<mã>`, `/en/projects/<mã>`. Dự án thật (`ban_nhap: false`) đứng trước, năm mới trước.
-- **Bài viết:** `content/tin-tuc/<mã>.md`: `tieu_de`, `ngay` (`"2026-12-01"`), `loai` (`tin-tuc`, `su-kien`, `kien-thuc`), `tom_tat`, `ban_nhap`, `en_da_duyet`; thân bài như trên. Có thẻ ở `/tin-tuc`, trang `/tin-tuc/<mã>`, và lên trang chủ nếu thuộc ba bài mới nhất.
-- **Dải "Trang mẫu"** ở trang Dự án / Tin tức hiện khi còn ít nhất một file `ban_nhap: true`. Khi có nội dung thật: xóa các file mẫu `mau-*.md` (và bỏ các dòng tương ứng trong CSV hoặc đặt `NOI_DUNG_THEO_CSV = false`, xem trên).
+Trường chung của mọi file:
+- `ma`: mã viết thường, không dấu, nối bằng gạch ngang (trùng tên file); `ma_en`: mã cho địa chỉ tiếng Anh.
+- `trang_thai: { vi: nhap | da-duyet, en: nhap | da-duyet }`: bản chạy thật chỉ hiện ngôn ngữ đã duyệt. Tiếng Anh chỉ duyệt sau tiếng Việt.
+- `mau: true`: dữ liệu mẫu (nhãn "MẪU"); bản chạy thật chặn dựng khi trang đã duyệt còn dữ liệu mẫu hoặc chữ trong ngoặc vuông.
+
+- **Dự án:** `content/du-an/<mã>.md`. Trường thẻ: `ten`, `the` (nhãn nhóm giải pháp trên thẻ), `nhom` (mã nhóm, `content/nhom/`),
+  `khach_hang`, `bai_toan`, `pham_vi`, `ket_qua`, `nam`, `anh` (danh sách ảnh). Thân bài tiếng Việt dưới phần đầu file, tiếng Anh ở
+  `<mã>.en.md`. Có thẻ ở `/du-an`, trang `/du-an/<mã>`, `/en/projects/<ma_en>`, và ở trang nhóm có cùng `nhom`. Dự án thật đứng trước
+  dự án mẫu, năm mới trước.
+- **Bài viết:** `content/bai-viet/<mã>.md`. `tieu_de`, `loai` (`bai-viet-ky-thuat` hoặc `tin-tuc-su-kien`), `ngay` (`"2026-12-01"`),
+  `tom_tat`, `tac_gia`, `nhom` (chủ đề), `lien_quan` (mã hạng mục liên quan, tạo liên kết hai chiều với trang giải pháp). Có thẻ ở
+  `/kien-thuc`, trang `/kien-thuc/<mã>`; ba bài mới nhất lên trang chủ.
+- **Sản phẩm:** `content/san-pham/<mã>.yml`. `ten`, `tom_tat`, `loai` (mã nhóm sản phẩm, xem dưới), `nhom` (mã nhóm hoặc hạng mục
+  giải pháp dùng sản phẩm này: hiện ở "Sản phẩm DTS liên quan" của trang giải pháp), `thong_so`, `tai_lieu`... Tự vào menu Sản phẩm,
+  trang `/san-pham` (đúng dải nhóm) và trang `/san-pham/<mã>`.
+- **Nhóm sản phẩm:** `content/nhom-san-pham/<mã>.yml`: `ten`, `mo_ta`, `hinh` (biểu tượng lục giác trong `bieu-tuong-luc-giac.mjs`),
+  `bieu_tuong` (file `public/bieu-tuong/luc-giac-*.svg` cho dòng menu), `thu_tu`. Thêm nhóm mới (ví dụ Ứng dụng, Bộ điều khiển): thêm một
+  file; nhóm chỉ hiện khi có ít nhất một sản phẩm đang hiện khai `loai` bằng mã nhóm.
+- **Hạng mục giải pháp:** `content/hang-muc/<mã>.md` theo khuôn của một hạng mục có sẵn (ví dụ `dieu-khien-giam-sat.md`); `nhom`,
+  `thu_tu`, `so_hieu`. Tự vào menu Giải pháp, trang nhóm, sơ đồ trang. Biểu tượng lục giác: thêm vào `bieu-tuong-hang-muc.mjs`.
+- **Dải "Trang mẫu"** ở trang Dự án / Kiến thức hiện khi còn file `mau: true`. Khi có nội dung thật: xóa các file mẫu `mau-*.md`.
 - **Tài liệu tải về:** đặt file PDF vào `public/tai-lieu/` (tên file viết thường, không dấu, đuôi `.pdf`), rồi ghi tên file vào trường `tep` của `content/tai-lieu/<mã>.yml` (ví dụ `tep: ho-so-nang-luc.pdf`). Dòng tài liệu đổi từ "Sắp có" sang nút "Tải về". Bộ kiểm báo lỗi nếu `tep` trỏ tới file không có. Hiện chưa có file PDF thật nào: cả bốn dòng hiện "Sắp có" như v9.
 - **Chính sách bảo mật:** `content/trang/chinh-sach-bao-mat.yml`, trường `noi_dung` là danh sách đoạn văn (mỗi đoạn có `vi`, `en`). Hiện là một chỗ chờ trong ngoặc vuông (dòng CSV `chinh-sach-004`); văn bản do công ty cung cấp.
 
