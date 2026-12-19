@@ -17,7 +17,7 @@
 // content/doi-tac/, content/doi-ngu/, content/bai-viet/; nhãn giao diện màn hình giám sát: i18n trangChu.manHinh.
 const { t } = useI18n()
 const { chu } = useChu()
-const { locDuLieu } = useHienThi()
+const { locDuLieu, loc } = useHienThi()
 // Bước 7: công tắc ẩn hiện từng khối (content/cai-dat.yml cong_tac; useCongTac)
 const { bat } = useCongTac()
 // Vòng sửa 2 bước 7 (hiệu năng trang chủ, TBT): sáu khối dưới màn đầu hydrate khi vào khung nhìn (hydrate-on-visible) — mã của khối chỉ chạy
@@ -31,13 +31,15 @@ const { hien } = useTrangDon()
 const { data: trang } = await useAsyncData('noi-dung:trang-chu', async () => (hien('index') ? queryCollection('trang_chu').first() : null))
 // Vòng sửa 1 bước 2: chạy thật lọc ngay khi tải (locDuLieu) để payload không chứa mục nháp, dữ liệu mẫu
 const { data: duLieu } = await useAsyncData('noi-dung:trang-chu-muc', async () => {
-  const [duAn, duAnTrang, khachHang, doiTac, doiNgu, baiViet] = await Promise.all([
+  const [duAn, duAnTrang, khachHang, doiTac, doiNgu, baiViet, sanPham] = await Promise.all([
     queryCollection('du_an').select(...TRUONG_THE_DU_AN).all(),
     queryCollection('du_an_trang').select('nhan').first(),
     queryCollection('khach_hang').all(),
     queryCollection('doi_tac').all(),
     queryCollection('doi_ngu').all(),
     queryCollection('bai_viet').select(...TRUONG_THE_TIN).all(),
+    // 19/12/2026: khối Sản phẩm nổi bật — chỉ các trường thẻ cần
+    queryCollection('san_pham').select('ma', 'ma_en', 'thu_tu', 'ten', 'loai_thiet_bi', 'tom_tat', 'hinh_anh', 'thong_so_chinh', 'noi_bat', 'trang_thai').all(),
   ])
   return {
     duAn: locDuLieu(duAn),
@@ -46,9 +48,11 @@ const { data: duLieu } = await useAsyncData('noi-dung:trang-chu-muc', async () =
     doiTac: locDuLieu(doiTac),
     doiNgu: locDuLieu(doiNgu),
     baiViet: locDuLieu(baiViet),
+    sanPham: locDuLieu(sanPham.filter((x) => x.noi_bat)).sort((a, b) => a.thu_tu - b.thu_tu),
   }
 })
 
+const sanPhamNoiBat = computed(() => loc(duLieu.value?.sanPham ?? []))
 // Tiêu đề trang: "DTS – <câu chủ đề>" (bỏ dấu chấm cuối); mô tả: dòng phụ của màn đầu.
 const tieuDe = computed(() => `${t('chung.tenNgan')} – ${chu(trang.value?.dau_trang.tieu_de).replace(/\.$/, '')}`)
 useHead({ titleTemplate: null, title: tieuDe })
@@ -66,7 +70,7 @@ useSeoMeta({
     <!-- Vòng sửa 1 bước 7 (soát N3): tắt màn đầu thì trang vẫn có một h1 (câu chủ đề, chỉ cho trình đọc màn hình) -->
     <h1 v-else class="an-cho-trinh-doc" data-h1-an>{{ chu(trang.dau_trang.tieu_de) }}</h1>
     <LazyKhoiLinhVucTrangChu :hydrate-on-visible="HYDRATE_SOM" :data-cho-hydrate="daHydrate.has('linh_vuc') ? undefined : ''" v-if="bat('trang_chu', 'linh_vuc')" @hydrated="daHydrate.add('linh_vuc')" :khoi="trang.linh_vuc" />
-    <LazyKhoiNenTang :hydrate-on-visible="HYDRATE_SOM" :data-cho-hydrate="daHydrate.has('nen_tang') ? undefined : ''" v-if="bat('trang_chu', 'nen_tang')" @hydrated="daHydrate.add('nen_tang')" :khoi="trang.nen_tang" />
+    <LazyKhoiSanPhamNoiBat :hydrate-on-visible="HYDRATE_SOM" :data-cho-hydrate="daHydrate.has('san_pham_noi_bat') ? undefined : ''" v-if="bat('trang_chu', 'san_pham_noi_bat') && trang.san_pham_noi_bat && sanPhamNoiBat.length" @hydrated="daHydrate.add('san_pham_noi_bat')" :khoi="trang.san_pham_noi_bat" :san-pham="sanPhamNoiBat" />
     <LazyQuyTrinh :hydrate-on-visible="HYDRATE_SOM" :data-cho-hydrate="daHydrate.has('quy_trinh') ? undefined : ''" v-if="bat('trang_chu', 'quy_trinh')" @hydrated="daHydrate.add('quy_trinh')" nen="trang" data-khoi-trang-chu="quy-trinh" />
     <LazyKhoiDuAnTieuBieu :hydrate-on-visible="HYDRATE_SOM" :data-cho-hydrate="daHydrate.has('du_an') ? undefined : ''" v-if="bat('trang_chu', 'du_an')" @hydrated="daHydrate.add('du_an')"
       :khoi="trang.du_an"

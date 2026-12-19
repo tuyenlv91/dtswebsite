@@ -316,7 +316,9 @@ a.lien-ket-them:hover::after {
    căn trái. Thêm loại đoạn rộng mới: thêm lớp vào danh sách dưới. */
 @media (min-width: 641px) {
   :is(.doan-tong-quan, .ovl, .doan, .cau-dan, .ds-dong > li, .mo-dau, .shead.mot-cot > p, .abgrid p,
-    .van-ban-phap-ly p, .than-bai p, .than-bai li, .ghi-chu-linh-vuc, .doan-hai-tang, .ds-bai-viet p, .ds-lien-quan p) {
+    .van-ban-phap-ly p, .than-bai p, .than-bai li, .ghi-chu-linh-vuc, .doan-hai-tang, .ds-bai-viet p, .ds-lien-quan p,
+    /* 19/12/2026 (góp ý chủ dự án: "văn bản ưu tiên căn đều"; đo mọi trang: đoạn ≥ 520px, từ hai dòng chưa căn đều) */
+    .shead > p:not(.phai), .gband .gtxt p, .tu-kiem-tra, .mo-ta-cot, .luu-do p, .nhu-cau, .banner) {
     text-align: justify;
   }
 }
@@ -396,5 +398,11 @@ a.the-chi-thi:not(:has(> .vnl)):is(:hover, :focus-visible)::before,
    đứng trước), không áp cho trang chủ (các khối có nền riêng). */
 :is([data-trang-giai-phap-ma], [data-trang-khung], [data-trang-gioi-thieu], [data-trang-san-pham], [data-trang-chinh-sach])
   .sec:not(.nhat, .chi-cho, .tong-quan) + .sec:not(.nhat, .chi-cho) {
+  padding-top: 0;
+}
+
+/* 19/12/2026 (góp ý chủ dự án, đo trên mọi trang): hai khối NỀN XÁM liền nhau cũng không cộng đôi đệm (trước cách 128px, nay 64px như
+   hai khối nền trắng). Áp cho mọi trang có khối .sec */
+.sec.nhat:not(.chi-cho) + .sec.nhat:not(.chi-cho) {
   padding-top: 0;
 }

@@ -56,8 +56,12 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
   for (const nn of ['vi', 'en']) if (tc.dau_trang.nhan_manh && !tc.dau_trang.tieu_de[nn].includes(tc.dau_trang.nhan_manh[nn])) loi.push(`content: nhan_manh.${nn} "${tc.dau_trang.nhan_manh[nn]}" không nằm trong tieu_de.${nn}`)
   // Câu chữ đã chốt: câu chủ đề (mục 1.2, DEC-44), tiêu đề khối 3 (mục 1.2), câu khối 3 "từ các điểm đo" (DEC-66)
   if (tc.dau_trang.tieu_de.vi !== 'Kiến tạo giải pháp số, tối ưu vận hành và năng lượng cho công nghiệp Việt Nam.') loi.push(`content: câu chủ đề khác mục 1.2: "${tc.dau_trang.tieu_de.vi}"`)
-  if (tc.nen_tang.tieu_de.vi !== 'Tối ưu bắt đầu từ đo lường chính xác') loi.push(`content: tiêu đề khối 3 khác mục 1.2: "${tc.nen_tang.tieu_de.vi}"`)
-  if (!tc.nen_tang.mo_ta.vi.includes('thu thập dữ liệu từ các điểm đo')) loi.push('content: câu khối 3 phải có "thu thập dữ liệu từ các điểm đo" (DEC-66)')
+  // 19/12/2026 (góp ý chủ dự án): khối 3 là "Sản phẩm nổi bật"; khối "Nền tảng công nghệ" (câu mục 1.2, DEC-66) chuyển sang trang nhóm
+  // Quản lý và tối ưu năng lượng — câu chữ đã chốt soát ở content/nhom/nang-luong.yml
+  const nl = ban.find((b) => b.bst === 'nhom' && b.du_lieu.ma === 'nang-luong')?.du_lieu
+  if (nl?.nen_tang?.tieu_de.vi !== 'Tối ưu bắt đầu từ đo lường chính xác') loi.push(`content: tiêu đề khối Nền tảng (nhóm năng lượng) khác mục 1.2: "${nl?.nen_tang?.tieu_de.vi}"`)
+  if (!nl?.nen_tang?.mo_ta.vi.includes('thu thập dữ liệu từ các điểm đo')) loi.push('content: câu khối Nền tảng phải có "thu thập dữ liệu từ các điểm đo" (DEC-66)')
+  const spNoiBat = ban.filter((b) => b.bst === 'san_pham' && b.du_lieu.noi_bat).map((b) => b.du_lieu).sort((a, b) => a.thu_tu - b.thu_tu)
   const ctx = await trinhDuyet.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   const trang = await ctx.newPage()
   for (const [u, nn] of [['/', 'vi'], ['/en', 'en']]) {
@@ -86,9 +90,8 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
         nut: ts('[data-dau-trang-chu] .btns a'), nutDen: den('[data-dau-trang-chu] .btns a'),
         the: ts(`${k('linh-vuc')} .gcard h3`), dai: ts(`${k('linh-vuc')} .gband h3`), nhuCau: ts(`${k('linh-vuc')} :is(.gcard, .gband) .nhu-cau`),
         tieuDeKhoi: ts('main h2'),
-        moTaNenTang: t(`${k('nen-tang')} .shead p`), chuoi: ts(`${k('nen-tang')} [data-chuoi-nen-tang] li b`),
-        coSoDo: !!document.querySelector(`${k('nen-tang')} [data-so-do] svg`), coManHinh: !!document.querySelector(`${k('nen-tang')} [data-man-hinh-giam-sat]`),
-        nhanMoPhong: t(`${k('nen-tang')} [data-nhan-mo-phong]`), chuThich: t(`${k('nen-tang')} figcaption`),
+        spNoiBat: ts(`${k('san-pham-noi-bat')} [data-san-pham-noi-bat] .ten`), coNenTang: !!document.querySelector(`${k('nen-tang')}, [data-khoi="nen-tang"]`),
+        coManHinh: !!document.querySelector('[data-trang-chu] [data-man-hinh-giam-sat]'),
         buoc: ts('[data-quy-trinh] .step b'), moTaBuoc: ts('[data-quy-trinh] .step .mo-ta'),
         duAn: ts(`${k('du-an')} .pcard .ten-the`), mauDuAn: document.querySelectorAll(`${k('du-an')} .pcard [data-nhan-mau]`).length,
         logo: document.querySelectorAll(`${k('du-an')} [data-dai-logo] li`).length, mauLogo: document.querySelectorAll(`${k('du-an')} [data-dai-logo] [data-nhan-mau]`).length,
@@ -121,13 +124,12 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
     bang('dải nhóm Thiết kế và phát triển theo yêu cầu', d.dai, dai.map((n) => n.ten[nn]))
     bang('mỗi thẻ mở bằng nhu cầu của doanh nghiệp', d.nhuCau, [...the, ...dai].map((n) => n.nhu_cau[nn]))
     // Tiêu đề các khối (h2) theo thứ tự; khối 6 chỉ khi có đội ngũ hoặc bài viết
-    bang('tiêu đề các khối', d.tieuDeKhoi, [tc.linh_vuc.tieu_de[nn], tc.nen_tang.tieu_de[nn], cd.quy_trinh.tieu_de[nn], tc.du_an.tieu_de[nn], ...(doiNgu.length ? [tc.doi_ngu.tieu_de[nn]] : bai.length ? [tc.doi_ngu.bai_viet_tieu_de[nn]] : []), cd.keu_goi.tieu_de[nn]])
-    // Khối 3
-    bang('câu khối 3 (DEC-66)', d.moTaNenTang, mo(tc.nen_tang.mo_ta[nn]))
-    bang('chuỗi Đo → Kết nối → Phân tích → Tối ưu', d.chuoi, tc.nen_tang.chuoi.map((x) => x[nn]))
-    bang('sơ đồ giám sát trong khối 3', d.coSoDo, true)
+    bang('tiêu đề các khối', d.tieuDeKhoi, [tc.linh_vuc.tieu_de[nn], ...(spNoiBat.length ? [tc.san_pham_noi_bat.tieu_de[nn]] : []), cd.quy_trinh.tieu_de[nn], tc.du_an.tieu_de[nn], ...(doiNgu.length ? [tc.doi_ngu.tieu_de[nn]] : bai.length ? [tc.doi_ngu.bai_viet_tieu_de[nn]] : []), cd.keu_goi.tieu_de[nn]])
+    // Khối 3 (19/12/2026): sản phẩm nổi bật theo thu_tu; không còn khối Nền tảng ở trang chủ
+    bang('khối 3: sản phẩm nổi bật (sản phẩm đầu)', d.spNoiBat, spNoiBat.slice(0, 1).map((x) => x.ten[nn]))
+    bang('không còn khối Nền tảng công nghệ ở trang chủ', d.coNenTang, false)
     // 02/12/2026: chủ dự án bỏ màn hình giám sát minh họa khỏi trang chủ
-    bang('không còn màn hình giám sát minh họa trong khối 3', d.coManHinh, false)
+    bang('không có màn hình giám sát minh họa', d.coManHinh, false)
     // Khối 4: năm bước, câu chữ khối 4 (cai-dat.yml)
     bang('năm bước quy trình', d.buoc, cd.quy_trinh.buoc.map((b) => b.ten[nn]))
     // vòng sửa 1 bước 4: nguyên văn năm câu khối 4 (mục 4 bản quyết định; bản en là câu giữ chỗ)
@@ -182,8 +184,10 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
 // không có chữ "kiểm toán năng lượng" =====
 // Chạy trên bản dựng đang kiểm. Bản thử: đủ bảy khối đúng thứ tự. Bản chạy thật: các khối có mặt vẫn đúng thứ tự, khối 1, 3, 4, 7
 // luôn có (không phụ thuộc trạng thái mục). Cả hai ngôn ngữ, 1440 và 390px.
-export const BAY_KHOI = ['man-dau', 'linh-vuc', 'nen-tang', 'quy-trinh', 'du-an', 'doi-ngu', 'lien-he']
-const KHOI_LUON_CO = ['man-dau', 'nen-tang', 'quy-trinh', 'lien-he']
+// 19/12/2026: khối 3 "Sản phẩm nổi bật" thay "Nền tảng công nghệ" (khối đó chuyển sang trang nhóm năng lượng); khối 3 chỉ có khi có
+// sản phẩm nổi bật đã duyệt nên không thuộc nhóm luôn có
+export const BAY_KHOI = ['man-dau', 'linh-vuc', 'san-pham-noi-bat', 'quy-trinh', 'du-an', 'doi-ngu', 'lien-he']
+const KHOI_LUON_CO = ['man-dau', 'quy-trinh', 'lien-he']
 
 export async function kiemBayKhoiTrangChu(trinhDuyet, { cheDo = 'ban-thu', gocUrl = GOC_URL } = {}) {
   const loi = []
@@ -195,8 +199,6 @@ export async function kiemBayKhoiTrangChu(trinhDuyet, { cheDo = 'ban-thu', gocUr
       await trang.goto(gocUrl + u, { waitUntil: 'networkidle' })
       const d = await trang.evaluate(() => ({
         khoi: [...document.querySelectorAll('[data-trang-chu] > *')].map((x) => x.getAttribute('data-khoi-trang-chu')),
-        nenTang: document.querySelector('[data-khoi-trang-chu="nen-tang"]')?.textContent.replace(/\s+/g, ' ') ?? '',
-        nhanMoPhong: !!document.querySelector('[data-khoi-trang-chu="nen-tang"] [data-man-hinh-giam-sat] [data-nhan-mo-phong]'),
         giaiPhapTieuBieu: document.querySelectorAll('[data-giai-phap-tieu-bieu], [data-yeu-cau-khac], [data-loi-ich]').length,
         toanVan: `${document.title} ${document.querySelector('meta[name="description"]')?.content ?? ''} ${document.body.textContent}`,
       }))

@@ -91,6 +91,7 @@ export const HINH = {
   'muc-tieu': { ten: 'Bia mục tiêu', net: '<circle cx="28" cy="28" r="12.5"/><circle cx="28" cy="28" r="7"/><circle cx="28" cy="28" r="2" fill="#fff"/>' },
   // 19/12/2026 (CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 16): hai hình của catalogue DTS Gateway (04-mau-tai-lieu/catalogue/hinh/), cùng nét
   'toa-nha': { ten: 'Tòa nhà nhiều tầng có cửa sổ', net: '<path d="M18 41V15.5h14V41"/><path d="M32 24h7v17"/><path d="M14.5 41h28"/><path d="M22.5 20.5h1M26.5 20.5h1M22.5 26h1M26.5 26h1M22.5 31.5h1M26.5 31.5h1M35.5 29.5h.5M35.5 35h.5"/><path d="M23.5 41v-4h3v4"/>' },
+  'bao-mat': { ten: 'Khiên có ổ khóa: bảo mật, xác thực dữ liệu', net: '<path d="M28 12.5l11 4v8.5c0 7.6-4.7 12.6-11 15.5-6.3-2.9-11-7.9-11-15.5v-8.5z"/><rect x="23" y="25.5" width="10" height="7.5" rx="1.4"/><path d="M25 25.5v-2.3a3 3 0 0 1 6 0v2.3"/>' },
   'cau-hinh': { ten: 'Ba thanh trượt cấu hình', net: '<path d="M15 19.5h26M15 28h26M15 36.5h26"/><circle cx="22.5" cy="19.5" r="2.8" fill="#0B1B3F"/><circle cx="34" cy="28" r="2.8" fill="#0B1B3F"/><circle cx="20" cy="36.5" r="2.8" fill="#0B1B3F"/>' },
 }
 

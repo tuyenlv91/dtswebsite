@@ -38,7 +38,8 @@ const CAC_TEP = [
 export const TAT_THU = [
   // vòng sửa 1 (soát N3): tắt màn đầu thì trang chủ vẫn phải có một h1 (ẩn, câu chủ đề)
   ['trang_chu', 'man_dau', 'data-khoi-trang-chu="man-dau"', ['/', '/en']],
-  ['trang_chu', 'nen_tang', 'data-khoi-trang-chu="nen-tang"', ['/', '/en']],
+  ['trang_chu', 'san_pham_noi_bat', 'data-khoi-trang-chu="san-pham-noi-bat"', ['/', '/en']],
+  ['khuon_giai_phap', 'nen_tang', 'data-khoi="nen-tang"', ['/giai-phap/nang-luong']],
   ['trang_chu', 'du_an', 'data-khoi-trang-chu="du-an"', ['/', '/en']],
   ['khuon_giai_phap', 'pham_vi', 'data-khoi="pham-vi"', ['/giai-phap/mes', '/en/solutions/manufacturing-execution-system']],
   ['san_pham', 'so_do', 'data-khoi="so-do"', ['/san-pham/dts-gateway']],
@@ -48,7 +49,7 @@ export const TAT_THU = [
   ['lien_he', 'ban_do', 'data-ban-do', ['/lien-he']],
   ['chung', 'dai_keu_goi', 'data-keu-goi', ['/gioi-thieu', '/giai-phap']],
 ]
-const THU_TU_TRANG_CHU = ['man-dau', 'linh-vuc', 'nen-tang', 'quy-trinh', 'du-an', 'doi-ngu', 'lien-he']
+const THU_TU_TRANG_CHU = ['man-dau', 'linh-vuc', 'san-pham-noi-bat', 'quy-trinh', 'du-an', 'doi-ngu', 'lien-he']
 // Vòng sửa 1 (soát N3): lần dựng thử thứ hai tắt bốn khối trang chủ còn lại — mỗi khối trong bảy khối đều được thử tắt một lần
 export const TAT_THU_2 = [
   ['trang_chu', 'linh_vuc', 'data-khoi-trang-chu="linh-vuc"', ['/', '/en']],
@@ -240,7 +241,7 @@ export async function kiemCongTac({ thuMucRa = THU_MUC_RA, trinhDuyet = null } =
   for (const u of ['/', '/en']) {
     const html = docTrang(d.thuMuc, u) ?? ''
     const coMat = THU_TU_TRANG_CHU.filter((k) => html.includes(`data-khoi-trang-chu="${k}"`))
-    const mong = THU_TU_TRANG_CHU.filter((k) => !['man-dau', 'nen-tang', 'du-an'].includes(k))
+    const mong = THU_TU_TRANG_CHU.filter((k) => !['man-dau', 'san-pham-noi-bat', 'du-an'].includes(k))
     if (JSON.stringify(coMat) !== JSON.stringify(mong)) loi.push(`${u}: khối trang chủ sau khi tắt ${JSON.stringify(coMat)} (mong đợi ${JSON.stringify(mong)})`)
     const viTri = mong.map((k) => html.indexOf(`data-khoi-trang-chu="${k}"`))
     if (viTri.some((x, i) => i && x < viTri[i - 1])) loi.push(`${u}: các khối còn lại không giữ thứ tự mục 4`)
@@ -257,7 +258,7 @@ export async function kiemCongTac({ thuMucRa = THU_MUC_RA, trinhDuyet = null } =
     for (const u of ['/', '/en']) {
       const html = docTrang(d2.thuMuc, u) ?? ''
       const coMat = THU_TU_TRANG_CHU.filter((k) => html.includes(`data-khoi-trang-chu="${k}"`))
-      if (JSON.stringify(coMat) !== JSON.stringify(['man-dau', 'nen-tang', 'du-an'])) loi.push(`${u} (lần 2): khối trang chủ ${JSON.stringify(coMat)} (mong đợi man-dau, nen-tang, du-an)`)
+      if (JSON.stringify(coMat) !== JSON.stringify(['man-dau', 'san-pham-noi-bat', 'du-an'])) loi.push(`${u} (lần 2): khối trang chủ ${JSON.stringify(coMat)} (mong đợi man-dau, san-pham-noi-bat, du-an)`)
       if ((html.match(/<h1\b/g) ?? []).length !== 1) loi.push(`${u} (lần 2): số h1 khác 1`)
       for (const re of [/data-thanh-menu/, /data-chan-trang/]) if (!re.test(html)) loi.push(`${u} (lần 2): mất menu / chân trang`)
     }

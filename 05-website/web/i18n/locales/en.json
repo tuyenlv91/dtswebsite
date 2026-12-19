@@ -236,7 +236,16 @@
     "lapDat": "Installation",
     "thongSoChinh": "Key specifications",
     "xemCatalogue": "View catalogue",
-    "chiTietTrongTaiLieu": "Full specifications, ports and installation guidance are in the catalogue."
+    "chiTietTrongTaiLieu": "Full specifications, ports and installation guidance are in the catalogue.",
+    "soDo": {
+      "nguon": "Power supply",
+      "mayChu": "Server",
+      "dongHo": "Meter",
+      "doDienNang": "Energy meter",
+      "hoac": "or",
+      "congDc": "DC jack"
+    },
+    "hangKhac": "Other brands"
   },
   "baiViet": {
     "tacGia": "Author",

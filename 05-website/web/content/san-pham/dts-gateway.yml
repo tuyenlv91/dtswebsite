@@ -6,6 +6,8 @@
 ma: dts-gateway
 ma_en: dts-gateway
 thu_tu: 1
+# 19/12/2026: hiện ở khối Sản phẩm nổi bật trang chủ
+noi_bat: true
 loai: thiet-bi
 ten:
   vi: "DTS Gateway"
@@ -21,37 +23,43 @@ tong_quan:
     en: "[English draft pending Vietnamese approval]"
 # Ô thông số chính ở khối Tổng quan (từ khối "chinh" của catalogue); có trường này thì trang ở dạng gọn, chi tiết xem ở catalogue
 thong_so_chinh:
-  - ten:
+  - hinh: "cong-to"
+    ten:
       vi: "Giao tiếp thiết bị đo"
       en: "[English draft pending Vietnamese approval]"
     gia_tri:
       vi: "RS-485, Modbus RTU"
       en: "[English draft pending Vietnamese approval]"
-  - ten:
+  - hinh: "gateway"
+    ten:
       vi: "Kết nối Internet"
       en: "[English draft pending Vietnamese approval]"
     gia_tri:
       vi: "4G LTE và Wi-Fi 2,4 GHz, tự động chuyển đổi"
       en: "[English draft pending Vietnamese approval]"
-  - ten:
+  - hinh: "bao-mat"
+    ten:
       vi: "Bảo mật dữ liệu"
       en: "[English draft pending Vietnamese approval]"
     gia_tri:
       vi: "Xác thực dữ liệu bằng HMAC-SHA256"
       en: "[English draft pending Vietnamese approval]"
-  - ten:
+  - hinh: "du-lieu"
+    ten:
       vi: "Lưu trữ khi mất kết nối"
       en: "[English draft pending Vietnamese approval]"
     gia_tri:
       vi: "Có, tự động truyền bù dữ liệu"
       en: "[English draft pending Vietnamese approval]"
-  - ten:
+  - hinh: "tiet-kiem"
+    ten:
       vi: "Nguồn cấp"
       en: "[English draft pending Vietnamese approval]"
     gia_tri:
       vi: "9–30 VDC · trung bình khoảng 1 W"
       en: "[English draft pending Vietnamese approval]"
-  - ten:
+  - hinh: "tu-dien"
+    ten:
       vi: "Kiểu lắp đặt"
       en: "[English draft pending Vietnamese approval]"
     gia_tri:
@@ -415,6 +423,8 @@ cong_ket_noi:
       chuc_nang:
         vi: "Ăng-ten 4G LTE và Wi-Fi, khe Nano SIM, còi cảnh báo"
         en: "[English draft pending Vietnamese approval]"
+# 19/12/2026: sơ đồ kết nối vẽ bằng mã, có chuyển động (app/components/SoDoKetNoiGateway.vue); so_do_hinh giữ làm mô tả, dự phòng
+so_do_kieu: gateway-rs485
 so_do_hinh:
   tep: /san-pham/dts-gateway/so-do-ket-noi.webp
   rong: 1545

@@ -30,27 +30,18 @@ linh_vuc:
     vi: Các lĩnh vực chuyên môn do cùng một đội ngũ kỹ sư DTS thực hiện. Doanh nghiệp lựa chọn từng hạng mục riêng lẻ hoặc giải pháp tích hợp.
     en: Areas of expertise delivered by a single DTS engineering team. Enterprises may select individual work packages or an integrated solution.
 # Khối 3: Nền tảng công nghệ — tiêu đề là luận điểm phụ mục 1.2; câu khối 3 mục 4 (DEC-66: "từ các điểm đo")
-nen_tang:
+# Khối 3 (19/12/2026, góp ý chủ dự án): Sản phẩm nổi bật — sản phẩm có noi_bat: true (content/san-pham/). Khối "Nền tảng công nghệ" cũ
+# chuyển sang content/nhom/nang-luong.yml (thuộc giải pháp Quản lý và tối ưu năng lượng, DTS Gateway).
+san_pham_noi_bat:
   nhan:
-    vi: Nền tảng công nghệ
-    en: Technology platform
+    vi: Sản phẩm
+    en: Products
   tieu_de:
-    vi: Tối ưu bắt đầu từ đo lường chính xác
-    en: Optimization starts with accurate measurement
+    vi: Sản phẩm nổi bật
+    en: Featured products
   mo_ta:
-    vi: "Nền tảng DTS thu thập dữ liệu từ các điểm đo qua các giao thức truyền thông công nghiệp, lưu trữ tập trung và hiển thị thành biểu đồ, cảnh báo, báo cáo cho bộ phận vận hành và lãnh đạo doanh nghiệp."
+    vi: "Thiết bị và phần mềm do DTS tự nghiên cứu, phát triển; thông số, sơ đồ kết nối và tài liệu có trên trang từng sản phẩm."
     en: "[English draft pending Vietnamese approval]"
-  chuoi:
-    # 02/12/2026: "Đo" đổi thành "Đo lường" (chủ dự án)
-    - vi: Đo lường
-      en: Measure
-    - vi: Kết nối
-      en: Connect
-    - vi: Phân tích
-      en: Analyze
-    - vi: Tối ưu
-      en: Optimize
-  # 02/12/2026: chủ dự án bỏ màn hình giám sát minh họa khỏi trang chủ (thành phần vẫn ở Bảng duyệt hình)
 # Khối 5: Dự án tiêu biểu — mỗi thẻ: tên dự án, khách hàng, phạm vi công việc, kết quả (mục 4 khối 5)
 du_an:
   nhan:

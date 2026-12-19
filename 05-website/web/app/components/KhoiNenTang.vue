@@ -7,9 +7,10 @@
 // Bảng duyệt hình (Đợt 2). Khi được duyệt: thêm thuộc tính `song` cho ManHinhGiamSatMinhHoa dưới đây.
 // Một điểm động chính mỗi màn hình (mục 14.4): khi bản sống chạy, sơ đồ tạm dừng (giữ sẵn cơ chế); chuỗi bốn bước đứng yên.
 // Khối không có mục nội dung nào theo trạng thái nên luôn hiện (bước 7 thêm công tắc khối trong cai-dat.yml).
-import type { TrangChuCollectionItem } from '@nuxt/content'
+import type { NhomCollectionItem } from '@nuxt/content'
 
-defineProps<{ khoi: TrangChuCollectionItem['nen_tang'] }>()
+// 19/12/2026: khối chuyển từ trang chủ sang trang nhóm (trường nen_tang của content/nhom/)
+defineProps<{ khoi: NonNullable<NhomCollectionItem['nen_tang']> }>()
 const { t, locale } = useI18n()
 const { chu } = useChu()
 
@@ -44,7 +45,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="sec nhat" aria-labelledby="nen-tang-tieu-de" data-khoi-trang-chu="nen-tang">
+  <section class="sec nhat" aria-labelledby="nen-tang-tieu-de" data-khoi="nen-tang">
     <div class="khung">
       <KhoiTieuDe id-tieu-de="nen-tang-tieu-de" :nhan="chu(khoi.nhan)" :tieu-de="chu(khoi.tieu_de)" :mo-ta="chu(khoi.mo_ta)" />
       <div ref="chuoi" class="chuoi-khung" data-chuoi-khung>

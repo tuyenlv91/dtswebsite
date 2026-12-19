@@ -38,6 +38,15 @@ export const chu = z.object({
 }).strict()
 
 const dsChu = z.array(chu)
+// Khối "Nền tảng công nghệ": chuỗi Đo lường → Kết nối → Phân tích → Tối ưu và sơ đồ giám sát (mục 1.2, DEC-66). Trước ở trang chủ (khối 3);
+// 19/12/2026 chuyển sang trang nhóm Quản lý và tối ưu năng lượng (trường nen_tang của content/nhom/).
+const khoiNenTang = z.object({
+    nhan: chu,
+    tieu_de: chu.describe('"Tối ưu bắt đầu từ đo lường chính xác" (mục 1.2)'),
+    mo_ta: chu.describe('câu khối 3 mục 4: "thu thập dữ liệu từ các điểm đo…" (DEC-66), danh mục giao thức giữ ngoặc vuông'),
+    chuoi: z.array(chu).length(4).describe('chuỗi Đo → Kết nối → Phân tích → Tối ưu'),
+    chu_thich_man_hinh: chu.optional().describe('dòng dưới màn hình giám sát minh họa: "…sử dụng dữ liệu mô phỏng" (mục 4, 12.3)'),
+  }).strict()
 const tepSvg = z.string().regex(/^[a-z0-9-]+\.svg$/, 'tên file SVG trong tai-san/')
 /** Câu giữ chỗ cho bản tiếng Anh của nội dung dài khi tiếng Việt chưa được duyệt (bản quyết định mục 7 điểm 8). */
 export const CHO_BAN_EN = '[English draft pending Vietnamese approval]'
@@ -97,6 +106,7 @@ export const nhom = z.object({
   hinh_the: tepSvg.describe('hình thẻ nhóm trong app/assets/hinh/'),
   hinh_dau_trang: tepSvg.describe('hình đầu trang nhóm trong app/assets/hinh/'),
   // Phase 2, bước 4 (mục 4 khối 2): trang chủ trình bày nhóm này thành dải riêng dưới các thẻ lĩnh vực, không phải thẻ thứ tư
+  nen_tang: khoiNenTang.optional().describe('khối Nền tảng công nghệ trên trang nhóm (chuỗi Đo lường → Tối ưu, sơ đồ giám sát)'),
   dai_rieng: z.boolean().optional().describe('true: trang chủ trình bày nhóm thành dải riêng dưới các thẻ lĩnh vực (nhóm Thiết kế và phát triển theo yêu cầu)'),
   keu_goi_tieu_de: chu.optional().describe('tiêu đề dải kêu gọi riêng của trang, nếu khác câu chung'),
   lien_quan: lienQuan.optional().describe('nhóm, hạng mục dễ nhầm (mục 2.6)'),
@@ -236,6 +246,7 @@ export const sanPham = z.object({
   ma: maTep,
   ma_en: maEn,
   thu_tu: z.number().int().positive(),
+  noi_bat: z.boolean().optional().describe('true: hiện ở khối "Sản phẩm nổi bật" trang chủ (theo thu_tu)'),
   loai: maTep.describe('mã nhóm sản phẩm (content/nhom-san-pham/<ma>.yml; góp ý đợt 9c)'),
   ten: chu,
   tom_tat: chu,
@@ -251,7 +262,7 @@ export const sanPham = z.object({
   // build_catalogue.py, SAN_PHAM['dts-gateway']). Các trường dưới đây không bắt buộc; sản phẩm chưa có thì trang dùng các trường phẳng ở trên.
   // 19/12/2026: có thong_so_chinh thì trang sản phẩm ở dạng GỌN — chỉ thông tin chính (thông số chính, ứng dụng, sơ đồ, đồng hồ tương
   // thích); thông số đầy đủ, cổng kết nối, lắp đặt xem ở tài liệu (catalogue). Các trường chi tiết vẫn giữ (đồng bộ với catalogue).
-  thong_so_chinh: z.array(z.object({ ten: chu, gia_tri: chu }).strict()).optional().describe('các ô thông số chính ở khối Tổng quan (bật dạng trang gọn)'),
+  thong_so_chinh: z.array(z.object({ hinh: hinhLucGiac.optional(), ten: chu, gia_tri: chu }).strict()).optional().describe('các ô thông số chính ở khối Tổng quan (bật dạng trang gọn)'),
   loai_thiet_bi: z.string().optional().describe('dòng mô tả loại sản phẩm dưới tên, giữ nguyên ở hai ngôn ngữ (DTS Gateway: Industrial IoT Gateway, DEC-106)'),
   hinh_anh: z.array(anhSanPham).optional().describe('ảnh sản phẩm; ảnh đầu là ảnh chính ở khối Tổng quan'),
   nhom_tinh_nang: z.array(z.object({ hinh: hinhLucGiac, ten: chu, muc: dsChu }).strict()).optional()
@@ -263,6 +274,7 @@ export const sanPham = z.object({
     hinh: z.array(anhSanPham).describe('ảnh các phía thiết bị, có đánh số khớp cột Số'),
     dong: z.array(z.object({ so: z.string().optional(), ten: chu, chan: z.string().optional(), chuc_nang: chu }).strict()),
   }).strict().optional().describe('bảng cổng kết nối và báo hiệu'),
+  so_do_kieu: z.enum(['gateway-rs485']).optional().describe('sơ đồ kết nối vẽ bằng mã, có chuyển động (thay ảnh so_do_hinh; 19/12/2026)'),
   so_do_hinh: anhSanPham.optional().describe('hình sơ đồ kết nối (khối Đấu nối); chú thích ở so_do_dau_noi'),
   dong_ho_tuong_thich: z.object({
     danh_sach: z.array(z.object({ hang: z.string(), model: z.string() }).strict()).describe('tên hãng, mã đồng hồ (giữ nguyên ở hai ngôn ngữ; không logo hãng)'),
@@ -363,9 +375,9 @@ export const taiLieu = z.object({
 // lời gọi trong mã đều có tên ở bảng này.
 export const KHOI_CONG_TAC = {
   // Trang chủ: bảy khối mục 4
-  trang_chu: ['man_dau', 'linh_vuc', 'nen_tang', 'quy_trinh', 'du_an', 'doi_ngu_kien_thuc', 'lien_he'],
+  trang_chu: ['man_dau', 'linh_vuc', 'san_pham_noi_bat', 'quy_trinh', 'du_an', 'doi_ngu_kien_thuc', 'lien_he'],
   // Khuôn trang nhóm và hạng mục (/giai-phap/<mã>, mục 5)
-  khuon_giai_phap: ['tong_quan', 'hang_muc', 'ai_linh_vuc', 'nhu_cau', 'giai_phap_so_do', 'pham_vi', 'ket_qua', 'ung_dung_ai', 'san_pham', 'du_an_bai_viet', 'cau_hoi', 'bai_viet', 'lien_quan'],
+  khuon_giai_phap: ['tong_quan', 'nen_tang', 'hang_muc', 'ai_linh_vuc', 'nhu_cau', 'giai_phap_so_do', 'pham_vi', 'ket_qua', 'ung_dung_ai', 'san_pham', 'du_an_bai_viet', 'cau_hoi', 'bai_viet', 'lien_quan'],
   // Khuôn trang sản phẩm (/san-pham/<mã>)
   san_pham: ['tong_quan', 'tinh_nang', 'thong_so', 'so_do', 'lap_dat', 'tai_lieu', 'cau_hoi'],
   gioi_thieu: ['dinh_huong', 'van_hoa', 'cam_ket', 'thu_ngo', 've_dts'],
@@ -430,14 +442,9 @@ export const trangChu = z.object({
   dau_trang: z.object({ nhan: chu, tieu_de: chu, nhan_manh: chu.optional(), mo_ta: chu }).strict(),
   // Khối 2: Lĩnh vực hoạt động (thẻ và dải đọc content/nhom/)
   linh_vuc: khoiTieuDe,
-  // Khối 3: Nền tảng công nghệ (mục 1.2 luận điểm phụ, mục 4 khối 3, DEC-66, mục 12.3)
-  nen_tang: z.object({
-    nhan: chu,
-    tieu_de: chu.describe('"Tối ưu bắt đầu từ đo lường chính xác" (mục 1.2)'),
-    mo_ta: chu.describe('câu khối 3 mục 4: "thu thập dữ liệu từ các điểm đo…" (DEC-66), danh mục giao thức giữ ngoặc vuông'),
-    chuoi: z.array(chu).length(4).describe('chuỗi Đo → Kết nối → Phân tích → Tối ưu'),
-    chu_thich_man_hinh: chu.optional().describe('dòng dưới màn hình giám sát minh họa: "…sử dụng dữ liệu mô phỏng" (mục 4, 12.3)'),
-  }).strict(),
+  // Khối 3 (19/12/2026, góp ý chủ dự án): "Sản phẩm nổi bật" thay "Nền tảng công nghệ" (khối đó chuyển sang trang nhóm Quản lý và tối ưu
+  // năng lượng, trường nen_tang của content/nhom/). Sản phẩm hiện ở khối: content/san-pham/ có noi_bat: true.
+  san_pham_noi_bat: khoiTieuDe.optional(),
   // Khối 5: Dự án tiêu biểu (thẻ dự án: content/du-an/; dải logo: content/khach-hang/, content/doi-tac/)
   du_an: z.object({ nhan: chu, tieu_de: chu, mo_ta: chu, lien_ket: chu, khach_hang_doi_tac: chu }).strict(),
   // Khối 6: Đội ngũ và kiến thức chuyên môn (dải đội ngũ: content/doi-ngu/; ba bài mới: content/bai-viet/)

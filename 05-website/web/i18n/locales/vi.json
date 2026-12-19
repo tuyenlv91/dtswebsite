@@ -234,7 +234,16 @@
     "lapDat": "Lắp đặt",
     "thongSoChinh": "Thông số chính",
     "xemCatalogue": "Xem catalogue",
-    "chiTietTrongTaiLieu": "Thông số đầy đủ, cổng kết nối và hướng dẫn lắp đặt có trong catalogue."
+    "chiTietTrongTaiLieu": "Thông số đầy đủ, cổng kết nối và hướng dẫn lắp đặt có trong catalogue.",
+    "soDo": {
+      "nguon": "Nguồn cấp",
+      "mayChu": "Máy chủ",
+      "dongHo": "Đồng hồ",
+      "doDienNang": "Đo điện năng",
+      "hoac": "hoặc",
+      "congDc": "cổng DC"
+    },
+    "hangKhac": "Các hãng khác"
   },
   "baiViet": {
     "tacGia": "Tác giả",

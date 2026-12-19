@@ -61,6 +61,28 @@ seo:
     vi: "DTS đo đếm năng lượng đến từng khu vực, phụ tải; xây dựng hệ thống quản lý năng lượng theo ISO 50001; giải pháp tiết kiệm và tuân thủ cho cơ sở trọng điểm."
     en: "DTS meters energy by area and load, builds ISO 50001 energy management systems, and delivers efficiency and compliance solutions for key energy users."
 # --- hết nội dung bước 8 ---
+# 19/12/2026: khối Nền tảng công nghệ chuyển từ trang chủ (content/trang/trang-chu.yml) sang trang nhóm này
+nen_tang:
+  nhan:
+    vi: Nền tảng công nghệ
+    en: Technology platform
+  tieu_de:
+    vi: Tối ưu bắt đầu từ đo lường chính xác
+    en: Optimization starts with accurate measurement
+  mo_ta:
+    vi: "Nền tảng DTS thu thập dữ liệu từ các điểm đo qua các giao thức truyền thông công nghiệp, lưu trữ tập trung và hiển thị thành biểu đồ, cảnh báo, báo cáo cho bộ phận vận hành và lãnh đạo doanh nghiệp."
+    en: "[English draft pending Vietnamese approval]"
+  chuoi:
+    # 02/12/2026: "Đo" đổi thành "Đo lường" (chủ dự án)
+    - vi: Đo lường
+      en: Measure
+    - vi: Kết nối
+      en: Connect
+    - vi: Phân tích
+      en: Analyze
+    - vi: Tối ưu
+      en: Optimize
+  # 02/12/2026: chủ dự án bỏ màn hình giám sát minh họa khỏi trang chủ (thành phần vẫn ở Bảng duyệt hình)
 trang_thai:
   vi: nhap
   en: nhap

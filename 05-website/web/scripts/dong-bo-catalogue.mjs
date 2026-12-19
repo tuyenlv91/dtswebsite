@@ -62,6 +62,16 @@ print(json.dumps(ns['SAN_PHAM']['dts-gateway'], ensure_ascii=False))
   return { g: JSON.parse(r.stdout) }
 }
 
+// Biểu tượng lục giác của sáu ô thông số chính trên website (catalogue không có biểu tượng cho các ô này); tên không có ở đây thì không biểu tượng
+const HINH_THONG_SO_CHINH = {
+  'Giao tiếp thiết bị đo': 'cong-to',
+  'Kết nối Internet': 'gateway',
+  'Bảo mật dữ liệu': 'bao-mat',
+  'Lưu trữ khi mất kết nối': 'du-lieu',
+  'Nguồn cấp': 'tiet-kiem',
+  'Kiểu lắp đặt': 'tu-dien',
+}
+
 const giai = (t) => String(t).replace(/<br\s*\/?>/g, '; ').replace(/<[^>]+>/g, '')
   .replace(/&nbsp;/g, '\u00a0').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
 
@@ -72,7 +82,7 @@ export function truongTuCatalogue(g) {
     loai_thiet_bi: g.tom_tat[1],
     tom_tat: v(g.tom_tat[0]),
     tong_quan: g.tong_quan.map(v),
-    thong_so_chinh: g.chinh.map(([ten, , gt]) => ({ ten: v(ten), gia_tri: v(gt) })),
+    thong_so_chinh: g.chinh.map(([ten, , gt]) => ({ ...(HINH_THONG_SO_CHINH[ten] ? { hinh: HINH_THONG_SO_CHINH[ten] } : {}), ten: v(ten), gia_tri: v(gt) })),
     nhom_tinh_nang: g.tinh_nang.map(([hinh, ten, , muc]) => ({ hinh, ten: v(ten), muc: muc.map(v) })),
     ung_dung: g.ung_dung.map(([hinh, ten]) => ({ hinh, ten: v(ten) })),
     nhom_thong_so: g.thong_so.flat().map(([ten, , dong]) => ({

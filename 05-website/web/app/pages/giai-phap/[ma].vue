@@ -178,6 +178,9 @@ const soCotY = (n: number) => (n % 3 === 0 ? 3 : Math.min(2, n))
       </div>
     </section>
 
+    <!-- 19/12/2026: khối Nền tảng công nghệ (trước ở trang chủ) — nhóm có trường nen_tang -->
+    <KhoiNenTang v-if="bat('khuon_giai_phap', 'nen-tang') && n.nen_tang" :khoi="n.nen_tang" />
+
     <section v-if="bat('khuon_giai_phap', 'hang-muc')" class="sec nhat" data-khoi="hang-muc" aria-labelledby="khoi-hang-muc">
       <div class="khung">
         <h2 id="khoi-hang-muc" class="nhan-khoi">{{ t('khuonGiaiPhap.cacHangMuc') }}</h2>

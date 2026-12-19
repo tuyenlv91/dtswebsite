@@ -200,12 +200,13 @@ cong_tac:
   trang_chu:
     man_dau: true
     linh_vuc: true
-    nen_tang: true
+    san_pham_noi_bat: true
     quy_trinh: true
     du_an: true
     doi_ngu_kien_thuc: true
     lien_he: true
   khuon_giai_phap:
+    nen_tang: true
     tong_quan: true
     hang_muc: true
     ai_linh_vuc: true

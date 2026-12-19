@@ -6,1018 +6,546 @@
     "ghiChu": [
       "vue-tsc, strict"
     ],
-    "giay": 16.901
+    "giay": 20.682
   },
   {
     "ten": "Dựng bản tĩnh (nuxt generate)",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "dựng sẵn 245 địa chỉ (trang + dữ liệu)",
-      "Nuxt Content: 24 bộ sưu tập, 72 file"
+      "dựng sẵn 226 địa chỉ (trang + dữ liệu)",
+      "Nuxt Content: 25 bộ sưu tập, 75 file"
     ],
-    "giay": 34.584
+    "giay": 57.125
   },
   {
     "ten": "Dựng bản chạy thật thử nghiệm (nuxt generate, SITE_URL giả, cờ bỏ qua chặn ngoặc) cho các mục chạy thật",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      ".output-chay-that: 47 địa chỉ"
-    ],
-    "giay": 24.73
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Khóa dịch đủ vi và en",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "181 khóa vi, 181 khóa en, 149 khóa tĩnh dùng trong mã"
-    ],
-    "giay": 0.012
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Nội dung hợp kiểu (mô hình mục 5)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "72 file, 23 bộ sưu tập: than_bai_en 8, bai_viet 8, cai_dat 1, cau_hoi 2, chung_chi 1, doi_ngu 3, doi_tac 1, du_an 3, hang_muc 15, khach_hang 1, nhom 4, san_pham 2, tai_lieu 5, chinh_sach_trang 1, du_an_trang 1, giai_phap_trang 1, gioi_thieu 1, kien_thuc_trang 1, lien_he_trang 1, tai_lieu_trang 1, trang_chu 1, trang_khung 9, trang_nhan 1",
-      "soát chặt (không cho khóa lạ) theo mo-hinh-noi-dung.mjs"
-    ],
-    "giay": 0.119
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Nội dung đủ vi và en, cờ chờ duyệt",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "392 khối chữ đủ vi và en",
-      "48 khối tiếng Anh giữ chỗ \"[English draft pending Vietnamese approval]\"",
-      "55/64 file còn tiếng Việt nháp, 64 file còn tiếng Anh nháp (trang_thai)",
-      "i18n/locales/en.json: _enDaDuyet = false"
-    ],
-    "giay": 0.057
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Bảng câu chữ CSV đã nhập đủ",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "CSV 301 dòng, 46 dòng chờ",
-      "164 dòng CSV không còn trong content/ (đã xóa / viết lại bằng trang quản trị): chung-lap-lai-004, chung-lap-lai-005, chung-lap-lai-006, chung-lap-lai-007, chung-lap-lai-008, chung-lap-lai-009, chung-lap-lai-010, chung-lap-lai-011, chung-lap-lai-017, chung-lap-lai-018, chung-lap-lai-019, chung-lap-lai-020, …",
-      "2 đích không còn (Phase 2 đổi mô hình): home-034 → tin-tuc/mau-1.md#ngay, tin-tuc-006 → tin-tuc/mau-1.md#ngay",
-      "xếp: 85 noi-dung, 11 bo, 18 i18n, 12 gop, 11 dan-xuat = 137",
-      "NOI_DUNG_THEO_CSV = false: không so với bản sinh từ CSV"
-    ],
-    "giay": 0.052
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Ngoặc vuông chỉ ở dòng chờ",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "20/46 dòng chờ còn ngoặc vuông ở cả hai ngôn ngữ; 3 đã điền nội dung thật bằng trang quản trị; 135 chỗ chờ Phase 2 (không mã CSV: ngoặc vuông ở cả hai ngôn ngữ, hoặc bản en giữ chỗ); không chỗ nào khác có ngoặc vuông"
-    ],
-    "giay": 0.053
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Soát token (màu, phông, cỡ chữ, điểm gãy, màu tím)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "86 file nguồn, 2759 mã màu đã soát sắc độ",
-      "146 màu trong token.css đối chiếu nguồn: có trong v9 / DAC-TA mục 6, ngoại lệ 4 màu (#B3261E, #0F7A8C, #1373C4, #0D7A8F)"
-    ],
-    "giay": 0.106
+    "lyDo": "không chọn (--chi)"
+  },
+  {
+    "ten": "Trang DTS Gateway khớp catalogue (04-mau-tai-lieu/catalogue)",
+    "boQua": true,
+    "dat": true,
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Mã băm logo (SHA-256)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "CẢNH BÁO: 01-goc/Logo_DTS.png có thêm khối caBX (C2PA) so với lúc ghi SHA256SUMS.txt; bỏ khối đó thì khớp, phần hình không đổi",
-      "public/logo-dts.png SHA-256 920c5c19c9565e6a…"
-    ],
-    "giay": 0.021
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2: không trùng mã trong từng ngôn ngữ (nhóm, hạng mục, trang AI; bài viết; dự án)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "/giai-phap/<mã> (nhóm, hạng mục, trang AI): 20 mục, không trùng mã vi / en",
-      "/kien-thuc/<mã> (bài viết): 8 mục, không trùng mã vi / en",
-      "/du-an/<mã> (dự án): 3 mục, không trùng mã vi / en",
-      "/san-pham/<mã> (sản phẩm): 2 mục, không trùng mã vi / en",
-      "4 nhóm, 15 hạng mục, 6 liên kết liên quan"
-    ],
-    "giay": 0.045
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 5: \"hỗ trợ\" kèm tên giao thức chỉ trong bảng thông số sản phẩm, ở dạng chờ xác nhận; khuôn trang sản phẩm mục 5",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "110 trang dựng sẵn (vi, en), 4 bảng thông số: không câu nào ngoài bảng có \"hỗ trợ\"/\"support\" kèm tên giao thức; trong bảng, giá trị có tên giao thức còn ngoặc vuông; khuôn sáu khối mục 5"
-    ],
-    "giay": 0.158
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 5: trang Năng lực đủ giao thức, tiêu chuẩn mục 12.2, dẫn theo DEC-59; không \"áp dụng\" trước tên giao thức",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "/nang-luc: đủ 12 mục 12.2 (Modbus RTU, Modbus TCP, DLMS/COSEM, OPC UA, MQTT, HTTPS/REST API, RS-485, Ethernet, Wi-Fi, 4G, ISO 50001, ISA-95), câu mẫu giao thức, \"kết nối qua\", \"áp dụng ISO 50001\", \"thiết kế theo … ISA-95\"",
-      "3515 câu trên mọi trang: không có \"áp dụng\" / \"apply\" đứng trước tên giao thức trong cùng câu"
-    ],
-    "giay": 0.113
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 5: không logo hãng (ảnh chỉ từ nguồn của website, không tên hãng ở Sản phẩm, Đối tác)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "848 thẻ ảnh trên các trang dựng sẵn chỉ từ nguồn của website; trang Sản phẩm, Đối tác không có tên hãng thiết bị; dữ liệu mẫu không có logo"
-    ],
-    "giay": 0.145
+    "lyDo": "không chọn (--chi)"
   },
   {
-    "ten": "Phase 2 bước 6: đủ 16 biểu tượng lục giác (15 hạng mục, trang AI), đúng kiểu nét; sơ đồ kiến trúc đúng bốn hạng mục 1.1–1.4, dữ liệu hợp lệ",
+    "ten": "Phase 2 bước 6: đủ 17 biểu tượng lục giác (16 hạng mục, trang AI), đúng kiểu nét; sơ đồ kiến trúc đúng bốn hạng mục 1.1–1.4, dữ liệu hợp lệ",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "16 biểu tượng (15 hạng mục + trang AI), 16 vật thể khác nhau, file tĩnh khớp nguồn, đúng kiểu nét",
-      "sơ đồ kiến trúc: 4 hạng mục (1.1, 1.2, 1.3, 1.4), 4 nút suy luận chờ soát; đã duyệt: chưa"
-    ],
-    "giay": 0.047
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2: chạy thật không lộ nội dung nháp (HTML, _payload.json)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "chạy thật: 43 file (HTML, _payload.json, 23 sql_dump); 181 câu của 63 file nháp / mẫu, 62 giá trị ngôn ngữ chưa duyệt của bản ghi đã duyệt — không file nào chứa",
-      "ghi chú: 17 chỗ chờ (ngoặc vuông) của bản ghi đã duyệt còn trong dữ liệu gửi trình duyệt (khối tự ẩn hoặc chỗ đang chặn chạy thật; không phải nội dung nháp)"
-    ],
-    "giay": 0.188
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Trang chủ Phase 2: chạy thật — không có nhãn MẪU, không có dữ liệu mẫu",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "chạy thật: 2 file trang chủ (HTML, _payload.json vi/en; 2 payload giải mã bằng devalue, dò bản ghi mau: true), 18 câu của dữ liệu mẫu — không có nhãn MẪU, không có dữ liệu mẫu"
-    ],
-    "giay": 0.042
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2: chạy thật — menu, chân trang không trỏ trang nháp",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "chạy thật: 12 trang, 93 liên kết menu / chân trang đều trỏ trang đã duyệt"
-    ],
-    "giay": 0.052
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 7: sẵn sàng chạy thật — danh sách việc chủ dự án phải làm (ngoặc vuông, MẪU trên trang đã duyệt; báo tin, không trượt)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "bản dựng chạy thật .output-chay-that (dựng với cờ bỏ qua chặn — bản thử nghiệm): 2 trang đã duyệt còn chỗ chặn",
-      "nội dung nguồn: 21 chỗ ngoặc vuông trong bản ghi đã duyệt (có thể gồm khối tự ẩn ở chạy thật)",
-      "VIỆC CHỦ DỰ ÁN PHẢI LÀM TRƯỚC KHI CHẠY THẬT:",
-      "- `/`: \"[danh mục giao thức theo mục 12.2, sau khi kỹ sư DTS xác nhận phiên bản hiện hành]\"; \"[cần bổ sung thời hạn bảo hành]\"",
-      "- `/chinh-sach-bao-mat`: \"[Nội dung chính sách bảo mật do công ty cung cấp: thông tin cá nhân thu qua biểu mẫu liên hệ, mục đích sử dụng, thời gian lưu giữ, quyền của người gửi và cách liên hệ.]\"",
-      "Chỗ cần bổ sung trong nội dung nguồn (bản ghi đã duyệt; có thể gồm khối tự ẩn ở chạy thật):",
-      "- `cai-dat.yml (vi)`: quy_trinh.buoc[4].ket_qua: \"[cần bổ sung thời hạn bảo hành]\"; nhan.cho_noi_dung: \"[cần bổ sung nội dung]\"",
-      "- `tai-lieu/ho-so-nang-luc.yml (vi)`: so_trang: \"[Số trang]\"; ngay_cap_nhat: \"[Ngày cập nhật]\"",
-      "- `trang/chinh-sach-bao-mat.yml (vi)`: noi_dung[0]: \"[Nội dung chính sách bảo mật do công ty cung cấp: thông tin cá nhân thu qua biểu mẫu liên hệ, mục đích sử dụng, thời gian lưu giữ, quyền của người gửi và cách liên hệ.]\"",
-      "- `trang/gioi-thieu.yml (vi)`: van_hoa.mo_ta: \"[Nội dung về văn hóa, giá trị và con người DTS do công ty cung cấp.]\"; van_hoa.gia_tri[0].ten: \"[Giá trị 1]\"; van_hoa.gia_tri[0].mo_ta: \"[Mô tả ngắn.]\"; van_hoa.gia_tri[1].ten: \"[Giá trị 2]\"; van_hoa.gia_tri[1].mo_ta: \"[Mô tả ngắn.]\"; van_hoa.gia_tri[2].ten: \"[Giá trị 3]\"; van_hoa.gia_tri[2].mo_ta: \"[Mô tả ngắn.]\"; dinh_huong.tam_nhin.mo_ta: \"[cần bổ sung tầm nhìn do DTS cung cấp]\"; dinh_huong.su_menh.mo_ta: \"[cần bổ sung sứ mệnh do DTS cung cấp]\"; thu_ngo.noi_dung[0]: \"[cần bổ sung thư ngỏ do DTS cung cấp]\"",
-      "- `trang/trang-chu.yml (vi)`: nen_tang.mo_ta: \"[danh mục giao thức theo mục 12.2, sau khi kỹ sư DTS xác nhận phiên bản hiện hành]\"; du_an.mo_ta: \"[cần bổ sung khi có dự án thật]\"; doi_ngu.mo_ta: \"[số năm]\"; doi_ngu.mo_ta: \"[các lĩnh vực]\"; doi_ngu.mo_ta: \"[cần bổ sung khi chốt nhân sự: vai trò, chuyên môn, số năm kinh nghiệm theo từng nhóm]\"; lien_he.tu_kiem_tra.ghi_chu: \"[cần đối chiếu luật trước khi làm công cụ]\"",
-      "mục này chỉ báo tin, không trượt; lệnh dựng chạy thật (DTS_CHE_DO=chay-that) dừng khi còn chỗ chặn, trừ khi đặt DTS_BO_QUA_CHAN_NGOAC=1"
-    ],
-    "danhSach": {
-      "banDung": [
-        {
-          "diaChi": "/",
-          "cho": [
-            {
-              "loai": "ngoac",
-              "doan": "[danh mục giao thức theo mục 12.2, sau khi kỹ sư DTS xác nhận phiên bản hiện hành]"
-            },
-            {
-              "loai": "ngoac",
-              "doan": "[cần bổ sung thời hạn bảo hành]"
-            }
-          ]
-        },
-        {
-          "diaChi": "/chinh-sach-bao-mat",
-          "cho": [
-            {
-              "loai": "ngoac",
-              "doan": "[Nội dung chính sách bảo mật do công ty cung cấp: thông tin cá nhân thu qua biểu mẫu liên hệ, mục đích sử dụng, thời gian lưu giữ, quyền của người gửi và cách liên hệ.]"
-            }
-          ]
-        }
-      ],
-      "nguon": [
-        {
-          "tep": "cai-dat.yml",
-          "ngonNgu": "vi",
-          "truong": "quy_trinh.buoc[4].ket_qua",
-          "doan": "[cần bổ sung thời hạn bảo hành]"
-        },
-        {
-          "tep": "cai-dat.yml",
-          "ngonNgu": "vi",
-          "truong": "nhan.cho_noi_dung",
-          "doan": "[cần bổ sung nội dung]"
-        },
-        {
-          "tep": "tai-lieu/ho-so-nang-luc.yml",
-          "ngonNgu": "vi",
-          "truong": "so_trang",
-          "doan": "[Số trang]"
-        },
-        {
-          "tep": "tai-lieu/ho-so-nang-luc.yml",
-          "ngonNgu": "vi",
-          "truong": "ngay_cap_nhat",
-          "doan": "[Ngày cập nhật]"
-        },
-        {
-          "tep": "trang/chinh-sach-bao-mat.yml",
-          "ngonNgu": "vi",
-          "truong": "noi_dung[0]",
-          "doan": "[Nội dung chính sách bảo mật do công ty cung cấp: thông tin cá nhân thu qua biểu mẫu liên hệ, mục đích sử dụng, thời gian lưu giữ, quyền của người gửi và cách liên hệ.]"
-        },
-        {
-          "tep": "trang/gioi-thieu.yml",
-          "ngonNgu": "vi",
-          "truong": "van_hoa.mo_ta",
-          "doan": "[Nội dung về văn hóa, giá trị và con người DTS do công ty cung cấp.]"
-        },
-        {
-          "tep": "trang/gioi-thieu.yml",
-          "ngonNgu": "vi",
-          "truong": "van_hoa.gia_tri[0].ten",
-          "doan": "[Giá trị 1]"
-        },
-        {
-          "tep": "trang/gioi-thieu.yml",
-          "ngonNgu": "vi",
-          "truong": "van_hoa.gia_tri[0].mo_ta",
-          "doan": "[Mô tả ngắn.]"
-        },
-        {
-          "tep": "trang/gioi-thieu.yml",
-          "ngonNgu": "vi",
-          "truong": "van_hoa.gia_tri[1].ten",
-          "doan": "[Giá trị 2]"
-        },
-        {
-          "tep": "trang/gioi-thieu.yml",
-          "ngonNgu": "vi",
-          "truong": "van_hoa.gia_tri[1].mo_ta",
-          "doan": "[Mô tả ngắn.]"
-        },
-        {
-          "tep": "trang/gioi-thieu.yml",
-          "ngonNgu": "vi",
-          "truong": "van_hoa.gia_tri[2].ten",
-          "doan": "[Giá trị 3]"
-        },
-        {
-          "tep": "trang/gioi-thieu.yml",
-          "ngonNgu": "vi",
-          "truong": "van_hoa.gia_tri[2].mo_ta",
-          "doan": "[Mô tả ngắn.]"
-        },
-        {
-          "tep": "trang/gioi-thieu.yml",
-          "ngonNgu": "vi",
-          "truong": "dinh_huong.tam_nhin.mo_ta",
-          "doan": "[cần bổ sung tầm nhìn do DTS cung cấp]"
-        },
-        {
-          "tep": "trang/gioi-thieu.yml",
-          "ngonNgu": "vi",
-          "truong": "dinh_huong.su_menh.mo_ta",
-          "doan": "[cần bổ sung sứ mệnh do DTS cung cấp]"
-        },
-        {
-          "tep": "trang/gioi-thieu.yml",
-          "ngonNgu": "vi",
-          "truong": "thu_ngo.noi_dung[0]",
-          "doan": "[cần bổ sung thư ngỏ do DTS cung cấp]"
-        },
-        {
-          "tep": "trang/trang-chu.yml",
-          "ngonNgu": "vi",
-          "truong": "nen_tang.mo_ta",
-          "doan": "[danh mục giao thức theo mục 12.2, sau khi kỹ sư DTS xác nhận phiên bản hiện hành]"
-        },
-        {
-          "tep": "trang/trang-chu.yml",
-          "ngonNgu": "vi",
-          "truong": "du_an.mo_ta",
-          "doan": "[cần bổ sung khi có dự án thật]"
-        },
-        {
-          "tep": "trang/trang-chu.yml",
-          "ngonNgu": "vi",
-          "truong": "doi_ngu.mo_ta",
-          "doan": "[số năm]"
-        },
-        {
-          "tep": "trang/trang-chu.yml",
-          "ngonNgu": "vi",
-          "truong": "doi_ngu.mo_ta",
-          "doan": "[các lĩnh vực]"
-        },
-        {
-          "tep": "trang/trang-chu.yml",
-          "ngonNgu": "vi",
-          "truong": "doi_ngu.mo_ta",
-          "doan": "[cần bổ sung khi chốt nhân sự: vai trò, chuyên môn, số năm kinh nghiệm theo từng nhóm]"
-        },
-        {
-          "tep": "trang/trang-chu.yml",
-          "ngonNgu": "vi",
-          "truong": "lien_he.tu_kiem_tra.ghi_chu",
-          "doan": "[cần đối chiếu luật trước khi làm công cụ]"
-        }
-      ]
-    },
-    "giay": 0.051
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 7: chạy thật — trang đã duyệt không còn MẪU, ngoặc vuông; mọi liên kết nội bộ chỉ trỏ trang đã dựng",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "chạy thật: 11 trang dựng sẵn; 75 liên kết nội bộ đều trỏ trang đã dựng",
-      "BẢN DỰNG THỬ NGHIỆM (DTS_BO_QUA_CHAN_NGOAC=1): 2 trang đã duyệt còn chỗ chặn — không dùng để chạy thật; danh sách ở mục \"Sẵn sàng chạy thật\"",
-      "/: [danh mục giao thức theo mục 12.2, sau khi kỹ sư DTS xác nhận phiên bản hiện hành] | [cần bổ sung thời hạn bảo hành]",
-      "/chinh-sach-bao-mat: [Nội dung chính sách bảo mật do công ty cung cấp: thông tin cá nhân thu qua biểu mẫu liên hệ, mục đích sử dụng, thời gian lưu giữ, quyền của người gửi và cách liên hệ.]",
-      "0 trang có tên ở ngôn ngữ kia (đều có bản ngôn ngữ đó)"
-    ],
-    "giay": 0.091
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phông tự lưu",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "12 file woff2 tự lưu"
-    ],
-    "giay": 0.187
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 7: từ cấm (mục 1.3, 1.4, DEC-13, DEC-51; cả tiếng Anh) trên mọi trang dựng sẵn — bản đang kiểm và bản chạy thật",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "ban-thu (kiem-day-du-2): 111 trang dựng sẵn (cả trang nội bộ), 0 lần xuất hiện từ cấm",
-      "chay-that (.output-chay-that): 11 trang dựng sẵn (cả trang nội bộ), 0 lần xuất hiện từ cấm",
-      "từ cấm: đầu mối, bảng điều khiển (phần mềm gọi là \"màn hình giám sát\"), thiết kế thiết bị, hệ thống thực thi sản xuất (dùng \"hệ thống điều hành sản xuất\"), firmware (đứng một mình), hàng đầu, toàn diện, vượt trội, tư vấn, Quý khách, miễn phí, không thu phí, không tính phí, báo giá, dự toán, giá, consult / consulting, free of charge / for free, quote / quotation, price / pricing, estimate / cost estimate, leading, comprehensive, outstanding, superior, dashboard (phần mềm: \"monitoring screen\"), Dear customer; \"giá\" trừ \"đánh giá\", \"báo giá\" (mục riêng), \"giá trị\", \"giá đỡ\", \"giá kệ\", \"giá treo\"; không bắt \"chi phí\"; ngoại lệ có lý do: 0"
-    ],
-    "giay": 0.26
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 7: SEO kỹ thuật — robots.txt, sitemap.xml, canonical, hreflang, JSON-LD (Organization, BreadcrumbList, Article, Product, FAQPage), ảnh chia sẻ: hợp lệ, địa chỉ tuyệt đối theo SITE_URL",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "[kiem-day-du-2] sitemap.xml: 100 địa chỉ (đúng danh sách trang có ở chế độ ban-thu), địa chỉ tuyệt đối theo http://localhost:4173",
-      "[kiem-day-du-2] chế độ ban-thu, SITE_URL http://localhost:4173: 100 trang; JSON-LD Organization 100, BreadcrumbList 92, Article 16, Product 4; canonical, hreflang, og:image tuyệt đối, chỉ trỏ trang có ở chế độ dựng",
-      "[.output-chay-that] sitemap.xml: 5 địa chỉ (đúng danh sách trang có ở chế độ chay-that), địa chỉ tuyệt đối theo https://example.invalid",
-      "[.output-chay-that] chế độ chay-that, SITE_URL https://example.invalid: 5 trang; JSON-LD Organization 5, BreadcrumbList 4; canonical, hreflang, og:image tuyệt đối, chỉ trỏ trang có ở chế độ dựng"
-    ],
-    "giay": 0.369
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 7: trang có hai ngôn ngữ thì đủ hai bản, nối hreflang; trang một ngôn ngữ không có hreflang sang ngôn ngữ kia",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "[kiem-day-du-2] chế độ ban-thu: 50 trang đủ hai ngôn ngữ nối hreflang hai chiều; 0 trang chỉ một ngôn ngữ, không có hreflang sang ngôn ngữ kia",
-      "[.output-chay-that] chế độ chay-that: 0 trang đủ hai ngôn ngữ nối hreflang hai chiều; 5 trang chỉ một ngôn ngữ, không có hreflang sang ngôn ngữ kia"
-    ],
-    "giay": 0.211
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 7: liên kết nội bộ theo lien_quan, nhãn công nghệ, bài viết ↔ hạng mục (mục 16)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "[kiem-day-du-2] chế độ ban-thu: 130 liên kết mong đợi (nhóm ↔ hạng mục, lien_quan, nhãn công nghệ, bài viết ↔ hạng mục) đều có trong nội dung trang",
-      "[.output-chay-that] chế độ chay-that: 0 liên kết mong đợi (nhóm ↔ hạng mục, lien_quan, nhãn công nghệ, bài viết ↔ hạng mục) đều có trong nội dung trang"
-    ],
-    "giay": 0.201
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2: 12 dòng chuyển hướng 301 — máy chủ tĩnh (mã và đích)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "máy chủ tĩnh của bộ kiểm, chế độ ban-thu: 12 dòng, 24 địa chỉ thử đều 301 đúng đích; đích trả 200"
-    ],
-    "giay": 0.175
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Liên kết nội bộ, hreflang, đổi ngôn ngữ, 404",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "bắt cả lỗi console (mức error) trên mọi trang và trang 404",
-      "48 trang, 3426 thẻ liên kết, 100 địa chỉ khác nhau, 8 địa chỉ 404"
-    ],
-    "giay": 108.915
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2: menu, chân trang theo mục 3.1, 3.2 — không \"Theo công nghệ\", số cột bảng Giải pháp = số nhóm, một liên kết AI, liên kết có thật vi/en, nhóm gập trên điện thoại",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "chế độ ban-thu",
-      "/: bảng Giải pháp 4 cột, 15 hạng mục, 1 liên kết AI",
-      "/: 39 liên kết menu và chân trang",
-      "/en: bảng Giải pháp 4 cột, 15 hạng mục, 1 liên kết AI",
-      "/en: 39 liên kết menu và chân trang",
-      "74 địa chỉ khác nhau được gọi thử"
-    ],
-    "giay": 6.812
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2: chạy thật — trang chưa duyệt không được dựng sẵn, gọi thử trả 404",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "chạy thật: 100 địa chỉ đã biết, 95 chưa duyệt không được dựng; 5 đã duyệt có file"
-    ],
-    "giay": 0.07
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 5: đủ tám bài Kiến thức đúng mục 13 (thứ tự đăng, tiêu đề nguyên văn, nhóm, nhãn ai, tác giả, mã en, liên kết hạng mục hai chiều, ba bài ở trang chủ)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "8 dòng mục 13 (đọc từ DTS-QUYET-DINH-PHASE-2.md) — 8 bài kỹ thuật trong content/bai-viet/",
-      "16 trang bài (vi/en): h1, tác giả, nhãn chờ soát, liên kết hạng mục; trang hạng mục, trang AI dẫn ngược về bài; khối 6 trang chủ ba bài đầu"
-    ],
-    "giay": 0.322
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 5: mọi liên kết trên các trang bước 5 trả 200 ở hai ngôn ngữ (bản thử)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "44 trang bước 5 (vi, en) trả 200; 100 địa chỉ nội bộ khác nhau được gọi, đều 200 (không chuyển hướng); liên kết trong nội dung đúng ngôn ngữ"
-    ],
-    "giay": 0.432
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 6: trang thật không dùng hình chờ duyệt (hinh-duyet ngoài tám hình p2 đã duyệt), sơ đồ kể chuyện, lục giác tự vẽ; sơ đồ kiến trúc chỉ khi đã duyệt",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "2 hình + 33 biểu tượng chờ duyệt; 136 file nguồn, 112 trang dựng sẵn (trừ /noi-bo) không dùng; tám hình p2 đã duyệt nằm trong app/assets/hinh/"
-    ],
-    "giay": 0.186
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 6: Bảng duyệt hình đủ mục Đợt 3; giảm chuyển động tắt hết; lục giác vẽ một lần; sơ đồ kể chuyện theo cuộn; sơ đồ kiến trúc dừng khi ra khỏi màn hình",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "Đợt 3 đủ 7 mục có ghi chú và ô Duyệt trống, 16 lục giác, 4 sơ đồ kiến trúc, 1 sơ đồ kể chuyện",
-      "giảm chuyển động: 0 hoạt ảnh chạy, 0 rAF/0,8 s, nét lục giác đủ, sơ đồ kể chuyện đứng yên (số đã hiện)",
-      "lục giác: 32/32 đã vẽ nét khi cuộn tới, 0 hoạt ảnh lặp",
-      "sơ đồ kể chuyện: gói x 110 → 470 → 650 theo cuộn, bước 01 → 03 → 04; cuộn ngược về 470; 0 hoạt ảnh tự chạy",
-      "sơ đồ kiến trúc: 1 hoạt ảnh chạy khi thấy (một gói), 0 khi ra khỏi màn hình"
-    ],
-    "giay": 9.912
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 6: mọi hình có hoạt ảnh trên trang chủ, trang Giải pháp, Bảng duyệt hình dừng khi ra khỏi màn hình (1440, 390); trang duyệt đứng ở mục tĩnh không tốn luồng chính",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "/ (1440px): 16 vị trí cuộn, 0 lượt hoạt ảnh chạy ngoài màn hình",
-      "/giai-phap (1440px): 9 vị trí cuộn, 0 lượt hoạt ảnh chạy ngoài màn hình",
-      "/noi-bo/duyet-hinh (1440px): 40 vị trí cuộn, 0 lượt hoạt ảnh chạy ngoài màn hình",
-      "/ (390px): 32 vị trí cuộn, 0 lượt hoạt ảnh chạy ngoài màn hình",
-      "/giai-phap (390px): 20 vị trí cuộn, 0 lượt hoạt ảnh chạy ngoài màn hình",
-      "/noi-bo/duyet-hinh (390px): 64 vị trí cuộn, 0 lượt hoạt ảnh chạy ngoài màn hình",
-      "Bảng duyệt hình đứng ở mục tĩnh (3.3), CPU chậm 4 lần: luồng chính bận 0%"
-    ],
-    "giay": 90.582
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Bản dịch hiện trên trang",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [],
-    "giay": 52.433
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Logo trên trang",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "1440px logo menu: chênh với file logo đang dùng (bản nhẹ) 0.0/255, phần tư lớn nhất 0.0",
-      "390px logo menu: chênh với file logo đang dùng (bản nhẹ) 0.0/255, phần tư lớn nhất 0.0",
-      "2 trang × 2 bề rộng × 2 logo; so điểm ảnh với file logo đang dùng — bản nhẹ — vẽ trên nền trắng (toàn vùng ≤ 4, mỗi phần tư ngang ≤ 6); lưới 36 điểm chống che; soát clip-path, mask, filter, opacity, overflow của ảnh và mọi tổ tiên"
-    ],
-    "giay": 13.321
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Khung menu, logo, chân trang so với mốc Phase 2 (7 trang × 390/768/1440, ±4px)",
     "boQua": true,
     "dat": true,
-    "lyDo": "TẠM BỎ QUA (Phase 2): chờ chủ dự án duyệt mốc giao diện Phase 2 (ảnh ứng viên: kiem/moc-phase-2/ung-vien/; chấp nhận bằng `npm run nhan-moc`). Không tự coi ứng viên là mốc đã duyệt"
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Bề rộng, tràn ngang",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "bề rộng 390, 768, 981, 1100, 1280, 1440, 1920"
-    ],
-    "giay": 17.745
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Bàn phím",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [],
-    "giay": 5.747
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Tương phản và trợ năng (axe-core)",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "4359 lượt chữ đạt tương phản ≥ 4.5:1 (axe-core, WCAG 2.2 AA, cả trang; bước 4: thêm trang chủ vi/en khi chuyển động bình thường)",
-      "402 chỗ axe không tự đo được (nền chuyển sắc/ảnh): đo ở mục \"Tương phản đo bằng điểm ảnh\""
+      "4261 lượt chữ đạt tương phản ≥ 4.5:1 (axe-core, WCAG 2.2 AA, cả trang; bước 4: thêm trang chủ vi/en khi chuyển động bình thường)",
+      "545 chỗ axe không tự đo được (nền chuyển sắc/ảnh): đo ở mục \"Tương phản đo bằng điểm ảnh\""
     ],
-    "giay": 159.985
+    "giay": 174.046
   },
   {
     "ten": "Tương phản đo bằng điểm ảnh (mọi chữ)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "10090 dòng chữ đo bằng điểm ảnh nền thật (22 trang × 2 bề rộng + bảng lĩnh vực, menu điện thoại, nút Liên hệ khi rê chuột; bước 4: đầu trang chủ khi chuyển động bình thường, quầng theo con trỏ dưới câu chủ đề / đoạn mô tả / nút kêu gọi; chữ chuyển sắc đo từng màu của dải)",
-      "thấp nhất 4.02:1 — \"optimize operations and energy\" (390px /en quầng theo con trỏ ở câu chủ đề)"
-    ],
-    "giay": 172.853
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Giảm chuyển động",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "bình thường: 124 hoạt ảnh đang chạy, 280 phần tử có chuyển tiếp",
-      "giảm chuyển động (48 trang): 0 hoạt ảnh, 0 phần tử có chuyển tiếp"
-    ],
-    "giay": 68.547
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Dừng chuyển động khi ra khỏi màn hình / thẻ ẩn",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "23 hoạt ảnh; dải kêu gọi dừng khi ngoài màn hình, chạy lại khi vào; mọi hoạt ảnh dừng khi thẻ ẩn, kể cả sau khi cuộn làm Vue vá lại class"
-    ],
-    "giay": 2.505
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Trang Giải pháp, nhóm, hạng mục: ảnh chụp và khung so với mốc Phase 2 (390/768/1440)",
     "boQua": true,
     "dat": true,
-    "lyDo": "TẠM BỎ QUA (Phase 2): chờ chủ dự án duyệt mốc giao diện Phase 2 (ảnh ứng viên: kiem/moc-phase-2/ung-vien/; chấp nhận bằng `npm run nhan-moc`). Không tự coi ứng viên là mốc đã duyệt"
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Chuyển động SVG, lưới hạt: không SMIL, tắt khi giảm, dừng khi ẩn",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "260 file trong bản dựng không có thẻ <animate>/<animateTransform>/<set>; app/assets/hinh khớp tai-san",
-      "app/assets/hinh-duyet: 43 SVG (10 có chuyển động CSS), không SMIL, không script",
-      "giảm chuyển động: 48 trang không còn thẻ SMIL; 16 trang mới không gọi requestAnimationFrame lặp, không hoạt ảnh",
-      "bình thường (16 trang mới): lưới hạt chạy khi đầu trang hiện, dừng khi ra khỏi màn hình và khi thẻ ẩn; sơ đồ, quy trình chạy/dừng theo màn hình; không hoạt ảnh liên tục nào ngoài vùng [data-co-dung]"
-    ],
-    "giay": 131.604
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Câu hỏi thường gặp: bàn phím, ARIA",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "2 trang × 2 câu hỏi (content/cau-hoi/, gan_voi do-dem-giam-sat-nang-luong): nút trong tiêu đề, aria-expanded, aria-controls → role=\"region\" + aria-labelledby, hidden khi đóng; Tab tới, Enter mở, Space đóng, có viền focus"
-    ],
-    "giay": 2.488
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "SEO từng trang (tiêu đề, mô tả theo ngôn ngữ)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "48 trang (bước 3, trang chủ bước 4, các trang bước 5 kể cả chi tiết dự án, bài viết, chính sách bảo mật): <title>, mô tả, og:description (bước 5 thêm og:title) lấy từ content/ đúng ngôn ngữ"
-    ],
-    "giay": 0.216
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Không phủ màu, không nghiêng vùng chữ nền trắng khi rê chuột (mục 8.1)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "1440px: 123 khối có chữ trên 13 trang, 542 lần rê chuột (từng dòng chữ), 3907 lần so nền dưới dòng chữ nền sáng",
-      "390px: 123 khối có chữ trên 13 trang, 619 lần rê chuột (từng dòng chữ), 4559 lần so nền dưới dòng chữ nền sáng",
-      "trang: /, /giai-phap, /giai-phap/nang-luong, /giai-phap/tu-dong-hoa, /giai-phap/phan-mem, /giai-phap/thiet-ke-theo-yeu-cau, /giai-phap/do-dem-giam-sat-nang-luong, /gioi-thieu, /du-an, /du-an/mau-1, /san-pham/tai-lieu, /kien-thuc, /lien-he; chuyển động bình thường; rê lên từng dòng chữ của mỗi khối, so nền mọi dòng chữ nền sáng trước/sau; kiểm không xoay/nghiêng/phối cảnh chữ; 4 luồng song song (bước 6)"
-    ],
-    "giay": 175.368
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Trang chủ: ảnh chụp và khung so với mốc Phase 2 (390/768/1440)",
     "boQua": true,
     "dat": true,
-    "lyDo": "TẠM BỎ QUA (Phase 2): chờ chủ dự án duyệt mốc giao diện Phase 2 (ảnh ứng viên: kiem/moc-phase-2/ung-vien/; chấp nhận bằng `npm run nhan-moc`). Không tự coi ứng viên là mốc đã duyệt"
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Trang chủ: câu chủ đề và các khối đủ ở vi/en",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "/ và /en (bước 4, bảy khối): câu chủ đề, dòng phụ mục 1.2, cụm chuyển sắc, một nút kêu gọi tới Liên hệ; thẻ lĩnh vực và dải nhóm theo yêu cầu, mỗi thẻ mở bằng nhu cầu; câu khối 3 \"từ các điểm đo\", chuỗi bốn bước, sơ đồ, màn hình giám sát có nhãn dữ liệu mô phỏng và chú thích; năm bước; thẻ dự án, câu chờ, dải logo, nhãn MẪU; dải đội ngũ, câu khối 6, bài viết mới; một dải kêu gọi với lời mời khối 7 và liên kết công cụ tự kiểm tra; <title>, mô tả, og — đúng content/ theo ngôn ngữ; /en không còn chữ tiếng Việt ngoài phần tử có lang=\"vi\""
-    ],
-    "giay": 2.321
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Trang chủ: chuyển động chỉ transform/opacity, không giật khung",
-    "dat": true,
-    "loi": [],
+    "dat": false,
+    "loi": [
+      "1440px, CPU chậm 4 lần: p95 khoảng cách khung 41.7 ms > 34"
+    ],
     "ghiChu": [
-      "80 hoạt ảnh/chuyển tiếp (keyframe, hiện dần khi cuộn) khác nhau trên / và /en (cuộn hết trang; chuyển tiếp trạng thái khi rê chuột không tính): phần tử HTML chỉ transform/opacity; trong SVG thêm stroke-dashoffset/dasharray (.trc, .flow, .gz của v9)",
-      "hoạt ảnh HTML (4 đang chạy, SVG dừng): 0 lần tính lại bố cục trong 2 giây",
-      "1440px, CPU bình thường: 301 khung/5 s, p95 16.9 ms, lớn nhất 18.8 ms, 0 long task, việc luồng chính 865 ms/5 s, tính bố cục 301 lần",
-      "1440px, CPU chậm 4 lần: 302 khung/5 s, p95 16.8 ms, lớn nhất 19.4 ms, 0 long task, việc luồng chính 2916 ms/5 s, tính bố cục 303 lần",
-      "390px, CPU chậm 4 lần: 301 khung/5 s, p95 16.8 ms, lớn nhất 19.8 ms, 0 long task, việc luồng chính 2802 ms/5 s, tính bố cục 302 lần",
-      "v9 cùng phép đo (1440px, CPU chậm 4 lần): 300 khung/5 s, p95 16.8 ms, việc luồng chính 4594 ms/5 s",
+      "79 hoạt ảnh/chuyển tiếp (keyframe, hiện dần khi cuộn) khác nhau trên / và /en (cuộn hết trang; chuyển tiếp trạng thái khi rê chuột không tính): phần tử HTML chỉ transform/opacity; trong SVG thêm stroke-dashoffset/dasharray (.trc, .flow, .gz của v9)",
+      "hoạt ảnh HTML (6 đang chạy, SVG dừng): 0 lần tính lại bố cục trong 2 giây",
+      "1440px, CPU bình thường: 601 khung/5 s, p95 8.4 ms, lớn nhất 11.3 ms, 0 long task, việc luồng chính 2065 ms/5 s, tính bố cục 603 lần",
+      "1440px, CPU chậm 4 lần: 232 khung/5 s, p95 41.7 ms, lớn nhất 41.8 ms, 0 long task, việc luồng chính 5056 ms/5 s, tính bố cục 234 lần",
+      "390px, CPU chậm 4 lần: 410 khung/5 s, p95 16.8 ms, lớn nhất 33.3 ms, 0 long task, việc luồng chính 5016 ms/5 s, tính bố cục 412 lần",
+      "v9 cùng phép đo (1440px, CPU chậm 4 lần): 192 khung/5 s, p95 33.4 ms, việc luồng chính 5066 ms/5 s",
       "ngưỡng: không long task; bình thường p95 ≤ 20 ms, không khung > 50 ms; CPU chậm 4 lần p95 ≤ 34 ms; HTML không tính lại bố cục (≤ 2 lần/2 s). Đo bằng Chrome không giao diện: chỉ để so, máy thật có GPU nhẹ hơn"
     ],
-    "giay": 45.992
+    "giay": 46.867
   },
   {
     "ten": "Trang chủ: dừng chuyển động khi ra khỏi màn hình / thẻ ẩn",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "đầu trang chủ: 50 hoạt ảnh lặp (trong đó hình ba tầng); chạy khi hiện, dừng khi cuộn ra khỏi màn hình, chạy lại khi cuộn về, dừng khi thẻ ẩn; lưới hạt dừng requestAnimationFrame"
-    ],
-    "giay": 4.108
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Giảm chuyển động: chuyển động theo con trỏ đứng yên",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "giảm chuyển động, 1440 và 390px: 5 vùng (đầu trang chủ vi/en, đầu trang con, lưới thẻ lĩnh vực và \"Yêu cầu khác\"), 48 điểm rê chuột; so style viết thẳng và transform tính được của 2398 phần tử trước/sau: không đổi"
-    ],
-    "giay": 16.739
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Trang chủ Phase 2: đủ bảy khối theo thứ tự, khối 3 có nhãn \"dữ liệu mô phỏng\", không còn khối Giải pháp tiêu biểu, không có chữ \"kiểm toán năng lượng\"",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "bản ban-thu",
-      "/: man-dau → linh-vuc → nen-tang → quy-trinh → du-an → doi-ngu → lien-he",
-      "/en: man-dau → linh-vuc → nen-tang → quy-trinh → du-an → doi-ngu → lien-he",
-      "khối 3 có nhãn dữ liệu mô phỏng; không còn khối Giải pháp tiêu biểu, dải Yêu cầu khác; không có chữ \"kiểm toán năng lượng\" (kể cả <title>, mô tả) — 1440 và 390px"
-    ],
-    "giay": 4.309
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Trang chủ Phase 2: màn hình giám sát — trang chủ bản tĩnh không bộ đếm; bản sống ≤ 1 bộ đếm khi thấy, 0 khi ra khỏi màn hình / thẻ ẩn, không gọi khi giảm chuyển động",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "trang chủ: bản tĩnh, 0 lần setInterval, đồng hồ \"Cập nhật 14:30\"",
-      "bản sống (trang duyệt): đang thấy 1 bộ đếm, Cập nhật 14:30 → Cập nhật 14:40; ra khỏi màn hình 0 bộ đếm, đồng hồ Cập nhật 14:40 → Cập nhật 14:40; thẻ ẩn 0 bộ đếm, Cập nhật 14:45 → Cập nhật 14:45",
-      "giảm chuyển động: 0 lần setInterval"
-    ],
-    "giay": 27.505
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Sản phẩm, Kiến thức, Liên hệ: ảnh chụp và khung so với mốc Phase 2 (390/768/1440)",
     "boQua": true,
     "dat": true,
-    "lyDo": "TẠM BỎ QUA (Phase 2): chờ chủ dự án duyệt mốc giao diện Phase 2 (ảnh ứng viên: kiem/moc-phase-2/ung-vien/; chấp nhận bằng `npm run nhan-moc`). Không tự coi ứng viên là mốc đã duyệt"
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Trang bước 5: nội dung đủ vi/en, đúng content/",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "2 ngôn ngữ × 6 trang (Giới thiệu, Dự án, chi tiết dự án mau-1, Tài liệu và tải về ở /san-pham/tai-lieu, Liên hệ, Chính sách bảo mật; Phase 2 bước 2 bỏ phần Tin tức; bước 5: Giới thiệu thêm câu chủ đề, tầm nhìn, sứ mệnh, thư ngỏ; Kiến thức, Sản phẩm, Về DTS có mục kiểm riêng): h1, đoạn văn, nhãn, thẻ (thứ tự, liên kết chi tiết đúng ngôn ngữ), dải \"Trang mẫu\" khi còn bản mẫu, thông tin doanh nghiệp từ cai-dat.yml, ngày theo ngôn ngữ, nhãn ô nhập, lựa chọn, liên kết Chính sách bảo mật — đúng câu trong content/ và i18n; /en không còn chữ tiếng Việt ngoài phần tử lang=\"vi\" (soát cả aria-label, alt, title, placeholder)"
-    ],
-    "giay": 13.642
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Biểu mẫu liên hệ: trình duyệt chặn dữ liệu sai, bàn phím, trình đọc màn hình",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "/lien-he, /en/contact (bản tĩnh): ô gắn nhãn, required, vùng role=\"status\"/\"alert\", ô bẫy ẩn (aria-hidden, tabindex −1, 1px); thứ tự Tab năm ô → liên kết Chính sách bảo mật → nút gửi; viền focus; để trống (bấm Enter) và điện thoại sai: không gửi lên máy chủ, báo dưới từng ô (aria-invalid, aria-describedby) và tóm tắt, con trỏ về ô sai đầu tiên; dữ liệu đúng trên bản tĩnh: báo \"không kết nối được máy chủ\", không báo đã gửi — câu báo đúng ngôn ngữ (i18n)"
-    ],
-    "giay": 9.733
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Logo bản nhẹ: so điểm ảnh với logo gốc (1x/2x/3x), không tải file gốc",
-    "dat": false,
-    "loi": [
-      "1x 390px logo menu: trên vùng có hình (2290 điểm) bản nhẹ lệch màu trung bình 2.44/255, chênh trung bình kênh lớn nhất 16.40 so với file gốc (màu 160.2,158.7,193.5 so với 157.8,156.2,191.3; ngưỡng 2.5/16): đổi màu?"
-    ],
-    "ghiChu": [
-      "public/logo/logo-dts-113.png vùng có hình: chênh từng kênh ≤ 0.00, p99 0, lệch màu trung bình 0.00",
-      "public/logo/logo-dts-113.png 7.9 KB: chênh với gốc thu cùng cỡ 0.00/255 (dải dọc lớn nhất 0.00, alpha 0.00)",
-      "public/logo/logo-dts-113.webp vùng có hình: chênh từng kênh ≤ 0.00, p99 0, lệch màu trung bình 0.00",
-      "public/logo/logo-dts-113.webp 5.3 KB: chênh với gốc thu cùng cỡ 0.00/255 (dải dọc lớn nhất 0.00, alpha 0.00)",
-      "public/logo/logo-dts-448.png 45.3 KB: chênh với gốc thu cùng cỡ 0.00/255 (dải dọc lớn nhất 0.00, alpha 0.00)",
-      "public/logo/logo-dts-448.webp 25.3 KB: chênh với gốc thu cùng cỡ 0.00/255 (dải dọc lớn nhất 0.00, alpha 0.00)",
-      "8 file bản nhẹ tổng 160.6 KB (file gốc 1439 KB)",
-      "1x 1440px logo menu vùng có hình: lệch màu trung bình 1.44, chênh kênh 10.41",
-      "1x 1440px logo menu: logo-dts-224.webp (224px cho 106px), chênh với file gốc 4.18/255, dải dọc lớn nhất 4.96",
-      "1x 1440px logo chân trang vùng có hình: lệch màu trung bình 2.15, chênh kênh 12.11",
-      "1x 1440px logo chân trang: logo-dts-224.webp (224px cho 131px), chênh với file gốc 4.39/255, dải dọc lớn nhất 5.25",
-      "1x 390px logo menu vùng có hình: lệch màu trung bình 2.44, chênh kênh 16.40",
-      "1x 390px logo chân trang vùng có hình: lệch màu trung bình 2.15, chênh kênh 12.11",
-      "2x 1440px logo menu vùng có hình: lệch màu trung bình 1.60, chênh kênh 9.95",
-      "2x 1440px logo menu: logo-dts-337.webp (337px cho 213px), chênh với file gốc 3.04/255, dải dọc lớn nhất 3.72",
-      "2x 1440px logo chân trang vùng có hình: lệch màu trung bình 0.93, chênh kênh 9.91",
-      "2x 1440px logo chân trang: logo-dts-337.webp (337px cho 261px), chênh với file gốc 2.84/255, dải dọc lớn nhất 3.38",
-      "2x 390px logo menu vùng có hình: lệch màu trung bình 1.60, chênh kênh 9.95",
-      "2x 390px logo chân trang vùng có hình: lệch màu trung bình 0.93, chênh kênh 9.91",
-      "3x 1440px logo menu vùng có hình: lệch màu trung bình 0.91, chênh kênh 8.37",
-      "3x 1440px logo menu: logo-dts-448.webp (448px cho 319px), chênh với file gốc 2.21/255, dải dọc lớn nhất 2.83",
-      "3x 1440px logo chân trang vùng có hình: lệch màu trung bình 1.95, chênh kênh 7.58",
-      "3x 1440px logo chân trang: logo-dts-448.webp (448px cho 392px), chênh với file gốc 2.02/255, dải dọc lớn nhất 2.51",
-      "3x 390px logo menu vùng có hình: lệch màu trung bình 0.91, chênh kênh 8.37",
-      "3x 390px logo chân trang vùng có hình: lệch màu trung bình 1.95, chênh kênh 7.58",
-      "ngưỡng: file so với gốc thu cùng cỡ ≤ 1/255 (dải dọc ≤ 2, alpha ≤ 1); trên trang ở 1x/2x/3x, 1440 và 390px, menu và chân trang: so với file gốc vẽ cùng cỡ ≤ 7/255 (dải dọc ≤ 9); 48 trang không tải file gốc"
-    ],
-    "giay": 74.064
+    "boQua": true,
+    "dat": true,
+    "lyDo": "không chọn (--chi)"
   },
   {
-    "ten": "Biểu tượng trang (favicon tạm, thu nhỏ từ logo gốc)",
+    "ten": "Biểu tượng trang (favicon phương án A, xuất từ favicon.svg)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "/favicon.ico 16px: chênh với logo gốc thu nhỏ 1.83/255",
-      "/favicon.ico 32px: chênh với logo gốc thu nhỏ 1.75/255",
-      "/favicon.ico 48px: chênh với logo gốc thu nhỏ 1.72/255",
-      "/favicon-32.png: chênh với logo gốc thu nhỏ 1.75/255",
-      "/apple-touch-icon.png: chênh với logo gốc thu nhỏ 1.04/255",
-      "48 trang khai báo favicon.ico (16/32/48) và apple-touch-icon (180); BẢN TẠM chờ chủ dự án duyệt: thu nhỏ phần có hình của logo gốc lên ô vuông trắng, không vẽ mới"
-    ],
-    "giay": 0.353
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phông: chỉ nạp kiểu cần dùng, không nghiêng / đậm giả",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "khai báo: italic 400, italic 500, normal 400, normal 500, normal 600, normal 700; dùng: italic 400, italic 500, normal 400, normal 500, normal 600, normal 700 (48 trang × 1440/390px, bảng lĩnh vực / menu điện thoại mở; kể cả 56 lượt chữ trong SVG nhúng, font-synthesis của từng chữ)",
+      "khai báo: italic 400, italic 500, normal 400, normal 500, normal 600, normal 700; dùng: italic 400, italic 500, normal 400, normal 500, normal 600, normal 700 (44 trang × 1440/390px, bảng lĩnh vực / menu điện thoại mở; kể cả 133 lượt chữ trong SVG nhúng, font-synthesis của từng chữ)",
       "italic 400: /en 390px <text class=\"\"> (trong SVG) \"Solutions\"",
       "italic 500: /en 390px <div class=\"ten-phu-nho\"> \"Quản lý và tối ưu năng l\""
     ],
-    "giay": 47.837
+    "giay": 51.324
   },
   {
     "ten": "Bàn phím mọi trang: bỏ qua menu, thứ tự Tab, viền focus, không bị che, bẫy focus menu điện thoại",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "48 trang ở 1440px: \"Bỏ qua menu\" → <main>; 2114 lần dừng Tab, đúng thứ tự DOM, không sót, có viền focus, không bị thanh menu che",
-      "390/768/980px: menu thu gọn mở giữ focus bên trong (30 lần Tab, Shift+Tab / Tab vòng giữa logo và nút menu), Esc đóng và trả focus về nút menu, menu đóng thì Tab không vào mục ẩn"
-    ],
-    "giay": 53.364
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Cấu trúc trang: landmark, một h1, thứ tự tiêu đề, ảnh có mô tả, ngôn ngữ",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "48 trang: một main / banner / contentinfo, nav có tên, mọi chữ trong landmark; 518 tiêu đề (một h1, không nhảy bậc); 424 ảnh có alt; 836 SVG ẩn hoặc có tên; /en: chữ Việt (kể cả trong SVG, thuộc tính) đều trong lang=\"vi\""
-    ],
-    "giay": 23.544
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phóng to 200% / 400% (reflow 320px)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "48 trang × 320×256 (400%) và 640×512 (200%): không cuộn ngang, không chữ tràn khung, nút menu hiện; menu mở vừa / cuộn được (/, /en/contact)"
-    ],
-    "giay": 34.535
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Tăng tương phản (prefers-contrast: more)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "prefers-contrast: more, 54 lượt trang (28 trang 1440px + 6 trang 390px): 5773 dòng chữ đo bằng điểm ảnh, ngưỡng 7:1 (chữ lớn 4,5:1, WCAG 1.4.6 mức AAA); thấp nhất 5.27:1 — \"02\" (1440px /gioi-thieu)"
-    ],
-    "giay": 49.56
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Chế độ màu cưỡng bức (forced-colors)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "logo menu ở màu cưỡng bức tối: chênh với chế độ thường 0.00/255",
-      "logo chân trang ở màu cưỡng bức tối: chênh với chế độ thường 0.00/255",
-      "forced-colors (bảng màu tối và sáng) × 24 trang 1440px: 3916 lượt chữ ≥ 4,5:1 trên nền hệ thống, không chữ trong suốt; 62 lượt hình minh họa giữ màu gốc trên nền tối; tấm nền logo trắng; nút còn viền; viền focus; ảnh bao-cao/kiem/anh/buoc-6/mau-cuong-buc-toi-trang-chu.jpg"
-    ],
-    "giay": 25.524
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Firefox và WebKit — Firefox: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang",
     "boQua": true,
-    "dat": false,
-    "loi": [],
-    "ghiChu": [],
-    "lyDo": "Firefox của Playwright không khởi động được trên máy này: browserType.launch: spawn UNKNOWN",
-    "giay": 0.065
+    "dat": true,
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Firefox và WebKit — WebKit: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "WebKit 27.2: 48 trang × 390/1440px (mở được, không lỗi script, không tràn ngang, phông nạp, một h1), menu máy tính (rê, bàn phím, Esc), đổi ngôn ngữ giữ trang, menu điện thoại, biểu mẫu bản tĩnh (vi/en), giảm chuyển động",
-      "ảnh: bao-cao/kiem/anh/trinh-duyet/; WebKit của Playwright chỉ xấp xỉ Safari — Safari thật (macOS, iPhone) và Chrome Android thật cần kiểm tay"
-    ],
-    "giay": 189.637
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Firefox và WebKit — Edge: menu, đổi ngôn ngữ, biểu mẫu, giảm chuyển động, không tràn ngang",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "Edge 158.0.4370.45: 48 trang × 390/1440px (mở được, không lỗi script, không tràn ngang, phông nạp, một h1), menu máy tính (rê, bàn phím, Esc), đổi ngôn ngữ giữ trang, menu điện thoại, biểu mẫu bản tĩnh (vi/en), giảm chuyển động",
-      "ảnh: bao-cao/kiem/anh/trinh-duyet/; WebKit của Playwright chỉ xấp xỉ Safari — Safari thật (macOS, iPhone) và Chrome Android thật cần kiểm tay"
-    ],
-    "giay": 140.21
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Lighthouse (điện thoại giả lập)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "/: hiệu năng 94, trợ năng 100, thực hành tốt 100, SEO 69; LCP 1.1 s; Total size was 512 KiB",
-      "/en/about: hiệu năng 99, trợ năng 100, thực hành tốt 100, SEO 69; LCP 1.1 s; Total size was 377 KiB",
-      "/giai-phap/nang-luong: hiệu năng 100, trợ năng 100, thực hành tốt 100, SEO 69; LCP 1.1 s; Total size was 431 KiB",
-      "/en/contact: hiệu năng 100, trợ năng 100, thực hành tốt 100, SEO 69; LCP 0.9 s; Total size was 374 KiB",
-      "hiệu năng chưa đặt ngưỡng (DAC-TA mục 11); trợ năng ≥ 90"
-    ],
-    "giay": 47.372
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Lighthouse trang chủ (hiệu năng, LCP)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "/: hiệu năng 93, trợ năng 100; LCP 1.1 s (phần tử: section.hero > div.khung > div.chu > p), FCP 1.1 s, TBT 308 ms, CLS 0.000; 512 KiB; 3 phiên Chrome mới (LCP ms / hiệu năng): 1187/93, 1056/90, 1130/97",
-      "/en: hiệu năng 99, trợ năng 100; LCP 1.1 s (phần tử: section.hero > div.khung > div.chu > h1#chu-de), FCP 1.1 s, TBT 128 ms, CLS 0.033; 487 KiB; 3 phiên Chrome mới (LCP ms / hiệu năng): 1091/99, 1057/100, 1057/98",
-      "ngưỡng: hiệu năng ≥ 70, LCP ≤ 2.5 s (phần tử chữ; ảnh logo ≤ 3.5 s), TBT ≤ 400 ms, CLS ≤ 0.1, trợ năng ≥ 90; trung vị 3 lần đo, mỗi lần một phiên Chrome mới có lượt khởi động (vòng sửa 1 bước 6)"
-    ],
-    "giay": 120.632
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Lighthouse mọi trang vi/en (ngưỡng đặt sau lần đo đầu)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "48 trang: hiệu năng 89–100, trợ năng 100–100, thực hành tốt 100–100, SEO 100–100; LCP 906–3468 ms (phần tử LCP là logo ở: /lien-he); TBT ≤ 372 ms; CLS ≤ 0.091; tổng tải 374–512 KiB",
-      "không trang nào phải đo lại",
-      "ngưỡng (đặt sau lần đo đầu, DAC-TA mục 11): hiệu năng ≥ 90, trợ năng 100, thực hành tốt 100, SEO 100, LCP ≤ 2500 ms khi phần tử LCP là chữ, ≤ 3500 ms khi là ảnh logo, ≤ 4000 ms và hiệu năng ≥ 85 khi là ảnh dự án (vượt mục tiêu 2,5 s của Google, xem kiem/lighthouse-do.mjs), TBT ≤ 400 ms, CLS ≤ 0.1, tổng tải ≤ 600 KiB; bảng từng trang: bao-cao/kiem/lighthouse-moi-trang.json"
-    ],
-    "giay": 411.233
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Trang quản trị Nuxt Studio (bản máy chủ)",
     "dat": true,
     "loi": [],
     "ghiChu": [
-      "dựng bản máy chủ: 243 địa chỉ dựng sẵn",
+      "dựng bản máy chủ: 224 địa chỉ dựng sẵn",
       "không khóa: /_studio có, trả 404 \"chưa cấu hình đăng nhập\"",
-      "bản máy chủ trả có nén: /:br, /:gzip, gioi-thieu:br, gioi-thieu:gzip, contact:br, contact:gzip, DX69rZW7.js:br, DX69rZW7.js:gzip, entry.B99ixuxz.css:br, entry.B99ixuxz.css:gzip",
+      "bản máy chủ trả có nén: /:br, /:gzip, gioi-thieu:br, gioi-thieu:gzip, contact:br, contact:gzip, BF4V1Izd.js:br, BF4V1Izd.js:gzip, entry.DZw85E7m.css:br, entry.DZw85E7m.css:gzip",
       "có khóa thử: /_studio → GitHub OAuth (scope \"user:email repo\", callback /__nuxt_studio/auth/github)"
     ],
-    "giay": 76.384
+    "giay": 89.356
   },
   {
     "ten": "Phase 2: 12 dòng chuyển hướng 301 — bản máy chủ Node, routeRules (mã và đích)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "bản máy chủ Node, chế độ ban-thu: 12 dòng, 24 địa chỉ thử đều 301 đúng đích; đích trả 200"
-    ],
-    "giay": 0.838
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Lighthouse bản máy chủ Node (nuxt build, bản triển khai): /, /lien-he, /giai-phap/do-dem-giam-sat-nang-luong — ngưỡng như Lighthouse mọi trang",
-    "dat": true,
-    "loi": [],
+    "dat": false,
+    "loi": [
+      "/: hiệu năng 73 < 90",
+      "/: LCP 4555 ms > 2500 ms",
+      "/: TBT 435 ms > 400 ms",
+      "/giai-phap/do-dem-giam-sat-nang-luong: hiệu năng 87 < 90",
+      "/giai-phap/do-dem-giam-sat-nang-luong: TBT 466 ms > 400 ms"
+    ],
     "ghiChu": [
-      "/: hiệu năng 91, trợ năng 100, thực hành tốt 100, SEO 100 (bản thử: không tính is-crawlable); LCP 1186 ms, TBT 380 ms, CLS 0; 487 KiB (3 phiên: 1207/92, 1186/84, 1079/91)",
-      "/lien-he: hiệu năng 91, trợ năng 100, thực hành tốt 100, SEO 100 (bản thử: không tính is-crawlable); LCP 3331 ms, TBT 117 ms, CLS 0; 371 KiB (3 phiên: 3332/91, 3331/91, 3313/91)",
-      "/giai-phap/do-dem-giam-sat-nang-luong: hiệu năng 98, trợ năng 100, thực hành tốt 100, SEO 100 (bản thử: không tính is-crawlable); LCP 927 ms, TBT 180 ms, CLS 0.015; 436 KiB (3 phiên: 927/97, 931/98, 927/98)",
+      "/: hiệu năng 73, trợ năng 100, thực hành tốt 100, SEO 100 (bản thử: không tính is-crawlable); LCP 4555 ms, TBT 435 ms, CLS 0; 525 KiB (3 phiên: 1232/92, 4555/68, 4562/73)",
+      "/lien-he: hiệu năng 90, trợ năng 100, thực hành tốt 100, SEO 100 (bản thử: không tính is-crawlable); LCP 3085 ms, TBT 217 ms, CLS 0; 407 KiB (3 phiên: 3063/91, 3092/86, 3085/90)",
+      "/giai-phap/do-dem-giam-sat-nang-luong: hiệu năng 87, trợ năng 100, thực hành tốt 100, SEO 100 (bản thử: không tính is-crawlable); LCP 1238 ms, TBT 466 ms, CLS 0.021; 498 KiB (3 phiên: 1238/87, 1173/88, 3587/78)",
       "bản máy chủ Node (nuxt build, có Nuxt Studio); ngưỡng như \"Lighthouse mọi trang\": hiệu năng ≥ 90, trợ năng / thực hành tốt / SEO 100, TBT ≤ 400 ms, CLS ≤ 0.1, tổng tải ≤ 600 KiB"
     ],
-    "giay": 173.078
+    "giay": 208.218
   },
   {
     "ten": "Biểu mẫu liên hệ: máy chủ kiểm dữ liệu, bẫy thư rác, thời gian điền, giới hạn tần suất",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "máy chủ (đã cấu hình SMTP giả): 17 yêu cầu sai/thư rác bị chặn đúng mã (422 từng ô, 400 bi-chan / qua-nhanh / het-han; gồm ô bẫy kiểu mảng/số, nhu cầu \"1abc\", CRLF trong họ tên/đơn vị), thân 1 MB → 413 (có và không có content-length), phiếu tự ký bằng 4 khóa đoán được và phiếu của lần khởi động khác → het-han, không lọt thư; đối chứng dữ liệu đúng ra 1 thư; dùng lại phiếu đó → het-han; nhật ký có dòng chặn, không ghi họ tên, số điện thoại",
-      "giới hạn tần suất: 3 lần/10 phút → lần 4 trả 429 qua-nhieu có Retry-After; đổi X-Forwarded-For không thoát khi chưa bật NUXT_LIEN_HE_TIN_PROXY; bật thì mỗi IP đếm riêng, IP lấy ở cuối header (header kiểu nginx \"<giả>, <thật>\" đổi phần giả vẫn bị 429), IPv6 gom theo /64"
-    ],
-    "giay": 7.19
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Biểu mẫu liên hệ: chưa cấu hình / gửi lỗi — báo lỗi, ghi nhật ký, không giả vờ đã gửi",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "bản máy chủ không có biến NUXT_LIEN_HE_*: POST trả 503 chua-cau-hinh, nhật ký ghi \"CHƯA GỬI ĐƯỢC … thiếu biến môi trường …\"; giao diện vi/en báo đúng câu \"chưa gửi được\", không báo đã gửi, giữ dữ liệu đã nhập",
-      "đã cấu hình nhưng máy SMTP không trả lời: 502 loi-gui, nhật ký ghi lỗi gửi thư, giao diện báo \"chưa gửi được do lỗi khi chuyển thư\""
-    ],
-    "giay": 27.383
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Biểu mẫu liên hệ: gửi tới máy SMTP giả cục bộ — đúng hộp thư, đúng nội dung",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "máy SMTP giả chạy cục bộ 127.0.0.1:2526 (smtp-server, không gửi ra mạng); bản máy chủ với NUXT_LIEN_HE_SMTP_HOST/PORT/GUI_TU/GUI_DEN; điền và gửi qua giao diện: /lien-he chỉ bằng bàn phím (gõ, Tab, mũi tên trong ô chọn, Enter trên nút), /en/contact bằng chuột; mỗi lần đúng 1 thư tới hop-thu-cong-ty@dts.test, người gửi, tiêu đề, đủ năm trường, nhu cầu theo tiếng Việt, ngôn ngữ trang; giao diện báo \"đã gửi\" đúng ngôn ngữ và xóa dữ liệu đã nhập"
-    ],
-    "giay": 15.96
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Biểu mẫu liên hệ: giới hạn tần suất, phiếu đã dùng còn sau khởi động lại; phiếu không mất khi chưa gửi được",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "bản máy chủ, NUXT_LIEN_HE_TEP_LUU (SQLite) + khóa ký cố định, giới hạn 2 lần/10 phút, IP giả qua X-Forwarded-For: SMTP không trả lời → 502 hai lần cùng phiếu (không het-han), lần 3 → 429; khởi động lại cùng file → IP đó vẫn 429, phiếu đó gửi được (1 thư); khởi động lại lần nữa → phiếu đã gửi được bị het-han (0 thư); file khác → không bị chặn, chưa cấu hình → 503 hai lần cùng phiếu, sau đó phiếu đó gửi được"
-    ],
-    "giay": 11.033
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Quy tắc mở rộng Phase 2: thêm file hạng mục → có trang vi/en, trang nhóm, menu, sơ đồ trang XML",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "dựng thử chung 32 s (thư mục tạm, content/ đã trả lại): hạng mục mới có trang vi/en, hreflang, liên quan, menu, cuối trang nhóm, sơ đồ trang XML"
-    ],
-    "giay": 31.625
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Quy tắc mở rộng Phase 2: thêm file dự án, bài viết, sản phẩm, tài liệu → có trang, danh sách, liên kết",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "thêm file dự án, bài viết, sản phẩm, tài liệu: có trang hai ngôn ngữ, có trong trang danh sách, bài ↔ hạng mục, menu Sản phẩm, dòng tài liệu và file PDF"
-    ],
-    "giay": 0.016
+    "lyDo": "không chọn (--chi)"
   },
   {
     "ten": "Phase 2 bước 7: công tắc ẩn hiện từng khối (cai-dat.yml) — tắt khối thì khối biến mất, trang không vỡ; mã khớp bảng công tắc",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "42 lời gọi công tắc trong mã, 38 công tắc trong bảng",
-      "console sạch trên 10 trang đã tắt khối",
-      "lần 2: tắt trang_chu.linh_vuc, trang_chu.quy_trinh, trang_chu.doi_ngu_kien_thuc, trang_chu.lien_he — đủ bảy khối trang chủ đều đã thử tắt",
-      "dựng thử với 9 công tắc tắt (trang_chu.man_dau, trang_chu.nen_tang, trang_chu.du_an, khuon_giai_phap.pham_vi, san_pham.so_do, kien_thuc.tin_tuc_su_kien, doi_tac.chung_chi, lien_he.ban_do, chung.dai_keu_goi): khối biến mất, trang còn một h1, menu, chân trang; khối trang chủ còn lại giữ thứ tự"
-    ],
-    "giay": 44.897
+    "lyDo": "không chọn (--chi)"
   },
   {
-    "ten": "Console sạch trên mọi trang bản tĩnh (48 trang, theo danh sách trang; không log, cảnh báo, lỗi)",
+    "ten": "Console sạch trên mọi trang bản tĩnh (44 trang, theo danh sách trang; không log, cảnh báo, lỗi)",
+    "boQua": true,
     "dat": true,
-    "loi": [],
-    "ghiChu": [
-      "48 trang (Chrome 1440px, cuộn hết trang): 0 dòng console / lỗi script"
-    ],
-    "giay": 42.315
+    "lyDo": "không chọn (--chi)"
   }
 ]
