@@ -224,6 +224,7 @@ cong_tac:
     tinh_nang: true
     thong_so: true
     so_do: true
+    lap_dat: true
     tai_lieu: true
     cau_hoi: true
   gioi_thieu:

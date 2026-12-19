@@ -1,7 +1,8 @@
-# Phase 2, bước 2 (KE-HOACH-PHASE-2.md; DTS-QUYET-DINH-PHASE-2.md mục 12). Bước 5: khuôn trang sản phẩm mục 5.
-# Nội dung do Claude soạn từ mục 12.1 (không thêm thông số): trạng thái nhap, chờ chủ dự án và kỹ sư DTS duyệt.
-# Quy tắc DEC-59 / mục 12.2: chữ "hỗ trợ" kèm tên giao thức CHỈ dùng trong bảng thông số (thong_so) và chỉ cho những gì phiên bản
-# hiện hành đã chạy thật, sau khi kỹ sư DTS xác nhận; tới lúc đó giá trị giữ ngoặc vuông. Không trưng logo hãng thiết bị.
+# DTS Gateway. 19/12/2026 (05-website/CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 16): câu chữ lấy thẳng từ catalogue đã chốt —
+# 04-mau-tai-lieu/catalogue/build_catalogue.py, khối SAN_PHAM['dts-gateway'] (DEC-94 đến DEC-111). Sửa catalogue thì sửa file này
+# theo (không chép tay từ PDF). Bản tiếng Việt đã duyệt qua catalogue; bản tiếng Anh chờ. Danh sách đồng hồ tương thích giữ nháp
+# (trạng thái riêng) tới khi kỹ sư DTS soát. Quy tắc DEC-59: chữ "hỗ trợ" kèm tên giao thức chỉ dùng trong bảng thông số.
+# Không trưng logo hãng đồng hồ. Ảnh thiết bị: hình dựng 3D bản 6 (04-mau-tai-lieu/decal-gateway/ban-6/anh/), thay khi có ảnh chụp.
 ma: dts-gateway
 ma_en: dts-gateway
 thu_tu: 1
@@ -9,97 +10,422 @@ loai: thiet-bi
 ten:
   vi: "DTS Gateway"
   en: "DTS Gateway"
+loai_thiet_bi: "Industrial IoT Gateway"
 tom_tat:
-  vi: "Thiết bị phần cứng kết nối với điểm đo, truyền dữ liệu về máy chủ."
-  en: "Hardware device that connects to metering points and transmits data to the server."
+  vi: "Gateway thu thập dữ liệu đồng hồ đo điện năng cho môi trường công nghiệp."
+  en: "[English draft pending Vietnamese approval]"
 tong_quan:
-  - vi: "DTS Gateway là thiết bị phần cứng của nền tảng DTS, kết nối với điểm đo và truyền dữ liệu về máy chủ."
+  - vi: "DTS Gateway là thiết bị phần cứng của nền tảng DTS, thu thập dữ liệu từ các đồng hồ đo điện năng qua RS-485 (Modbus RTU) và truyền về máy chủ qua mạng 4G LTE hoặc Wi-Fi."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "[cần kỹ sư DTS xác nhận: mô tả phiên bản hiện hành của thiết bị]"
-    en: "[pending confirmation by DTS engineers: description of the current device version]"
-tinh_nang:
-  - vi: "Kết nối với thiết bị đo tại điểm đo."
+  - vi: "Thiết bị lưu dữ liệu khi mất kết nối và tự động truyền bù khi mạng được khôi phục. DTS Gateway gắn trên thanh DIN 35 mm và hoạt động liên tục trong môi trường công nghiệp."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Thu thập dữ liệu đo và truyền về máy chủ của nền tảng DTS."
-    en: "[English draft pending Vietnamese approval]"
-  - vi: "[cần kỹ sư DTS xác nhận: các tính năng khác của phiên bản hiện hành]"
-    en: "[pending confirmation by DTS engineers: other features of the current version]"
-anh:
-  vi: "[cần bổ sung: ảnh thật của thiết bị DTS Gateway, chụp trên nền sạch]"
-  en: "[pending: actual photo of the DTS Gateway device on a clean background]"
-thong_so:
+hinh_anh:
+  - tep: /san-pham/dts-gateway/goc-chinh.webp
+    rong: 1000
+    cao: 979
+    mo_ta:
+      vi: "Thiết bị DTS Gateway gắn thanh DIN, nhìn chéo từ phía trước"
+      en: "[English draft pending Vietnamese approval]"
+nhom_tinh_nang:
+  - hinh: cong-to
+    ten:
+      vi: "Thu thập dữ liệu"
+      en: "[English draft pending Vietnamese approval]"
+    muc:
+      - vi: "Thu thập dữ liệu từ đồng hồ đo điện năng qua giao tiếp RS-485, giao thức Modbus RTU."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Kết nối nhiều đồng hồ đo điện năng trên cùng một đường RS-485, mỗi đồng hồ một địa chỉ Modbus."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Đọc các thông số điện do đồng hồ cung cấp: điện áp, dòng điện, công suất, điện năng, hệ số công suất, sóng hài…"
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Chu kỳ thu thập dữ liệu cấu hình được."
+        en: "[English draft pending Vietnamese approval]"
+  - hinh: may-chu
+    ten:
+      vi: "Truyền dữ liệu"
+      en: "[English draft pending Vietnamese approval]"
+    muc:
+      - vi: "Truyền dữ liệu về máy chủ qua mạng 4G LTE hoặc Wi-Fi."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Tự động chuyển đổi giữa Wi-Fi và 4G theo điều kiện mạng."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Quản lý trạng thái truyền nhận và xác nhận dữ liệu với máy chủ."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Dữ liệu truyền về máy chủ được xác thực bằng HMAC-SHA256, bảo đảm đúng nguồn gốc và toàn vẹn trên đường truyền."
+        en: "[English draft pending Vietnamese approval]"
+  - hinh: du-lieu
+    ten:
+      vi: "Lưu trữ và độ tin cậy"
+      en: "[English draft pending Vietnamese approval]"
+    muc:
+      - vi: "Bộ nhớ lưu trữ dữ liệu độc lập, hạn chế mất dữ liệu khi gián đoạn Internet."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Tự động truyền bù dữ liệu đã lưu khi kết nối mạng được khôi phục."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Cơ chế chống treo bảo đảm thiết bị hoạt động liên tục."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Đồng hồ thời gian thực (RTC) có pin dự phòng CR2032."
+        en: "[English draft pending Vietnamese approval]"
+  - hinh: cau-hinh
+    ten:
+      vi: "Giám sát và vận hành"
+      en: "[English draft pending Vietnamese approval]"
+    muc:
+      - vi: "Giám sát hoạt động và trạng thái kết nối của thiết bị từ xa."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Đèn LED và còi báo hiệu trạng thái, cảnh báo."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Lắp đặt thuận tiện trên thanh DIN 35 mm tiêu chuẩn."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Thiết lập nhanh tại hiện trường bằng công tắc DIP: chọn loại đồng hồ, cài đặt Wi-Fi."
+        en: "[English draft pending Vietnamese approval]"
+ung_dung:
+  - hinh: nha-may
+    ten:
+      vi: "Giám sát điện năng nhà máy, nhà xưởng"
+      en: "[English draft pending Vietnamese approval]"
+  - hinh: toa-nha
+    ten:
+      vi: "Giám sát điện năng tòa nhà"
+      en: "[English draft pending Vietnamese approval]"
+  - hinh: tu-dien
+    ten:
+      vi: "Tủ điện phân phối và tủ điện điều khiển"
+      en: "[English draft pending Vietnamese approval]"
+  - hinh: pdca
+    ten:
+      vi: "Hệ thống quản lý năng lượng"
+      en: "[English draft pending Vietnamese approval]"
+  - hinh: nhung-iot
+    ten:
+      vi: "Ứng dụng IoT công nghiệp và giám sát năng lượng"
+      en: "[English draft pending Vietnamese approval]"
+  - hinh: bao-cao
+    ten:
+      vi: "Số liệu điện năng cho kiểm kê khí nhà kính"
+      en: "[English draft pending Vietnamese approval]"
+nhom_thong_so:
   - ten:
-      vi: "Giao thức thu thập dữ liệu hỗ trợ"
-      en: "Supported data acquisition protocols"
-    gia_tri:
-      vi: "[cần kỹ sư DTS xác nhận: Modbus RTU, Modbus TCP, DLMS/COSEM — chỉ ghi giao thức phiên bản hiện hành đã chạy thật]"
-      en: "[pending confirmation by DTS engineers: Modbus RTU, Modbus TCP, DLMS/COSEM — list only protocols proven in the current version]"
+      vi: "Phần cứng"
+      en: "[English draft pending Vietnamese approval]"
+    dong:
+      - ten:
+          vi: "Bộ xử lý"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "32 bit"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Bộ nhớ Flash"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "16 MB"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Đồng bộ thời gian"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Đồng hồ thời gian thực (RTC), pin CR2032"
+          en: "[English draft pending Vietnamese approval]"
   - ten:
-      vi: "Giao thức truyền dữ liệu về máy chủ hỗ trợ"
-      en: "Supported upstream protocols"
-    gia_tri:
-      vi: "[cần kỹ sư DTS xác nhận: MQTT, HTTPS/REST API]"
-      en: "[pending confirmation by DTS engineers: MQTT, HTTPS/REST API]"
+      vi: "Thu thập dữ liệu"
+      en: "[English draft pending Vietnamese approval]"
+    dong:
+      - ten:
+          vi: "Giao tiếp thiết bị đo"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "RS-485"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Giao thức thu thập hỗ trợ"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Modbus RTU"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Thông số thu thập"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Điện áp, dòng điện, công suất, điện năng, hệ số công suất, sóng hài…"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Đồng hồ đo điện năng"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Đồng hồ giao tiếp RS-485, Modbus RTU; danh sách ở khối Đấu nối và tương thích"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Số đồng hồ kết nối"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Nhiều đồng hồ trên một đường RS-485"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Chu kỳ thu thập dữ liệu"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Cấu hình được"
+          en: "[English draft pending Vietnamese approval]"
   - ten:
-      vi: "Cổng kết nối hỗ trợ"
-      en: "Supported interfaces"
-    gia_tri:
-      vi: "[cần kỹ sư DTS xác nhận: RS-232, RS-422, RS-485, Ethernet, Wi-Fi, 4G]"
-      en: "[pending confirmation by DTS engineers: RS-232, RS-422, RS-485, Ethernet, Wi-Fi, 4G]"
+      vi: "Nguồn điện"
+      en: "[English draft pending Vietnamese approval]"
+    dong:
+      - ten:
+          vi: "Điện áp nguồn cấp"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "9–30 VDC"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Công suất tiêu thụ"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Trung bình 0,8–1 W; đỉnh < 10 W"
+          en: "[English draft pending Vietnamese approval]"
   - ten:
-      vi: "Số điểm đo tối đa"
-      en: "Maximum number of metering points"
-    gia_tri:
-      vi: "[cần kỹ sư DTS xác nhận]"
-      en: "[pending confirmation by DTS engineers]"
+      vi: "Vận hành"
+      en: "[English draft pending Vietnamese approval]"
+    dong:
+      - ten:
+          vi: "Chống treo thiết bị"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Có"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Giám sát trạng thái thiết bị"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Có"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Báo hiệu, cảnh báo"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Đèn LED, còi"
+          en: "[English draft pending Vietnamese approval]"
   - ten:
-      vi: "Chu kỳ thu thập dữ liệu"
-      en: "Data acquisition interval"
-    gia_tri:
-      vi: "[cần kỹ sư DTS xác nhận]"
-      en: "[pending confirmation by DTS engineers]"
+      vi: "Truyền dữ liệu"
+      en: "[English draft pending Vietnamese approval]"
+    dong:
+      - ten:
+          vi: "Kết nối Internet"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "4G LTE, Wi-Fi"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Thẻ SIM"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Nano SIM"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Băng tần 4G"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "LTE-TDD: B34/B38/B39/B40/B41; LTE-FDD: B1/B3/B5/B8"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Băng tần Wi-Fi"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "2,4 GHz"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Dự phòng kết nối"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Tự động chuyển đổi giữa Wi-Fi và 4G theo điều kiện mạng"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Lưu trữ khi mất kết nối"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Có; tự động truyền bù khi có kết nối trở lại"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Kết nối máy chủ"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "TCP/IP qua 4G LTE hoặc Wi-Fi, giao thức dữ liệu của nền tảng DTS"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Xác thực dữ liệu"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "HMAC-SHA256: xác thực nguồn gốc, bảo đảm toàn vẹn dữ liệu"
+          en: "[English draft pending Vietnamese approval]"
   - ten:
-      vi: "Nguồn cấp"
-      en: "Power supply"
-    gia_tri:
-      vi: "[cần kỹ sư DTS xác nhận]"
-      en: "[pending confirmation by DTS engineers]"
-  - ten:
-      vi: "Kiểu lắp đặt"
-      en: "Mounting"
-    gia_tri:
-      vi: "[cần kỹ sư DTS xác nhận]"
-      en: "[pending confirmation by DTS engineers]"
-  - ten:
-      vi: "Nhiệt độ làm việc"
-      en: "Operating temperature"
-    gia_tri:
-      vi: "[cần kỹ sư DTS xác nhận]"
-      en: "[pending confirmation by DTS engineers]"
+      vi: "Cơ khí và môi trường"
+      en: "[English draft pending Vietnamese approval]"
+    dong:
+      - ten:
+          vi: "Kiểu lắp đặt"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Thanh DIN 35 mm"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Kích thước"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "70 × 87 × 60 mm (rộng × cao × sâu)"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Nhiệt độ hoạt động"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "−40 đến +85 °C"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Độ ẩm hoạt động"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "5–95 %; bo mạch chính có bảo vệ chống ẩm"
+          en: "[English draft pending Vietnamese approval]"
+      - ten:
+          vi: "Môi trường lắp đặt"
+          en: "[English draft pending Vietnamese approval]"
+        gia_tri:
+          vi: "Công nghiệp"
+          en: "[English draft pending Vietnamese approval]"
 mo_rong:
-  vi: "[cần kỹ sư DTS xác nhận: giao thức, cổng kết nối ngoài phiên bản hiện hành mà DTS phát triển theo yêu cầu]"
-  en: "[pending confirmation by DTS engineers: protocols and interfaces beyond the current version, developed on request]"
-thiet_bi_kiem_thu:
-  - loai:
-      vi: "[cần bổ sung]"
-      en: "[pending]"
-    thiet_bi:
-      vi: "[cần bổ sung]"
-      en: "[pending]"
-    giao_thuc:
-      vi: "[cần bổ sung]"
-      en: "[pending]"
-    ket_qua:
-      vi: "[cần bổ sung]"
-      en: "[pending]"
+  vi: "DTS phát triển, mở rộng tính năng theo yêu cầu của khách hàng."
+  en: "[English draft pending Vietnamese approval]"
+cong_ket_noi:
+  hinh:
+    - tep: /san-pham/dts-gateway/cong-phia-cau-dau.webp
+      rong: 384
+      cao: 441
+      mo_ta:
+        vi: "Phía cầu đấu dây, đánh số cổng 1 đến 4"
+        en: "[English draft pending Vietnamese approval]"
+    - tep: /san-pham/dts-gateway/cong-phia-dip-usb.webp
+      rong: 384
+      cao: 441
+      mo_ta:
+        vi: "Phía công tắc DIP, cổng USB, cổng nguồn DC và đèn, đánh số 5 đến 8"
+        en: "[English draft pending Vietnamese approval]"
+  dong:
+    - so: "1"
+      ten:
+        vi: "Nguồn"
+        en: "[English draft pending Vietnamese approval]"
+      chan: "V+, GND"
+      chuc_nang:
+        vi: "Nguồn cấp 9–30 VDC"
+        en: "[English draft pending Vietnamese approval]"
+    - so: "2"
+      ten:
+        vi: "Mở rộng"
+        en: "[English draft pending Vietnamese approval]"
+      chan: "CTR, NO, COM, 5V, AI1, AI2, DI"
+      chuc_nang:
+        vi: "Ngõ ra điều khiển, rơ le, ngõ vào analog và số; dự phòng mở rộng"
+        en: "[English draft pending Vietnamese approval]"
+    - so: "3"
+      ten:
+        vi: "Nối đất"
+        en: "[English draft pending Vietnamese approval]"
+      chan: "PE"
+      chuc_nang:
+        vi: "Nối đất bảo vệ"
+        en: "[English draft pending Vietnamese approval]"
+    - so: "4"
+      ten:
+        vi: "RS-485"
+        en: "[English draft pending Vietnamese approval]"
+      chan: "A+, B−"
+      chuc_nang:
+        vi: "Kết nối đồng hồ đo điện năng, Modbus RTU"
+        en: "[English draft pending Vietnamese approval]"
+    - so: "5"
+      ten:
+        vi: "Công tắc DIP"
+        en: "[English draft pending Vietnamese approval]"
+      chan: "1–7"
+      chuc_nang:
+        vi: "1–3 chọn loại đồng hồ; 4–5 dự phòng; 6 cài đặt Wi-Fi; 7 xóa dữ liệu lưu tạm"
+        en: "[English draft pending Vietnamese approval]"
+    - so: "6"
+      ten:
+        vi: "USB-B"
+        en: "[English draft pending Vietnamese approval]"
+      chuc_nang:
+        vi: "Kết nối máy tính: chẩn đoán, ghi nhật ký"
+        en: "[English draft pending Vietnamese approval]"
+    - so: "7"
+      ten:
+        vi: "Cổng nguồn DC"
+        en: "[English draft pending Vietnamese approval]"
+      chan: "DC jack"
+      chuc_nang:
+        vi: "Nguồn từ bộ đổi nguồn; dùng cổng DC hoặc cầu đấu V+/GND, một cách là đủ"
+        en: "[English draft pending Vietnamese approval]"
+    - so: "8"
+      ten:
+        vi: "Đèn PWR, STT"
+        en: "[English draft pending Vietnamese approval]"
+      chuc_nang:
+        vi: "Báo hiệu trạng thái nguồn, trạng thái dữ liệu"
+        en: "[English draft pending Vietnamese approval]"
+    - ten:
+        vi: "Bên trong vỏ"
+        en: "[English draft pending Vietnamese approval]"
+      chuc_nang:
+        vi: "Ăng-ten 4G LTE và Wi-Fi, khe Nano SIM, còi cảnh báo"
+        en: "[English draft pending Vietnamese approval]"
+so_do_hinh:
+  tep: /san-pham/dts-gateway/so-do-ket-noi.webp
+  rong: 1545
+  cao: 468
+  mo_ta:
+    vi: "Sơ đồ kết nối: nguồn cấp 9–30 VDC vào DTS Gateway; DTS Gateway nối các đồng hồ đo điện năng qua RS-485 Modbus RTU và truyền dữ liệu về máy chủ qua 4G LTE hoặc Wi-Fi"
+    en: "[English draft pending Vietnamese approval]"
 so_do_dau_noi:
-  vi: "[cần bổ sung: sơ đồ đấu nối DTS Gateway với thiết bị đo và mạng truyền dữ liệu, do kỹ sư DTS cung cấp]"
-  en: "[pending: DTS Gateway wiring diagram with metering devices and the data network, to be provided by DTS engineers]"
+  vi: "Sơ đồ nguyên lý: các đồng hồ nối song song trên cặp dây xoắn RS-485 (A với A, B với B), mỗi đồng hồ một địa chỉ Modbus."
+  en: "[English draft pending Vietnamese approval]"
+# DEC-111: một danh sách chung, không tách nhóm. PM2230, MFM383, ME337 do chủ dự án nêu đã vận hành; các mã còn lại Claude tra tài liệu
+# hãng, chưa chạy thử với DTS Gateway — cần kỹ sư DTS soát, nên khối này giữ nháp (chạy thật không hiện).
+dong_ho_tuong_thich:
+  danh_sach:
+    - hang: "Schneider Electric"
+      model: "PM2230 · PM5110 · iEM3255"
+    - hang: "Selec"
+      model: "MFM383 · MFM384-C"
+    - hang: "Meatrol"
+      model: "ME337"
+    - hang: "ABB"
+      model: "M4M 30 Modbus"
+    - hang: "Siemens"
+      model: "SENTRON PAC2200"
+    - hang: "Chint"
+      model: "DTSU666"
+    - hang: "Eastron"
+      model: "SDM630-Modbus"
+  khac:
+    vi: "Các hãng khác: đồng hồ có giao tiếp RS-485, Modbus RTU; DTS bổ sung theo yêu cầu"
+    en: "[English draft pending Vietnamese approval]"
+  trang_thai:
+    vi: nhap
+    en: nhap
+lap_dat:
+  - vi: "Lắp trên thanh DIN 35 mm tiêu chuẩn: trong tủ điện, tủ điều khiển hoặc hộp kỹ thuật có thanh DIN."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Môi trường lắp đặt: công nghiệp."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Nhiệt độ hoạt động từ −40 đến +85 °C; độ ẩm 5–95 %."
+    en: "[English draft pending Vietnamese approval]"
+  - vi: "Nguồn một chiều 9–30 VDC, cấp qua cầu đấu V+/GND hoặc cổng nguồn DC."
+    en: "[English draft pending Vietnamese approval]"
 tai_lieu:
   - bang-thong-so-dts-gateway
 nhom:
   - do-dem-giam-sat-nang-luong
+  - quan-ly-nang-luong-iso-50001
   - he-thong-nhung-iot
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

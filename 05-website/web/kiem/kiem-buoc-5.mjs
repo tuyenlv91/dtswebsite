@@ -364,6 +364,18 @@ export async function kiemBieuMauMayChu() {
       // Rà soát 03/12/2026 (bảo mật): yêu cầu do trang của website khác gửi (Sec-Fetch-Site: cross-site) bị từ chối dù dữ liệu, phiếu đúng
       r = await guiThang(mc.url, { ...DU_LIEU_DUNG, phieu }, { 'sec-fetch-site': 'cross-site' })
       if (r.ma !== 403 || r.d?.ma !== 'bi-chan') loi.push(`gửi từ website khác (Sec-Fetch-Site: cross-site): ${r.ma} ${JSON.stringify(r.d)} (mong đợi 403 bi-chan)`)
+      // 19/12/2026 (CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 15): mã QR trên tem thiết bị — /D/<sn> và /d/<sn> chuyển hướng 302 tới trang DTS
+      // Gateway kèm ?sn= (số sê-ri viết hoa); sai dạng thì 404
+      for (const [duong, ma, dich] of [
+        ['/D/DTS-GW1-2612001', 302, '/san-pham/dts-gateway?sn=DTS-GW1-2612001'],
+        ['/d/dts-gw1-2612001', 302, '/san-pham/dts-gateway?sn=DTS-GW1-2612001'],
+        ['/D/DTS-GW1-261200', 404, null],
+        ['/D/ABC', 404, null],
+      ]) {
+        const r = await fetch(mc.url + duong, { redirect: 'manual' })
+        const toi = r.headers.get('location')
+        if (r.status !== ma || (dich && toi !== dich)) loi.push(`mã QR tem thiết bị ${duong}: ${r.status} ${toi ?? ''} (mong đợi ${ma}${dich ? ` → ${dich}` : ''})`)
+      }
       // Rà soát 03/12/2026 (bảo mật): header an toàn có trên trang công khai và đường API (nuxt.config.ts, HEADER_AN_TOAN)
       for (const u of ['/', '/api/lien-he/phieu']) {
         const h = (await fetch(mc.url + u)).headers

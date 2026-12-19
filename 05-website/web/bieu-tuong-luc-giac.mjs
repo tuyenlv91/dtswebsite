@@ -89,6 +89,9 @@ export const HINH = {
   'khien-bao-hanh': { ten: 'Khiên có dấu tích và cờ lê nhỏ: bảo hành, hỗ trợ kỹ thuật', net: '<path d="M26 12.5l11 4v8.5c0 7.6-4.7 12.6-11 15.5-6.3-2.9-11-7.9-11-15.5v-8.5z"/><path d="M20.5 26l3.8 3.8 7.2-7.6"/><path d="M36.5 34.5l5.5 5.5"/><path d="M40.5 33a3 3 0 1 0 2 5"/>' },
   'tang-nang-luc': { ten: 'Ba tầng xếp chồng nối nhau: năng lực từ thiết bị đến điều hành', net: '<path d="M28 13.5l13 6-13 6-13-6z"/><path d="M15 27l13 6 13-6"/><path d="M15 34.5l13 6 13-6"/><circle cx="28" cy="19.5" r="1.6" fill="#fff"/>' },
   'muc-tieu': { ten: 'Bia mục tiêu', net: '<circle cx="28" cy="28" r="12.5"/><circle cx="28" cy="28" r="7"/><circle cx="28" cy="28" r="2" fill="#fff"/>' },
+  // 19/12/2026 (CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 16): hai hình của catalogue DTS Gateway (04-mau-tai-lieu/catalogue/hinh/), cùng nét
+  'toa-nha': { ten: 'Tòa nhà nhiều tầng có cửa sổ', net: '<path d="M18 41V15.5h14V41"/><path d="M32 24h7v17"/><path d="M14.5 41h28"/><path d="M22.5 20.5h1M26.5 20.5h1M22.5 26h1M26.5 26h1M22.5 31.5h1M26.5 31.5h1M35.5 29.5h.5M35.5 35h.5"/><path d="M23.5 41v-4h3v4"/>' },
+  'cau-hinh': { ten: 'Ba thanh trượt cấu hình', net: '<path d="M15 19.5h26M15 28h26M15 36.5h26"/><circle cx="22.5" cy="19.5" r="2.8" fill="#0B1B3F"/><circle cx="34" cy="28" r="2.8" fill="#0B1B3F"/><circle cx="20" cy="36.5" r="2.8" fill="#0B1B3F"/>' },
 }
 
 // 02/12/2026: bảng hạng mục → biểu tượng tách sang bieu-tuong-hang-muc.mjs (thanh menu nhập bảng này mà không kéo theo mã vẽ)

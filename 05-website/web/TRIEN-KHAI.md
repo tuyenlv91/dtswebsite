@@ -410,6 +410,29 @@ curl -s https://<tên-miền>/en/no-such-page | grep -o '<html[^>]*lang="[^"]*"'
 curl -sI https://<tên-miền>/_studio | head -1                            # 302 sang GitHub (đã điền khóa Studio)
 ```
 
+### 8a. Trước khi giao tem thiết bị hoặc gửi catalogue cho khách (19/12/2026, CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 15, 17)
+
+Mã QR đã in lên tem DTS Gateway (`HTTPS://DTS-TECH.VN/D/<số sê-ri>`) và bìa sau catalogue (`HTTPS://DTS-TECH.VN`) không sửa được. Trước khi
+phát ra ngoài, cả hai phải mở được trên điện thoại:
+
+- Website chạy thật ở **`dts-tech.vn`** (không chỉ `dev.dts-tech.vn`), `SITE_URL=https://dts-tech.vn`. Địa chỉ chính là tên miền không
+  `www` (khớp mã QR); cấu hình nginx ở 5b đã chuyển `www.dts-tech.vn` và `http://` về `https://dts-tech.vn` bằng 301. Chứng chỉ phải có
+  cả hai tên (lệnh certbot ở 5a). Dùng Cloudflare thì bật "Always Use HTTPS" và đặt quy tắc chuyển
+  `www` về tên miền gốc.
+- Trang sản phẩm DTS Gateway tiếng Việt đã duyệt (bản chạy thật có `/san-pham/dts-gateway`), vì `/D/<số sê-ri>` chuyển hướng tới đó.
+- Kiểm:
+
+```bash
+curl -sI http://dts-tech.vn/ | grep -i location                              # https://dts-tech.vn/
+curl -sI https://www.dts-tech.vn/ | grep -i location                         # https://dts-tech.vn/
+curl -sI https://dts-tech.vn/D/DTS-GW1-2612001 | grep -iE '^HTTP|location'   # 302, /san-pham/dts-gateway?sn=DTS-GW1-2612001
+curl -s -o /dev/null -w '%{http_code}\n' https://dts-tech.vn/D/sai-dang       # 404
+curl -s -o /dev/null -w '%{http_code}\n' https://dts-tech.vn/san-pham/dts-gateway   # 200
+```
+
+Rồi quét thật bằng điện thoại qua 4G (tắt Wi-Fi) cả hai mã: mã trên tem (`04-mau-tai-lieu/decal-gateway/`) và mã bìa sau catalogue
+(`04-mau-tai-lieu/catalogue/bia-5/qr/`). Trang chủ, trang DTS Gateway phải mở nhanh, không lỗi bố cục.
+
 Trên trình duyệt: mở vài trang hai ngôn ngữ, đổi ngôn ngữ, gửi thử biểu mẫu (mục 7), đăng nhập `/_studio`, sửa một chữ, chờ cập nhật (mục 6), thấy chữ mới trên website. Chạy Lighthouse trên địa chỉ thật (máy dựng đo trên máy cục bộ: 91–100 điểm, `bao-cao/buoc-6.md`).
 
 Sao lưu: nội dung nằm trong git (GitHub); trên máy chủ chỉ cần giữ `.env` (ngoài git) và tùy chọn `/var/lib/dts-web/` (chỉ là giới hạn tần suất và phiếu tạm, mất cũng không sao).

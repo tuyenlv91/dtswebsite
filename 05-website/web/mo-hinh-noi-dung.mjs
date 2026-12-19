@@ -223,6 +223,15 @@ export const baiViet = z.object({
 // ---------- Sản phẩm: content/san-pham/<ma>.yml ----------
 // DTS Gateway, DTS EMS (mục 12.1; tên giữ nguyên ở hai ngôn ngữ). Bảng thông số chỉ khung `[cần kỹ sư DTS xác nhận]`
 // (mục 12.2: chữ "hỗ trợ" kèm giao thức chỉ dùng trong bảng này). Bước 5 làm trang.
+// Ảnh sản phẩm: file trong public/san-pham/<mã>/; rộng, cao để giữ chỗ (không xô lệch trang khi ảnh tải)
+const anhSanPham = z.object({
+  tep: z.string().regex(/^\/san-pham\/[a-z0-9-]+\/[a-z0-9._-]+\.(jpe?g|png|webp|avif|svg)$/).describe('ví dụ /san-pham/<mã>/goc-chinh.webp'),
+  rong: z.number().int().positive(),
+  cao: z.number().int().positive(),
+  mo_ta: chu.describe('mô tả ảnh cho trình đọc màn hình'),
+}).strict()
+const hinhLucGiac = z.enum(Object.keys(HINH_LUC_GIAC)).describe('biểu tượng lục giác (bieu-tuong-luc-giac.mjs)')
+
 export const sanPham = z.object({
   ma: maTep,
   ma_en: maEn,
@@ -237,9 +246,27 @@ export const sanPham = z.object({
   anh: chu.optional().describe('ô ảnh thật của sản phẩm: chữ trên ô chờ (mục 12.3, 14.5)'),
   thong_so: z.array(z.object({ ten: chu, gia_tri: chu }).strict()).optional().describe('bảng thông số (chữ "hỗ trợ" kèm giao thức chỉ dùng ở đây, DEC-59)'),
   mo_rong: chu.optional().describe('giá trị dòng "Mở rộng theo yêu cầu" (dòng cuối bảng thông số)'),
-  thiet_bi_kiem_thu: z.array(z.object({ loai: chu, thiet_bi: chu, giao_thuc: chu, ket_qua: chu }).strict()).optional()
-    .describe('bảng "Thiết bị đã kiểm thử kết nối" (mục 12.2; DTS Gateway)'),
-  so_do_dau_noi: chu.optional().describe('khối Sơ đồ đấu nối: chỗ chờ hoặc mô tả'),
+  so_do_dau_noi: chu.optional().describe('khối Sơ đồ đấu nối: chỗ chờ, hoặc câu chú thích dưới hình sơ đồ (so_do_hinh)'),
+  // 19/12/2026 (CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 16): trang DTS Gateway theo catalogue đã chốt (nguồn 04-mau-tai-lieu/catalogue/
+  // build_catalogue.py, SAN_PHAM['dts-gateway']). Các trường dưới đây không bắt buộc; sản phẩm chưa có thì trang dùng các trường phẳng ở trên.
+  loai_thiet_bi: z.string().optional().describe('dòng mô tả loại sản phẩm dưới tên, giữ nguyên ở hai ngôn ngữ (DTS Gateway: Industrial IoT Gateway, DEC-106)'),
+  hinh_anh: z.array(anhSanPham).optional().describe('ảnh sản phẩm; ảnh đầu là ảnh chính ở khối Tổng quan'),
+  nhom_tinh_nang: z.array(z.object({ hinh: hinhLucGiac, ten: chu, muc: dsChu }).strict()).optional()
+    .describe('tính năng chia nhóm (thay tinh_nang phẳng khi có)'),
+  ung_dung: z.array(z.object({ hinh: hinhLucGiac, ten: chu }).strict()).optional().describe('ứng dụng (ô có biểu tượng, sau khối Tính năng)'),
+  nhom_thong_so: z.array(z.object({ ten: chu, dong: z.array(z.object({ ten: chu, gia_tri: chu }).strict()) }).strict()).optional()
+    .describe('bảng thông số chia nhóm (thay thong_so phẳng khi có); chữ "hỗ trợ" kèm giao thức chỉ dùng ở đây (DEC-59)'),
+  cong_ket_noi: z.object({
+    hinh: z.array(anhSanPham).describe('ảnh các phía thiết bị, có đánh số khớp cột Số'),
+    dong: z.array(z.object({ so: z.string().optional(), ten: chu, chan: z.string().optional(), chuc_nang: chu }).strict()),
+  }).strict().optional().describe('bảng cổng kết nối và báo hiệu'),
+  so_do_hinh: anhSanPham.optional().describe('hình sơ đồ kết nối (khối Đấu nối); chú thích ở so_do_dau_noi'),
+  dong_ho_tuong_thich: z.object({
+    danh_sach: z.array(z.object({ hang: z.string(), model: z.string() }).strict()).describe('tên hãng, mã đồng hồ (giữ nguyên ở hai ngôn ngữ; không logo hãng)'),
+    khac: chu.describe('ô cuối: các hãng khác'),
+    trang_thai: trangThai,
+  }).strict().optional().describe('đồng hồ đo tương thích (DEC-111: một danh sách chung). Có trạng thái riêng: chạy thật chỉ hiện khi đã duyệt'),
+  lap_dat: dsChu.optional().describe('khối Lắp đặt (mỗi phần tử một dòng)'),
   tai_lieu: z.array(maTep).optional().describe('mã tài liệu tải về (content/tai-lieu/<ma>.yml)'),
   nhom: z.array(maTep).optional().describe('mã nhóm, hạng mục dùng sản phẩm này'),
   trang_thai: trangThai,
@@ -337,7 +364,7 @@ export const KHOI_CONG_TAC = {
   // Khuôn trang nhóm và hạng mục (/giai-phap/<mã>, mục 5)
   khuon_giai_phap: ['tong_quan', 'hang_muc', 'ai_linh_vuc', 'nhu_cau', 'giai_phap_so_do', 'pham_vi', 'ket_qua', 'ung_dung_ai', 'san_pham', 'du_an_bai_viet', 'cau_hoi', 'bai_viet', 'lien_quan'],
   // Khuôn trang sản phẩm (/san-pham/<mã>)
-  san_pham: ['tong_quan', 'tinh_nang', 'thong_so', 'so_do', 'tai_lieu', 'cau_hoi'],
+  san_pham: ['tong_quan', 'tinh_nang', 'thong_so', 'so_do', 'lap_dat', 'tai_lieu', 'cau_hoi'],
   gioi_thieu: ['dinh_huong', 'van_hoa', 'cam_ket', 'thu_ngo', 've_dts'],
   kien_thuc: ['bai_viet_ky_thuat', 'tin_tuc_su_kien', 'cau_hoi_cong_cu'],
   doi_tac: ['khach_hang', 'doi_tac', 'chung_chi', 'hop_tac'],

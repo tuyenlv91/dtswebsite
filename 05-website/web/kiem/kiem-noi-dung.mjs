@@ -89,6 +89,11 @@ export function kiemHopKieu() {
     // Bước 5: tài liệu có `tep` thì file PDF phải nằm trong kho của website (public/tai-lieu/, DAC-TA mục 9)
     // Góp ý sau nâng cấp 1: ảnh dự án phải có file trong public/
     if (b.bst === 'du_an') for (const a of b.du_lieu?.anh ?? []) if (!fs.existsSync(path.join(THU_MUC_WEB, 'public', a.tep))) loi.push(`${b.tep}: ảnh "${a.tep}" không có trong public/`)
+    // 19/12/2026 (CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 16): ảnh sản phẩm (ảnh chính, ảnh cổng kết nối, sơ đồ kết nối) phải có file trong public/
+    if (b.bst === 'san_pham') {
+      const d = b.du_lieu ?? {}
+      for (const a of [...(d.hinh_anh ?? []), ...(d.cong_ket_noi?.hinh ?? []), ...(d.so_do_hinh ? [d.so_do_hinh] : [])]) if (!fs.existsSync(path.join(THU_MUC_WEB, 'public', a.tep))) loi.push(`${b.tep}: ảnh "${a.tep}" không có trong public/`)
+    }
     if (b.bst === 'tai_lieu' && b.du_lieu?.tep && !fs.existsSync(path.join(THU_MUC_WEB, 'public', 'tai-lieu', b.du_lieu.tep))) loi.push(`${b.tep}: tep "${b.du_lieu.tep}" không có trong public/tai-lieu/`)
     if (b.bst === 'du_an' && b.du_lieu?.nhom && !maNhom.has(b.du_lieu.nhom)) loi.push(`${b.tep}: nhóm "${b.du_lieu.nhom}" không có file trong nhom/`)
   }

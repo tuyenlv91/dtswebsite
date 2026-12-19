@@ -4,8 +4,10 @@
 //      Luật 77/2025/QH15; trang bài hai ngôn ngữ có tiêu đề, tác giả, nhãn "chờ soát kỹ thuật" (bản thử); trang hạng mục liên quan,
 //      trang AI hiện bài; khối 6 trang chủ hiện ba bài đầu theo thứ tự đăng.
 //   2. kiemHoTroGiaoThuc: chữ "hỗ trợ" / "support" kèm tên giao thức, cổng kết nối chỉ nằm trong bảng thông số sản phẩm
-//      ([data-bang-thong-so]) và ở dạng chờ kỹ sư xác nhận (ngoặc vuông); trang sản phẩm có dòng "Mở rộng theo yêu cầu"; DTS Gateway có
-//      bảng "Thiết bị đã kiểm thử kết nối"; DTS EMS có nhãn "dữ liệu mô phỏng" và không dùng màn hình giám sát dựng bằng mã.
+//      ([data-bang-thong-so]) và ở dạng chờ kỹ sư xác nhận (ngoặc vuông) — trừ trang sản phẩm đã duyệt ở ngôn ngữ đó (19/12/2026: DTS
+//      Gateway lấy thông số từ catalogue chủ dự án đã duyệt); trang sản phẩm có dòng "Mở rộng theo yêu cầu"; thiết bị có ảnh, bảng cổng
+//      kết nối và danh sách đồng hồ tương thích (DEC-111, thay bảng "Thiết bị đã kiểm thử kết nối"); DTS EMS có nhãn "dữ liệu mô phỏng"
+//      và không dùng màn hình giám sát dựng bằng mã.
 //   3. kiemNangLuc: trang Năng lực (vi) có đủ danh sách mục 12.2, câu mẫu DEC-59, ISO 50001 dẫn bằng "áp dụng", ISA-95 bằng "thiết kế
 //      theo"; không có "áp dụng" đứng trước tên giao thức trong cùng câu (mọi trang).
 //   4. kiemKhongLogoHang: không trưng logo hãng — ảnh trên mọi trang chỉ từ nguồn của website; không tên hãng thiết bị trên trang
@@ -157,6 +159,11 @@ export function kiemHoTroGiaoThuc() {
   const ghiChu = []
   const trang = moiTrangDung()
   let soBang = 0
+  // Trang sản phẩm đã duyệt ở ngôn ngữ của trang: thông số đã được xác nhận (catalogue), giá trị có tên giao thức không cần ngoặc chờ
+  const spDaDuyet = new Set((docChiMuc(THU_MUC_WEB).sanPham ?? []).flatMap((x) => [
+    ...(x.trang_thai?.vi === 'da-duyet' ? [`/san-pham/${x.ma}`] : []),
+    ...(x.trang_thai?.en === 'da-duyet' ? [`/en/products/${x.ma_en}`] : []),
+  ]))
   for (const { u, html } of trang) {
     for (const c of cacCau(chuMain(html, ['data-bang-thong-so']))) {
       if (/hỗ trợ|\bsupport(s|ed|ing)?\b/i.test(c) && GIAO_THUC.test(c)) loi.push(`${u}: "hỗ trợ" kèm giao thức ngoài bảng thông số: "${c.slice(0, 140)}"`)
@@ -166,7 +173,7 @@ export function kiemHoTroGiaoThuc() {
       soBang++
       for (const td of bang.match(/<td[^>]*>[\s\S]*?<\/td>/g) ?? []) {
         const s = giaiMa(td.replace(/<[^>]+>/g, '')).trim()
-        if (GIAO_THUC.test(s) && !/^\[.*\]$/.test(s)) loi.push(`${u}: bảng thông số ghi "${s.slice(0, 100)}" không ở dạng chờ kỹ sư DTS xác nhận (mục 12.2: "hỗ trợ" chỉ khi đã chạy thật)`)
+        if (GIAO_THUC.test(s) && !/^\[.*\]$/.test(s) && !spDaDuyet.has(u)) loi.push(`${u}: bảng thông số ghi "${s.slice(0, 100)}" không ở dạng chờ kỹ sư DTS xác nhận (mục 12.2: "hỗ trợ" chỉ khi đã chạy thật)`)
       }
     }
   }
@@ -181,8 +188,12 @@ export function kiemHoTroGiaoThuc() {
       const thuTu = ['tong-quan', 'tinh-nang', 'thong-so', 'so-do', 'tai-lieu', 'cau-hoi'].map((k) => html.indexOf(`data-khoi="${k}"`))
       if (thuTu.some((x, i) => i && x < thuTu[i - 1])) loi.push(`${u}: các khối không theo thứ tự mục 5`)
       if (sp.loai === 'thiet-bi') {
-        if (!html.includes('data-bang-kiem-thu')) loi.push(`${u}: thiếu bảng "Thiết bị đã kiểm thử kết nối" (mục 12.2)`)
         if (!html.includes('data-anh-san-pham')) loi.push(`${u}: thiếu ô ảnh thật của thiết bị (mục 14.5)`)
+        // 19/12/2026 (CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 16): thiết bị có bảng cổng kết nối và danh sách đồng hồ tương thích (bản thử hiện
+        // cả khi danh sách còn nháp, kèm nhãn chờ kỹ sư soát)
+        if (sp.cong_ket_noi && !html.includes('data-cong-ket-noi')) loi.push(`${u}: thiếu bảng cổng kết nối và báo hiệu`)
+        if (sp.dong_ho_tuong_thich && !html.includes('data-dong-ho-tuong-thich')) loi.push(`${u}: thiếu danh sách đồng hồ tương thích`)
+        if (sp.dong_ho_tuong_thich?.trang_thai?.[u.startsWith('/en/') ? 'en' : 'vi'] !== 'da-duyet' && html.includes('data-dong-ho-tuong-thich') && !html.includes('data-cho-soat')) loi.push(`${u}: danh sách đồng hồ tương thích còn nháp mà không có nhãn chờ kỹ sư soát`)
       } else {
         if (!html.includes('data-nhan-mo-phong')) loi.push(`${u}: thiếu nhãn "dữ liệu mô phỏng" (mục 12.3)`)
         if (/data-ban="(tinh|song)"/.test(html)) loi.push(`${u}: dùng màn hình giám sát dựng bằng mã (mục 12.3: trang sản phẩm dùng ảnh phần mềm thật)`)
@@ -238,7 +249,7 @@ export function kiemNangLuc() {
 const TEN_HANG = /\b(Siemens|Schneider|ABB|Mitsubishi|Omron|Rockwell|Allen[- ]Bradley|Yokogawa|Honeywell|Emerson|Danfoss|Moxa|Advantech|Cognex|Keyence|Fanuc|KUKA|Delta Electronics|Hikvision|Huawei|Cisco|Wago|Phoenix Contact|Beckhoff|Janitza|Socomec|Landis\+Gyr|Elster|Itron)\b/i
 // Thư mục ảnh của website được phép (logo DTS, cờ ngôn ngữ, biểu tượng, ảnh dự án, ảnh đội ngũ, tài nguyên dựng sẵn); thư mục khác
 // (ví dụ public/doi-tac/, public/logo-hang/) phải được thêm có chủ ý sau khi chủ dự án xác nhận quan hệ đối tác chính thức.
-const NGUON_ANH_HOP_LE = /^(data:|\/_nuxt\/|\/bieu-tuong\/|\/logo\/logo-dts|\/logo-dts|\/co\/(vi|en)\.svg$|\/favicon|\/apple-touch-icon|\/du-an\/|\/doi-ngu\/)/
+const NGUON_ANH_HOP_LE = /^(data:|\/_nuxt\/|\/bieu-tuong\/|\/logo\/logo-dts|\/logo-dts|\/co\/(vi|en)\.svg$|\/favicon|\/apple-touch-icon|\/du-an\/|\/doi-ngu\/|\/san-pham\/)/
 
 export function kiemKhongLogoHang() {
   const loi = []
@@ -252,7 +263,8 @@ export function kiemKhongLogoHang() {
       if (TEN_HANG.test(`${m[1]} ${alt}`)) loi.push(`${u}: ảnh mang tên hãng "${m[1]}" (${alt})`)
     }
     if (/^\/(en\/)?(san-pham|products|doi-tac|partners)(\/|$)/.test(u)) {
-      const c = chuMain(html).join(' ')
+      // 19/12/2026 (DEC-111): tên hãng đồng hồ CHỈ được ghi bằng chữ trong danh sách đồng hồ tương thích của trang thiết bị (không logo)
+      const c = chuMain(html.replace(/<ul[^>]*data-dong-ho-tuong-thich[\s\S]*?<\/ul>/g, '')).join(' ')
       const m = c.match(TEN_HANG)
       if (m) loi.push(`${u}: có tên hãng thiết bị "${m[0]}" (mục 12.2)`)
     }

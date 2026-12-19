@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 import { docChiMuc, diaChiChiTiet, dongSoDoTrang, hamCoTrang, hamTrangThaiDiaChi } from './chi-muc-noi-dung.mjs'
 import { boQuaChan, choChanTrongHtml, CO_BO_QUA } from './san-sang-chay-that.mjs'
 import { giaiChuyenHuong, routeRulesChuyenHuong } from './chuyen-huong.mjs'
-import { cheDoTuBien, xoaNgonNguChuaDuyet } from './trang-thai.mjs'
+import { cheDoTuBien, xoaKhoiConChuaDuyet, xoaNgonNguChuaDuyet } from './trang-thai.mjs'
 
 // Mã phiên bản favicon (xem app.head.link)
 const PHIEN_BAN_FAVICON = createHash('sha256').update(readFileSync(new URL('./public/favicon.svg', import.meta.url))).digest('hex').slice(0, 8)
@@ -279,7 +279,11 @@ export default defineNuxtConfig({
     // Content (HTML, _payload.json, sql_dump không còn bản nháp của ngôn ngữ đó). File chưa duyệt cả hai ngôn ngữ đã không được nạp
     // (content.config.ts).
     'content:file:afterParse'(ctx) {
-      if (CHE_DO === 'chay-that') xoaNgonNguChuaDuyet(ctx.content as Record<string, unknown>)
+      if (CHE_DO === 'chay-that') {
+        xoaNgonNguChuaDuyet(ctx.content as Record<string, unknown>)
+        // 19/12/2026: khối con có trạng thái riêng chưa duyệt (danh sách đồng hồ tương thích của DTS Gateway) không vào bản chạy thật
+        xoaKhoiConChuaDuyet(ctx.content as Record<string, unknown>)
+      }
     },
     // Phase 2: ở chế độ chạy thật (DTS_CHE_DO=chay-that lúc dựng), trang nội bộ /noi-bo/... không được dựng ra
     'pages:extend'(pages) {

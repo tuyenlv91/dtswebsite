@@ -5,8 +5,10 @@
 // - Tổng quan có ô ảnh thật: DTS Gateway là ảnh thiết bị chụp trên nền sạch (mục 14.5); DTS EMS là ảnh phần mềm thật trên tài
 //   khoản dữ liệu mô phỏng, nhãn "Dữ liệu mô phỏng" (mục 12.3, DEC-53) — KHÔNG dùng màn hình giám sát dựng bằng mã của trang chủ.
 //   Chưa có ảnh: ô chờ ghi chỗ cần bổ sung.
-// - Bảng thông số: chữ "hỗ trợ" kèm tên giao thức CHỈ có ở đây (DEC-59, mục 12.2), giá trị chờ kỹ sư DTS xác nhận; dòng cuối
-//   "Mở rộng theo yêu cầu". DTS Gateway có thêm bảng "Thiết bị đã kiểm thử kết nối" (mục 12.2). Không logo hãng.
+// - Bảng thông số: chữ "hỗ trợ" kèm tên giao thức CHỈ có ở đây (DEC-59, mục 12.2); dòng cuối "Mở rộng theo yêu cầu". Không logo hãng.
+// - 19/12/2026 (CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 16): DTS Gateway theo catalogue — tính năng chia nhóm, ứng dụng, thông số chia nhóm,
+//   khối "Đấu nối và tương thích" (cổng kết nối, sơ đồ kết nối, đồng hồ tương thích — thay bảng "Thiết bị đã kiểm thử kết nối",
+//   DEC-111), khối Lắp đặt. Sản phẩm chưa có các trường mới (DTS EMS) vẫn dùng các trường phẳng.
 // - Câu hỏi thường gặp: bộ content/cau-hoi/ có mã sản phẩm trong gan_voi; chưa có thì chỗ chờ.
 // - Khung dữ liệu có cấu trúc Product (không khai giá; mục 16) — bước 7 hoàn thiện.
 // Mã không có, hoặc ở chế độ chạy thật sản phẩm chưa duyệt ở ngôn ngữ này: 404.
@@ -54,10 +56,21 @@ const dungCho = computed(() => (sp.value?.nhom ?? []).flatMap((ma) => {
 // Vòng sửa 1 (soát S4): bỏ trường meta còn là chỗ chờ ("[Số trang]", "[Ngày cập nhật]") khỏi dòng tài liệu
 const moTaDong = (tl: TaiLieuCollectionItem) => [chu(tl.loai), so(tl.so_trang), ngay(tl.ngay_cap_nhat)].filter((x) => x && !laCho(x)).join(' · ')
 const { hienCho } = useHienThi()
-const tinhNangChiCho = computed(() => !(sp.value?.tinh_nang ?? []).some((x) => !laCho(chu(x))))
-const soDoChiCho = computed(() => !sp.value?.so_do_dau_noi || laCho(chu(sp.value.so_do_dau_noi)))
-const kiemThuChiCho = computed(() => (sp.value?.thiet_bi_kiem_thu ?? []).every((r) => [r.loai, r.thiet_bi, r.giao_thuc, r.ket_qua].every((c) => laCho(chu(c)))))
+const tinhNangChiCho = computed(() => !sp.value?.nhom_tinh_nang?.length && !(sp.value?.tinh_nang ?? []).some((x) => !laCho(chu(x))))
+const soDoChiCho = computed(() => !sp.value?.so_do_hinh && !sp.value?.cong_ket_noi && (!sp.value?.so_do_dau_noi || laCho(chu(sp.value.so_do_dau_noi))))
+// 19/12/2026 (mục 16): bảng thông số chia nhóm — hai cột như catalogue; dòng "Mở rộng theo yêu cầu" ở cuối nhóm cuối
+const nhomThongSo = computed(() => sp.value?.nhom_thong_so ?? [])
+const nuaThongSo = computed(() => Math.ceil(nhomThongSo.value.length / 2))
+const cotThongSo = computed(() => [nhomThongSo.value.slice(0, nuaThongSo.value), nhomThongSo.value.slice(nuaThongSo.value)])
+// Đồng hồ tương thích có trạng thái riêng (giữ nháp tới khi kỹ sư DTS soát): chạy thật chỉ hiện khi đã duyệt ở ngôn ngữ đang xem;
+// bản thử hiện kèm nhãn "Chờ kỹ sư DTS soát"
+const dongHo = computed(() => sp.value?.dong_ho_tuong_thich ?? null)
+const dongHoHien = computed(() => !!dongHo.value && (coHien(dongHo.value) || hienCho.value))
+const dongHoChoSoat = computed(() => !!dongHo.value && dongHo.value.trang_thai?.[ngonNgu] !== 'da-duyet')
+const anhChinh = computed(() => sp.value?.hinh_anh?.[0] ?? null)
 const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
+// Ảnh chính là phần tử lớn nhất màn đầu (LCP): tải sớm
+useHead(() => ({ link: anhChinh.value ? [{ rel: 'preload', as: 'image', href: anhChinh.value.tep, fetchpriority: 'high' }] : [] }))
 
 const duongDan = computed(() => [{ ten: t('menu.sanPham'), den: hien('san-pham') ? localePath('san-pham') : undefined }])
 
@@ -67,8 +80,8 @@ useSeoMeta({
   ogTitle: () => (sp.value ? `${chu(sp.value.ten)} – DTS` : undefined),
   ogDescription: () => (sp.value ? chu(sp.value.tom_tat) : undefined),
 })
-// Dữ liệu có cấu trúc (mục 16): Product — KHÔNG khai giá (không offers), không khai thông số (bảng thông số còn chờ kỹ sư DTS xác nhận),
-// không ảnh (chưa có ảnh thật). Chỉ tên, mô tả (khi không còn chỗ chờ), địa chỉ, thương hiệu và nhà sản xuất là DTS.
+// Dữ liệu có cấu trúc (mục 16): Product — KHÔNG khai giá (không offers), không khai thông số. Tên, mô tả (khi không còn chỗ chờ),
+// ảnh (khi có), địa chỉ, thương hiệu và nhà sản xuất là DTS.
 const tuyetDoi = useDiaChiTuyetDoi()
 const toChuc = useToChucDts()
 useDuLieuCauTruc('san-pham', () => (sp.value
@@ -76,6 +89,7 @@ useDuLieuCauTruc('san-pham', () => (sp.value
       '@type': 'Product',
       name: chu(sp.value.ten),
       ...(/\[[^\]]*\]/.test(chu(sp.value.tom_tat)) ? {} : { description: chu(sp.value.tom_tat) }),
+      ...(anhChinh.value ? { image: tuyetDoi(anhChinh.value.tep) } : {}),
       url: tuyetDoi(route.path),
       brand: { '@type': 'Brand', name: 'DTS' },
       ...(toChuc.value ? { manufacturer: { '@id': toChuc.value['@id'], '@type': 'Organization', name: toChuc.value.name } } : {}),
@@ -86,7 +100,7 @@ useDuLieuCauTruc('san-pham', () => (sp.value
 <template>
   <KhongTimThay v-if="!sp" />
   <div v-else :data-trang-san-pham="sp.ma">
-    <DauTrangCon :tieu-de="chu(sp.ten)" :ten-phu="t(laThietBi ? 'sanPham.thietBi' : 'sanPham.phanMem')" :ten-phu-lang="locale" :duong-dan="duongDan" />
+    <DauTrangCon :tieu-de="chu(sp.ten)" :ten-phu="sp.loai_thiet_bi || t(laThietBi ? 'sanPham.thietBi' : 'sanPham.phanMem')" :ten-phu-lang="sp.loai_thiet_bi ? 'en' : locale" :duong-dan="duongDan" />
 
     <!-- 1. Tổng quan (kèm ô ảnh thật) -->
     <section v-if="bat('san_pham', 'tong-quan')" class="sec" data-khoi="tong-quan" aria-labelledby="khoi-tong-quan">
@@ -102,7 +116,10 @@ useDuLieuCauTruc('san-pham', () => (sp.value
             </template>
           </p>
         </div>
-        <figure v-if="sp.anh" class="anh-san-pham" data-anh-san-pham>
+        <figure v-if="anhChinh" class="anh-san-pham anh-that" data-anh-san-pham>
+          <img :src="anhChinh.tep" :width="anhChinh.rong" :height="anhChinh.cao" :alt="chu(anhChinh.mo_ta)" fetchpriority="high">
+        </figure>
+        <figure v-else-if="sp.anh" class="anh-san-pham" data-anh-san-pham>
           <OChoAnh :nhan="chu(sp.anh)" ti-le="4 / 3" />
           <!-- DTS EMS: ảnh phần mềm thật trên tài khoản dữ liệu mô phỏng — nhãn "Dữ liệu mô phỏng" (mục 12.3) -->
           <figcaption v-if="!laThietBi">
@@ -118,9 +135,30 @@ useDuLieuCauTruc('san-pham', () => (sp.value
         <p v-if="tinhNangChiCho" class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-tinh-nang" class="nhan-khoi">{{ t('sanPham.tinhNang') }}</h2>
         <p v-if="tinhNangChiCho" class="cho-noi-dung" data-cho>{{ (sp.tinh_nang ?? []).map((x) => chu(x)).join(' ') || cho }}</p>
+        <!-- 19/12/2026 (mục 16): tính năng chia nhóm — mỗi nhóm một thẻ có biểu tượng lục giác (thẻ có biểu tượng: không vạch chỉ thị) -->
+        <ul v-else-if="sp.nhom_tinh_nang?.length" class="ds-nhom-tinh-nang luoi-deu" :style="{ '--so-cot': soCotDeu(sp.nhom_tinh_nang.length), '--khe-luoi': 'var(--k-5)' }" data-nhom-tinh-nang>
+          <li v-for="(g, i) in sp.nhom_tinh_nang" :key="i" class="the-nhom-tn">
+            <div class="dau-nhom-tn">
+              <BieuTuongLucGiac :hinh="g.hinh" :co="40" />
+              <h3>{{ chu(g.ten) }}</h3>
+            </div>
+            <ul class="dau-tich">
+              <li v-for="(m, j) in g.muc" :key="j">{{ chu(m) }}</li>
+            </ul>
+          </li>
+        </ul>
         <ul v-else class="dau-tich ds-tinh-nang">
           <li v-for="(x, i) in sp.tinh_nang" :key="i" :class="{ cho: laCho(chu(x)) }">{{ chu(x) }}</li>
         </ul>
+        <template v-if="sp.ung_dung?.length">
+          <h3 id="khoi-ung-dung" class="tieu-de-phu">{{ t('sanPham.ungDung') }}</h3>
+          <ul class="ds-ung-dung luoi-deu" :style="{ '--so-cot': soCotDeu(sp.ung_dung.length), '--khe-luoi': 'var(--k-4)' }" aria-labelledby="khoi-ung-dung" data-ung-dung>
+            <li v-for="(u, i) in sp.ung_dung" :key="i">
+              <BieuTuongLucGiac :hinh="u.hinh" :co="40" sang />
+              <span>{{ chu(u.ten) }}</span>
+            </li>
+          </ul>
+        </template>
       </div>
     </section>
 
@@ -128,8 +166,26 @@ useDuLieuCauTruc('san-pham', () => (sp.value
     <section v-if="bat('san_pham', 'thong-so')" class="sec" data-khoi="thong-so" aria-labelledby="khoi-thong-so">
       <div class="khung">
         <h2 id="khoi-thong-so" class="nhan-khoi">{{ t('sanPham.thongSo') }}</h2>
+        <!-- 19/12/2026 (mục 16): bảng chia nhóm, hai cột như catalogue; mỗi nhóm một bảng có tiêu đề nhóm -->
+        <div v-if="nhomThongSo.length" class="cot-thong-so">
+          <div v-for="(cot, k) in cotThongSo" :key="k" class="cot">
+            <table v-for="(g, i) in cot" :key="i" class="bang bang-nhom" data-bang-thong-so>
+              <caption>{{ chu(g.ten) }}<span class="an-cho-trinh-doc"> — {{ t('sanPham.thongSoChu', { ten: chu(sp.ten) }) }}</span></caption>
+              <tbody>
+                <tr v-for="(r, j) in g.dong" :key="j">
+                  <th scope="row">{{ chu(r.ten) }}</th>
+                  <td :class="{ cho: laCho(chu(r.gia_tri)) }">{{ chu(r.gia_tri) }}</td>
+                </tr>
+                <tr v-if="sp.mo_rong && k === 1 && i === cot.length - 1" data-dong-mo-rong>
+                  <th scope="row">{{ t('sanPham.moRong') }}</th>
+                  <td :class="{ cho: laCho(chu(sp.mo_rong)) }">{{ chu(sp.mo_rong) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
         <!-- vùng cuộn ngang trên màn hẹp: nhận focus để cuộn bằng bàn phím (axe scrollable-region-focusable) -->
-        <div class="cuon-bang" tabindex="0" role="region" :aria-label="t('sanPham.thongSo')">
+        <div v-else class="cuon-bang" tabindex="0" role="region" :aria-label="t('sanPham.thongSo')">
           <table class="bang" data-bang-thong-so>
             <caption class="an-cho-trinh-doc">{{ t('sanPham.thongSoChu', { ten: chu(sp.ten) }) }}</caption>
             <thead><tr><th scope="col">{{ t('sanPham.hangMuc') }}</th><th scope="col">{{ t('sanPham.giaTri') }}</th></tr></thead>
@@ -145,37 +201,63 @@ useDuLieuCauTruc('san-pham', () => (sp.value
             </tbody>
           </table>
         </div>
-        <!-- Thiết bị đã kiểm thử kết nối (mục 12.2). Vòng sửa 1 (soát S3): chỉ có dòng chờ thì một dòng chờ trải hết bề ngang; có dữ
-             liệu thì bảng, dưới 640px mỗi dòng thành một thẻ dọc (nhãn cột đặt trước giá trị) — không cuộn ngang -->
-        <template v-if="sp.thiet_bi_kiem_thu?.length">
-          <h3 id="khoi-kiem-thu" class="tieu-de-phu">{{ t('sanPham.thietBiKiemThu') }}</h3>
-          <p v-if="kiemThuChiCho" class="cho-noi-dung" data-bang-kiem-thu data-cho>{{ chu(sp.thiet_bi_kiem_thu[0]!.loai) }}</p>
-          <table v-else class="bang bang-the" aria-labelledby="khoi-kiem-thu" data-bang-kiem-thu>
-            <thead>
-              <tr>
-                <th scope="col">{{ t('sanPham.cotLoai') }}</th><th scope="col">{{ t('sanPham.cotThietBi') }}</th>
-                <th scope="col">{{ t('sanPham.cotGiaoThuc') }}</th><th scope="col">{{ t('sanPham.cotKetQua') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(r, i) in sp.thiet_bi_kiem_thu" :key="i">
-                <td :data-nhan="t('sanPham.cotLoai')">{{ chu(r.loai) }}</td>
-                <td :data-nhan="t('sanPham.cotThietBi')">{{ chu(r.thiet_bi) }}</td>
-                <td :data-nhan="t('sanPham.cotGiaoThuc')">{{ chu(r.giao_thuc) }}</td>
-                <td :data-nhan="t('sanPham.cotKetQua')">{{ chu(r.ket_qua) }}</td>
-              </tr>
-            </tbody>
-          </table>
+      </div>
+    </section>
+
+    <!-- 4. Sơ đồ đấu nối. 19/12/2026 (mục 16): thiết bị có cổng kết nối → khối "Đấu nối và tương thích": bảng cổng (ảnh đánh số khớp cột
+         Số), sơ đồ kết nối, đồng hồ tương thích -->
+    <section v-if="bat('san_pham', 'so-do') && (!soDoChiCho || hienCho)" class="sec" :class="soDoChiCho ? 'chi-cho' : 'nhat'" data-khoi="so-do" aria-labelledby="khoi-so-do">
+      <div class="khung">
+        <p v-if="soDoChiCho" class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
+        <h2 id="khoi-so-do" class="nhan-khoi">{{ t(sp.cong_ket_noi ? 'sanPham.dauNoi' : laThietBi ? 'sanPham.soDoDauNoi' : 'sanPham.soDoKetNoi') }}</h2>
+        <template v-if="sp.cong_ket_noi">
+          <h3 id="khoi-cong" class="tieu-de-phu dau">{{ t('sanPham.congKetNoi') }}</h3>
+          <div class="luoi-cong" data-cong-ket-noi>
+            <div class="anh-cong">
+              <figure v-for="(h, i) in sp.cong_ket_noi.hinh" :key="i">
+                <img :src="h.tep" :width="h.rong" :height="h.cao" :alt="chu(h.mo_ta)" loading="lazy">
+              </figure>
+            </div>
+            <table class="bang bang-cong" aria-labelledby="khoi-cong">
+              <thead>
+                <tr><th scope="col">{{ t('sanPham.cotSo') }}</th><th scope="col">{{ t('sanPham.cotCong') }}</th><th scope="col">{{ t('sanPham.cotChucNang') }}</th></tr>
+              </thead>
+              <tbody>
+                <tr v-for="(c, i) in sp.cong_ket_noi.dong" :key="i">
+                  <td class="so"><span v-if="c.so" class="so-tron">{{ c.so }}</span></td>
+                  <th scope="row">{{ chu(c.ten) }}<small v-if="c.chan">{{ c.chan }}</small></th>
+                  <td>{{ chu(c.chuc_nang) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </template>
+        <template v-if="sp.so_do_hinh">
+          <h3 v-if="sp.cong_ket_noi" id="khoi-so-do-hinh" class="tieu-de-phu">{{ t('sanPham.soDoKetNoi') }}</h3>
+          <figure class="so-do-hinh" data-so-do-hinh>
+            <img :src="sp.so_do_hinh.tep" :width="sp.so_do_hinh.rong" :height="sp.so_do_hinh.cao" :alt="chu(sp.so_do_hinh.mo_ta)" loading="lazy">
+            <figcaption v-if="sp.so_do_dau_noi">{{ chu(sp.so_do_dau_noi) }}</figcaption>
+          </figure>
+        </template>
+        <p v-else-if="!sp.cong_ket_noi" :class="soDoChiCho ? 'cho-noi-dung' : 'doan-tong-quan'" data-cho>{{ chu(sp.so_do_dau_noi) || cho }}</p>
+        <template v-if="dongHoHien && dongHo">
+          <h3 id="khoi-dong-ho" class="tieu-de-phu">{{ t('sanPham.dongHoTuongThich') }}</h3>
+          <p v-if="dongHoChoSoat" class="nhan-cho-soat" data-cho-soat>{{ t('sanPham.choKySu') }}</p>
+          <ul class="ds-dong-ho luoi-deu" :style="{ '--so-cot': 4, '--khe-luoi': 'var(--k-4)' }" aria-labelledby="khoi-dong-ho" data-dong-ho-tuong-thich>
+            <li v-for="(d, i) in dongHo.danh_sach" :key="i"><b>{{ d.hang }}</b><span>{{ d.model }}</span></li>
+            <li class="khac">{{ chu(dongHo.khac) }}</li>
+          </ul>
         </template>
       </div>
     </section>
 
-    <!-- 4. Sơ đồ đấu nối -->
-    <section v-if="bat('san_pham', 'so-do') && (!soDoChiCho || hienCho)" class="sec" :class="soDoChiCho ? 'chi-cho' : 'nhat'" data-khoi="so-do" aria-labelledby="khoi-so-do">
+    <!-- 4b. Lắp đặt (19/12/2026, mục 16) -->
+    <section v-if="bat('san_pham', 'lap-dat') && sp.lap_dat?.length" class="sec" data-khoi="lap-dat" aria-labelledby="khoi-lap-dat">
       <div class="khung">
-        <p v-if="soDoChiCho" class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
-        <h2 id="khoi-so-do" class="nhan-khoi">{{ t(laThietBi ? 'sanPham.soDoDauNoi' : 'sanPham.soDoKetNoi') }}</h2>
-        <p :class="soDoChiCho ? 'cho-noi-dung' : 'doan-tong-quan'" data-cho>{{ chu(sp.so_do_dau_noi) || cho }}</p>
+        <h2 id="khoi-lap-dat" class="nhan-khoi">{{ t('sanPham.lapDat') }}</h2>
+        <ul class="dau-tich ds-lap-dat">
+          <li v-for="(x, i) in sp.lap_dat" :key="i">{{ chu(x) }}</li>
+        </ul>
       </div>
     </section>
 
@@ -254,6 +336,212 @@ useDuLieuCauTruc('san-pham', () => (sp.value
   margin-top: var(--k-4);
 }
 
+.anh-that {
+  border: 0;
+  border-radius: 0;
+}
+
+.anh-that img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 19/12/2026 (mục 16): tính năng chia nhóm, ứng dụng, bảng thông số hai cột, cổng kết nối, đồng hồ tương thích */
+.ds-nhom-tinh-nang {
+  margin: var(--k-5) 0 0;
+}
+
+.the-nhom-tn {
+  padding: var(--k-5);
+  background: var(--mau-trang);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-the);
+}
+
+.dau-nhom-tn {
+  display: flex;
+  align-items: center;
+  gap: var(--k-3);
+  margin-bottom: var(--k-4);
+}
+
+.dau-nhom-tn h3 {
+  font-size: var(--co-chu-tieu-de-the);
+  color: var(--mau-nen-dam);
+}
+
+.the-nhom-tn .dau-tich {
+  margin: 0;
+}
+
+.the-nhom-tn .dau-tich li {
+  font-size: var(--co-chu-bang);
+}
+
+.ds-ung-dung {
+  margin: var(--k-4) 0 0;
+}
+
+.ds-ung-dung li {
+  display: flex;
+  align-items: center;
+  gap: var(--k-3);
+  padding: var(--k-3-5) var(--k-4);
+  background: var(--mau-trang);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-the);
+  font-weight: var(--do-dam-dam-vua);
+  color: var(--mau-nen-dam);
+}
+
+.cot-thong-so {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--k-6);
+  margin-top: var(--k-4);
+}
+
+.cot-thong-so .cot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-5);
+}
+
+.bang-nhom caption {
+  text-align: left;
+  padding: var(--k-2-5) var(--k-4);
+  font-weight: var(--do-dam-dam);
+  color: var(--mau-xanh-chu-dao);
+  background: var(--mau-nen-muc-chon-1);
+  border-radius: var(--bo-nho) var(--bo-nho) 0 0;
+}
+
+.bang-nhom tbody th {
+  width: 44%;
+}
+
+/* chuỗi dài không có dấu cách (băng tần 4G, HMAC-SHA256…) được ngắt dòng, không tràn ngang ở màn 320px */
+.bang-nhom :is(th, td),
+.bang-cong :is(th, td) {
+  overflow-wrap: anywhere;
+}
+
+.tieu-de-phu.dau {
+  margin-top: var(--k-4);
+}
+
+.luoi-cong {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  gap: var(--k-6);
+  align-items: start;
+  margin-top: var(--k-4);
+}
+
+.anh-cong {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--k-3);
+}
+
+.anh-cong figure {
+  margin: 0;
+  padding: var(--k-2);
+  background: var(--mau-trang);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-the);
+}
+
+.anh-cong img,
+.so-do-hinh img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bang-cong {
+  background: var(--mau-trang);
+}
+
+.bang-cong td.so {
+  width: 3.2em;
+}
+
+.so-tron {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: var(--mau-ho-phach);
+  color: var(--mau-nen-dam);
+  font-weight: var(--do-dam-dam);
+  font-size: var(--co-chu-ghi-chu);
+}
+
+.bang-cong th small {
+  display: block;
+  font-weight: var(--do-dam-vua);
+  font-size: var(--co-chu-ghi-chu);
+  color: var(--mau-chu-phu);
+}
+
+.so-do-hinh {
+  margin: var(--k-4) 0 0;
+}
+
+.so-do-hinh figcaption {
+  margin-top: var(--k-2);
+  font-size: var(--co-chu-ghi-chu);
+  color: var(--mau-chu-phu);
+}
+
+.nhan-cho-soat {
+  display: inline-block;
+  margin: var(--k-2) 0 0;
+  padding: var(--k-1) var(--k-2-5);
+  font-size: var(--co-chu-nhan-the-tin);
+  font-weight: var(--do-dam-dam-vua);
+  color: var(--mau-nen-dam);
+  background: var(--mau-nen-thong-bao);
+  border: 1px solid var(--mau-vien-ho-phach);
+  border-radius: var(--bo-vien-thuoc);
+}
+
+.ds-dong-ho {
+  margin: var(--k-4) 0 0;
+}
+
+.ds-dong-ho li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-1);
+  padding: var(--k-3-5) var(--k-4);
+  background: var(--mau-trang);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-the);
+  font-size: var(--co-chu-bang);
+}
+
+.ds-dong-ho li b {
+  color: var(--mau-nen-dam);
+}
+
+.ds-dong-ho li span {
+  color: var(--mau-chu-phu);
+}
+
+.ds-dong-ho li.khac {
+  justify-content: center;
+  color: var(--mau-xanh-chu-dao);
+  border-style: dashed;
+}
+
+.ds-lap-dat {
+  margin-top: var(--k-4);
+}
+
 .ds-tinh-nang li.cho {
   color: var(--mau-chu-phu);
 }
@@ -320,41 +608,19 @@ useDuLieuCauTruc('san-pham', () => (sp.value
   border-bottom: 1px solid var(--mau-vien-bang);
 }
 
-@media (max-width: 640px) {
-  /* bảng thiết bị đã kiểm thử: mỗi dòng một thẻ dọc */
-  .bang-the thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .bang-the,
-  .bang-the tbody,
-  .bang-the tr,
-  .bang-the td {
-    display: block;
-  }
-
-  .bang-the tr {
-    border: 1px solid var(--mau-vien);
-    border-radius: var(--bo-the);
-    margin-top: var(--k-3);
-  }
-
-  .bang-the td::before {
-    content: attr(data-nhan);
-    display: block;
-    font-weight: var(--do-dam-dam-vua);
-    color: var(--mau-xanh-chu-dao);
-  }
-}
-
 @media (max-width: 980px) {
   .luoi-tong-quan {
     grid-template-columns: 1fr;
     gap: var(--k-6);
+  }
+
+  .cot-thong-so,
+  .luoi-cong {
+    grid-template-columns: 1fr;
+  }
+
+  .anh-cong {
+    max-width: 480px;
   }
 }
 </style>

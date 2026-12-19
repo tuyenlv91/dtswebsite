@@ -84,6 +84,32 @@ export function xoaNgonNguChuaDuyet(banGhi) {
 }
 
 /**
+ * Chạy thật: xóa các khối con có trạng thái riêng (trường `trang_thai` lồng trong bản ghi, ví dụ danh sách đồng hồ tương thích của
+ * DTS Gateway — CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 16) khi khối chưa duyệt ở cả hai ngôn ngữ, để bản nháp không vào HTML, _payload.json,
+ * cơ sở dữ liệu gửi cho trình duyệt. Duyệt một ngôn ngữ: xóa giá trị ngôn ngữ còn lại như xoaNgonNguChuaDuyet. Trả số khối đã xóa.
+ * @param {Record<string, unknown>} banGhi
+ */
+export function xoaKhoiConChuaDuyet(banGhi) {
+  let dem = 0
+  const duyet = (o, laGoc) => {
+    if (Array.isArray(o)) { o.forEach((x) => duyet(x, false)); return }
+    if (!o || typeof o !== 'object') return
+    for (const [k, v] of Object.entries(o)) {
+      if (k === 'trang_thai' || k === 'body' || k === '__metadata' || !v || typeof v !== 'object') continue
+      const tt = /** @type {{ trang_thai?: { vi?: string, en?: string } }} */ (v).trang_thai
+      if (!Array.isArray(v) && tt && typeof tt === 'object' && typeof tt.vi === 'string') {
+        if (tt.vi !== 'da-duyet' && tt.en !== 'da-duyet') { delete /** @type {Record<string, unknown>} */ (o)[k]; dem++; continue }
+        xoaNgonNguChuaDuyet(/** @type {Record<string, unknown>} */ (v))
+      }
+      duyet(v, false)
+    }
+    void laGoc
+  }
+  duyet(banGhi, true)
+  return dem
+}
+
+/**
  * Trạng thái hiệu lực của một trang danh sách (vòng sửa 1 bước 5, soát N2): từng ngôn ngữ chỉ là 'da-duyet' khi bản thân trang đã duyệt
  * VÀ có ít nhất một mục (không phải dữ liệu mẫu) đã duyệt ở ngôn ngữ đó — để trang không còn mục nào ở chế độ chạy thật thì không dựng,
  * menu / chân trang tự bỏ. Ví dụ: trang Tài liệu và tải về với các dòng tài liệu.

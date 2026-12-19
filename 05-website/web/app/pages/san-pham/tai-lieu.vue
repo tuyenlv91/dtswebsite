@@ -147,11 +147,12 @@ a.tai-ve {
   color: var(--mau-xanh-chu-dao);
   border-color: var(--mau-xanh-chu-dao);
   text-decoration: none;
-  transition: background var(--tg-nhanh), color var(--tg-nhanh);
+  transition: box-shadow var(--tg-nhanh);
 }
 
-a.tai-ve:hover {
-  background: var(--mau-xanh-chu-dao);
-  color: var(--mau-trang);
+/* 19/12/2026: nút tải về lần đầu có file thật (catalogue DTS Gateway). Rê chuột: viền dày lên bên ngoài, không tô nền dưới chữ (mục 8.1) */
+a.tai-ve:hover,
+a.tai-ve:focus-visible {
+  box-shadow: 0 0 0 1.5px var(--mau-xanh-chu-dao);
 }
 </style>

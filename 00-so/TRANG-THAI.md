@@ -152,3 +152,4 @@ Giới hạn:
 ## Quy trình
 
 `QUY-TRINH.md` (4 giai đoạn, 4 cổng) được duyệt ngày 19/11 nhưng giai đoạn thiết kế đã đi khác: sau khi Cổng 1 không đạt, công việc chuyển thành các vòng làm thử ngắn và sửa theo phản hồi. Từ khi dựng website thật, luồng website theo DEC-33: dùng lại phần bộ kiểm, soát độc lập và Cổng 3, Cổng 4 của file đó; chi tiết ở mục 12.1 của `05-website/DAC-TA-WEBSITE.md`.
+- 19/12/2026, mục 15–17 của `05-website/CAP-NHAT-TU-HO-SO-NANG-LUC.md` (`05-website/web/bao-cao/phase-2/muc-15-16-17.md`): đường dẫn QR tem `/D/<sn>` chuyển 302 tới trang DTS Gateway; trang DTS Gateway lấy câu chữ từ catalogue (vi đã duyệt, en chờ; danh sách đồng hồ tương thích giữ nháp); catalogue PDF lên mục tải về; TRIEN-KHAI.md mục 8a việc cần làm trước khi giao tem, catalogue. Chưa commit.
