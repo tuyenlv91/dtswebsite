@@ -97,7 +97,7 @@ export async function kiemNoiDungTrangChu(trinhDuyet) {
         logo: document.querySelectorAll(`${k('du-an')} [data-dai-logo] li`).length, mauLogo: document.querySelectorAll(`${k('du-an')} [data-dai-logo] [data-nhan-mau]`).length,
         moTaDuAn: t(`${k('du-an')} .shead p`),
         doiNgu: ts(`${k('doi-ngu')} [data-dai-doi-ngu] li .vai-tro`), mauDoiNgu: document.querySelectorAll(`${k('doi-ngu')} [data-dai-doi-ngu] [data-nhan-mau]`).length,
-        moTaDoiNgu: t(`${k('doi-ngu')} .shead p`), tin: ts('[data-khoi-cap-nhat] .ncard h3'), xemTatCa: t('[data-khoi-cap-nhat] .bai-moi-dau a'),
+        moTaDoiNgu: t(`${k('doi-ngu')} .shead p`), tin: ts('[data-khoi-cap-nhat] .ncard h3'), xemTatCa: t('[data-khoi-cap-nhat] :is(.bai-moi-dau, .xem-tat-ca) a'),
         soKeuGoi: document.querySelectorAll('[data-keu-goi]').length, keuGoi: t('[data-keu-goi] h2'), moTaKeuGoi: t('[data-keu-goi] h2 + p'),
         tuKiemTra: t('[data-tu-kiem-tra]'), tuKiemTraDen: den('[data-tu-kiem-tra] a')[0] ?? null, tuKiemTraHref: document.querySelector('[data-tu-kiem-tra] a')?.href ?? null,
         chuKhoi: ban?.textContent ?? '',

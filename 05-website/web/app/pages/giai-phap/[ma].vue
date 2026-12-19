@@ -212,7 +212,7 @@ const soCotY = (n: number) => (n % 3 === 0 ? 3 : Math.min(2, n))
             <component :is="a.den ? NuxtLinkCp : 'div'" :to="a.den" class="the-hang-muc the-ai">
               <VienNangLuong v-if="a.den" kieu="the" />
               <span class="dau-the">
-                <BieuTuongLucGiac hinh="mang-ai" :co="56" sang class="hx" />
+                <BieuTuongLucGiac :hinh="a.hinh ?? 'mang-ai'" :co="56" sang class="hx" />
               </span>
               <b class="ten">{{ chu(a.ten) }}</b>
               <span class="pham-vi">{{ chu(a.mo_ta) }}</span>
@@ -313,7 +313,9 @@ const soCotY = (n: number) => (n % 3 === 0 ? 3 : Math.min(2, n))
       </div>
     </section>
 
-    <section v-if="bat('khuon_giai_phap', 'pham-vi')" class="sec" data-khoi="pham-vi" aria-labelledby="khoi-pham-vi">
+    <!-- 20/12/2026 (rà soát bố cục): Phạm vi cung cấp và Kết quả bàn giao đặt trên nền xám — trang hạng mục trước là sáu khối nền trắng
+         liền nhau cùng một kiểu tiêu đề, khó thấy chỗ chuyển khối; nay nhịp trắng (nhu cầu, giải pháp) → xám (cung cấp, bàn giao) → trắng -->
+    <section v-if="bat('khuon_giai_phap', 'pham-vi')" class="sec nhat" data-khoi="pham-vi" aria-labelledby="khoi-pham-vi">
       <div class="khung">
         <h2 id="khoi-pham-vi" class="nhan-khoi">{{ chu(caiDat?.nhan.pham_vi_cung_cap) }}</h2>
         <p class="ovl">{{ chu(hm.pham_vi) }}</p>
@@ -324,7 +326,7 @@ const soCotY = (n: number) => (n % 3 === 0 ? 3 : Math.min(2, n))
       </div>
     </section>
 
-    <section v-if="bat('khuon_giai_phap', 'ket-qua') && hm.ket_qua_ban_giao?.length" class="sec" data-khoi="ket-qua" aria-labelledby="khoi-ket-qua">
+    <section v-if="bat('khuon_giai_phap', 'ket-qua') && hm.ket_qua_ban_giao?.length" class="sec nhat" data-khoi="ket-qua" aria-labelledby="khoi-ket-qua">
       <div class="khung">
         <h2 id="khoi-ket-qua" class="nhan-khoi">{{ chu(caiDat?.nhan.ket_qua_ban_giao) }}</h2>
         <ul class="luoi-tich luoi-tai-lieu" data-ket-qua-ban-giao>

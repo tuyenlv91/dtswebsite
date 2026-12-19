@@ -32,6 +32,7 @@ tong_quan_chi_tiet:
 # 02/12/2026: ứng dụng AI trong lĩnh vực (hồ sơ năng lực bản 7 mục 8; chủ dự án cho dùng tạm, chờ kỹ sư DTS soát)
 ai_linh_vuc:
   - hang_muc: mes
+    hinh: canh-bao
     ten:
       vi: "Dự báo hư hỏng thiết bị"
       en: "[English draft pending Vietnamese approval]"
@@ -39,6 +40,7 @@ ai_linh_vuc:
       vi: "Phát hiện sớm dấu hiệu hư hỏng từ dữ liệu vận hành để bảo trì trước khi máy dừng."
       en: "[English draft pending Vietnamese approval]"
   - hang_muc: tich-hop-he-thong-du-lieu
+    hinh: bao-cao
     ten:
       vi: "Phân tích dữ liệu sản xuất"
       en: "[English draft pending Vietnamese approval]"
@@ -46,6 +48,7 @@ ai_linh_vuc:
       vi: "Chỉ ra nguyên nhân biến động của sản lượng, chất lượng, thời gian dừng máy."
       en: "[English draft pending Vietnamese approval]"
   - hang_muc: tro-ly-ai
+    hinh: tro-ly
     ten:
       vi: "Trợ lý AI cho doanh nghiệp"
       en: "[English draft pending Vietnamese approval]"

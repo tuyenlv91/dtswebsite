@@ -296,12 +296,19 @@ useDuLieuCauTruc('san-pham', () => (sp.value
         <p v-if="!taiLieu.length" class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
         <h2 id="khoi-tai-lieu" class="nhan-khoi">{{ t('sanPham.taiLieu') }}</h2>
         <ul v-if="taiLieu.length" class="ds-tai-lieu">
+          <!-- 20/12/2026 (rà soát bố cục): mỗi tài liệu là một thẻ — ô định dạng (PDF) như trang Tài liệu và tải về, tên, thông tin,
+               hai nút xem / tải bên phải. Trước là một dòng chữ nhỏ lọt thỏm giữa khối nền xám -->
           <li v-for="tl in taiLieu" :key="tl.ma" :data-tai-lieu="tl.ma">
-            <b :id="`sp-tai-lieu-${tl.ma}`">{{ chu(tl.ten) }}</b>
-            <span v-if="moTaDong(tl)" class="ghi-chu">{{ moTaDong(tl) }}</span>
-            <a v-if="tl.tep" class="lien-ket-them" :href="`/tai-lieu/${tl.tep}`" target="_blank" rel="noopener" :aria-describedby="`sp-tai-lieu-${tl.ma}`" data-xem-tai-lieu>{{ t('taiLieu.xem') }}</a>
-            <a v-if="tl.tep" class="lien-ket-them" :href="`/tai-lieu/${tl.tep}`" download type="application/pdf" :aria-describedby="`sp-tai-lieu-${tl.ma}`">{{ t('taiLieu.taiVe') }}</a>
-            <NuxtLink v-else-if="hien('san-pham-tai-lieu')" class="lien-ket-them" :to="`${localePath('san-pham-tai-lieu')}#tai-lieu-${tl.ma}`">{{ t('menu.taiLieuTaiVe') }} →</NuxtLink>
+            <span class="o-dinh-dang" aria-hidden="true">{{ tl.dinh_dang }}</span>
+            <span class="ten-tl">
+              <b :id="`sp-tai-lieu-${tl.ma}`">{{ chu(tl.ten) }}</b>
+              <span v-if="moTaDong(tl)" class="ghi-chu">{{ moTaDong(tl) }}</span>
+            </span>
+            <span class="hanh-dong-tl">
+              <a v-if="tl.tep" class="nut-tl" :href="`/tai-lieu/${tl.tep}`" target="_blank" rel="noopener" :aria-describedby="`sp-tai-lieu-${tl.ma}`" data-xem-tai-lieu>{{ t('taiLieu.xem') }}</a>
+              <a v-if="tl.tep" class="nut-tl chinh" :href="`/tai-lieu/${tl.tep}`" download type="application/pdf" :aria-describedby="`sp-tai-lieu-${tl.ma}`">{{ t('taiLieu.taiVe') }}</a>
+              <NuxtLink v-else-if="hien('san-pham-tai-lieu')" class="lien-ket-them" :to="`${localePath('san-pham-tai-lieu')}#tai-lieu-${tl.ma}`">{{ t('menu.taiLieuTaiVe') }} →</NuxtLink>
+            </span>
           </li>
         </ul>
         <p v-else class="cho-noi-dung" data-cho>{{ cho }}</p>
@@ -738,16 +745,91 @@ useDuLieuCauTruc('san-pham', () => (sp.value
   list-style: none;
   margin: var(--k-4) 0 0;
   padding: 0;
+  display: grid;
+  gap: var(--k-3);
 }
 
 .ds-tai-lieu li {
+  display: grid;
+  grid-template-columns: var(--rong-o-tai-lieu) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--k-4) var(--k-5);
+  padding: var(--k-4) var(--k-5);
+  background: var(--mau-trang);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-the);
+}
+
+.o-dinh-dang {
   display: flex;
-  column-gap: var(--k-5);
+  align-items: center;
+  justify-content: center;
+  width: var(--rong-o-tai-lieu);
+  height: var(--cao-o-tai-lieu);
+  border-radius: var(--bo-nho);
+  background: var(--mau-xanh-chu-dao);
+  color: var(--mau-trang);
+  font-weight: var(--do-dam-dam);
+  font-size: var(--co-chu-nhan-tai-lieu);
+  line-height: var(--gian-dong-gon);
+}
+
+.ten-tl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-0-5);
+  min-width: 0;
+}
+
+.ten-tl b {
+  font-size: var(--co-chu-ten-tai-lieu);
+  color: var(--mau-nen-dam);
+}
+
+.hanh-dong-tl {
+  display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--k-2) var(--k-4);
-  padding: var(--k-3-5) 0;
-  border-bottom: 1px solid var(--mau-vien-bang);
+  gap: var(--k-2-5);
+}
+
+.nut-tl {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--k-2) var(--k-4);
+  border: 1px solid var(--mau-xanh-chu-dao);
+  border-radius: var(--bo-nut);
+  font-weight: var(--do-dam-dam-vua);
+  font-size: var(--co-chu-nut-nho);
+  line-height: var(--gian-dong-gon);
+  color: var(--mau-xanh-chu-dao);
+  text-decoration: none;
+  transition: background-color var(--tg-nhanh), color var(--tg-nhanh);
+}
+
+.nut-tl.chinh,
+.nut-tl:hover {
+  background: var(--mau-xanh-chu-dao);
+  color: var(--mau-trang);
+}
+
+.nut-tl.chinh:hover {
+  background: var(--mau-nen-dam);
+  border-color: var(--mau-nen-dam);
+}
+
+.nut-tl:focus-visible {
+  outline: 3px solid var(--mau-xanh-phu);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .ds-tai-lieu li {
+    grid-template-columns: var(--rong-o-tai-lieu) minmax(0, 1fr);
+  }
+
+  .hanh-dong-tl {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 980px) {

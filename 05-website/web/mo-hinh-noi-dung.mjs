@@ -90,6 +90,8 @@ const seo = z.object({
 export const nhom = z.object({
   ai_linh_vuc: z.array(z.object({
     hang_muc: maTep.describe('mã hạng mục mà ứng dụng AI gắn với (thẻ dẫn tới trang hạng mục)'),
+    // 20/12/2026 (rà soát bố cục): mỗi thẻ một biểu tượng riêng — trước cả ba thẻ cùng hình mạng nơ-ron, khó phân biệt
+    hinh: z.enum(Object.keys(HINH_LUC_GIAC)).optional().describe('biểu tượng lục giác của thẻ; không có thì dùng mang-ai'),
     ten: chu,
     mo_ta: chu,
   }).strict()).optional().describe('ứng dụng AI trong lĩnh vực (02/12/2026, hồ sơ năng lực mục 8): ba thẻ ở trang nhóm'),

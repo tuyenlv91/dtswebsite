@@ -41,21 +41,31 @@ useSeoMeta({
         <BieuMauLienHe :bieu-mau="trang.bieu_mau" />
         <div class="cinfo" data-thong-tin-lien-he>
           <h2>{{ chu(trang.thong_tin.tieu_de) }}</h2>
-          <dl class="bang-dl">
-            <dt>{{ chu(trang.thong_tin.cong_ty) }}</dt>
-            <dd>{{ chu(caiDat?.ten_cong_ty) }}</dd>
-            <dt>{{ chu(trang.thong_tin.dia_chi) }}</dt>
-            <dd>{{ chu(caiDat?.dia_chi) }}</dd>
-            <dt>{{ chu(trang.thong_tin.dien_thoai) }}</dt>
-            <dd>
-              <span v-if="laCho(dienThoai)">{{ dienThoai }}</span>
-              <a v-else :href="`tel:${dienThoai.replace(/[^\d+]/g, '')}`">{{ dienThoai }}</a>
-            </dd>
-            <dt>{{ chu(trang.thong_tin.email) }}</dt>
-            <dd>
-              <span v-if="laCho(email)">{{ email }}</span>
-              <a v-else :href="`mailto:${email}`">{{ email }}</a>
-            </dd>
+          <!-- 20/12/2026 (rà soát bố cục): mỗi dòng thông tin có biểu tượng (cùng bộ nét với chân trang), nhãn nhỏ trên giá trị — trước là
+               bảng nhãn – giá trị chữ trơn, nhạt so với biểu mẫu bên cạnh. dl chỉ chứa div > dt/dd; biểu tượng nằm trong dt -->
+          <dl class="ds-lien-he">
+            <div>
+              <dt><span class="bt" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 21V7l8-4 8 4v14" /><path d="M9 21v-5h6v5M8.5 9.5h1M14.5 9.5h1M8.5 13h1M14.5 13h1M2.5 21h19" /></svg></span><span class="nhan">{{ chu(trang.thong_tin.cong_ty) }}</span></dt>
+              <dd>{{ chu(caiDat?.ten_cong_ty) }}</dd>
+            </div>
+            <div>
+              <dt><span class="bt" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span><span class="nhan">{{ chu(trang.thong_tin.dia_chi) }}</span></dt>
+              <dd>{{ chu(caiDat?.dia_chi) }}</dd>
+            </div>
+            <div>
+              <dt><span class="bt" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg></span><span class="nhan">{{ chu(trang.thong_tin.dien_thoai) }}</span></dt>
+              <dd class="noi">
+                <span v-if="laCho(dienThoai)">{{ dienThoai }}</span>
+                <a v-else :href="`tel:${dienThoai.replace(/[^\d+]/g, '')}`">{{ dienThoai }}</a>
+              </dd>
+            </div>
+            <div>
+              <dt><span class="bt" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5 12 13l8.5-6.5" /></svg></span><span class="nhan">{{ chu(trang.thong_tin.email) }}</span></dt>
+              <dd class="noi">
+                <span v-if="laCho(email)">{{ email }}</span>
+                <a v-else :href="`mailto:${email}`">{{ email }}</a>
+              </dd>
+            </div>
           </dl>
           <div class="ban-do">
             <BanDo v-if="bat('lien_he', 'ban_do')" :tim="caiDat?.dia_chi?.vi ?? ''" :toa-do="caiDat?.toa_do" :nhan="chu(trang.ban_do)" />
@@ -90,9 +100,65 @@ useSeoMeta({
   color: var(--mau-nen-dam);
 }
 
-.cinfo .bang-dl {
+.ds-lien-he {
+  margin: 0;
+  display: grid;
+  gap: var(--k-4);
   font-size: var(--co-chu-dl-lien-he);
-  gap: var(--k-2-5) var(--k-4-5);
+}
+
+.ds-lien-he > div {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: var(--k-4);
+  align-items: center;
+}
+
+.ds-lien-he dt {
+  display: contents;
+}
+
+.ds-lien-he .bt {
+  grid-row: 1 / span 2;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  /* cùng tông bộ biểu tượng lục giác DTS: nền xanh đậm, nét xanh sáng */
+  background: var(--mau-nen-dam);
+  color: var(--mau-xanh-sang);
+}
+
+.ds-lien-he svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ds-lien-he .nhan {
+  grid-column: 2;
+  font-size: var(--co-chu-ghi-chu);
+  font-weight: var(--do-dam-dam-vua);
+  line-height: 1.3;
+  color: var(--mau-chu-ghi-chu);
+}
+
+.ds-lien-he dd {
+  grid-column: 2;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--mau-nen-dam);
+}
+
+.ds-lien-he dd.noi {
+  font-weight: var(--do-dam-dam-vua);
 }
 
 .ban-do {

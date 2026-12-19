@@ -39,8 +39,10 @@ const moTa = computed(() => chu(doiNguHien.value.length ? props.khoi.mo_ta : pro
           <NhanMau v-if="x.mau" class="mau-doi-ngu" />
         </li>
       </ul>
-      <div v-if="baiMoi.length" class="bai-moi" data-khoi-cap-nhat>
-        <div class="bai-moi-dau">
+      <!-- 20/12/2026 (rà soát bố cục): không có dải đội ngũ thì liên kết "Xem tất cả" đặt dưới lưới, căn phải — cùng chỗ với khối Dự án
+           tiêu biểu ngay trên (trước nằm trên lưới, hai khối kề nhau đặt liên kết hai chỗ khác nhau) -->
+      <div v-if="baiMoi.length" class="bai-moi" :class="{ 'khong-doi-ngu': !doiNguHien.length }" data-khoi-cap-nhat>
+        <div v-if="doiNguHien.length" class="bai-moi-dau">
           <div>
             <h3 v-if="doiNguHien.length" class="bai-moi-tieu-de">{{ chu(khoi.bai_viet_tieu_de) }}</h3>
             <p v-if="doiNguHien.length" class="bai-moi-mo-ta">{{ chu(khoi.bai_viet_mo_ta) }}</p>
@@ -50,6 +52,9 @@ const moTa = computed(() => chu(doiNguHien.value.length ? props.khoi.mo_ta : pro
         <div class="ncards">
           <TheTin v-for="(bv, i) in baiMoi" :key="bv.ma" v-hien-dan="i" :bai-viet="bv" :den="localePath({ name: 'kien-thuc-ten', params: { ten: locale === 'en' ? bv.ma_en : bv.ma } })" />
         </div>
+        <p v-if="!doiNguHien.length && hien('kien-thuc')" class="xem-tat-ca">
+          <NuxtLink class="lien-ket-them" :to="localePath('kien-thuc')">{{ chu(khoi.lien_ket) }}</NuxtLink>
+        </p>
       </div>
     </div>
   </section>
@@ -103,6 +108,15 @@ const moTa = computed(() => chu(doiNguHien.value.length ? props.khoi.mo_ta : pro
   margin-top: var(--k-12);
 }
 
+.bai-moi.khong-doi-ngu {
+  margin-top: 0;
+}
+
+.xem-tat-ca {
+  margin: var(--k-6) 0 0;
+  text-align: right;
+}
+
 .bai-moi-dau {
   display: flex;
   justify-content: space-between;
@@ -139,6 +153,10 @@ const moTa = computed(() => chu(doiNguHien.value.length ? props.khoi.mo_ta : pro
   .bai-moi-dau {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .xem-tat-ca {
+    text-align: left;
   }
 }
 </style>

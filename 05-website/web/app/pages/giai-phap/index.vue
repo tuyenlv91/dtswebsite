@@ -30,6 +30,7 @@ const nhomHien = computed(() => loc(nhom.value).map((n) => ({
   hangMuc: loc(hangMuc.value.filter((h) => h.nhom === n.ma)),
 })))
 const ai = computed(() => giaiPhap.value.ai ?? null)
+const soHangMucAi = computed(() => nhomHien.value.reduce((n, x) => n + x.hangMuc.filter((h) => h.cong_nghe?.includes('ai')).length, 0))
 
 useSeoMeta({
   title: () => t('trang.giaiPhap.tieuDe'),
@@ -84,8 +85,12 @@ useSeoMeta({
             </ul>
           </div>
         </div>
+        <!-- 20/12/2026 (rà soát bố cục): "AI trong công nghiệp" trước là một nút nhỏ treo lẻ dưới lưới, trông như sót lại. Nay là dải
+             trải hết bề ngang dưới bốn thẻ lĩnh vực (AI ứng dụng xuyên suốt các lĩnh vực): biểu tượng mạng AI, tên, số hạng mục có AI -->
         <NuxtLink v-if="ai" class="lien-ket-ai" :to="ai.den" data-lien-ket-ai>
-          <span>{{ ai.ten }}</span><MuiTen />
+          <BieuTuongLucGiac hinh="mang-ai" :co="44" sang :ve="false" class="hx" />
+          <span class="ten-ai">{{ ai.ten }}<small v-if="soHangMucAi">{{ t('khuonGiaiPhap.soHangMuc', { so: soHangMucAi }) }}</small></span>
+          <MuiTen />
         </NuxtLink>
       </div>
     </section>
@@ -216,22 +221,43 @@ useSeoMeta({
 }
 
 .lien-ket-ai {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: var(--k-3);
   align-items: center;
-  gap: var(--k-2);
-  margin-top: var(--k-8);
-  padding: var(--k-3) var(--k-5);
+  margin-top: var(--k-6);
+  padding: var(--k-4) var(--k-5);
   border: 1px solid var(--mau-vien);
-  border-radius: var(--bo-nut);
-  background: var(--mau-trang);
-  font-weight: var(--do-dam-dam-vua);
+  border-radius: var(--bo-the);
+  background: var(--mau-nen-muc-chon-1);
+  font-weight: var(--do-dam-dam);
+  font-size: var(--co-chu-tieu-de-the-tin);
+  line-height: var(--gian-dong-tieu-de);
   color: var(--mau-xanh-chu-dao);
   text-decoration: none;
   transition: border-color var(--tg-nhanh);
 }
 
+.ten-ai {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-0-5);
+}
+
+.ten-ai small {
+  font-size: var(--co-chu-nhan-the-tin);
+  font-weight: var(--do-dam-vua);
+  letter-spacing: .04em;
+  color: var(--mau-chu-phu);
+}
+
 .lien-ket-ai:hover {
-  border-color: var(--mau-xanh-sang);
+  border-color: var(--mau-xanh-chu-dao);
+}
+
+.lien-ket-ai:focus-visible {
+  outline: 3px solid var(--mau-xanh-chu-dao);
+  outline-offset: 3px;
 }
 
 .lien-ket-ai:hover .mui-ten {
@@ -239,7 +265,8 @@ useSeoMeta({
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dau-nhom a:hover .mui-ten {
+  .dau-nhom a:hover .mui-ten,
+  .lien-ket-ai:hover .mui-ten {
     transform: none;
   }
 }

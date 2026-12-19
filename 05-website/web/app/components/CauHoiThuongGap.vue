@@ -21,7 +21,9 @@ const capCauHoi = computed(() => (props.cap === 'h2' ? 'h3' : 'h4'))
 
 <template>
   <div class="faq" :data-cau-hoi="ma">
-    <component :is="cap" class="faqh">{{ tieuDe }}</component>
+    <!-- 20/12/2026 (rà soát bố cục): tiêu đề khối bậc h2 cùng kiểu tiêu đề khối của trang con (h2.nhan-khoi), trước là chữ đậm trơn
+         có lề trên 44px nên lệch kiểu với các khối kề và hở trống đầu khối -->
+    <component :is="cap" class="faqh" :class="{ 'nhan-khoi': cap === 'h2' }">{{ tieuDe }}</component>
     <div v-for="(c, i) in cauHoi" :key="i" v-hien-dan="i" class="muc" :class="{ mo: dangMo[i] }">
       <component :is="capCauHoi" class="hoi">
         <button
@@ -31,7 +33,7 @@ const capCauHoi = computed(() => (props.cap === 'h2' ? 'h3' : 'h4'))
           :aria-controls="`${ma}-dap-${i}`"
           @click="dangMo[i] = !dangMo[i]"
         >
-          <span class="tam-giac" aria-hidden="true" />{{ chu(c.hoi) }}
+          <span class="tam-giac" aria-hidden="true" /><span class="chu-hoi">{{ chu(c.hoi) }}</span><span class="dau-mo" aria-hidden="true" />
         </button>
       </component>
       <div
@@ -55,9 +57,14 @@ const capCauHoi = computed(() => (props.cap === 'h2' ? 'h3' : 'h4'))
   margin: var(--k-11) 0 var(--k-3-5);
 }
 
+.faqh.nhan-khoi {
+  font-size: var(--co-chu-tieu-de-khoi-phu);
+  margin: 0 0 var(--k-6);
+}
+
 .muc {
   border: 1px solid var(--mau-vien);
-  border-radius: var(--bo-cau-hoi);
+  border-radius: var(--bo-the);
   padding: 0 var(--k-5);
   margin-bottom: var(--k-2-5);
   background: var(--mau-trang);
@@ -69,6 +76,15 @@ const capCauHoi = computed(() => (props.cap === 'h2' ? 'h3' : 'h4'))
   box-shadow: var(--bong-cau-hoi-re);
 }
 
+/* 20/12/2026: câu đang mở nổi lên khỏi các câu đóng — viền xanh chủ đạo, câu hỏi xanh */
+.muc.mo {
+  border-color: var(--mau-xanh-chu-dao);
+}
+
+.muc.mo button {
+  color: var(--mau-xanh-chu-dao);
+}
+
 .hoi {
   margin: 0;
   letter-spacing: 0;
@@ -78,7 +94,7 @@ const capCauHoi = computed(() => (props.cap === 'h2' ? 'h3' : 'h4'))
 button {
   display: flex;
   align-items: center;
-  gap: var(--k-2);
+  gap: var(--k-3);
   width: 100%;
   text-align: left;
   background: none;
@@ -96,6 +112,11 @@ button:hover {
   color: var(--mau-xanh-phu);
 }
 
+.chu-hoi {
+  flex: 1;
+  min-width: 0;
+}
+
 /* Tam giác chỉ trạng thái (dấu của summary trong v9) */
 .tam-giac {
   flex: none;
@@ -111,8 +132,57 @@ button:hover {
   transform: rotate(90deg);
 }
 
+/* 20/12/2026: ô dấu cộng / trừ ở mép phải — chỗ bấm rõ ràng như mọi bảng câu hỏi; tam giác bên trái giữ (dấu của v9) */
+.dau-mo {
+  flex: none;
+  position: relative;
+  width: var(--k-7);
+  height: var(--k-7);
+  border: 1px solid var(--mau-vien);
+  border-radius: 50%;
+  transition: background-color var(--tg-nhanh), border-color var(--tg-nhanh);
+}
+
+.dau-mo::before,
+.dau-mo::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+  transform: translate(-50%, -50%);
+  background: currentColor;
+  transition: transform var(--tg-nhanh);
+}
+
+.dau-mo::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.mo .dau-mo {
+  background: var(--mau-xanh-chu-dao);
+  border-color: var(--mau-xanh-chu-dao);
+  color: var(--mau-trang);
+}
+
+.mo .dau-mo::after {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
 .dap p {
-  padding: 0 0 var(--k-4-5);
+  padding: 0 0 var(--k-4-5) var(--k-4-5);
+  margin: 0;
   color: var(--mau-chu-phu);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tam-giac,
+  .dau-mo,
+  .dau-mo::before,
+  .dau-mo::after {
+    transition: none;
+  }
 }
 </style>

@@ -30,6 +30,7 @@ tong_quan_chi_tiet:
 # 02/12/2026: ứng dụng AI trong lĩnh vực (hồ sơ năng lực bản 7 mục 8; chủ dự án cho dùng tạm, chờ kỹ sư DTS soát)
 ai_linh_vuc:
   - hang_muc: dieu-khien-giam-sat
+    hinh: canh-bao
     ten:
       vi: "Phát hiện bất thường của quá trình"
       en: "[English draft pending Vietnamese approval]"
@@ -37,6 +38,7 @@ ai_linh_vuc:
       vi: "Phân tích tín hiệu vận hành để cảnh báo sớm sai lệch của máy và dây chuyền."
       en: "[English draft pending Vietnamese approval]"
   - hang_muc: tu-dong-hoa-may-day-chuyen
+    hinh: tay-may
     ten:
       vi: "Dẫn hướng robot"
       en: "[English draft pending Vietnamese approval]"
@@ -44,6 +46,7 @@ ai_linh_vuc:
       vi: "Nhận dạng vị trí, tư thế của vật thể để robot gắp và đặt chính xác."
       en: "[English draft pending Vietnamese approval]"
   - hang_muc: thi-giac-may
+    hinh: mat-may
     ten:
       vi: "Kiểm tra ngoại quan"
       en: "[English draft pending Vietnamese approval]"

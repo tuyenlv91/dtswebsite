@@ -36,10 +36,12 @@ const idTieuDe = computed(() => `khoi-${props.khoi.ma}`)
         <li v-for="(c, i) in khoi.cot" :key="i" class="cot-luong">
           <span class="so-cot" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
           <h3 class="ten-cot">{{ chu(c.ten) }}</h3>
+          <!-- 20/12/2026 (rà soát bố cục): câu mô tả ngay dưới tên cột, nhãn giao thức sau — trước câu mô tả bị đẩy xuống đáy thẻ
+               (margin-top: auto), cột ít nhãn hở một khoảng trắng lớn giữa nhãn và câu -->
+          <p class="mo-ta-cot">{{ chu(c.mo_ta) }}</p>
           <ul v-if="c.the?.length" class="cac-the">
             <li v-for="(x, j) in c.the" :key="j">{{ nhan(x) }}</li>
           </ul>
-          <p class="mo-ta-cot">{{ chu(c.mo_ta) }}</p>
         </li>
       </ol>
       <div v-else-if="khoi.cot?.length" class="bang-cot" role="table" :aria-labelledby="idTieuDe" data-bang-khoi>
@@ -168,8 +170,7 @@ const idTieuDe = computed(() => `khoi-${props.khoi.ma}`)
   font-size: var(--co-chu-bang);
 }
 
-.cot-luong .mo-ta-cot {
-  margin-top: auto;
+.cot-luong .cac-the {
   padding-top: var(--k-3);
   border-top: 1px dashed var(--mau-vien);
 }

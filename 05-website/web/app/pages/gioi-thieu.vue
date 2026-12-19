@@ -38,6 +38,12 @@ const BIEU_TUONG = [
 ]
 const so = (i: number) => String(i + 1).padStart(2, '0')
 // Ba cam kết: biểu đồ có số liệu, khiên có dấu tích, hai bàn tay đồng hành (nét 24×24)
+// 20/12/2026 (rà soát bố cục): Tầm nhìn, Sứ mệnh và bốn giá trị cốt lõi trước là hai khối thẻ chữ liền nhau giống hệt nhau (vạch chỉ
+// thị, tiêu đề, một câu) — khó phân biệt khối nào là định hướng, khối nào là giá trị. Nay mỗi mục có biểu tượng lục giác riêng (bộ
+// bieu-tuong-luc-giac.mjs): Tầm nhìn / Sứ mệnh là thẻ ngang biểu tượng lớn, câu chữ cỡ câu dẫn; giá trị là thẻ dọc gọn, biểu tượng nhỏ.
+// Theo thứ tự trong content/trang/gioi-thieu.yml (như BIEU_TUONG_CAM_KET): Chính xác, Trách nhiệm, Sáng tạo, Hợp tác.
+const BIEU_TUONG_DINH_HUONG = ['muc-tieu', 'tang-nang-luc']
+const BIEU_TUONG_GIA_TRI = ['dong-ho-do', 'khien-bao-hanh', 'bong-den', 'tich-hop']
 const BIEU_TUONG_CAM_KET = [
   'M4 20h16 M7 16v-4 M11 16V9 M15 16v-6 M19 16V6',
   'M12 3 19 6v5c0 4.6-2.9 8.4-7 10-4.1-1.6-7-5.4-7-10V6z M8.8 12l2.2 2.2 4.4-4.6',
@@ -99,9 +105,12 @@ useSeoMeta({
       <div class="khung">
         <KhoiTieuDe id-tieu-de="dinh-huong-tieu-de" :nhan="chu(trang.dinh_huong.nhan)" :tieu-de="chu(trang.dinh_huong.tieu_de)" />
         <ul class="ben hai-cot" data-tam-nhin-su-menh>
-          <li v-for="(m, i) in [trang.dinh_huong.tam_nhin, trang.dinh_huong.su_menh]" :key="i" v-hien-dan="i" class="the-chi-thi">
-            <h3>{{ chu(m.ten) }}</h3>
-            <p :class="{ cho: laCho(chu(m.mo_ta)) }">{{ chu(m.mo_ta) }}</p>
+          <li v-for="(m, i) in [trang.dinh_huong.tam_nhin, trang.dinh_huong.su_menh]" :key="i" v-hien-dan="i" class="the-dinh-huong">
+            <BieuTuongLucGiac :hinh="BIEU_TUONG_DINH_HUONG[i]!" :co="64" sang class="hx" />
+            <div>
+              <h3>{{ chu(m.ten) }}</h3>
+              <p :class="{ cho: laCho(chu(m.mo_ta)) }">{{ chu(m.mo_ta) }}</p>
+            </div>
           </li>
         </ul>
       </div>
@@ -115,7 +124,8 @@ useSeoMeta({
           :mo-ta="chu(trang.van_hoa.mo_ta)"
         />
         <ul class="ben" data-gia-tri>
-          <li v-for="(gt, i) in trang.van_hoa.gia_tri" :key="i" v-hien-dan="i" class="the-chi-thi">
+          <li v-for="(gt, i) in trang.van_hoa.gia_tri" :key="i" v-hien-dan="i" class="the-gia-tri">
+            <BieuTuongLucGiac :hinh="BIEU_TUONG_GIA_TRI[i % BIEU_TUONG_GIA_TRI.length]!" :co="44" sang class="hx" />
             <h3>{{ chu(gt.ten) }}</h3>
             <p>{{ chu(gt.mo_ta) }}</p>
           </li>
@@ -335,6 +345,38 @@ useSeoMeta({
   grid-template-columns: repeat(2, 1fr);
 }
 
+/* 20/12/2026: Tầm nhìn, Sứ mệnh — thẻ ngang, biểu tượng lớn bên trái, câu chữ cỡ câu dẫn (khác hẳn thẻ giá trị gọn bên dưới) */
+.ben > li.the-dinh-huong {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--k-5);
+  padding: var(--k-7) var(--k-7-5);
+}
+
+.the-dinh-huong h3 {
+  margin: 0 0 var(--k-2);
+  font-weight: var(--do-dam-dam);
+  font-size: var(--co-chu-tieu-de-dich-vu);
+  color: var(--mau-xanh-chu-dao);
+}
+
+.the-dinh-huong p {
+  margin: 0;
+  font-size: var(--co-chu-dan);
+  line-height: var(--gian-dong-tong-quan);
+  color: var(--mau-chu);
+}
+
+/* Giá trị cốt lõi: biểu tượng nhỏ trên tên giá trị */
+.the-gia-tri .hx {
+  margin-bottom: var(--k-1);
+}
+
+.the-gia-tri p {
+  margin: 0;
+  color: var(--mau-chu-phu);
+}
+
 .ben p.cho {
   color: var(--mau-chu-phu);
 }
@@ -358,9 +400,26 @@ useSeoMeta({
   .ben.hai-cot,
   .abgrid,
   .facts,
-  .ben,
-  .ben[data-gia-tri] {
+  .ben {
     grid-template-columns: 1fr;
+  }
+
+  /* 20/12/2026: bốn giá trị cốt lõi (câu ngắn) giữ hai cột cả trên điện thoại — một cột thì bốn thẻ cao, thưa */
+  .ben[data-gia-tri] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--k-3);
+  }
+
+  .ben[data-gia-tri] > li {
+    padding: var(--k-5) var(--k-4);
+  }
+}
+
+@media (max-width: 640px) {
+  .ben > li.the-dinh-huong {
+    flex-direction: column;
+    gap: var(--k-3);
+    padding: var(--k-6);
   }
 }
 </style>

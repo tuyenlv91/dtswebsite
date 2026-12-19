@@ -406,3 +406,11 @@ a.the-chi-thi:not(:has(> .vnl)):is(:hover, :focus-visible)::before,
 .sec.nhat:not(.chi-cho) + .sec.nhat:not(.chi-cho) {
   padding-top: 0;
 }
+
+/* 20/12/2026 (rà soát bố cục, ảnh 390px): trên điện thoại đường mảnh sau tiêu đề khối (min-width 48px) chiếm chỗ của chữ, tiêu đề hai
+   ba từ bị bẻ dòng sớm ("Tiêu chuẩn / và mô hình") và đường mảnh còn lại một mẩu ngắn. Điện thoại bỏ đường mảnh, tiêu đề trải hết khung. */
+@media (max-width: 640px) {
+  .sec:not(.chi-cho) h2.nhan-khoi::after {
+    display: none;
+  }
+}
