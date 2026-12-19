@@ -387,8 +387,8 @@ so_do_hinh:
 so_do_dau_noi:
   vi: "Sơ đồ nguyên lý: các đồng hồ nối song song trên cặp dây xoắn RS-485 (A với A, B với B), mỗi đồng hồ một địa chỉ Modbus."
   en: "[English draft pending Vietnamese approval]"
-# DEC-111: một danh sách chung, không tách nhóm. PM2230, MFM383, ME337 do chủ dự án nêu đã vận hành; các mã còn lại Claude tra tài liệu
-# hãng, chưa chạy thử với DTS Gateway — cần kỹ sư DTS soát, nên khối này giữ nháp (chạy thật không hiện).
+# DEC-111: một danh sách chung, không tách nhóm, đúng như catalogue đã in. 19/12/2026: chủ dự án duyệt hiện danh sách như catalogue
+# (không chờ kỹ sư DTS soát). Danh sách đổi khi chạy npm run dong-bo-catalogue thì khối này tự về nháp.
 dong_ho_tuong_thich:
   danh_sach:
     - hang: "Schneider Electric"
@@ -409,7 +409,7 @@ dong_ho_tuong_thich:
     vi: "Các hãng khác: đồng hồ có giao tiếp RS-485, Modbus RTU; DTS bổ sung theo yêu cầu"
     en: "[English draft pending Vietnamese approval]"
   trang_thai:
-    vi: nhap
+    vi: da-duyet
     en: nhap
 lap_dat:
   - vi: "Lắp trên thanh DIN 35 mm tiêu chuẩn: trong tủ điện, tủ điều khiển hoặc hộp kỹ thuật có thanh DIN."
