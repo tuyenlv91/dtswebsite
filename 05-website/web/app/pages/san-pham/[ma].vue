@@ -30,8 +30,8 @@ const duongDanGiaiPhap = useDuongDanGiaiPhap()
 
 const ngonNgu = locale.value === 'en' ? 'en' : 'vi'
 const maTrenDiaChi = String(route.params.ma)
-const gon = sanPham.value.find((x) => (ngonNgu === 'en' ? x.ma_en : x.ma) === maTrenDiaChi)
-const maNoiBo = gon && coHien(gon) ? gon.ma : ''
+const banGon = sanPham.value.find((x) => (ngonNgu === 'en' ? x.ma_en : x.ma) === maTrenDiaChi)
+const maNoiBo = banGon && coHien(banGon) ? banGon.ma : ''
 const { data: sp } = await useAsyncData(`noi-dung:san-pham:${maNoiBo}`, async () => (maNoiBo ? queryCollection('san_pham').where('ma', '=', maNoiBo).first() : null))
 const { data: phu } = await useAsyncData(`noi-dung:san-pham-phu:${maNoiBo}`, async () => {
   if (!maNoiBo) return { taiLieu: [] as TaiLieuCollectionItem[], cauHoi: [] as CauHoiCollectionItem[] }
@@ -68,6 +68,10 @@ const dongHo = computed(() => sp.value?.dong_ho_tuong_thich ?? null)
 const dongHoHien = computed(() => !!dongHo.value && (coHien(dongHo.value) || hienCho.value))
 const dongHoChoSoat = computed(() => !!dongHo.value && dongHo.value.trang_thai?.[ngonNgu] !== 'da-duyet')
 const anhChinh = computed(() => sp.value?.hinh_anh?.[0] ?? null)
+// 19/12/2026 (góp ý chủ dự án): dạng GỌN khi sản phẩm có thông số chính — trang chỉ hiện thông tin chính và sơ đồ; chi tiết (thông số
+// đầy đủ, cổng kết nối, lắp đặt) ở tài liệu, xem trực tuyến hoặc tải về ngay ở khối Tổng quan
+const dangGon = computed(() => !!sp.value?.thong_so_chinh?.length)
+const taiLieuChinh = computed(() => taiLieu.value.find((x) => x.tep) ?? null)
 const cho = computed(() => chu(caiDat.value?.nhan.cho_noi_dung))
 // Ảnh chính là phần tử lớn nhất màn đầu (LCP): tải sớm
 useHead(() => ({ link: anhChinh.value ? [{ rel: 'preload', as: 'image', href: anhChinh.value.tep, fetchpriority: 'high' }] : [] }))
@@ -100,11 +104,11 @@ useDuLieuCauTruc('san-pham', () => (sp.value
 <template>
   <KhongTimThay v-if="!sp" />
   <div v-else :data-trang-san-pham="sp.ma">
-    <DauTrangCon :tieu-de="chu(sp.ten)" :ten-phu="sp.loai_thiet_bi || t(laThietBi ? 'sanPham.thietBi' : 'sanPham.phanMem')" :ten-phu-lang="sp.loai_thiet_bi ? 'en' : locale" :duong-dan="duongDan" />
+    <DauTrangCon :tieu-de="chu(sp.ten)" :ten-phu="sp.loai_thiet_bi || t(laThietBi ? 'sanPham.thietBi' : 'sanPham.phanMem')" :ten-phu-lang="sp.loai_thiet_bi ? 'en' : locale" :luon-hien-ten-phu="!!sp.loai_thiet_bi" :duong-dan="duongDan" />
 
     <!-- 1. Tổng quan (kèm ô ảnh thật) -->
     <section v-if="bat('san_pham', 'tong-quan')" class="sec" data-khoi="tong-quan" aria-labelledby="khoi-tong-quan">
-      <div class="khung luoi-tong-quan">
+      <div class="khung luoi-tong-quan" :class="{ 'giua': dangGon }">
         <div>
           <h2 id="khoi-tong-quan" class="nhan-khoi">{{ chu(caiDat?.nhan.tong_quan) }}</h2>
           <p class="nhu-cau">{{ chu(sp.tom_tat) }}</p>
@@ -127,16 +131,33 @@ useDuLieuCauTruc('san-pham', () => (sp.value
           </figcaption>
         </figure>
       </div>
+      <div v-if="dangGon" class="khung">
+        <div class="khoi-gon">
+          <h3 class="tieu-de-phu">{{ t('sanPham.thongSoChinh') }}</h3>
+          <dl class="thong-so-chinh" data-thong-so-chinh>
+            <div v-for="(x, i) in sp.thong_so_chinh" :key="i">
+              <dt>{{ chu(x.ten) }}</dt>
+              <dd>{{ chu(x.gia_tri) }}</dd>
+            </div>
+          </dl>
+          <p v-if="sp.mo_rong" class="mo-rong-gon" data-dong-mo-rong><b>{{ t('sanPham.moRong') }}:</b> {{ chu(sp.mo_rong) }}</p>
+          <div v-if="taiLieuChinh?.tep" class="nut-tai-lieu" data-nut-tai-lieu>
+            <a class="nut nut-xanh" :href="`/tai-lieu/${taiLieuChinh.tep}`" target="_blank" rel="noopener"><span class="nut-nhan">{{ t('sanPham.xemCatalogue') }}</span><MuiTen /></a>
+            <a class="lien-ket-them" :href="`/tai-lieu/${taiLieuChinh.tep}`" download type="application/pdf">{{ t('taiLieu.taiVe') }} ({{ taiLieuChinh.dinh_dang }})</a>
+          </div>
+          <p v-if="taiLieuChinh?.tep" class="ghi-chu">{{ t('sanPham.chiTietTrongTaiLieu') }}</p>
+        </div>
+      </div>
     </section>
 
     <!-- 2. Tính năng. Vòng sửa 1 (soát S4): khối chỉ có chỗ chờ thì trình bày gọn (.chi-cho, gộp với khối chờ liền kề), chạy thật tự ẩn -->
     <section v-if="bat('san_pham', 'tinh-nang') && (!tinhNangChiCho || hienCho)" class="sec" :class="tinhNangChiCho ? 'chi-cho' : 'nhat'" data-khoi="tinh-nang" aria-labelledby="khoi-tinh-nang">
       <div class="khung">
         <p v-if="tinhNangChiCho" class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
-        <h2 id="khoi-tinh-nang" class="nhan-khoi">{{ t('sanPham.tinhNang') }}</h2>
+        <h2 id="khoi-tinh-nang" class="nhan-khoi">{{ t(dangGon ? 'sanPham.ungDung' : 'sanPham.tinhNang') }}</h2>
         <p v-if="tinhNangChiCho" class="cho-noi-dung" data-cho>{{ (sp.tinh_nang ?? []).map((x) => chu(x)).join(' ') || cho }}</p>
         <!-- 19/12/2026 (mục 16): tính năng chia nhóm — mỗi nhóm một thẻ có biểu tượng lục giác (thẻ có biểu tượng: không vạch chỉ thị) -->
-        <ul v-else-if="sp.nhom_tinh_nang?.length" class="ds-nhom-tinh-nang luoi-deu" :style="{ '--so-cot': soCotDeu(sp.nhom_tinh_nang.length), '--khe-luoi': 'var(--k-5)' }" data-nhom-tinh-nang>
+        <ul v-else-if="!dangGon && sp.nhom_tinh_nang?.length" class="ds-nhom-tinh-nang luoi-deu" :style="{ '--so-cot': soCotDeu(sp.nhom_tinh_nang.length), '--khe-luoi': 'var(--k-5)' }" data-nhom-tinh-nang>
           <li v-for="(g, i) in sp.nhom_tinh_nang" :key="i" class="the-nhom-tn">
             <div class="dau-nhom-tn">
               <BieuTuongLucGiac :hinh="g.hinh" :co="40" />
@@ -147,12 +168,12 @@ useDuLieuCauTruc('san-pham', () => (sp.value
             </ul>
           </li>
         </ul>
-        <ul v-else class="dau-tich ds-tinh-nang">
+        <ul v-else-if="!dangGon" class="dau-tich ds-tinh-nang">
           <li v-for="(x, i) in sp.tinh_nang" :key="i" :class="{ cho: laCho(chu(x)) }">{{ chu(x) }}</li>
         </ul>
         <template v-if="sp.ung_dung?.length">
-          <h3 id="khoi-ung-dung" class="tieu-de-phu">{{ t('sanPham.ungDung') }}</h3>
-          <ul class="ds-ung-dung luoi-deu" :style="{ '--so-cot': soCotDeu(sp.ung_dung.length), '--khe-luoi': 'var(--k-4)' }" aria-labelledby="khoi-ung-dung" data-ung-dung>
+          <h3 v-if="!dangGon" id="khoi-ung-dung" class="tieu-de-phu">{{ t('sanPham.ungDung') }}</h3>
+          <ul class="ds-ung-dung luoi-deu" :style="{ '--so-cot': soCotDeu(sp.ung_dung.length), '--khe-luoi': 'var(--k-4)' }" :aria-labelledby="dangGon ? 'khoi-tinh-nang' : 'khoi-ung-dung'" data-ung-dung>
             <li v-for="(u, i) in sp.ung_dung" :key="i">
               <BieuTuongLucGiac :hinh="u.hinh" :co="40" sang />
               <span>{{ chu(u.ten) }}</span>
@@ -163,7 +184,7 @@ useDuLieuCauTruc('san-pham', () => (sp.value
     </section>
 
     <!-- 3. Thông số kỹ thuật (chữ "hỗ trợ" + giao thức chỉ trong bảng này — DEC-59) -->
-    <section v-if="bat('san_pham', 'thong-so')" class="sec" data-khoi="thong-so" aria-labelledby="khoi-thong-so">
+    <section v-if="bat('san_pham', 'thong-so') && !dangGon" class="sec" data-khoi="thong-so" aria-labelledby="khoi-thong-so">
       <div class="khung">
         <h2 id="khoi-thong-so" class="nhan-khoi">{{ t('sanPham.thongSo') }}</h2>
         <!-- 19/12/2026 (mục 16): bảng chia nhóm, hai cột như catalogue; mỗi nhóm một bảng có tiêu đề nhóm -->
@@ -209,8 +230,8 @@ useDuLieuCauTruc('san-pham', () => (sp.value
     <section v-if="bat('san_pham', 'so-do') && (!soDoChiCho || hienCho)" class="sec" :class="soDoChiCho ? 'chi-cho' : 'nhat'" data-khoi="so-do" aria-labelledby="khoi-so-do">
       <div class="khung">
         <p v-if="soDoChiCho" class="nhan-gop" aria-hidden="true">{{ t('chung.noiDungCho') }}</p>
-        <h2 id="khoi-so-do" class="nhan-khoi">{{ t(sp.cong_ket_noi ? 'sanPham.dauNoi' : laThietBi ? 'sanPham.soDoDauNoi' : 'sanPham.soDoKetNoi') }}</h2>
-        <template v-if="sp.cong_ket_noi">
+        <h2 id="khoi-so-do" class="nhan-khoi">{{ t(dangGon ? 'sanPham.soDoKetNoi' : sp.cong_ket_noi ? 'sanPham.dauNoi' : laThietBi ? 'sanPham.soDoDauNoi' : 'sanPham.soDoKetNoi') }}</h2>
+        <template v-if="sp.cong_ket_noi && !dangGon">
           <h3 id="khoi-cong" class="tieu-de-phu dau">{{ t('sanPham.congKetNoi') }}</h3>
           <div class="luoi-cong" data-cong-ket-noi>
             <div class="anh-cong">
@@ -233,13 +254,13 @@ useDuLieuCauTruc('san-pham', () => (sp.value
           </div>
         </template>
         <template v-if="sp.so_do_hinh">
-          <h3 v-if="sp.cong_ket_noi" id="khoi-so-do-hinh" class="tieu-de-phu">{{ t('sanPham.soDoKetNoi') }}</h3>
+          <h3 v-if="sp.cong_ket_noi && !dangGon" id="khoi-so-do-hinh" class="tieu-de-phu">{{ t('sanPham.soDoKetNoi') }}</h3>
           <figure class="so-do-hinh" data-so-do-hinh>
             <img :src="sp.so_do_hinh.tep" :width="sp.so_do_hinh.rong" :height="sp.so_do_hinh.cao" :alt="chu(sp.so_do_hinh.mo_ta)" loading="lazy">
             <figcaption v-if="sp.so_do_dau_noi">{{ chu(sp.so_do_dau_noi) }}</figcaption>
           </figure>
         </template>
-        <p v-else-if="!sp.cong_ket_noi" :class="soDoChiCho ? 'cho-noi-dung' : 'doan-tong-quan'" data-cho>{{ chu(sp.so_do_dau_noi) || cho }}</p>
+        <p v-else-if="!sp.cong_ket_noi || dangGon" :class="soDoChiCho ? 'cho-noi-dung' : 'doan-tong-quan'" data-cho>{{ chu(sp.so_do_dau_noi) || cho }}</p>
         <template v-if="dongHoHien && dongHo">
           <h3 id="khoi-dong-ho" class="tieu-de-phu">{{ t('sanPham.dongHoTuongThich') }}</h3>
           <p v-if="dongHoChoSoat" class="nhan-cho-soat" data-cho-soat>{{ t('sanPham.choKySu') }}</p>
@@ -252,7 +273,7 @@ useDuLieuCauTruc('san-pham', () => (sp.value
     </section>
 
     <!-- 4b. Lắp đặt (19/12/2026, mục 16) -->
-    <section v-if="bat('san_pham', 'lap-dat') && sp.lap_dat?.length" class="sec" data-khoi="lap-dat" aria-labelledby="khoi-lap-dat">
+    <section v-if="bat('san_pham', 'lap-dat') && sp.lap_dat?.length && !dangGon" class="sec" data-khoi="lap-dat" aria-labelledby="khoi-lap-dat">
       <div class="khung">
         <h2 id="khoi-lap-dat" class="nhan-khoi">{{ t('sanPham.lapDat') }}</h2>
         <ul class="dau-tich ds-lap-dat">
@@ -270,6 +291,7 @@ useDuLieuCauTruc('san-pham', () => (sp.value
           <li v-for="tl in taiLieu" :key="tl.ma" :data-tai-lieu="tl.ma">
             <b :id="`sp-tai-lieu-${tl.ma}`">{{ chu(tl.ten) }}</b>
             <span v-if="moTaDong(tl)" class="ghi-chu">{{ moTaDong(tl) }}</span>
+            <a v-if="tl.tep" class="lien-ket-them" :href="`/tai-lieu/${tl.tep}`" target="_blank" rel="noopener" :aria-describedby="`sp-tai-lieu-${tl.ma}`" data-xem-tai-lieu>{{ t('taiLieu.xem') }}</a>
             <a v-if="tl.tep" class="lien-ket-them" :href="`/tai-lieu/${tl.tep}`" download type="application/pdf" :aria-describedby="`sp-tai-lieu-${tl.ma}`">{{ t('taiLieu.taiVe') }}</a>
             <NuxtLink v-else-if="hien('san-pham-tai-lieu')" class="lien-ket-them" :to="`${localePath('san-pham-tai-lieu')}#tai-lieu-${tl.ma}`">{{ t('menu.taiLieuTaiVe') }} →</NuxtLink>
           </li>
@@ -298,6 +320,10 @@ useDuLieuCauTruc('san-pham', () => (sp.value
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: var(--k-10);
   align-items: start;
+}
+
+.luoi-tong-quan.giua {
+  align-items: center;
 }
 
 .nhu-cau {
@@ -542,6 +568,62 @@ useDuLieuCauTruc('san-pham', () => (sp.value
   margin-top: var(--k-4);
 }
 
+/* Dạng gọn: thông số chính hai cột, nút xem / tải tài liệu */
+.khoi-gon {
+  margin-top: var(--k-6);
+}
+
+.thong-so-chinh {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--k-3);
+  margin: var(--k-3) 0 0;
+}
+
+.thong-so-chinh div {
+  padding: var(--k-3) var(--k-4);
+  background: var(--mau-nen-phu);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-the);
+}
+
+.thong-so-chinh dt {
+  font-size: var(--co-chu-ghi-chu);
+  color: var(--mau-chu-phu);
+}
+
+.thong-so-chinh dd {
+  margin: var(--k-1) 0 0;
+  font-weight: var(--do-dam-dam-vua);
+  color: var(--mau-nen-dam);
+  overflow-wrap: anywhere;
+}
+
+.mo-rong-gon {
+  margin: var(--k-3) 0 0;
+  font-size: var(--co-chu-bang);
+}
+
+.nut-tai-lieu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-3) var(--k-6);
+  margin: var(--k-5) 0 var(--k-2);
+}
+
+@media (max-width: 980px) {
+  .thong-so-chinh {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .thong-so-chinh {
+    grid-template-columns: 1fr;
+  }
+}
+
 .ds-tinh-nang li.cho {
   color: var(--mau-chu-phu);
 }
@@ -601,6 +683,7 @@ useDuLieuCauTruc('san-pham', () => (sp.value
 
 .ds-tai-lieu li {
   display: flex;
+  column-gap: var(--k-5);
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--k-2) var(--k-4);

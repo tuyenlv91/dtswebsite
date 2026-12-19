@@ -16,6 +16,8 @@ const props = defineProps<{
   tieuDe: string
   tenPhu?: string
   tenPhuLang?: string
+  /** 19/12/2026: dòng phụ không phải bản dịch tên (ví dụ dòng loại thiết bị "Industrial IoT Gateway", DEC-106): luôn hiện */
+  luonHienTenPhu?: boolean
   duongDan?: MucDuongDan[]
   /** tên file hình trong app/assets/hinh/ (ví dụ dau-trang-nang-luong.svg) */
   hinh?: string
@@ -26,7 +28,7 @@ const { t, locale } = useI18n()
 // không hiện trên trang đã duyệt. Bản thử giữ như cũ. Một chỗ cho mọi nguồn tên phụ (i18n, bản ghi nội dung).
 const { laChayThat } = useHienThi()
 const coBanNgonNgu = useCoBanNgonNgu()
-const hienTenPhu = computed(() => !laChayThat || coBanNgonNgu(locale.value === 'en' ? 'vi' : 'en'))
+const hienTenPhu = computed(() => !!props.luonHienTenPhu || !laChayThat || coBanNgonNgu(locale.value === 'en' ? 'vi' : 'en'))
 // Bước 7: trang chủ có thật của ngôn ngữ đang xem (chạy thật, /en chưa dựng thì về /)
 const duongTrangChu = useDuongTrangChu()
 

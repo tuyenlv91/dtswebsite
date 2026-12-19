@@ -148,7 +148,8 @@
     }
   },
   "taiLieu": {
-    "taiVe": "Download"
+    "taiVe": "Download",
+    "xem": "View online"
   },
   "lienHe": {
     "batBuocGhiChu": "Fields marked * are required.",
@@ -232,7 +233,10 @@
     "cotChucNang": "Function",
     "dongHoTuongThich": "Compatible energy meters",
     "choKySu": "Pending review by DTS engineers",
-    "lapDat": "Installation"
+    "lapDat": "Installation",
+    "thongSoChinh": "Key specifications",
+    "xemCatalogue": "View catalogue",
+    "chiTietTrongTaiLieu": "Full specifications, ports and installation guidance are in the catalogue."
   },
   "baiViet": {
     "tacGia": "Author",

@@ -72,6 +72,7 @@ export function truongTuCatalogue(g) {
     loai_thiet_bi: g.tom_tat[1],
     tom_tat: v(g.tom_tat[0]),
     tong_quan: g.tong_quan.map(v),
+    thong_so_chinh: g.chinh.map(([ten, , gt]) => ({ ten: v(ten), gia_tri: v(gt) })),
     nhom_tinh_nang: g.tinh_nang.map(([hinh, ten, , muc]) => ({ hinh, ten: v(ten), muc: muc.map(v) })),
     ung_dung: g.ung_dung.map(([hinh, ten]) => ({ hinh, ten: v(ten) })),
     nhom_thong_so: g.thong_so.flat().map(([ten, , dong]) => ({
@@ -114,6 +115,7 @@ export function dongBo({ ghiFile }) {
   dat(['loai_thiet_bi'], t.loai_thiet_bi)
   dat(['tom_tat'], t.tom_tat)
   dat(['tong_quan'], t.tong_quan)
+  dat(['thong_so_chinh'], t.thong_so_chinh)
   dat(['nhom_tinh_nang'], t.nhom_tinh_nang)
   dat(['ung_dung'], t.ung_dung)
   dat(['nhom_thong_so'], t.nhom_thong_so)

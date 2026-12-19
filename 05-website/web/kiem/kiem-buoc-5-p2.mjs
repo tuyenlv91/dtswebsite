@@ -184,14 +184,18 @@ export function kiemHoTroGiaoThuc() {
       const html = docHtml(u)
       if (!html) { ghiChu.push(`${u}: không dựng (chạy thật / nháp)`); continue }
       if (!html.includes('data-dong-mo-rong')) loi.push(`${u}: bảng thông số thiếu dòng "Mở rộng theo yêu cầu"`)
-      for (const k of ['tong-quan', 'tinh-nang', 'thong-so', 'so-do', 'tai-lieu', 'cau-hoi']) if (!html.includes(`data-khoi="${k}"`)) loi.push(`${u}: thiếu khối ${k} (khuôn mục 5)`)
-      const thuTu = ['tong-quan', 'tinh-nang', 'thong-so', 'so-do', 'tai-lieu', 'cau-hoi'].map((k) => html.indexOf(`data-khoi="${k}"`))
+      // 19/12/2026: sản phẩm có thong_so_chinh dùng dạng GỌN (chi tiết ở catalogue): không có khối Thông số đầy đủ, có ô thông số chính
+      const gon = !!sp.thong_so_chinh?.length
+      const KHOI = gon ? ['tong-quan', 'tinh-nang', 'so-do', 'tai-lieu', 'cau-hoi'] : ['tong-quan', 'tinh-nang', 'thong-so', 'so-do', 'tai-lieu', 'cau-hoi']
+      if (gon && !html.includes('data-thong-so-chinh')) loi.push(`${u}: dạng gọn thiếu ô thông số chính`)
+      for (const k of KHOI) if (!html.includes(`data-khoi="${k}"`)) loi.push(`${u}: thiếu khối ${k} (khuôn mục 5)`)
+      const thuTu = KHOI.map((k) => html.indexOf(`data-khoi="${k}"`))
       if (thuTu.some((x, i) => i && x < thuTu[i - 1])) loi.push(`${u}: các khối không theo thứ tự mục 5`)
       if (sp.loai === 'thiet-bi') {
         if (!html.includes('data-anh-san-pham')) loi.push(`${u}: thiếu ô ảnh thật của thiết bị (mục 14.5)`)
         // 19/12/2026 (CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 16): thiết bị có bảng cổng kết nối và danh sách đồng hồ tương thích (bản thử hiện
         // cả khi danh sách còn nháp, kèm nhãn chờ kỹ sư soát)
-        if (sp.cong_ket_noi && !html.includes('data-cong-ket-noi')) loi.push(`${u}: thiếu bảng cổng kết nối và báo hiệu`)
+        if (sp.cong_ket_noi && !gon && !html.includes('data-cong-ket-noi')) loi.push(`${u}: thiếu bảng cổng kết nối và báo hiệu`)
         if (sp.dong_ho_tuong_thich && !html.includes('data-dong-ho-tuong-thich')) loi.push(`${u}: thiếu danh sách đồng hồ tương thích`)
         if (sp.dong_ho_tuong_thich?.trang_thai?.[u.startsWith('/en/') ? 'en' : 'vi'] !== 'da-duyet' && html.includes('data-dong-ho-tuong-thich') && !html.includes('data-cho-soat')) loi.push(`${u}: danh sách đồng hồ tương thích còn nháp mà không có nhãn chờ kỹ sư soát`)
       } else {

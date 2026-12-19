@@ -146,7 +146,8 @@
     }
   },
   "taiLieu": {
-    "taiVe": "Tải về"
+    "taiVe": "Tải về",
+    "xem": "Xem trực tuyến"
   },
   "lienHe": {
     "batBuocGhiChu": "Ô có dấu * là bắt buộc.",
@@ -230,7 +231,10 @@
     "cotChucNang": "Chức năng",
     "dongHoTuongThich": "Đồng hồ đo điện năng tương thích",
     "choKySu": "Chờ kỹ sư DTS soát",
-    "lapDat": "Lắp đặt"
+    "lapDat": "Lắp đặt",
+    "thongSoChinh": "Thông số chính",
+    "xemCatalogue": "Xem catalogue",
+    "chiTietTrongTaiLieu": "Thông số đầy đủ, cổng kết nối và hướng dẫn lắp đặt có trong catalogue."
   },
   "baiViet": {
     "tacGia": "Tác giả",

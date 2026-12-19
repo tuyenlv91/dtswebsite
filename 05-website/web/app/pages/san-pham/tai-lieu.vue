@@ -59,6 +59,16 @@ const duongDanTren = computed(() => [{ ten: t('menu.sanPham'), den: hienTrang('s
               <span>{{ moTaDong(tl) }}</span>
               <p v-if="tl.ghi_chu" class="ghi-chu-tl" data-ghi-chu-tai-lieu>{{ chu(tl.ghi_chu) }}</p>
             </div>
+            <!-- 19/12/2026: xem trực tuyến (mở PDF trong thẻ mới bằng trình xem của trình duyệt) bên cạnh tải về -->
+            <a
+              v-if="tl.tep"
+              class="dl tai-ve xem"
+              :href="duongTep(tl.tep)"
+              target="_blank"
+              rel="noopener"
+              :aria-describedby="`tai-lieu-${tl.ma}`"
+              data-xem-tai-lieu
+            >{{ t('taiLieu.xem') }}</a>
             <a
               v-if="tl.tep"
               class="dl tai-ve"
@@ -143,6 +153,14 @@ const duongDanTren = computed(() => [{ ten: t('menu.sanPham'), den: hienTrang('s
 }
 
 /* Có file: nút tải về (v9 chỉ có trạng thái "Sắp có"; cùng khung, chữ xanh chủ đạo) */
+a.tai-ve.xem {
+  margin-left: auto;
+}
+
+a.tai-ve.xem + a.tai-ve {
+  margin-left: var(--k-2);
+}
+
 a.tai-ve {
   color: var(--mau-xanh-chu-dao);
   border-color: var(--mau-xanh-chu-dao);
@@ -154,5 +172,20 @@ a.tai-ve {
 a.tai-ve:hover,
 a.tai-ve:focus-visible {
   box-shadow: 0 0 0 1.5px var(--mau-xanh-chu-dao);
+}
+
+/* Màn hẹp: hai nút xem / tải xuống hàng riêng dưới tên tài liệu (không tràn ngang, không chồng lên chữ) */
+@media (max-width: 640px) {
+  .drow {
+    flex-wrap: wrap;
+  }
+
+  .dn {
+    flex-basis: calc(100% - var(--rong-o-tai-lieu) - var(--k-4-5));
+  }
+
+  a.tai-ve.xem {
+    margin-left: calc(var(--rong-o-tai-lieu) + var(--k-4-5));
+  }
 }
 </style>

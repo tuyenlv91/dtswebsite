@@ -19,6 +19,44 @@ tong_quan:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Thiết bị lưu dữ liệu khi mất kết nối và tự động truyền bù khi mạng được khôi phục. DTS Gateway gắn trên thanh DIN 35 mm và hoạt động liên tục trong môi trường công nghiệp."
     en: "[English draft pending Vietnamese approval]"
+# Ô thông số chính ở khối Tổng quan (từ khối "chinh" của catalogue); có trường này thì trang ở dạng gọn, chi tiết xem ở catalogue
+thong_so_chinh:
+  - ten:
+      vi: "Giao tiếp thiết bị đo"
+      en: "[English draft pending Vietnamese approval]"
+    gia_tri:
+      vi: "RS-485, Modbus RTU"
+      en: "[English draft pending Vietnamese approval]"
+  - ten:
+      vi: "Kết nối Internet"
+      en: "[English draft pending Vietnamese approval]"
+    gia_tri:
+      vi: "4G LTE và Wi-Fi 2,4 GHz, tự động chuyển đổi"
+      en: "[English draft pending Vietnamese approval]"
+  - ten:
+      vi: "Bảo mật dữ liệu"
+      en: "[English draft pending Vietnamese approval]"
+    gia_tri:
+      vi: "Xác thực dữ liệu bằng HMAC-SHA256"
+      en: "[English draft pending Vietnamese approval]"
+  - ten:
+      vi: "Lưu trữ khi mất kết nối"
+      en: "[English draft pending Vietnamese approval]"
+    gia_tri:
+      vi: "Có, tự động truyền bù dữ liệu"
+      en: "[English draft pending Vietnamese approval]"
+  - ten:
+      vi: "Nguồn cấp"
+      en: "[English draft pending Vietnamese approval]"
+    gia_tri:
+      vi: "9–30 VDC · trung bình khoảng 1 W"
+      en: "[English draft pending Vietnamese approval]"
+  - ten:
+      vi: "Kiểu lắp đặt"
+      en: "[English draft pending Vietnamese approval]"
+    gia_tri:
+      vi: "Thanh DIN 35 mm"
+      en: "[English draft pending Vietnamese approval]"
 hinh_anh:
   - tep: /san-pham/dts-gateway/goc-chinh.webp
     rong: 1000

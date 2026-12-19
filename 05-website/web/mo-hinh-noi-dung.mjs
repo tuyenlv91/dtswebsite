@@ -249,6 +249,9 @@ export const sanPham = z.object({
   so_do_dau_noi: chu.optional().describe('khối Sơ đồ đấu nối: chỗ chờ, hoặc câu chú thích dưới hình sơ đồ (so_do_hinh)'),
   // 19/12/2026 (CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 16): trang DTS Gateway theo catalogue đã chốt (nguồn 04-mau-tai-lieu/catalogue/
   // build_catalogue.py, SAN_PHAM['dts-gateway']). Các trường dưới đây không bắt buộc; sản phẩm chưa có thì trang dùng các trường phẳng ở trên.
+  // 19/12/2026: có thong_so_chinh thì trang sản phẩm ở dạng GỌN — chỉ thông tin chính (thông số chính, ứng dụng, sơ đồ, đồng hồ tương
+  // thích); thông số đầy đủ, cổng kết nối, lắp đặt xem ở tài liệu (catalogue). Các trường chi tiết vẫn giữ (đồng bộ với catalogue).
+  thong_so_chinh: z.array(z.object({ ten: chu, gia_tri: chu }).strict()).optional().describe('các ô thông số chính ở khối Tổng quan (bật dạng trang gọn)'),
   loai_thiet_bi: z.string().optional().describe('dòng mô tả loại sản phẩm dưới tên, giữ nguyên ở hai ngôn ngữ (DTS Gateway: Industrial IoT Gateway, DEC-106)'),
   hinh_anh: z.array(anhSanPham).optional().describe('ảnh sản phẩm; ảnh đầu là ảnh chính ở khối Tổng quan'),
   nhom_tinh_nang: z.array(z.object({ hinh: hinhLucGiac, ten: chu, muc: dsChu }).strict()).optional()
