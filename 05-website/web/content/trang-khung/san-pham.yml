@@ -22,6 +22,7 @@ khoi:
     tieu_de:
       vi: "Tài liệu và hỗ trợ"
       en: "Documents and Support"
+# 19/12/2026: chủ dự án duyệt bản tiếng Việt
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

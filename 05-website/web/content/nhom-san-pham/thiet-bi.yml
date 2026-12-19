@@ -11,6 +11,7 @@ mo_ta:
   en: "Hardware developed by DTS for the field: it collects data from meters, sensors and PLCs and connects it to the system."
 hinh: gateway
 bieu_tuong: luc-giac-board.svg
+# 19/12/2026: chủ dự án duyệt bản tiếng Việt (để trang DTS Gateway có lối vào từ menu, trang Sản phẩm ở bản chạy thật)
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

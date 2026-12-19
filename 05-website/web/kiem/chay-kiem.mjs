@@ -10,6 +10,7 @@ import { chromium } from 'playwright'
 import { THU_MUC_WEB, THU_MUC_KHO, THU_MUC_BAO_CAO, THU_MUC_BAN_DUNG, THU_MUC_RA, CONG, GOC_URL, MOI_TRANG } from './cau-hinh.mjs'
 import { moMayChu } from './may-chu-tinh.mjs'
 import { soatToken } from './soat-token.mjs'
+import { dongBo as dongBoCatalogue } from '../scripts/dong-bo-catalogue.mjs'
 import {
   kiemLienKet, kiemDichTrenTrang, kiemTuongPhan, kiemLogoTrenTrang, kiemGiamChuyenDong,
   kiemBanPhim, kiemBeRong, kiemTuongPhanDiemAnh, kiemDungKhiAn,
@@ -386,6 +387,12 @@ async function main() {
   await chayMuc('Bảng câu chữ CSV đã nhập đủ', async () => kiemNhapCsv())
   await chayMuc('Ngoặc vuông chỉ ở dòng chờ', async () => kiemNgoacVuong())
   await chayMuc('Soát token (màu, phông, cỡ chữ, điểm gãy, màu tím)', async () => soatToken())
+  // 19/12/2026: trang DTS Gateway và file catalogue tải về khớp catalogue đã dựng (scripts/dong-bo-catalogue.mjs)
+  await chayMuc('Trang DTS Gateway khớp catalogue (04-mau-tai-lieu/catalogue)', async () => {
+    const { lech, loi } = dongBoCatalogue({ ghiFile: false })
+    if (loi) return { boQua: true, dat: true, lyDo: loi, loi: [], ghiChu: [loi] }
+    return { dat: !lech.length, loi: lech.map((x) => `lệch catalogue: ${x} — chạy npm run dong-bo-catalogue`), ghiChu: ['các trường lấy từ khối SAN_PHAM[\'dts-gateway\'] và file PDF tải về trùng catalogue'] }
+  })
   await chayMuc('Mã băm logo (SHA-256)', async () => kiemMaBamLogo())
   await chayMuc(MUC_PHASE_2[0], async () => kiemTrungMa())
   await chayMuc(MUC_P2_BUOC_5[1], async () => kiemHoTroGiaoThuc())

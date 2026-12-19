@@ -1,6 +1,6 @@
 # DTS Gateway. 19/12/2026 (05-website/CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 16): câu chữ lấy thẳng từ catalogue đã chốt —
-# 04-mau-tai-lieu/catalogue/build_catalogue.py, khối SAN_PHAM['dts-gateway'] (DEC-94 đến DEC-111). Sửa catalogue thì sửa file này
-# theo (không chép tay từ PDF). Bản tiếng Việt đã duyệt qua catalogue; bản tiếng Anh chờ. Danh sách đồng hồ tương thích giữ nháp
+# 04-mau-tai-lieu/catalogue/build_catalogue.py, khối SAN_PHAM['dts-gateway'] (DEC-94 đến DEC-111). Sửa catalogue rồi chạy
+# `npm run dong-bo-catalogue` (cập nhật các trường lấy từ catalogue và file PDF tải về); không sửa tay các trường đó ở đây — bộ kiểm báo lệch. Bản tiếng Việt đã duyệt qua catalogue; bản tiếng Anh chờ. Danh sách đồng hồ tương thích giữ nháp
 # (trạng thái riêng) tới khi kỹ sư DTS soát. Quy tắc DEC-59: chữ "hỗ trợ" kèm tên giao thức chỉ dùng trong bảng thông số.
 # Không trưng logo hãng đồng hồ. Ảnh thiết bị: hình dựng 3D bản 6 (04-mau-tai-lieu/decal-gateway/ban-6/anh/), thay khi có ảnh chụp.
 ma: dts-gateway

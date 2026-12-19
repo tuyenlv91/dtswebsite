@@ -1,7 +1,7 @@
 # Sinh từ 05-website/noi-dung/noi-dung-website.csv bằng scripts/nhap-csv.mjs (dòng tai-lieu-012). Phase 2, bước 5: đổi tên file từ
 # bang-thong-so-gateway.yml. 19/12/2026 (CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 16, việc 10): dòng này nay là catalogue DTS Gateway — file
-# 04-mau-tai-lieu/catalogue/bia-5/catalogue-bia5-dts-gateway.pdf chép thành public/tai-lieu/dts-gateway-catalogue.pdf. MỖI LẦN DỰNG
-# LẠI CATALOGUE THÌ CHÉP ĐÈ FILE NÀY. Catalogue có tiêu đề song ngữ nhưng nội dung tiếng Việt: ngon_ngu chỉ vi. Giữ mã cũ vì bảng
+# 04-mau-tai-lieu/catalogue/bia-5/catalogue-bia5-dts-gateway.pdf chép thành public/tai-lieu/dts-gateway-catalogue.pdf. Dựng lại
+# catalogue thì chạy `npm run dong-bo-catalogue` (chép file PDF mới). Catalogue có tiêu đề song ngữ nhưng nội dung tiếng Việt: ngon_ngu chỉ vi. Giữ mã cũ vì bảng
 # nhập CSV và trang sản phẩm trỏ tới mã này.
 ma: bang-thong-so-dts-gateway
 thu_tu: 4

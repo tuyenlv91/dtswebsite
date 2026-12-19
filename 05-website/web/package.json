@@ -19,7 +19,8 @@
     "tao-moc": "node kiem/tao-anh-doi-chieu.mjs",
     "nhan-moc": "node kiem/nhan-moc.mjs",
     "san-sang": "node san-sang-chay-that.mjs",
-    "tao-anh-chia-se": "node scripts/tao-anh-chia-se.mjs"
+    "tao-anh-chia-se": "node scripts/tao-anh-chia-se.mjs",
+    "dong-bo-catalogue": "node scripts/dong-bo-catalogue.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "5.3.0",

@@ -119,6 +119,9 @@ Trường chung của mọi file:
 - **Sản phẩm:** `content/san-pham/<mã>.yml`. `ten`, `tom_tat`, `loai` (mã nhóm sản phẩm, xem dưới), `nhom` (mã nhóm hoặc hạng mục
   giải pháp dùng sản phẩm này: hiện ở "Sản phẩm DTS liên quan" của trang giải pháp), `thong_so`, `tai_lieu`... Tự vào menu Sản phẩm,
   trang `/san-pham` (đúng dải nhóm) và trang `/san-pham/<mã>`.
+- **DTS Gateway:** câu chữ, thông số lấy từ catalogue (`04-mau-tai-lieu/catalogue/build_catalogue.py`, khối `SAN_PHAM`). Sửa catalogue,
+  dựng lại PDF, rồi chạy `npm run dong-bo-catalogue`: cập nhật `content/san-pham/dts-gateway.yml` và file tải về. Không sửa tay các trường
+  đó trong file nội dung (bộ kiểm báo lệch). Ảnh, trạng thái duyệt, hạng mục liên quan thì sửa trong file nội dung như thường.
 - **Nhóm sản phẩm:** `content/nhom-san-pham/<mã>.yml`: `ten`, `mo_ta`, `hinh` (biểu tượng lục giác trong `bieu-tuong-luc-giac.mjs`),
   `bieu_tuong` (file `public/bieu-tuong/luc-giac-*.svg` cho dòng menu), `thu_tu`. Thêm nhóm mới (ví dụ Ứng dụng, Bộ điều khiển): thêm một
   file; nhóm chỉ hiện khi có ít nhất một sản phẩm đang hiện khai `loai` bằng mã nhóm.
