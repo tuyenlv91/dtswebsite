@@ -216,6 +216,7 @@ function chon(i: number, focus = false) {
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--k-3);
   align-items: start;
+  align-content: start;
 }
 
 .ts > div > :not(dt, dd) {
