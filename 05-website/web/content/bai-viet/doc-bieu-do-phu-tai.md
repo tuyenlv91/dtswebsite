@@ -32,6 +32,8 @@ seo:
     en: "How to read a factory electrical load profile to identify peak demand, base load outside production hours and signs of energy saving opportunities."
 # --- hết nội dung bước 8 ---
 mau: false
+# 20/12/2026: ảnh minh họa (scripts/ve-hinh-bai-viet.mjs)
+hinh: bai-viet-doc-bieu-do-phu-tai.svg
 trang_thai:
   vi: nhap
   en: nhap

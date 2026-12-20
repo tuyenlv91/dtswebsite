@@ -31,6 +31,8 @@ seo:
     en: "How to choose energy metering points in a factory: where to start, which loads to prioritise, the level of detail needed and how to extend metering in stages."
 # --- hết nội dung bước 8 ---
 mau: false
+# 20/12/2026: ảnh minh họa (scripts/ve-hinh-bai-viet.mjs)
+hinh: bai-viet-lua-chon-diem-do-trong-nha-may.svg
 trang_thai:
   vi: nhap
   en: nhap

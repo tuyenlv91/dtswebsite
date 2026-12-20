@@ -31,6 +31,8 @@ seo:
     en: "How to calculate specific energy consumption per unit of output, normalise the data and use it to compare energy performance across shifts and lines."
 # --- hết nội dung bước 8 ---
 mau: false
+# 20/12/2026: ảnh minh họa (scripts/ve-hinh-bai-viet.mjs)
+hinh: bai-viet-suat-tieu-hao-nang-luong.svg
 trang_thai:
   vi: nhap
   en: nhap

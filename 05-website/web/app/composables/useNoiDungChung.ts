@@ -42,7 +42,7 @@ export type MaChiTiet = { ma: string, ma_en: string, trang_thai: TrangThai }
 // Rà soát 03/12/2026 (tốc độ, mở rộng): trang danh sách chỉ lấy các trường mà THẺ cần — không lấy thân bài (body), SEO, các khối chi
 // tiết. Trước đây `.all()` kéo cả thân mọi bài viết / dự án vào HTML và _payload.json của trang chủ, trang Kiến thức, trang Dự án, nên
 // thêm bài nào trang nặng thêm bấy nhiêu. Thêm trường cho thẻ: thêm vào danh sách dưới đây (kiểu của thẻ tự đổi theo).
-export const TRUONG_THE_TIN = ['ma', 'ma_en', 'loai', 'ngay', 'thu_tu_dang', 'tieu_de', 'tom_tat', 'mau', 'trang_thai'] as const
+export const TRUONG_THE_TIN = ['ma', 'ma_en', 'loai', 'ngay', 'thu_tu_dang', 'tieu_de', 'tom_tat', 'hinh', 'mau', 'trang_thai'] as const
 export type BaiVietThe = Pick<BaiVietCollectionItem, typeof TRUONG_THE_TIN[number]>
 export const TRUONG_THE_DU_AN = ['ma', 'ma_en', 'ten', 'the', 'nhom', 'khach_hang', 'bai_toan', 'pham_vi', 'ket_qua', 'nam', 'anh', 'mau', 'trang_thai'] as const
 export type DuAnThe = Pick<DuAnCollectionItem, typeof TRUONG_THE_DU_AN[number]>

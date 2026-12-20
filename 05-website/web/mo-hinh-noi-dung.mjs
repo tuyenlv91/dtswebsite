@@ -350,6 +350,7 @@ export const cauHoi = z.object({
   hoi: chu,
   dap: chu,
   gan_voi: z.array(maTep).optional().describe('mã nhóm, hạng mục, sản phẩm hiện câu hỏi này'),
+  can_soat: z.boolean().optional().describe('20/12/2026: cả câu trả lời còn cần rà soát — bôi vàng trên bản thử; bỏ khi đã soát'),
   trang_thai: trangThai,
 })
 

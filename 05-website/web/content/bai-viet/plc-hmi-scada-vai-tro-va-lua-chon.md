@@ -30,6 +30,8 @@ seo:
     en: "The role of PLC, HMI and SCADA in production line control, how functions are split between layers, and criteria for selecting them for medium-sized lines."
 # --- hết nội dung bước 8 ---
 mau: false
+# 20/12/2026: ảnh minh họa (scripts/ve-hinh-bai-viet.mjs)
+hinh: bai-viet-plc-hmi-scada-vai-tro-va-lua-chon.svg
 trang_thai:
   vi: nhap
   en: nhap

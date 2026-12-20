@@ -2,12 +2,12 @@
 // CÂU HỎI THƯỜNG GẶP (DAC-TA mục 7; details/summary của v9) dựng theo mẫu accordion của WAI-ARIA:
 // mỗi câu hỏi là một nút trong tiêu đề, có aria-expanded và aria-controls trỏ tới vùng trả lời (role="region",
 // aria-labelledby trỏ lại nút). Enter / Space mở hoặc đóng (nút gốc của trình duyệt); vùng đóng có thuộc tính hidden.
-// Hình thức theo v9: khung viền mảnh, tam giác chỉ trạng thái trước câu hỏi, rê chuột viền sáng.
+// Hình thức theo v9: khung viền mảnh, dấu cộng / trừ chỉ trạng thái ở mép phải, rê chuột viền sáng.
 import type { KhoiChu } from '~/composables/useNoiDungChung'
 
 const props = withDefaults(defineProps<{
   tieuDe: string
-  cauHoi: Array<{ hoi: KhoiChu, dap: KhoiChu }>
+  cauHoi: Array<{ hoi: KhoiChu, dap: KhoiChu, can_soat?: boolean }>
   /** tiền tố id (duy nhất trên trang) */
   ma: string
   /** bậc tiêu đề của khối; câu hỏi lấy bậc dưới */
@@ -15,6 +15,10 @@ const props = withDefaults(defineProps<{
 }>(), { cap: 'h3' })
 
 const { chu } = useChu()
+const { laChayThat } = useHienThi()
+// 20/12/2026 (chủ dự án): câu trả lời còn cần rà soát bôi vàng trên bản thử — cả câu khi `can_soat`, còn lại chỉ phần [ngoặc vuông].
+// Bản chạy thật không bôi (câu nháp không được dựng ở đó).
+const doanDap = (s: string) => s.split(/(\[[^\]]*\])/).filter(Boolean).map((x) => ({ x, cho: /^\[[^\]]*\]$/.test(x) }))
 const dangMo = ref<boolean[]>(props.cauHoi.map(() => false))
 const capCauHoi = computed(() => (props.cap === 'h2' ? 'h3' : 'h4'))
 </script>
@@ -33,7 +37,7 @@ const capCauHoi = computed(() => (props.cap === 'h2' ? 'h3' : 'h4'))
           :aria-controls="`${ma}-dap-${i}`"
           @click="dangMo[i] = !dangMo[i]"
         >
-          <span class="tam-giac" aria-hidden="true" /><span class="chu-hoi">{{ chu(c.hoi) }}</span><span class="dau-mo" aria-hidden="true" />
+          <span class="chu-hoi">{{ chu(c.hoi) }}</span><span class="dau-mo" aria-hidden="true" />
         </button>
       </component>
       <div
@@ -43,7 +47,9 @@ const capCauHoi = computed(() => (props.cap === 'h2' ? 'h3' : 'h4'))
         :aria-labelledby="`${ma}-hoi-${i}`"
         :hidden="!dangMo[i]"
       >
-        <p>{{ chu(c.dap) }}</p>
+        <p :class="{ 'can-soat': !laChayThat && c.can_soat }" :data-can-soat="!laChayThat && c.can_soat ? '' : undefined">
+          <template v-for="(d, j) in doanDap(chu(c.dap))" :key="j"><mark v-if="d.cho && !laChayThat" class="danh-dau-soat">{{ d.x }}</mark><template v-else>{{ d.x }}</template></template>
+        </p>
       </div>
     </div>
   </div>
@@ -117,22 +123,8 @@ button:hover {
   min-width: 0;
 }
 
-/* Tam giác chỉ trạng thái (dấu của summary trong v9) */
-.tam-giac {
-  flex: none;
-  width: 0;
-  height: 0;
-  border-left: 7px solid currentColor;
-  border-top: 4.5px solid transparent;
-  border-bottom: 4.5px solid transparent;
-  transition: transform var(--tg-nhanh);
-}
-
-.mo .tam-giac {
-  transform: rotate(90deg);
-}
-
-/* 20/12/2026: ô dấu cộng / trừ ở mép phải — chỗ bấm rõ ràng như mọi bảng câu hỏi; tam giác bên trái giữ (dấu của v9) */
+/* 20/12/2026: ô dấu cộng / trừ ở mép phải — chỗ bấm rõ ràng như mọi bảng câu hỏi. Tam giác bên trái (dấu của v9) bỏ cùng ngày
+   (chủ dự án duyệt đề xuất): hai dấu cùng chỉ một trạng thái là thừa */
 .dau-mo {
   flex: none;
   position: relative;
@@ -172,9 +164,19 @@ button:hover {
 }
 
 .dap p {
-  padding: 0 0 var(--k-4-5) var(--k-4-5);
+  padding: 0 0 var(--k-4-5);
   margin: 0;
   color: var(--mau-chu-phu);
+}
+
+/* 20/12/2026: nội dung cần rà soát (bản thử): nền vàng nhạt, vạch hổ phách bên trái */
+.dap p.can-soat {
+  margin: 0 0 var(--k-4-5);
+  padding: var(--k-3) var(--k-4);
+  background: var(--mau-nen-can-soat);
+  border-left: var(--k-1) solid var(--mau-ho-phach);
+  border-radius: var(--bo-ma);
+  color: var(--mau-chu);
 }
 
 @media (prefers-reduced-motion: reduce) {

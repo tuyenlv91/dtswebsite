@@ -46,3 +46,32 @@ Kiểm kiểu, Dựng bản tĩnh, Nội dung hợp kiểu, Nội dung đủ vi 
 Phase 2 bước 5 (gồm tám bài Kiến thức đúng mục 13), từ cấm, Câu hỏi thường gặp, Bề rộng, Tương phản (axe), Cấu trúc trang, Console sạch —
 đạt. Lượt đầu "Nội dung đủ vi và en" và "Ngoặc vuông" trượt 2 lỗi (tóm tắt bài 1, câu trả lời câu 1 bỏ hết ngoặc trong khi bản en còn
 chỗ chờ) — đã sửa.
+
+## Đợt 2 (20/12/2026): ảnh bài viết, bôi vàng phần cần rà soát, bỏ dấu tam giác ở câu hỏi
+
+Yêu cầu của chủ dự án: "Sửa theo đề xuất, ngoài ra ảnh các bài viết bạn hãy tự tạo cho tôi. Phần nào chưa chắc chắn, cần rà soát thì
+bôi vàng nội dung".
+
+- **Câu hỏi thường gặp:** bỏ tam giác bên trái; dấu cộng / trừ ở mép phải là dấu trạng thái duy nhất (`CauHoiThuongGap.vue`).
+- **Ảnh bài viết:** `scripts/ve-hinh-bai-viet.mjs` vẽ tám ảnh `app/assets/hinh/bai-viet-<mã>.svg` cùng bộ vẽ đẳng cự với hình lĩnh vực
+  (bệ phát sáng, nền tối, bảng màu chung), đứng yên, không chữ. Trường `hinh` của bài; thẻ tin và trang bài hiện ảnh thay ô chờ ảnh.
+  Khung ảnh ôm cảnh, nền tối tràn mép nên thẻ rộng ở hàng cuối không cắt mất vật thể. Ảnh chưa qua Bảng duyệt hình: chủ dự án xem
+  trên bản thử, góp ý sửa từng ảnh.
+  1. Cơ sở trọng điểm — nhà xưởng, ba cột tiêu thụ (cột cuối vượt vạch ngưỡng), văn bản có dấu.
+  2. PLC, HMI, SCADA — giá PLC, màn hình HMI, màn hình SCADA, cáp nối.
+  3. Suất tiêu hao — băng tải có kiện, công tơ, bảng điểm số liệu và đường hồi quy.
+  4. Thị giác máy — băng tải qua khung camera, vùng sáng, khung nhận diện sản phẩm lỗi.
+  5. Điểm đo — tủ tổng tỏa cáp tới ba tủ nhánh, mỗi điểm đo một nút sáng.
+  6. OEE — máy gia công, bảng ba vòng đo khả dụng, hiệu suất, chất lượng.
+  7. Biểu đồ phụ tải — máy biến áp, tủ đo, màn hình đường công suất 24 giờ có khung cao điểm.
+  8. Modbus — ba đồng hồ nối tiếp RS-485 tới bộ chuyển đổi, cáp mạng tới máy chủ.
+- **Bôi vàng (chỉ bản thử; bản chạy thật không bôi):**
+  - thân bài: khối `::can-soat … ::` (thành phần `content/CanSoat.vue`) và mọi chỗ chờ `::cho-noi-dung` trong thân bài;
+  - câu hỏi thường gặp: trường `can_soat: true` bôi cả câu trả lời; phần [ngoặc vuông] trong câu luôn được đánh dấu.
+  - Đang bôi: bài 1 — danh mục văn bản, bảng tiêu chí, danh sách cơ sở, năm nhóm nghĩa vụ, chỗ tra danh sách, đoạn so sánh với
+    ISO 50001, ba chỗ chờ; bài 3, bài 7 — chỗ chờ. Câu hỏi 1, 2 (cách DTS thi công, lưu dữ liệu), 4 (căn cứ pháp lý), 5 (nghĩa vụ
+    mô hình quản lý năng lượng), 7, 10 (quy trình khảo sát của DTS).
+  - Các phần không bôi là kiến thức kỹ thuật chung (Modbus, RS-485, OEE, PLC/SCADA, thị giác máy), đã đối chiếu tài liệu công khai.
+  - Soát xong: bỏ hai dòng `::can-soat` / `::` (giữ nội dung) hoặc dòng `can_soat: true`.
+- `scripts/ve-hinh-phase-2.mjs` xuất bộ vẽ (`boVe`, `MAU`, `nenVaBe`, `cap`, `f`) và chỉ ghi file khi chạy trực tiếp; chạy lại
+  cho ra đúng các hình cũ (không đổi byte).

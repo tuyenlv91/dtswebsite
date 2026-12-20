@@ -32,6 +32,8 @@ seo:
     en: "When to use rule-based image processing and when to use deep learning for visual inspection, the data each approach needs, and how to combine them on a line."
 # --- hết nội dung bước 8 ---
 mau: false
+# 20/12/2026: ảnh minh họa (scripts/ve-hinh-bai-viet.mjs)
+hinh: bai-viet-thi-giac-may-kiem-tra-ngoai-quan.svg
 trang_thai:
   vi: nhap
   en: nhap

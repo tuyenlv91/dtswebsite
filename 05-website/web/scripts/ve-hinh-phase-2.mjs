@@ -25,14 +25,16 @@ import { HINH as HINH_LUC_GIAC, svgLucGiac, tenTepLucGiac } from '../bieu-tuong-
 
 const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const RA = path.join(WEB, 'app', 'assets', 'hinh-duyet')
+// 20/12/2026: scripts/ve-hinh-bai-viet.mjs dùng lại bộ vẽ (boVe, MAU, nenVaBe, cap): chỉ ghi file khi chạy trực tiếp script này
+const CHAY = !!process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 
-const f = (n) => {
+export const f = (n) => {
   const r = Math.round(n * 10) / 10
   return Object.is(r, -0) ? 0 : r
 }
 
 /** Bộ công cụ vẽ cho một hình: tiền tố id / lớp riêng để nhiều hình trên một trang không đụng nhau. */
-function boVe(tienTo) {
+export function boVe(tienTo) {
   const id = (x) => `${tienTo}--${x}`
   const lop = (x) => `${tienTo}-${x}`
   const css = []
@@ -62,7 +64,7 @@ function boVe(tienTo) {
   return { id, lop, css, P, diem, da, hop, matTrai, matPhai, matTren, hoatAnh }
 }
 
-const MAU = {
+export const MAU = {
   khoi: { tren: '#3FA9F5', trai: '#2A72A6', phai: '#1E5175', vien: '#fff' },
   thep: { tren: '#B9CCEB', trai: '#7F97BF', phai: '#566A8E', vien: '#fff' },
   sang: { tren: '#F2F6FC', trai: '#CBD8EE', phai: '#93A7CA', vien: '#fff' },
@@ -72,7 +74,7 @@ const MAU = {
 }
 
 /** Nền và bệ dùng chung. Bản thẻ có nền tối và quầng sáng (như linh-vuc-*); bản đầu trang chỉ có bệ. */
-function nenVaBe(v, kieu) {
+export function nenVaBe(v, kieu) {
   const { id, da } = v
   const defs = `<linearGradient id="${id('g-hard')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2450C4"/><stop offset="1" stop-color="#12307E"/></linearGradient>`
     + `<radialGradient id="${id('g-halo')}"><stop offset="0" stop-color="#2DD4BF" stop-opacity=".55"/><stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/></radialGradient>`
@@ -96,7 +98,7 @@ function nenVaBe(v, kieu) {
 }
 
 /** Cáp chạy trên mặt bệ, có điểm sáng chạy dọc. */
-function cap(v, ds, lopChay) {
+export function cap(v, ds, lopChay) {
   const d = v.diem(ds.map(([x, y]) => v.P(x, y, 0.5)))
   return `<polyline points="${d}" fill="none" stroke="#071330" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>`
     + `<polyline points="${d}" fill="none" stroke="#35C2F0" stroke-opacity=".55" stroke-width="1" stroke-linejoin="round"/>`
@@ -437,8 +439,8 @@ const CAC_HINH = [
   ['thiet-ke-theo-yeu-cau', veThietKe],
 ]
 
-fs.mkdirSync(RA, { recursive: true })
-for (const [nhom, ve] of CAC_HINH) {
+if (CHAY) fs.mkdirSync(RA, { recursive: true })
+if (CHAY) for (const [nhom, ve] of CAC_HINH) {
   for (const kieu of ['the', 'dau-trang']) {
     const ten = `p2-${kieu === 'the' ? 'linh-vuc' : 'dau-trang'}-${nhom}`
     const v = boVe(ten)
@@ -667,19 +669,21 @@ function veDauTrangNangLuc() {
   return boc(v, defs, nen, s)
 }
 
-for (const [ten, ve] of [['p2-dau-trang-ai', veDauTrangAi], ['p2-dau-trang-ho-tro', veDauTrangHoTro], ['p2-dau-trang-kien-thuc', veDauTrangKienThuc], ['p2-dau-trang-nang-luc', veDauTrangNangLuc]]) {
+if (CHAY) for (const [ten, ve] of [['p2-dau-trang-ai', veDauTrangAi], ['p2-dau-trang-ho-tro', veDauTrangHoTro], ['p2-dau-trang-kien-thuc', veDauTrangKienThuc], ['p2-dau-trang-nang-luc', veDauTrangNangLuc]]) {
   const svg = ve()
   // 02/12/2026: chủ dự án đã duyệt (góp ý đợt 5) — ghi thẳng vào thư mục hình đang dùng
   fs.writeFileSync(path.join(HINH_DANG_DUNG, `${ten}.svg`), svg)
   console.log(`${ten}.svg  ${svg.length} byte`)
 }
 
-for (const [ten, ve] of [['p2-dau-trang-giai-phap', veDauTrangGiaiPhap], ['p2-dau-trang-san-pham', veDauTrangSanPham]]) {
+if (CHAY) for (const [ten, ve] of [['p2-dau-trang-giai-phap', veDauTrangGiaiPhap], ['p2-dau-trang-san-pham', veDauTrangSanPham]]) {
   const svg = ve()
   fs.writeFileSync(path.join(RA, `${ten}.svg`), svg)
   console.log(`${ten}.svg  ${svg.length} byte`)
 }
 const RA_LUC_GIAC = path.join(RA, 'luc-giac')
-fs.mkdirSync(RA_LUC_GIAC, { recursive: true })
-for (const hinh of Object.keys(HINH_LUC_GIAC)) fs.writeFileSync(path.join(RA_LUC_GIAC, tenTepLucGiac(hinh)), svgLucGiac(hinh) + '\n')
-console.log(`luc-giac/  ${Object.keys(HINH_LUC_GIAC).length} biểu tượng`)
+if (CHAY) {
+  fs.mkdirSync(RA_LUC_GIAC, { recursive: true })
+  for (const hinh of Object.keys(HINH_LUC_GIAC)) fs.writeFileSync(path.join(RA_LUC_GIAC, tenTepLucGiac(hinh)), svgLucGiac(hinh) + '\n')
+  console.log(`luc-giac/  ${Object.keys(HINH_LUC_GIAC).length} biểu tượng`)
+}

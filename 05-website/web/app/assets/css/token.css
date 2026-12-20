@@ -188,6 +188,7 @@
   --mau-chu-ghi-chu: #5B5F7A;          /* .note */
   --mau-vien-bang: #DCE3F2;            /* .spec th/td, .svc border-bottom */
   --mau-nen-thong-bao: #FFF6D9;        /* .banner */
+  --mau-nen-can-soat: rgba(255, 194, 26, .3); /* 20/12/2026: nội dung cần rà soát (bôi vàng, chỉ bản thử): hổ phách v9 pha trong */
   --mau-chu-the-toi: #CFE0FF;          /* .gask p */
   --mau-nhan-the-toi: #BDEBFF;         /* .gask .kick */
   --mau-vien-so-do: #1D3A7A;           /* .arch */

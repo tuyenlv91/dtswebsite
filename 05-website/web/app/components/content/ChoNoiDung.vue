@@ -5,8 +5,10 @@
 //   ::
 // Chữ hiện ra giữ nguyên ngoặc vuông, khung nét đứt (lớp chung .cho-noi-dung, khoi.css).
 defineProps<{ chu: string }>()
+// 20/12/2026: bản thử bôi vàng chỗ chờ (cần rà soát, khoi.css .than-bai .cho-noi-dung.vang)
+const { laChayThat } = useHienThi()
 </script>
 
 <template>
-  <p class="cho-noi-dung" data-cho-than-bai>{{ chu }}</p>
+  <p class="cho-noi-dung" :class="{ vang: !laChayThat }" data-cho-than-bai>{{ chu }}</p>
 </template>

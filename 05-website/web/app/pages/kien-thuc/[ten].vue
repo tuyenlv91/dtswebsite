@@ -106,8 +106,10 @@ useDuLieuCauTruc('bai-viet', () => (bv.value
           <span v-if="choSoat" class="cho-soat" data-cho-soat>{{ t('baiViet.choSoat') }}</span>
         </p>
         <p class="cau-dan">{{ chu(bv.tom_tat) }}</p>
-        <div class="anh">
-          <OChoAnh :nhan="chu(caiDat?.nhan.anh_bai_viet)" />
+        <!-- 20/12/2026: ảnh minh họa của bài (trường hinh; scripts/ve-hinh-bai-viet.mjs); chưa có thì ô chờ ảnh -->
+        <div class="anh" :class="{ 'co-hinh': bv.hinh }">
+          <HinhSvg v-if="bv.hinh" :ten="bv.hinh" />
+          <OChoAnh v-else :nhan="chu(caiDat?.nhan.anh_bai_viet)" />
         </div>
         <ThanBai v-if="coThanBai && thanBai" :noi-dung="thanBai" />
         <aside v-if="nhomBai || hangMucLienQuan.length || nhanCongNghe.length" class="lien-quan" :aria-label="t('baiViet.hangMucLienQuan')" data-lien-quan-bai>
@@ -180,6 +182,18 @@ useDuLieuCauTruc('bai-viet', () => (bv.value
   border-radius: var(--bo-the);
   overflow: hidden;
   margin: 0 0 var(--k-8);
+}
+
+.anh.co-hinh {
+  aspect-ratio: 16 / 10;
+}
+
+.anh.co-hinh :deep(.hinh-svg),
+.anh.co-hinh :deep(svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 .lien-quan {

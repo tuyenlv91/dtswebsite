@@ -22,9 +22,13 @@ const choSoat = computed(() => !laChayThat && !bv.value.mau && bv.value.trang_th
 <template>
   <NuxtLink class="ncard" :to="den" :data-the-tin="bv.ma">
     <VienNangLuong />
-    <div class="ph" aria-hidden="true">
-      <HinhSvg class="ph-nen" ten="anh-cho.svg" />
-      <span>{{ chu(caiDat?.nhan.anh_bai_viet) }}</span>
+    <!-- 20/12/2026: ảnh minh họa của bài (trường hinh); chưa có thì ô chờ ảnh như v9 -->
+    <div class="ph" :class="{ 'co-hinh': bv.hinh }" aria-hidden="true">
+      <HinhSvg v-if="bv.hinh" class="ph-nen" :ten="bv.hinh" />
+      <template v-else>
+        <HinhSvg class="ph-nen" ten="anh-cho.svg" />
+        <span>{{ chu(caiDat?.nhan.anh_bai_viet) }}</span>
+      </template>
     </div>
     <div class="nt">
       <span class="tag">{{ chu(caiDat?.loai_bai_viet[bv.loai]) }}</span>
@@ -74,6 +78,11 @@ const choSoat = computed(() => !laChayThat && !bv.value.mau && bv.value.trang_th
 .ph-nen :deep(svg) {
   width: 100%;
   height: 100%;
+}
+
+/* ảnh bài viết: cảnh hiện đủ, nền tối của ảnh tràn tới mép ô (svg overflow visible, .ph cắt) */
+.ph.co-hinh .ph-nen :deep(svg) {
+  overflow: visible;
 }
 
 .ph span {

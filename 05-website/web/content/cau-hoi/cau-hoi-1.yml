@@ -12,6 +12,8 @@ dap:
   ma: nang-luong-013
 gan_voi:
   - do-dem-giam-sat-nang-luong
+# 20/12/2026: còn cần rà soát (bôi vàng trên bản thử); bỏ dòng dưới khi đã soát
+can_soat: true
 trang_thai:
   vi: nhap
   en: nhap

@@ -31,6 +31,8 @@ seo:
     en: "How to calculate overall equipment effectiveness (OEE) from availability, performance and quality, and common errors when data is recorded by hand."
 # --- hết nội dung bước 8 ---
 mau: false
+# 20/12/2026: ảnh minh họa (scripts/ve-hinh-bai-viet.mjs)
+hinh: bai-viet-oee-cach-tinh-va-sai-lech.svg
 trang_thai:
   vi: nhap
   en: nhap

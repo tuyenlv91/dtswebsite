@@ -243,6 +243,36 @@ a.lien-ket-them:hover::after {
   color: var(--mau-chu-phu);
 }
 
+/* 20/12/2026 (chủ dự án): nội dung cần rà soát bôi vàng — chỉ bản thử. .can-soat: khối (đoạn, danh sách, bảng; ::can-soat trong thân
+   bài, câu trả lời có can_soat); mark.danh-dau-soat: phần [ngoặc vuông] trong câu; chỗ chờ trong thân bài cùng màu */
+.can-soat {
+  margin: 0 0 var(--k-4);
+  padding: var(--k-3) var(--k-4);
+  background: var(--mau-nen-can-soat);
+  border-left: var(--k-1) solid var(--mau-ho-phach);
+  border-radius: var(--bo-ma);
+}
+
+.can-soat > :last-child {
+  margin-bottom: 0;
+}
+
+mark.danh-dau-soat {
+  background: var(--mau-nen-can-soat);
+  color: var(--mau-chu);
+  padding: 0 var(--k-1);
+  border-radius: var(--bo-nho);
+}
+
+.than-bai .cho-noi-dung.vang {
+  margin: 0 0 var(--k-4);
+  background: var(--mau-nen-can-soat);
+  border: 0;
+  border-left: var(--k-1) solid var(--mau-ho-phach);
+  border-radius: var(--bo-ma);
+  color: var(--mau-chu);
+}
+
 /* Phase 2, bước 5: đoạn văn tổng quan của các trang con (như .ovl của trang nhóm) */
 .doan-tong-quan {
   font-size: var(--co-chu-tong-quan);

@@ -122,8 +122,13 @@ Thông tin doanh nghiệp, liên hệ, và mọi cặp "nhãn – giá trị" đ
 
 Khối "Nội dung chờ bổ sung" (bản thử): tên khối là nhãn dòng cỡ `--co-chu-tieu-de-the-tin`, một dòng — không dùng cỡ tiêu đề khối.
 
+Nội dung cần rà soát (chỉ bản thử): nền `--mau-nen-can-soat`, vạch trái `--k-1` màu `--mau-ho-phach`, bo `--bo-ma` (lớp `.can-soat`;
+thân bài `::can-soat`, câu hỏi `can_soat: true`); phần [ngoặc vuông] trong câu dùng `mark.danh-dau-soat`. Bảng trong thân bài: hàng
+tiêu đề nền `--mau-nen-phu`, đường mảnh `--mau-vien-bang`, cột đầu đậm.
+
 ## 11. Lịch sử
 
 - 20/12/2026: lập file; áp toàn site (xem `ra-soat-bo-cuc-12-2026.md`, đợt 2).
 - 20/12/2026 (đợt 4): nhãn phụ trang con xanh chủ đạo (mục 1); liên kết giá trị trong danh sách thông tin (mục 10).
 - 20/12/2026 (đợt 3): thêm mục 10; thêm nhãn phụ trang con (mục 1); bỏ `.tu-kiem-tra` khỏi danh sách căn đều (mục 7).
+- 20/12/2026 (Kiến thức): khối cần rà soát bôi vàng, bảng trong thân bài (mục 10); câu hỏi thường gặp chỉ còn dấu cộng / trừ.

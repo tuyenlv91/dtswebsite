@@ -9,6 +9,8 @@ dap:
   en: "[English draft pending Vietnamese approval]"
 gan_voi:
   - tich-hop-he-thong-du-lieu
+# 20/12/2026: còn cần rà soát (bôi vàng trên bản thử); bỏ dòng dưới khi đã soát
+can_soat: true
 trang_thai:
   vi: nhap
   en: nhap

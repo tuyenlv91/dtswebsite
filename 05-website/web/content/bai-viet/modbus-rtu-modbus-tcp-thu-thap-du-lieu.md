@@ -32,6 +32,8 @@ seo:
     en: "The characteristics of Modbus RTU and Modbus TCP, register mapping, RS-485 and Ethernet links, and practical points when acquiring data from metering devices."
 # --- hết nội dung bước 8 ---
 mau: false
+# 20/12/2026: ảnh minh họa (scripts/ve-hinh-bai-viet.mjs)
+hinh: bai-viet-modbus-rtu-modbus-tcp-thu-thap-du-lieu.svg
 trang_thai:
   vi: nhap
   en: nhap
