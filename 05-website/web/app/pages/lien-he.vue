@@ -141,6 +141,19 @@ useSeoMeta({
   font-weight: var(--do-dam-dam-vua);
 }
 
+/* 20/12/2026 (đợt 4, đề xuất đợt 3 được duyệt): điện thoại, email là liên kết nhưng chữ xanh đen như nội dung khác, gạch chân xanh chủ
+   đạo — nhãn trường xanh chủ đạo phía trên không còn cùng màu với giá trị. Rê chuột / focus: chữ chuyển xanh chủ đạo */
+.ds-lien-he dd.noi a {
+  color: var(--mau-nen-dam);
+  text-decoration-color: var(--mau-xanh-chu-dao);
+  text-decoration-thickness: var(--k-0-5);
+  text-underline-offset: var(--k-1);
+}
+
+.ds-lien-he dd.noi a:is(:hover, :focus-visible) {
+  color: var(--mau-xanh-chu-dao);
+}
+
 .ban-do {
   border-radius: var(--bo-anh-lien-he);
   overflow: hidden;

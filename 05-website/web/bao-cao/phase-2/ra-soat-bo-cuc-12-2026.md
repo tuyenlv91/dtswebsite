@@ -139,3 +139,16 @@ Kiểm (bản dựng ở thư mục tạm): Kiểm kiểu, Dựng bản tĩnh, S
 trang, Trang bước 5: nội dung đủ vi/en, năm mục Phase 2 bước 5, Trang chủ Phase 2 (hai mục), Câu hỏi thường gặp, từ cấm, Console sạch
 (44 trang) — **đạt**. Lượt đầu: "Trang bước 5: nội dung đủ" trượt 11 lỗi (nhãn mất ở đợt 2, bộ chọn Liên hệ đổi ở đợt 1) và Soát token
 1 lỗi (`12px` viết thẳng) — đã sửa, chạy lại đạt. Không chạy: Lighthouse, `npm run kiem` đầy đủ.
+
+---
+
+# Đợt 4 (20/12/2026) — hai đề xuất cuối đợt 3, chủ dự án đồng ý
+
+| # | Chỗ | Trước | Sau |
+|---|---|---|---|
+| 1 | Nhãn phụ trên tiêu đề khối trang con (Giới thiệu, Giải pháp, Tài liệu, Năng lực, trang nhóm) | Chữ nhỏ xám, nhạt, dễ bị bỏ qua | Chữ nhỏ đậm xanh chủ đạo — cùng màu nhãn trường, vẫn nhỏ hơn hẳn tiêu đề |
+| 2 | `/lien-he`, điện thoại và email | Liên kết xanh chủ đạo, cùng màu nhãn trường phía trên | Chữ xanh đen như các giá trị khác, gạch chân xanh chủ đạo dày; rê chuột / focus chữ chuyển xanh |
+
+Quy ước: `quy-uoc-giao-dien.md` mục 1, 10. Ảnh: `bao-cao/phase-2/ra-soat-bo-cuc-4/` (17 nhãn phụ, 18 liên kết Liên hệ; 1440 và 390).
+Kiểm: Kiểm kiểu, Dựng bản tĩnh, Soát token, Tương phản và trợ năng (axe), Bề rộng, Bàn phím (hai mục), Trang bước 5: nội dung đủ,
+Console sạch (44 trang) — đạt.

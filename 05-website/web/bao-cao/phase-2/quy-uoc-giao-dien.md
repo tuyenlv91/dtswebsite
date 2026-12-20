@@ -13,13 +13,13 @@ Màu, khoảng cách, cỡ chữ chỉ dùng biến trong `app/assets/css/token.
 | Tiêu đề trang (h1) | đầu trang con | chữ trắng lớn trên dải xanh đậm, tên phụ tiếng Anh in nghiêng, đường dẫn | `DauTrangCon` |
 | Đầu khối trang chủ | CHỈ trang chủ | hai tầng: nhãn nhỏ (dấu lục giác ngọc) + tiêu đề lớn bên trái, câu mô tả bên phải | `KhoiTieuDe` (mặc định) |
 | Tiêu đề khối trang con (h2) | mọi khối của trang con | dấu lục giác xanh chủ đạo, chữ đậm `--co-chu-tieu-de-khoi-phu`, đường mảnh chạy hết khung (điện thoại bỏ đường mảnh) | `h2.nhan-khoi`, hoặc `KhoiTieuDe trang-con` |
-| Nhãn phụ trên tiêu đề khối trang con | khi nội dung khối có nhãn (đã duyệt: "Định hướng", "Văn hóa doanh nghiệp", "Nền tảng công nghệ"…) | chữ nhỏ `--co-chu-ghi-chu`, màu `--mau-chu-phu`, không dấu, thẳng hàng với chữ tiêu đề | `KhoiTieuDe trang-con` (prop `nhan`) |
+| Nhãn phụ trên tiêu đề khối trang con | khi nội dung khối có nhãn (đã duyệt: "Định hướng", "Văn hóa doanh nghiệp", "Nền tảng công nghệ"…) | chữ nhỏ đậm `--co-chu-ghi-chu`, màu `--mau-xanh-chu-dao`, không dấu, thẳng hàng với chữ tiêu đề | `KhoiTieuDe trang-con` (prop `nhan`) |
 | Đoạn dẫn của khối | ngay dưới tiêu đề khối trang con | chữ thường cỡ nội dung, căn đều khi rộng | `p.doan-tong-quan` |
 | Tiêu đề phụ trong khối (h3) | chia một khối thành phần (ví dụ "Cổng kết nối", "Đồng hồ đo điện năng tương thích") | chữ đậm `--co-chu-tieu-de-the`, không dấu, không đường | `.tieu-de-phu` |
 | Tên thẻ (h3) | trong thẻ | chữ đậm `--co-chu-tieu-de-the` hoặc `--co-chu-tieu-de-the-tin` | theo thẻ |
 
 Luật:
-- Một trang con chỉ có MỘT kiểu tiêu đề khối (`h2.nhan-khoi`). Nhãn phía trên (nếu nội dung có) chỉ là nhãn phụ chữ nhỏ màu phụ —
+- Một trang con chỉ có MỘT kiểu tiêu đề khối (`h2.nhan-khoi`). Nhãn phía trên (nếu nội dung có) chỉ là nhãn phụ chữ nhỏ xanh chủ đạo —
   không dùng nhãn có dấu lục giác ngọc của trang chủ. Không bỏ nhãn đã duyệt trong nội dung.
 - Không tiêu đề khối nào là chữ lớn trơn không dấu (trước: Liên hệ "Gửi yêu cầu", "Thông tin liên hệ").
 - Bậc tiêu đề đúng thứ tự h1 → h2 → h3, không nhảy bậc.
@@ -116,6 +116,8 @@ Thông tin doanh nghiệp, liên hệ, và mọi cặp "nhãn – giá trị" đ
 - Mỗi mục có biểu tượng `.bt-luc-giac` (lục giác bản sáng cỡ 44, khoi.css) bên trái, nhãn và nội dung xếp dọc bên phải.
 - Nhiều mục trên một hàng (Giới thiệu): ngăn bằng đường mảnh `--mau-vien-bang`; điện thoại dọc ngăn bằng đường ngang.
 - Hai giá trị cùng nhãn (điện thoại, email) xuống hai dòng, không nối bằng dấu "·".
+- Giá trị là liên kết (điện thoại, email): chữ `--mau-nen-dam` như nội dung, gạch chân `--mau-xanh-chu-dao` dày 2px; rê chuột / focus
+  chữ chuyển xanh chủ đạo — không để giá trị cùng màu nhãn.
 - Đang dùng: Giới thiệu (thông tin doanh nghiệp), Liên hệ (thông tin liên hệ).
 
 Khối "Nội dung chờ bổ sung" (bản thử): tên khối là nhãn dòng cỡ `--co-chu-tieu-de-the-tin`, một dòng — không dùng cỡ tiêu đề khối.
@@ -123,4 +125,5 @@ Khối "Nội dung chờ bổ sung" (bản thử): tên khối là nhãn dòng c
 ## 11. Lịch sử
 
 - 20/12/2026: lập file; áp toàn site (xem `ra-soat-bo-cuc-12-2026.md`, đợt 2).
+- 20/12/2026 (đợt 4): nhãn phụ trang con xanh chủ đạo (mục 1); liên kết giá trị trong danh sách thông tin (mục 10).
 - 20/12/2026 (đợt 3): thêm mục 10; thêm nhãn phụ trang con (mục 1); bỏ `.tu-kiem-tra` khỏi danh sách căn đều (mục 7).

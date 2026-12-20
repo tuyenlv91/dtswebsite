@@ -71,15 +71,16 @@ p {
 }
 
 /* 20/12/2026 (đợt 3, bộ kiểm nội dung: nhãn đã duyệt "Định hướng", "Văn hóa doanh nghiệp"… bị mất ở đợt 2): nhãn phụ trên tiêu đề khối
-   trang con — chữ nhỏ, màu phụ, thẳng hàng với chữ tiêu đề (lùi bằng dấu lục giác + khoảng cách) */
+   trang con — chữ nhỏ, thẳng hàng với chữ tiêu đề (lùi bằng dấu lục giác + khoảng cách). Đợt 4 (đề xuất đợt 3 được duyệt): màu xanh
+   chủ đạo, đậm — màu phụ xám quá nhạt, dễ bị bỏ qua */
 .shead.trang-con > .nhan-phu {
   margin: 0 0 var(--k-1-5);
   padding-left: calc(var(--k-3) + var(--k-3));
   font-size: var(--co-chu-ghi-chu);
-  font-weight: var(--do-dam-dam-vua);
+  font-weight: var(--do-dam-dam);
   line-height: var(--gian-dong-gon);
   letter-spacing: .02em;
-  color: var(--mau-chu-phu);
+  color: var(--mau-xanh-chu-dao);
 }
 
 .shead.trang-con > p:not(.nhan-phu) {
