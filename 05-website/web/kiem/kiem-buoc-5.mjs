@@ -58,7 +58,7 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
         h2: ts('h2'), h3: ts('h3'), ab: ts('.ab p'), factsDt: ts('.facts dt'), factsDd: ts('.facts dd'), ben: ts('.ben h3'),
         theDa: ts('.pcard .ten-the'), theDaHref: [...goc.querySelectorAll('a.pcard')].map((a) => a.getAttribute('href')),
         theTin: ts('.ncard .ten-the'), theTinHref: [...goc.querySelectorAll('a.ncard')].map((a) => a.getAttribute('href')),
-        drow: ts('.drow .dn b'), drowMo: ts('.drow .dn span'), dt: ts('dl.bang-dl dt'), dd: ts('dl.bang-dl dd'), banner: ts('.banner'),
+        drow: ts('.drow .dn b'), drowMo: ts('.drow .dn span'), dt: ts(':is(dl.bang-dl, [data-thong-tin-lien-he] dl) dt'), dd: ts(':is(dl.bang-dl, [data-thong-tin-lien-he] dl) dd'), banner: ts('.banner'),
         nhanO: ts('[data-bieu-mau-lien-he] .o label').map((x) => x.replace('*', '').trim()), luaChon: ts('#lh-nhu-cau option'),
         chinhSach: [...goc.querySelectorAll('[data-lien-ket-chinh-sach] a')].map((a) => [t(a), a.getAttribute('href')]),
         duongDan: [...document.querySelectorAll('.crumb a')].map((a) => [t(a), a.getAttribute('href')]),

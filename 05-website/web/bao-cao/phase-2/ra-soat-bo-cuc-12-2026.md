@@ -109,3 +109,33 @@ tượng, Câu hỏi thường gặp, Console sạch, Phase 2 bước 7: từ c�
   Bề rộng / tràn ngang; Bàn phím (hai mục); Tương phản và trợ năng (axe-core); Câu hỏi thường gặp; Console sạch (44 trang).
 - Trượt lần đầu: Soát token, 1 lỗi (`.35em` viết thẳng ở dấu lục giác danh sách thành phần). Đã sửa (`var(--k-1-5)`), chạy lại: **đạt**.
 - Không chạy: Lighthouse, bộ đầy đủ `npm run kiem` (33 phút). `content/cai-dat.yml` không đổi.
+
+---
+
+# Đợt 3 (20/12/2026) — góp ý của chủ dự án sau a46131f
+
+Góp ý: (1) khối thông tin doanh nghiệp (Giới thiệu) "nghiên cứu thiết kế hiển thị đẹp hơn"; (2) dòng "Doanh nghiệp có thuộc diện cơ sở
+sử dụng năng lượng trọng điểm? Kiểm tra tại đây." giãn chữ; (3) "Câu hỏi thường gặp", "Sản phẩm DTS liên quan" (khối chờ bổ sung, trang
+thiết bị) xuống hai dòng; (4) Liên hệ: nhãn Công ty, Địa chỉ… không phân biệt với nội dung bên dưới.
+
+| # | Trang, khối | Trước | Sau |
+|---|---|---|---|
+| 1 | `/gioi-thieu`, thông tin doanh nghiệp | Hộp xám, ba cặp nhãn – nội dung xếp 1 + 2, "Liên hệ" nối điện thoại · email một dòng | Thẻ trắng, vạch chuyển sắc sáng trên mép; ba mục một hàng ngăn bằng đường mảnh; mỗi mục biểu tượng lục giác bản sáng (tòa nhà, ghim, điện thoại) + nhãn trường + nội dung; điện thoại, email hai dòng. Điện thoại: một cột, ngăn ngang |
+| 2 | Trang chủ, dải liên hệ: câu tự kiểm tra | Căn đều: câu giãn rộng hết dòng, "Kiểm tra tại đây." rơi xuống dòng sau | Căn trái, liên kết liền sau câu, không ngắt giữa cụm liên kết |
+| 3 | Trang thiết bị (bản thử), khối "Nội dung chờ bổ sung" | Tên khối cỡ h2 trong cột 280px → hai dòng | Tên khối là nhãn dòng cỡ tên thẻ, một dòng, thẳng hàng giữa với ô chờ |
+| 4 | `/lien-he`, thông tin liên hệ | Nhãn xám nhạt cỡ nhỏ, dễ lẫn với nội dung xanh đen | Nhãn trường xanh chủ đạo, đậm (`.nhan-truong`, chung với Giới thiệu) |
+| 5 | Trang con: Giới thiệu (Định hướng, Văn hóa doanh nghiệp, Cam kết, Thư ngỏ), Giải pháp, Tài liệu (Thư viện), Năng lực (Quy trình), trang nhóm (Nền tảng công nghệ) | Đợt 2 bỏ nhãn nhỏ trên tiêu đề khối — mất câu chữ đã duyệt (bộ kiểm nội dung bước 5 bắt ở đợt này) | Nhãn hiện lại dạng nhãn phụ: chữ nhỏ, màu phụ, không dấu, thẳng hàng chữ tiêu đề; tiêu đề khối giữ `h2.nhan-khoi` |
+
+Lớp chung mới (khoi.css): `.bt-luc-giac` (lục giác bản sáng cỡ 44 cho danh sách thông tin), `.nhan-truong` (nhãn trường). Quy ước:
+`quy-uoc-giao-dien.md` mục 1 (nhãn phụ trang con), mục 7 (bỏ `.tu-kiem-tra` khỏi căn đều), mục 10 (danh sách thông tin, khối chờ).
+
+Sửa bộ kiểm: `kiem/kiem-buoc-5.mjs` đọc nhãn / nội dung trang Liên hệ ở `[data-thong-tin-lien-he] dl` (đợt 1 đổi lớp `dl.bang-dl` thành
+`.ds-lien-he` nên bộ kiểm đọc ra rỗng) — điều kiện so câu chữ giữ nguyên.
+
+Ảnh trước / sau: `bao-cao/phase-2/ra-soat-bo-cuc-3/` — 11 thông tin doanh nghiệp, 12 câu tự kiểm tra, 13 khối chờ, 14 nhãn Liên hệ,
+15 nhãn phụ Giới thiệu, 16 nhãn phụ Nền tảng (trang nhóm); `-1440.jpg` trước trên / sau dưới, `-390.jpg` trước trái / sau phải.
+
+Kiểm (bản dựng ở thư mục tạm): Kiểm kiểu, Dựng bản tĩnh, Soát token, Tương phản và trợ năng (axe), Bề rộng, Bàn phím (hai mục), Cấu trúc
+trang, Trang bước 5: nội dung đủ vi/en, năm mục Phase 2 bước 5, Trang chủ Phase 2 (hai mục), Câu hỏi thường gặp, từ cấm, Console sạch
+(44 trang) — **đạt**. Lượt đầu: "Trang bước 5: nội dung đủ" trượt 11 lỗi (nhãn mất ở đợt 2, bộ chọn Liên hệ đổi ở đợt 1) và Soát token
+1 lỗi (`12px` viết thẳng) — đã sửa, chạy lại đạt. Không chạy: Lighthouse, `npm run kiem` đầy đủ.

@@ -84,19 +84,22 @@ useSeoMeta({
             <p>{{ chu(doan) }}</p>
           </div>
         </div>
+        <!-- 20/12/2026 (góp ý chủ dự án: "nghiên cứu thiết kế hiển thị đẹp hơn"): ba mục cùng hàng, mỗi mục biểu tượng lục giác bản sáng
+             + nhãn trường + nội dung (cùng kiểu danh sách thông tin trang Liên hệ, quy-uoc-giao-dien.md mục 10); điện thoại và email
+             hai dòng. dl chỉ chứa div > dt/dd; biểu tượng nằm trong dt.
+             02/12/2026 (mục 14.1, DEC-81): bỏ dòng Ngày thành lập; cai-dat.yml ngay_thanh_lap giữ làm dữ liệu, không hiển thị -->
         <dl v-hien-dan class="facts" data-thong-tin-doanh-nghiep>
-          <div class="w">
-            <dt>{{ chu(trang.thong_tin_nhan.ten_doanh_nghiep) }}</dt>
+          <div>
+            <dt><span class="bt-luc-giac" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 21V7l8-4 8 4v14" /><path d="M9 21v-5h6v5M8.5 9.5h1M14.5 9.5h1M8.5 13h1M14.5 13h1M2.5 21h19" /></svg></span><span class="nhan-truong">{{ chu(trang.thong_tin_nhan.ten_doanh_nghiep) }}</span></dt>
             <dd>{{ chu(caiDat?.ten_cong_ty) }}</dd>
           </div>
-          <!-- 02/12/2026 (mục 14.1, DEC-81): bỏ dòng Ngày thành lập; cai-dat.yml ngay_thanh_lap giữ làm dữ liệu, không hiển thị -->
           <div>
-            <dt>{{ chu(trang.thong_tin_nhan.tru_so) }}</dt>
+            <dt><span class="bt-luc-giac" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span><span class="nhan-truong">{{ chu(trang.thong_tin_nhan.tru_so) }}</span></dt>
             <dd>{{ chu(caiDat?.dia_chi) }}</dd>
           </div>
           <div>
-            <dt>{{ t('menu.lienHe') }}</dt>
-            <dd>{{ chu(caiDat?.dien_thoai) }} · {{ chu(caiDat?.email) }}</dd>
+            <dt><span class="bt-luc-giac" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg></span><span class="nhan-truong">{{ t('menu.lienHe') }}</span></dt>
+            <dd><span class="dong">{{ chu(caiDat?.dien_thoai) }}</span><span class="ngan" aria-hidden="true"> · </span><span class="dong">{{ chu(caiDat?.email) }}</span></dd>
           </div>
         </dl>
       </div>
@@ -277,31 +280,68 @@ useSeoMeta({
   display: block;
 }
 
-/* Thông tin doanh nghiệp (.facts) */
+/* Thông tin doanh nghiệp (.facts). 20/12/2026 (góp ý chủ dự án): ba mục một hàng, ngăn bằng đường mảnh; mỗi mục biểu tượng lục giác
+   bản sáng bên trái, nhãn trường (.nhan-truong) trên nội dung xanh đen. Nền trắng, vạch chuyển sắc sáng trên mép trên. */
 .facts {
+  position: relative;
   margin: var(--k-11) 0 0;
-  background: var(--mau-nen-phu);
+  background: var(--mau-trang);
   border: 1px solid var(--mau-vien);
   border-radius: var(--bo-the);
-  padding: var(--k-5-5) var(--k-6-5);
+  padding: var(--k-6) 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--k-3-5) var(--k-10);
+  grid-template-columns: 1fr 1.15fr 1fr;
+  overflow: hidden;
 }
 
-.facts .w {
-  grid-column: 1 / -1;
+.facts::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--chuyen-sac-sang);
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: var(--k-4);
+  align-content: start;
+  padding: 0 var(--k-6);
+}
+
+.facts > div + div {
+  border-left: 1px solid var(--mau-vien-bang);
 }
 
 .facts dt {
-  font-weight: var(--do-dam-dam);
-  font-size: var(--co-chu-nhan-facts);
-  line-height: var(--gian-dong-gon);
-  color: var(--mau-xanh-chu-dao);
+  display: contents;
+}
+
+.facts .bt-luc-giac {
+  grid-row: 1 / span 2;
+}
+
+.facts .nhan-truong {
+  grid-column: 2;
+  margin: var(--k-0-5) 0 var(--k-1);
 }
 
 .facts dd {
+  grid-column: 2;
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--mau-nen-dam);
+}
+
+.facts dd .dong {
+  display: block;
+}
+
+/* dấu ngăn giữ trong văn bản (đọc, sao chép, bộ kiểm), ẩn khi hai dòng tách */
+.facts dd .ngan {
+  display: none;
 }
 
 /* Ba thẻ giá trị cốt lõi (.ben, nền trắng, vạch chuyển sắc trên đỉnh) */
@@ -403,6 +443,21 @@ useSeoMeta({
   .facts,
   .ben {
     grid-template-columns: 1fr;
+  }
+
+  .facts {
+    gap: var(--k-5);
+  }
+
+  .facts > div {
+    padding: 0 var(--k-4);
+    column-gap: var(--k-3);
+  }
+
+  .facts > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--mau-vien-bang);
+    padding-top: var(--k-5);
   }
 
   /* 20/12/2026: bốn giá trị cốt lõi (câu ngắn) giữ hai cột cả trên điện thoại — một cột thì bốn thẻ cao, thưa */

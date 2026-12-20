@@ -49,9 +49,9 @@ onMounted(() => {
     <div class="khung">
       <!-- 20/12/2026 (quy-uoc-giao-dien.md mục 1): khối nằm trong trang con (trang nhóm) nên dùng tiêu đề khối của trang con (h2.nhan-khoi,
            dấu lục giác + đường mảnh) và đoạn dẫn bên dưới — trước giữ kiểu đầu khối trang chủ (nhãn nhỏ + tiêu đề lớn + câu mô tả), lạc
-           kiểu giữa các khối "Tổng quan", "Các hạng mục" cùng trang. Câu tiêu đề giữ đúng mục 1.2 -->
-      <h2 id="nen-tang-tieu-de" class="nhan-khoi">{{ chu(khoi.tieu_de) }}</h2>
-      <p v-if="chu(khoi.mo_ta)" class="doan-tong-quan mo-ta-nen-tang">{{ chu(khoi.mo_ta) }}</p>
+           kiểu giữa các khối "Tổng quan", "Các hạng mục" cùng trang. Câu tiêu đề giữ đúng mục 1.2. Đợt 3: dùng KhoiTieuDe trang-con để
+           giữ nhãn "Nền tảng công nghệ" (nhãn phụ chữ nhỏ trên tiêu đề) -->
+      <KhoiTieuDe trang-con id-tieu-de="nen-tang-tieu-de" :nhan="chu(khoi.nhan)" :tieu-de="chu(khoi.tieu_de)" :mo-ta="chu(khoi.mo_ta)" />
       <div ref="chuoi" class="chuoi-khung" data-chuoi-khung>
         <span class="duong" aria-hidden="true"><span class="duong-sang" /><span class="xung"><span class="cham" /></span></span>
         <ol class="chuoi" :aria-label="t('trangChu.chuoiNenTang')" data-chuoi-nen-tang>
@@ -328,7 +328,4 @@ onMounted(() => {
   }
 }
 
-.mo-ta-nen-tang {
-  margin: 0 0 var(--k-6);
-}
 </style>

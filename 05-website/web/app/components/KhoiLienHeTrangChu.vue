@@ -28,15 +28,18 @@ const { hien } = useTrangDon()
 </template>
 
 <style scoped>
+/* 20/12/2026 (góp ý chủ dự án: dòng câu hỏi bị giãn chữ): căn trái (bỏ khỏi danh sách căn đều ở khoi.css), cụm liên kết không ngắt
+   giữa chừng */
 .tu-kiem-tra {
   margin: var(--k-4) 0 0;
-  max-width: 640px;
   color: var(--mau-chu-keu-goi);
+  text-align: left;
 }
 
 .tu-kiem-tra .lien-ket-them {
   color: var(--mau-ho-phach);
   margin-left: var(--k-1);
+  white-space: nowrap;
 }
 
 .ghi-chu {

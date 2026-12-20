@@ -45,22 +45,22 @@ useSeoMeta({
                bảng nhãn – giá trị chữ trơn, nhạt so với biểu mẫu bên cạnh. dl chỉ chứa div > dt/dd; biểu tượng nằm trong dt -->
           <dl class="ds-lien-he">
             <div>
-              <dt><span class="bt" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 21V7l8-4 8 4v14" /><path d="M9 21v-5h6v5M8.5 9.5h1M14.5 9.5h1M8.5 13h1M14.5 13h1M2.5 21h19" /></svg></span><span class="nhan">{{ chu(trang.thong_tin.cong_ty) }}</span></dt>
+              <dt><span class="bt-luc-giac" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 21V7l8-4 8 4v14" /><path d="M9 21v-5h6v5M8.5 9.5h1M14.5 9.5h1M8.5 13h1M14.5 13h1M2.5 21h19" /></svg></span><span class="nhan nhan-truong">{{ chu(trang.thong_tin.cong_ty) }}</span></dt>
               <dd>{{ chu(caiDat?.ten_cong_ty) }}</dd>
             </div>
             <div>
-              <dt><span class="bt" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span><span class="nhan">{{ chu(trang.thong_tin.dia_chi) }}</span></dt>
+              <dt><span class="bt-luc-giac" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span><span class="nhan nhan-truong">{{ chu(trang.thong_tin.dia_chi) }}</span></dt>
               <dd>{{ chu(caiDat?.dia_chi) }}</dd>
             </div>
             <div>
-              <dt><span class="bt" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg></span><span class="nhan">{{ chu(trang.thong_tin.dien_thoai) }}</span></dt>
+              <dt><span class="bt-luc-giac" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg></span><span class="nhan nhan-truong">{{ chu(trang.thong_tin.dien_thoai) }}</span></dt>
               <dd class="noi">
                 <span v-if="laCho(dienThoai)">{{ dienThoai }}</span>
                 <a v-else :href="`tel:${dienThoai.replace(/[^\d+]/g, '')}`">{{ dienThoai }}</a>
               </dd>
             </div>
             <div>
-              <dt><span class="bt" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5 12 13l8.5-6.5" /></svg></span><span class="nhan">{{ chu(trang.thong_tin.email) }}</span></dt>
+              <dt><span class="bt-luc-giac" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5 12 13l8.5-6.5" /></svg></span><span class="nhan nhan-truong">{{ chu(trang.thong_tin.email) }}</span></dt>
               <dd class="noi">
                 <span v-if="laCho(email)">{{ email }}</span>
                 <a v-else :href="`mailto:${email}`">{{ email }}</a>
@@ -117,49 +117,16 @@ useSeoMeta({
   display: contents;
 }
 
-.ds-lien-he .bt {
+/* biểu tượng lục giác bản sáng: lớp chung .bt-luc-giac (khoi.css) */
+.ds-lien-he .bt-luc-giac {
   grid-row: 1 / span 2;
   align-self: start;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 48px;
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  /* 20/12/2026 (góp ý chủ dự án: "biểu tượng xanh đậm gây nặng màu"): cùng tông bộ biểu tượng lục giác bản SÁNG dùng trên nền trang
-     (quy-uoc-giao-dien.md mục 4): viền lục giác chuyển sắc xanh sáng → ngọc, lòng xanh băng, nét xanh chủ đạo — trước nền xanh đậm */
-  position: relative;
-  background: var(--chuyen-sac-sang);
-  color: var(--mau-xanh-chu-dao);
 }
 
-.ds-lien-he .bt::before {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  clip-path: inherit;
-  background: var(--mau-nen-muc-chon-1);
-}
-
-.ds-lien-he .bt svg {
-  position: relative;
-}
-
-.ds-lien-he svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
+/* 20/12/2026 (góp ý chủ dự án: nhãn Công ty, Địa chỉ… cùng màu nội dung bên dưới): nhãn trường dùng lớp chung .nhan-truong (khoi.css) —
+   chữ nhỏ đậm xanh chủ đạo, nội dung xanh đen thường; giống khối thông tin doanh nghiệp trang Giới thiệu */
 .ds-lien-he .nhan {
   grid-column: 2;
-  font-size: var(--co-chu-ghi-chu);
-  font-weight: var(--do-dam-dam-vua);
-  line-height: 1.3;
-  color: var(--mau-chu-ghi-chu);
 }
 
 .ds-lien-he dd {

@@ -8,7 +8,8 @@ const props = withDefaults(defineProps<{
   cap?: 'h2' | 'h3'
   idTieuDe?: string
   /** 20/12/2026 (quy-uoc-giao-dien.md mục 1): khối trong TRANG CON — tiêu đề khối h2.nhan-khoi (dấu lục giác, đường mảnh), câu mô tả là
-   *  đoạn dẫn bên dưới; không nhãn nhỏ phía trên. Kiểu hai tầng (nhãn nhỏ + tiêu đề lớn, mô tả cột phải) chỉ dùng ở trang chủ. */
+   *  đoạn dẫn bên dưới; nhãn (nếu có) là dòng chữ nhỏ màu phụ phía trên, không dấu — nội dung đã duyệt giữ đủ. Kiểu hai tầng
+   *  (nhãn có dấu lục giác ngọc + tiêu đề lớn, mô tả cột phải) chỉ dùng ở trang chủ. */
   trangCon?: boolean
 }>(), { cap: 'h2', trangCon: false })
 // Góp ý đợt 4 (02/12/2026, mục 7): câu mô tả dài (quá hai dòng ở nửa khung) mà đặt cột phải thì cột tiêu đề bên trái để trống một
@@ -18,6 +19,7 @@ const motCot = computed(() => (props.moTa?.length ?? 0) > 160)
 
 <template>
   <div v-if="trangCon" class="shead trang-con">
+    <p v-if="nhan" class="nhan-phu">{{ nhan }}</p>
     <component :is="cap" :id="idTieuDe" class="nhan-khoi">{{ tieuDe }}</component>
     <p v-if="moTa" class="doan-tong-quan">{{ moTa }}</p>
     <p v-else-if="$slots.phai" class="phai"><slot name="phai" /></p>
@@ -68,7 +70,19 @@ p {
   margin-bottom: 0;
 }
 
-.shead.trang-con > p {
+/* 20/12/2026 (đợt 3, bộ kiểm nội dung: nhãn đã duyệt "Định hướng", "Văn hóa doanh nghiệp"… bị mất ở đợt 2): nhãn phụ trên tiêu đề khối
+   trang con — chữ nhỏ, màu phụ, thẳng hàng với chữ tiêu đề (lùi bằng dấu lục giác + khoảng cách) */
+.shead.trang-con > .nhan-phu {
+  margin: 0 0 var(--k-1-5);
+  padding-left: calc(var(--k-3) + var(--k-3));
+  font-size: var(--co-chu-ghi-chu);
+  font-weight: var(--do-dam-dam-vua);
+  line-height: var(--gian-dong-gon);
+  letter-spacing: .02em;
+  color: var(--mau-chu-phu);
+}
+
+.shead.trang-con > p:not(.nhan-phu) {
   margin: var(--k-4) 0 0;
   color: var(--mau-chu);
 }
