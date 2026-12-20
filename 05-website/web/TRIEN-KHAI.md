@@ -285,6 +285,13 @@ server {
         proxy_pass http://dts_node;
     }
 
+    # Trang quản trị tài liệu (QUAN-TRI.md): tải PDF tới 25 MB. Mặc định nginx chỉ nhận 1 MB.
+    location /api/quan-tri/ {
+        client_max_body_size 30m;
+        proxy_read_timeout 120s;
+        proxy_pass http://dts_node;
+    }
+
     # Dự phòng khi Node không trả lời: trang có thật thì trả file dựng sẵn (mã 200), không có thì 404 đúng ngôn ngữ.
     # Phần động (/_studio, /api) không có file nên ra 404 trong lúc đó.
     location @node_khong_tra_loi {

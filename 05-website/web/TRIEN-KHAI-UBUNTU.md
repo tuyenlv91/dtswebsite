@@ -343,6 +343,10 @@ NUXT_LIEN_HE_SMTP_PASS=<mật khẩu ứng dụng>
 NUXT_LIEN_HE_GUI_TU=Website DTS <website@dts-tech.vn>
 NUXT_LIEN_HE_GUI_DEN=<hộp thư nhận>
 
+# --- Trang quản trị tài liệu /quan-tri/tai-lieu (QUAN-TRI.md, "Trang quản trị tài liệu") ---
+NUXT_QUAN_TRI_MAT_KHAU=<mật khẩu dài, khó đoán>
+NUXT_QUAN_TRI_GITHUB_TOKEN=<github_pat_… : khóa Fine-grained, chỉ kho dtswebsite, Contents: Read and write>
+
 # --- Trang quản trị Studio (QUAN-TRI.md, bước 2.1; điền sau cũng được) ---
 STUDIO_GITHUB_CLIENT_ID=<Client ID>
 STUDIO_GITHUB_CLIENT_SECRET=<Client secret>
@@ -537,7 +541,7 @@ Mở trình duyệt vào `https://<tên-miền>`, nhập tên và mật khẩu. 
 ## 9. Tự cập nhật khi có commit mới
 
 Script dưới đây sửa hai chỗ của bản trong `TRIEN-KHAI.md` mục 6: (1) dựng lỗi thì xóa thư mục dở dang và **không thử lại** commit đó
-mỗi 5 phút (máy 2 GB dựng liên tục sẽ chậm cả website); (2) không bao giờ xóa thư mục đang chạy khi dọn bản cũ.
+mỗi lần kiểm (máy 2 GB dựng liên tục sẽ chậm cả website); (2) không bao giờ xóa thư mục đang chạy khi dọn bản cũ.
 
 ```bash
 sudo tee /srv/dts/cap-nhat.sh >/dev/null <<'EOF'
@@ -607,10 +611,11 @@ Nhánh chạy không phải `master` thì sửa dòng `NHANH=`.
 
 Chạy tay thử: `sudo -u dts-web /srv/dts/cap-nhat.sh --ep` → dòng cuối `Đã chạy bản …`.
 
-Tự chạy mỗi 5 phút:
+Tự chạy mỗi phút (không có commit mới thì script chỉ hỏi GitHub một lần rồi thoát, gần như không tốn tài nguyên; có commit thì website
+đổi sau khoảng 3–5 phút):
 
 ```bash
-echo '*/5 * * * * /srv/dts/cap-nhat.sh >> /srv/dts/cap-nhat.log 2>&1' | sudo crontab -u dts-web -
+echo '* * * * * /srv/dts/cap-nhat.sh >> /srv/dts/cap-nhat.log 2>&1' | sudo crontab -u dts-web -
 sudo crontab -u dts-web -l
 ```
 
@@ -638,11 +643,13 @@ Trên trình duyệt:
 1. Mở trang chủ, đổi ngôn ngữ, mở vài trang Giải pháp, Sản phẩm, Kiến thức, bấm qua lại giữa các trang (kiểm cơ sở dữ liệu nội dung chạy
    được — mục 11, "Lỗi 500 khi chuyển trang").
 2. Gửi thử biểu mẫu Liên hệ → thư tới hộp nhận. Mở thư trên Gmail → "Show original": `SPF: PASS`, `DKIM: PASS` (`TRIEN-KHAI.md` mục 7).
-3. Vào `/_studio`, đăng nhập GitHub, sửa một chữ, lưu → trên GitHub có commit mới → chờ 5–10 phút → website có chữ mới.
-4. Thử phần dự phòng: `sudo systemctl stop dts-web`, mở trang chủ → vẫn ra (nginx trả trang dựng sẵn), địa chỉ sai → 404 đúng ngôn ngữ;
+3. Vào `/_studio`, đăng nhập GitHub, sửa một chữ, lưu → trên GitHub có commit mới → chờ 3–5 phút → website có chữ mới.
+4. Vào `/quan-tri/tai-lieu`, đăng nhập, bấm **Thay file** ở một tài liệu với một file PDF nhỏ → báo "Đã thay file" → 3–5 phút sau
+   trang Tài liệu có file mới (thử thêm một file 10–20 MB để kiểm giới hạn cỡ file của nginx).
+5. Thử phần dự phòng: `sudo systemctl stop dts-web`, mở trang chủ → vẫn ra (nginx trả trang dựng sẵn), địa chỉ sai → 404 đúng ngôn ngữ;
    `sudo systemctl start dts-web`.
-5. Khởi động lại cả máy (`sudo reboot`), đợi 1–2 phút → website tự lên lại.
-6. Giai đoạn 2: quét mã QR trên tem DTS Gateway và bìa catalogue bằng điện thoại qua 4G (`TRIEN-KHAI.md` mục 8a).
+6. Khởi động lại cả máy (`sudo reboot`), đợi 1–2 phút → website tự lên lại.
+7. Giai đoạn 2: quét mã QR trên tem DTS Gateway và bìa catalogue bằng điện thoại qua 4G (`TRIEN-KHAI.md` mục 8a).
 
 ---
 
@@ -660,6 +667,9 @@ Trên trình duyệt:
 | certbot báo **Timeout / Connection refused** | DNS chưa trỏ đúng, cổng 80 đóng ở tường lửa ngoài, đang bật proxy Cloudflare | `getent hosts <tên-miền>` ra đúng IP; mở 80 ở trang nhà cung cấp; để DNS only (mục 8.1) |
 | Trình duyệt báo **chứng chỉ không hợp lệ** cho `www` | chứng chỉ thiếu tên `www` | chạy lại certbot ở 8.3 có đủ hai `-d` |
 | **Sửa bằng Studio mà website không đổi** | script cập nhật gặp lỗi | `tail -n 20 /srv/dts/cap-nhat.log`. Có `LỖI dựng`: xem `/srv/dts/dung-gan-nhat.log`; sửa xong commit mới thì tự dựng lại. `git merge --ff-only` lỗi: có người sửa file trực tiếp trên máy chủ → `sudo -u dts-web git -C /srv/dts/kho status`, bỏ sửa đó |
+| Trang quản trị tài liệu báo **lỗi 413** khi tải file | nginx chặn file lớn (mặc định 1 MB) | cấu hình nginx phải có khối `location /api/quan-tri/` với `client_max_body_size 30m` (`TRIEN-KHAI.md` 5b), `sudo nginx -t && sudo systemctl reload nginx` |
+| Trang quản trị tài liệu báo **Khóa GitHub sai, hết hạn…** | khóa `NUXT_QUAN_TRI_GITHUB_TOKEN` hết hạn hoặc thiếu quyền Contents | tạo khóa mới (QUAN-TRI.md), sửa `.env`, `sudo systemctl restart dts-web` |
+| `/quan-tri/tai-lieu` báo **chưa bật** | chưa đặt `NUXT_QUAN_TRI_MAT_KHAU` | đặt trong `.env`, khởi động lại |
 | Studio báo **redirect_uri mismatch** | callback của OAuth App khác tên miền đang chạy | sửa callback thành `https://<tên-miền>/__nuxt_studio/auth/github` |
 | Studio từ chối một người | email trong `STUDIO_GITHUB_MODERATORS` có dấu cách, hoặc không phải email chính của tài khoản GitHub | sửa `.env`, `systemctl restart dts-web` |
 | **`git push` trên máy Windows bị từ chối** (rejected, fetch first) | Studio vừa ghi commit lên cùng nhánh | `git pull --rebase origin master` rồi đẩy lại. Thói quen: luôn `git pull` trước khi sửa trên máy |
@@ -681,7 +691,7 @@ nhất), `/var/log/nginx/error.log` (nginx).
 3. **Lệnh cơ bản (`ls`, `date`, …) là bản Rust (uutils).** Script ở mục 9 chỉ dùng tùy chọn thông dụng. Nếu `ls -1dt` hay `date` báo lỗi
    tùy chọn, báo Claude sửa script.
 4. **Máy 2 GB + HDD:** mỗi lần có commit, máy dựng 2–6 phút; trong lúc đó website vẫn chạy bản cũ nhưng có thể chậm hơn. Không gộp nhiều
-   lần sửa Studio thành nhiều commit liên tiếp quá nhanh — script chỉ dựng commit mới nhất mỗi 5 phút nên không bị dồn.
+   lần sửa Studio thành nhiều commit liên tiếp quá nhanh — script có khóa (một lần dựng một lúc) và chỉ dựng commit mới nhất nên không bị dồn.
 5. **Bật proxy Cloudflare (đám mây cam) sau này** (ẩn IP máy chủ, chống tấn công): SSL/TLS → **Full (strict)**; trong cấu hình nginx đổi
    `proxy_set_header X-Forwarded-For $remote_addr;` thành `$proxy_add_x_forwarded_for;`, thêm các dòng `set_real_ip_from <dải IP
    Cloudflare>;` + `real_ip_header CF-Connecting-IP;`; `.env` đặt `NUXT_LIEN_HE_SO_PROXY=2`. Rồi thử gửi biểu mẫu 6 lần liên tiếp: lần
@@ -693,7 +703,10 @@ nhất), `/var/log/nginx/error.log` (nginx).
 
 ### 13.1. Sửa chữ, thêm bài, dự án (không cần máy Windows)
 
-Vào `https://<tên-miền>/_studio` → đăng nhập GitHub → sửa → lưu. Studio ghi commit lên GitHub; 5–10 phút sau website có nội dung mới.
+Vào `https://<tên-miền>/_studio` → đăng nhập GitHub → sửa → lưu. Studio ghi commit lên GitHub; 3–5 phút sau website có nội dung mới.
+
+Tài liệu tải về (PDF): vào `https://<tên-miền>/quan-tri/tai-lieu` → nhập mật khẩu → **Thay file** / **+ Thêm tài liệu**. Số trang, ngày
+cập nhật tự lấy từ file; 3–5 phút sau website có tài liệu mới (QUAN-TRI.md, "Trang quản trị tài liệu").
 
 ### 13.2. Sửa giao diện, chức năng (trên máy Windows, cùng Claude)
 
@@ -701,7 +714,7 @@ Vào `https://<tên-miền>/_studio` → đăng nhập GitHub → sửa → lưu
 cd F:\DEV\DTS\website
 git pull origin master          # lấy các sửa đổi Studio đã ghi
 # … sửa, chạy bản thử, kiểm …
-git push origin master          # 5–10 phút sau máy chủ tự dựng và chạy
+git push origin master          # 3–5 phút sau máy chủ tự dựng và chạy
 ```
 
 Thay đổi lớn: chạy bộ kiểm (`npm run kiem`) trên máy Windows trước khi đẩy. Máy chủ không chạy bộ kiểm.

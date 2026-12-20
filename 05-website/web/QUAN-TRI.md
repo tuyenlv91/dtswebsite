@@ -128,8 +128,53 @@ Trường chung của mọi file:
 - **Hạng mục giải pháp:** `content/hang-muc/<mã>.md` theo khuôn của một hạng mục có sẵn (ví dụ `dieu-khien-giam-sat.md`); `nhom`,
   `thu_tu`, `so_hieu`. Tự vào menu Giải pháp, trang nhóm, sơ đồ trang. Biểu tượng lục giác: thêm vào `bieu-tuong-hang-muc.mjs`.
 - **Dải "Trang mẫu"** ở trang Dự án / Kiến thức hiện khi còn file `mau: true`. Khi có nội dung thật: xóa các file mẫu `mau-*.md`.
-- **Tài liệu tải về:** đặt file PDF vào `public/tai-lieu/` (tên file viết thường, không dấu, đuôi `.pdf`), rồi ghi tên file vào trường `tep` của `content/tai-lieu/<mã>.yml` (ví dụ `tep: ho-so-nang-luc.pdf`). Dòng tài liệu đổi từ "Sắp có" sang nút "Tải về". Bộ kiểm báo lỗi nếu `tep` trỏ tới file không có. Hiện chưa có file PDF thật nào: cả bốn dòng hiện "Sắp có" như v9.
+- **Tài liệu tải về:** dùng trang quản trị tài liệu `/quan-tri/tai-lieu` (mục dưới). Làm tay: đặt file PDF vào `public/tai-lieu/` (tên file viết thường, không dấu, đuôi `.pdf`), rồi ghi tên file vào trường `tep` của `content/tai-lieu/<mã>.yml` (ví dụ `tep: ho-so-nang-luc.pdf`). Dòng tài liệu đổi từ "Sắp có" sang nút "Tải về". Bộ kiểm báo lỗi nếu `tep` trỏ tới file không có. Hiện chưa có file PDF thật nào: cả bốn dòng hiện "Sắp có" như v9.
 - **Chính sách bảo mật:** `content/trang/chinh-sach-bao-mat.yml`, trường `noi_dung` là danh sách đoạn văn (mỗi đoạn có `vi`, `en`). Hiện là một chỗ chờ trong ngoặc vuông (dòng CSV `chinh-sach-004`); văn bản do công ty cung cấp.
+
+## Trang quản trị tài liệu (20/12/2026)
+
+Tài liệu tải về (`/san-pham/tai-lieu`, các nút tải về ở trang sản phẩm) sửa ở **`/quan-tri/tai-lieu`** trên website, không cần máy tính có
+mã nguồn. Studio 1.8.2 không nhận file PDF nên tài liệu có trang riêng. Trang chỉ có tiếng Việt, không có trong menu, không cho máy tìm
+kiếm lập chỉ mục.
+
+| Việc | Cách làm |
+|---|---|
+| Thay file một tài liệu | bấm **Thay file**, chọn PDF. Số trang, ngày cập nhật, tên file trên web tự đặt |
+| Thêm tài liệu | **+ Thêm tài liệu** → chọn PDF, gõ tên (tiếng Anh không bắt buộc), loại → **Lưu**. Mã, tên file tự tạo từ tên tiếng Việt |
+| Sửa tên, loại, ghi chú, ngôn ngữ | **Sửa** → **Lưu** |
+| Hiện / ẩn trên website | **Ẩn** / **Hiện** (ẩn là trạng thái `nhap`; trang tiếng Anh chỉ hiện khi có tên tiếng Anh và trang tiếng Việt đang hiện) |
+| Đổi thứ tự | ↑ ↓ |
+| Xóa | **Xóa** (xóa cả file PDF). Tài liệu đang gắn ở trang sản phẩm thì không xóa được: ẩn thay vì xóa |
+
+Mỗi lần bấm là **một commit lên GitHub** (nhánh chạy), gồm file PDF và `content/tai-lieu/<mã>.yml`; máy chủ thấy commit mới thì tự dựng
+lại, website đổi sau khoảng 3–5 phút. Nội dung vẫn nằm trong git như mọi nội dung khác: trên máy Windows nhớ `git pull` trước khi sửa.
+
+Giới hạn: chỉ file PDF, tối đa 25 MB. Catalogue DTS Gateway đồng bộ từ `04-mau-tai-lieu/catalogue/` (`npm run dong-bo-catalogue`): thay ở
+trang quản trị được, nhưng lần đồng bộ catalogue sau sẽ ghi đè (trang có ghi cảnh báo ở dòng đó).
+
+**Cài đặt (một lần, trên máy chủ, `.env`):**
+
+| Biến | Giá trị |
+|---|---|
+| `NUXT_QUAN_TRI_MAT_KHAU` | mật khẩu vào trang (dài, khó đoán). Để trống thì trang tắt hẳn (trả 404) |
+| `NUXT_QUAN_TRI_GITHUB_TOKEN` | khóa GitHub để ghi commit, tạo như dưới đây |
+| `NUXT_QUAN_TRI_BI_MAT` | (không bắt buộc) chuỗi ngẫu nhiên ký phiên đăng nhập; trống thì suy ra từ mật khẩu — đổi mật khẩu là mọi phiên cũ phải đăng nhập lại |
+
+Tên kho và nhánh lấy theo `STUDIO_REPO_OWNER`, `STUDIO_REPO_NAME`, `STUDIO_REPO_BRANCH` lúc dựng (đổi lúc chạy bằng `NUXT_QUAN_TRI_KHO_CHU`,
+`NUXT_QUAN_TRI_KHO_TEN`, `NUXT_QUAN_TRI_KHO_NHANH`). Đổi `.env` xong: `sudo systemctl restart dts-web`.
+
+Tạo khóa GitHub: github.com → ảnh đại diện → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate
+new token. Token name `website-dts-tai-lieu`; Expiration: 1 năm (ghi lịch đổi khóa); Repository access: **Only select repositories** →
+`tuyenlv91/dtswebsite`; Permissions → Repository permissions → **Contents: Read and write** (các quyền khác để No access) → Generate →
+chép chuỗi `github_pat_…` vào `NUXT_QUAN_TRI_GITHUB_TOKEN`. Khóa hết hạn hay bị thu hồi thì trang báo "Khóa GitHub sai, hết hạn hoặc thiếu
+quyền ghi": tạo khóa mới, thay trong `.env`, khởi động lại.
+
+Bảo vệ: sai mật khẩu 5 lần trong 15 phút thì khóa địa chỉ IP đó 15 phút; phiên đăng nhập giữ 30 ngày (cookie chỉ gửi qua HTTPS khi website
+chạy HTTPS); yêu cầu ghi phải có header riêng của trang (trang khác không gửi giả được); máy chủ chỉ ghi vào `content/tai-lieu/` và
+`public/tai-lieu/`. Nhật ký: `journalctl -u dts-web | grep "\[quan-tri\]"`.
+
+**Trên máy dựng (`npm run dev`):** không có khóa GitHub thì trang ghi thẳng vào `content/tai-lieu/`, `public/tai-lieu/` của thư mục đang chạy
+(commit bằng git như thường). Vẫn cần `NUXT_QUAN_TRI_MAT_KHAU` (đặt trong `.env` hoặc biến môi trường).
 
 ## Biểu mẫu liên hệ (bước 5)
 

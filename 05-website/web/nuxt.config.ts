@@ -220,6 +220,8 @@ export default defineNuxtConfig({
       'chinh-sach-bao-mat': { vi: '/chinh-sach-bao-mat', en: '/privacy-policy' },
       // Phase 2, bước 1: trang nội bộ "Bảng duyệt hình", chỉ tiếng Việt, không có trong menu và sơ đồ trang
       'noi-bo-duyet-hinh': { vi: '/noi-bo/duyet-hinh', en: false },
+      // 20/12/2026: trang quản trị tài liệu tải về (server/utils/quan-tri.ts), chỉ tiếng Việt, có ở cả bản chạy thật
+      'quan-tri-tai-lieu': { vi: '/quan-tri/tai-lieu', en: false },
     },
   },
 
@@ -346,6 +348,8 @@ export default defineNuxtConfig({
     // TRIEN-KHAI.md mục 10) cũng có. HEADER_AN_TOAN ở đầu file. Bước 7 (mục 16): bản thử thêm chặn lập chỉ mục mọi trang.
     '/**': { headers: { ...HEADER_AN_TOAN, ...(CHE_DO === 'chay-that' ? {} : { 'X-Robots-Tag': 'noindex, nofollow' }) } },
     '/noi-bo/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    // 20/12/2026: trang quản trị tài liệu — vẽ ở trình duyệt (không dựng sẵn, không lưu đệm), không lập chỉ mục
+    '/quan-tri/**': { ssr: false, prerender: false, headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' } },
     // Phase 2 (bước 2): 12 dòng chuyển hướng 301 (chuyen-huong.mjs), đích đã giải theo chế độ dựng
     ...routeRulesChuyenHuong(CHUYEN_HUONG),
   },
@@ -380,6 +384,20 @@ export default defineNuxtConfig({
       biMat: '',
       // Nâng cấp 1: file SQLite lưu giới hạn số lần gửi và phiếu đã dùng (không mất khi khởi động lại); trống thì .data/lien-he.sqlite
       tepLuu: '',
+    },
+    // 20/12/2026: trang quản trị tài liệu (/quan-tri/tai-lieu; server/utils/quan-tri.ts). Đặt lúc chạy: NUXT_QUAN_TRI_MAT_KHAU (trống
+    // thì tắt trang), NUXT_QUAN_TRI_GITHUB_TOKEN (ghi commit lên GitHub), NUXT_QUAN_TRI_BI_MAT (khóa ký phiên, không bắt buộc),
+    // NUXT_QUAN_TRI_GHI_DIA (không có khóa GitHub: ghi thẳng vào thư mục website này). Tên kho mặc định theo STUDIO_REPO_* lúc dựng.
+    quanTri: {
+      matKhau: '',
+      biMat: '',
+      githubToken: '',
+      // địa chỉ API GitHub: chỉ đổi khi thử với máy giả (kiem/)
+      githubApi: '',
+      ghiDia: '',
+      khoChu: process.env.STUDIO_REPO_OWNER || '',
+      khoTen: process.env.STUDIO_REPO_NAME || '',
+      khoNhanh: process.env.STUDIO_REPO_BRANCH || 'main',
     },
   },
 
