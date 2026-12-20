@@ -243,7 +243,10 @@
       "hoac": "hoặc",
       "congDc": "cổng DC"
     },
-    "hangKhac": "Các hãng khác"
+    "hangKhac": "Các hãng khác",
+    "hang": "hãng",
+    "model": "model",
+    "hangSanXuat": "Hãng sản xuất"
   },
   "baiViet": {
     "tacGia": "Tác giả",

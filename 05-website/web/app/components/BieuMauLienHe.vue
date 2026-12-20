@@ -145,7 +145,7 @@ const moTaO = (truong: Truong) => (loi.value[truong] ? `${ID[truong]}-loi` : und
 
 <template>
   <form class="form" novalidate aria-labelledby="bieu-mau-tieu-de" data-bieu-mau-lien-he @submit.prevent="gui" @focusin="batDauDien">
-    <h2 id="bieu-mau-tieu-de">{{ chu(bieuMau.tieu_de) }}</h2>
+    <h2 id="bieu-mau-tieu-de" class="nhan-khoi">{{ chu(bieuMau.tieu_de) }}</h2>
     <p class="ghi-chu">{{ t('lienHe.batBuocGhiChu') }}</p>
 
     <div class="o">
@@ -233,10 +233,9 @@ const moTaO = (truong: Truong) => (loi.value[truong] ? `${ID[truong]}-loi` : und
   border-radius: var(--bo-the);
 }
 
-h2 {
-  font-weight: var(--do-dam-dam);
-  font-size: var(--co-chu-tieu-de-khoi);
-  color: var(--mau-nen-dam);
+/* 20/12/2026 (quy-uoc-giao-dien.md mục 1): tiêu đề khối trang con (h2.nhan-khoi) */
+h2.nhan-khoi {
+  margin: 0;
 }
 
 .o {

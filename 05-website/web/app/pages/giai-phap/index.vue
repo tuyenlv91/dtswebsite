@@ -52,6 +52,7 @@ useSeoMeta({
     <section class="sec" aria-labelledby="linh-vuc-tieu-de">
       <div class="khung">
         <KhoiTieuDe
+          trang-con
           id-tieu-de="linh-vuc-tieu-de"
           :nhan="chu(caiDat?.nhan.tong_quan)"
           :tieu-de="chu(trang?.linh_vuc.tieu_de)"
@@ -95,7 +96,7 @@ useSeoMeta({
       </div>
     </section>
 
-    <QuyTrinh />
+    <QuyTrinh trang-con />
   </div>
 </template>
 

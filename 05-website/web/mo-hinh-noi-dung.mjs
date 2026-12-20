@@ -281,6 +281,7 @@ export const sanPham = z.object({
   dong_ho_tuong_thich: z.object({
     danh_sach: z.array(z.object({ hang: z.string(), model: z.string() }).strict()).describe('tên hãng, mã đồng hồ (giữ nguyên ở hai ngôn ngữ; không logo hãng)'),
     khac: chu.describe('ô cuối: các hãng khác'),
+    giao_tiep: z.string().optional().describe('chuẩn giao tiếp chung của các đồng hồ (ô tóm tắt; giữ nguyên ở hai ngôn ngữ), ví dụ "RS-485 · Modbus RTU"'),
     trang_thai: trangThai,
   }).strict().optional().describe('đồng hồ đo tương thích (DEC-111: một danh sách chung). Có trạng thái riêng: chạy thật chỉ hiện khi đã duyệt'),
   lap_dat: dsChu.optional().describe('khối Lắp đặt (mỗi phần tử một dòng)'),
@@ -552,7 +553,7 @@ const khoiTrang = z.object({
   mo_ta: dsChu.optional().describe('các đoạn văn của khối'),
   muc: z.array(z.object({ ten: chu, mo_ta: chu.optional() }).strict()).optional().describe('danh sách mục của khối'),
   // 02/12/2026 (góp ý đợt 4, mục 14): khối trình bày dạng sơ đồ khối / bảng — mỗi cột (hoặc hàng) một tên, các nhãn ngắn, một câu
-  cot: z.array(z.object({ ten: chu, the: z.array(z.union([z.string(), chu])).optional(), mo_ta: chu }).strict()).optional()
+  cot: z.array(z.object({ ten: chu, the: z.array(z.union([z.string(), chu])).optional(), mo_ta: chu, hinh: hinhLucGiac.optional() }).strict()).optional()
     .describe('các cột của sơ đồ khối (giao thức) hoặc các hàng của bảng (tiêu chuẩn)'),
 }).strict()
 export const trangKhung = z.object({

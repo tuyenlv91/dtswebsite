@@ -8,7 +8,7 @@ withDefaults(defineProps<{ den: string, hinh: string, ten: string, moTa?: string
 
 <template>
   <NuxtLink class="the-lien-ket" :to="den">
-    <BieuTuongLucGiac :hinh="hinh" :co="44" />
+    <BieuTuongLucGiac :hinh="hinh" :co="44" sang />
     <span class="chu">
       <b class="ten">{{ ten }}</b>
       <span v-if="moTa" class="mo-ta">{{ moTa }}</span>

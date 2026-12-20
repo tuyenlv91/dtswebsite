@@ -7,14 +7,22 @@ const props = withDefaults(defineProps<{
   /** bậc tiêu đề (h2 mặc định) */
   cap?: 'h2' | 'h3'
   idTieuDe?: string
-}>(), { cap: 'h2' })
+  /** 20/12/2026 (quy-uoc-giao-dien.md mục 1): khối trong TRANG CON — tiêu đề khối h2.nhan-khoi (dấu lục giác, đường mảnh), câu mô tả là
+   *  đoạn dẫn bên dưới; không nhãn nhỏ phía trên. Kiểu hai tầng (nhãn nhỏ + tiêu đề lớn, mô tả cột phải) chỉ dùng ở trang chủ. */
+  trangCon?: boolean
+}>(), { cap: 'h2', trangCon: false })
 // Góp ý đợt 4 (02/12/2026, mục 7): câu mô tả dài (quá hai dòng ở nửa khung) mà đặt cột phải thì cột tiêu đề bên trái để trống một
 // mảng lớn — xếp thành một cột: tiêu đề trên, câu mô tả trải hết chiều rộng khung bên dưới.
 const motCot = computed(() => (props.moTa?.length ?? 0) > 160)
 </script>
 
 <template>
-  <div v-hien-dan class="shead" :class="{ 'mot-cot': motCot }">
+  <div v-if="trangCon" class="shead trang-con">
+    <component :is="cap" :id="idTieuDe" class="nhan-khoi">{{ tieuDe }}</component>
+    <p v-if="moTa" class="doan-tong-quan">{{ moTa }}</p>
+    <p v-else-if="$slots.phai" class="phai"><slot name="phai" /></p>
+  </div>
+  <div v-else v-hien-dan class="shead" :class="{ 'mot-cot': motCot }">
     <div>
       <div v-if="nhan" class="nhan-khoi">{{ nhan }}</div>
       <component :is="cap" :id="idTieuDe" class="tieu-de-khoi">{{ tieuDe }}</component>
@@ -49,6 +57,20 @@ p {
 
 .phai {
   padding-top: var(--k-2-5);
+}
+
+.shead.trang-con {
+  display: block;
+  margin-bottom: var(--k-6);
+}
+
+.shead.trang-con > .nhan-khoi {
+  margin-bottom: 0;
+}
+
+.shead.trang-con > p {
+  margin: var(--k-4) 0 0;
+  color: var(--mau-chu);
 }
 
 @media (max-width: 980px) {

@@ -66,6 +66,7 @@ const cotThongSo = computed(() => [nhomThongSo.value.slice(0, nuaThongSo.value),
 // bản thử hiện kèm nhãn "Chờ kỹ sư DTS soát"
 const dongHo = computed(() => sp.value?.dong_ho_tuong_thich ?? null)
 const dongHoHien = computed(() => !!dongHo.value && (coHien(dongHo.value) || hienCho.value))
+const soModelDongHo = computed(() => (dongHo.value?.danh_sach ?? []).reduce((n, d) => n + d.model.split(' · ').length, 0))
 const dongHoChoSoat = computed(() => !!dongHo.value && dongHo.value.trang_thai?.[ngonNgu] !== 'da-duyet')
 const anhChinh = computed(() => sp.value?.hinh_anh?.[0] ?? null)
 // 19/12/2026 (góp ý chủ dự án): dạng GỌN khi sản phẩm có thông số chính — trang chỉ hiện thông tin chính và sơ đồ; chi tiết (thông số
@@ -136,7 +137,7 @@ useDuLieuCauTruc('san-pham', () => (sp.value
           <h3 class="tieu-de-phu">{{ t('sanPham.thongSoChinh') }}</h3>
           <dl class="thong-so-chinh" data-thong-so-chinh>
             <div v-for="(x, i) in sp.thong_so_chinh" :key="i" class="o-ts">
-              <BieuTuongLucGiac v-if="x.hinh" :hinh="x.hinh" :co="48" class="hx-ts" />
+              <BieuTuongLucGiac v-if="x.hinh" :hinh="x.hinh" :co="48" sang class="hx-ts" />
               <dt>{{ chu(x.ten) }}</dt>
               <dd>{{ chu(x.gia_tri) }}</dd>
             </div>
@@ -161,7 +162,7 @@ useDuLieuCauTruc('san-pham', () => (sp.value
         <ul v-else-if="!dangGon && sp.nhom_tinh_nang?.length" class="ds-nhom-tinh-nang luoi-deu" :style="{ '--so-cot': soCotDeu(sp.nhom_tinh_nang.length), '--khe-luoi': 'var(--k-5)' }" data-nhom-tinh-nang>
           <li v-for="(g, i) in sp.nhom_tinh_nang" :key="i" class="the-nhom-tn">
             <div class="dau-nhom-tn">
-              <BieuTuongLucGiac :hinh="g.hinh" :co="40" />
+              <BieuTuongLucGiac :hinh="g.hinh" :co="40" sang />
               <h3>{{ chu(g.ten) }}</h3>
             </div>
             <ul class="dau-tich">
@@ -269,13 +270,28 @@ useDuLieuCauTruc('san-pham', () => (sp.value
         <template v-if="dongHoHien && dongHo">
           <h3 id="khoi-dong-ho" class="tieu-de-phu">{{ t('sanPham.dongHoTuongThich') }}</h3>
           <p v-if="dongHoChoSoat" class="nhan-cho-soat" data-cho-soat>{{ t('sanPham.choKySu') }}</p>
-          <ul class="ds-dong-ho luoi-deu" :style="{ '--so-cot': 4, '--khe-luoi': 'var(--k-4)' }" aria-labelledby="khoi-dong-ho" data-dong-ho-tuong-thich>
-            <li v-for="(d, i) in dongHo.danh_sach" :key="i" class="the-chi-thi">
-              <b>{{ d.hang }}</b>
-              <span class="cac-ma"><span v-for="m in d.model.split(' · ')" :key="m" class="ma-dh">{{ m }}</span></span>
-            </li>
-            <li class="khac"><span class="dau-cong" aria-hidden="true">+</span><span>{{ chu(dongHo.khac) }}</span></li>
-          </ul>
+          <!-- 20/12/2026 (góp ý chủ dự án: "bảng đồng hồ chưa đẹp, phân cấp rõ, thiết kế ấn tượng và dễ nhìn"): ô tóm tắt bên trái (biểu tượng,
+               số hãng, số model, chuẩn giao tiếp — đếm từ danh sách) và danh sách dạng bảng bên phải: hàng tiêu đề cột Hãng / Model, mỗi hãng
+               một hàng, model là nhãn mã. Dòng "Các hãng khác" là hàng cuối có dấu cộng. Trước là lưới tám ô thẻ chữ cùng cỡ, tên hãng và
+               mã cùng nặng, ô "Các hãng khác" viền đứt lạc kiểu -->
+          <div class="khoi-dong-ho">
+            <div class="tom-dong-ho" aria-hidden="true">
+              <BieuTuongLucGiac hinh="dong-ho-do" :co="56" sang :ve="false" />
+              <div class="cac-so-dh">
+                <p class="so-dh"><b>{{ soModelDongHo }}</b><span>{{ t('sanPham.model') }}</span></p>
+                <p class="so-dh"><b>{{ dongHo.danh_sach.length }}</b><span>{{ t('sanPham.hang') }}</span></p>
+              </div>
+              <p v-if="dongHo.giao_tiep" class="giao-tiep-dh">{{ dongHo.giao_tiep }}</p>
+            </div>
+            <ul class="ds-dong-ho" aria-labelledby="khoi-dong-ho" data-dong-ho-tuong-thich>
+              <li class="dong-tieu-de" aria-hidden="true"><span>{{ t('sanPham.hangSanXuat') }}</span><span>{{ t('sanPham.model') }}</span></li>
+              <li v-for="(d, i) in dongHo.danh_sach" :key="i">
+                <b class="hang-dh">{{ d.hang }}</b>
+                <span class="cac-ma"><span v-for="m in d.model.split(' · ')" :key="m" class="nhan-ma">{{ m }}</span></span>
+              </li>
+              <li class="khac"><span class="dau-cong" aria-hidden="true" /><span>{{ chu(dongHo.khac) }}</span></li>
+            </ul>
+          </div>
         </template>
       </div>
     </section>
@@ -550,62 +566,173 @@ useDuLieuCauTruc('san-pham', () => (sp.value
   border-radius: var(--bo-vien-thuoc);
 }
 
-.ds-dong-ho {
+/* Đồng hồ tương thích: ô tóm tắt + danh sách dạng bảng (20/12/2026) */
+.khoi-dong-ho {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 3fr;
+  gap: var(--k-5);
   margin: var(--k-4) 0 0;
 }
 
-/* ô đồng hồ: tên hãng, các mã thành nhãn nhỏ; vạch chỉ thị (thẻ chữ); ô "Các hãng khác" viền đứt, dấu cộng */
-.ds-dong-ho li {
+.tom-dong-ho {
   display: flex;
   flex-direction: column;
-  gap: var(--k-2-5);
-  padding: var(--k-5) var(--k-5) var(--k-4);
+  justify-content: center;
+  gap: var(--k-5);
+  padding: var(--k-6);
+  background: var(--chuyen-sac-muc-chon);
+  border: 1px solid var(--p2-rgba-27-63-160-15);
+  border-radius: var(--bo-the);
+}
+
+.cac-so-dh {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.so-dh {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-1-5);
+  margin: 0;
+  color: var(--mau-chu-phu);
+}
+
+.so-dh + .so-dh {
+  padding-left: var(--k-5);
+  border-left: 1px solid var(--p2-rgba-27-63-160-15);
+}
+
+.so-dh b {
+  font-size: var(--co-chu-tieu-de-khoi);
+  font-weight: var(--do-dam-dam);
+  line-height: 1;
+  color: var(--mau-xanh-chu-dao);
+}
+
+.so-dh span {
+  font-weight: var(--do-dam-dam-vua);
+}
+
+.giao-tiep-dh {
+  margin: 0;
+  padding-top: var(--k-3);
+  border-top: 1px solid var(--p2-rgba-27-63-160-15);
+  font-size: var(--co-chu-bang);
+  font-weight: var(--do-dam-dam-vua);
+  color: var(--mau-xanh-chu-dao);
+}
+
+.ds-dong-ho {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   background: var(--mau-trang);
   border: 1px solid var(--mau-vien);
   border-radius: var(--bo-the);
+  overflow: hidden;
+}
+
+.ds-dong-ho li {
+  display: grid;
+  grid-template-columns: minmax(150px, 2fr) 5fr;
+  align-items: center;
+  gap: var(--k-2) var(--k-5);
+  padding: var(--k-3) var(--k-6);
   font-size: var(--co-chu-bang);
 }
 
-.ds-dong-ho li b {
-  font-size: var(--co-chu-tieu-de-the-tin);
+.ds-dong-ho li + li {
+  border-top: 1px solid var(--mau-vien);
+}
+
+.ds-dong-ho .dong-tieu-de {
+  padding-block: var(--k-2-5);
+  background: var(--mau-nen-phu);
+  font-size: var(--co-chu-ghi-chu);
+  font-weight: var(--do-dam-dam);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--mau-chu-phu);
+}
+
+.hang-dh {
+  font-weight: var(--do-dam-dam);
   color: var(--mau-nen-dam);
 }
 
 .cac-ma {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--k-1-5);
+  gap: var(--k-2);
 }
 
-.ma-dh {
-  padding: var(--k-1) var(--k-2-5);
-  font-size: var(--co-chu-ghi-chu);
-  font-weight: var(--do-dam-dam-vua);
-  color: var(--mau-xanh-chu-dao);
-  background: var(--mau-nen-muc-chon-1);
-  border-radius: var(--bo-vien-thuoc);
-}
 
 .ds-dong-ho li.khac {
-  flex-direction: row;
-  align-items: center;
+  display: flex;
   gap: var(--k-3);
-  color: var(--mau-xanh-chu-dao);
-  background: var(--mau-nen-muc-chon-1);
-  border-style: dashed;
-  border-color: var(--mau-xanh-chu-dao);
+  background: var(--mau-nen-phu);
+  color: var(--mau-chu-phu);
 }
 
+/* dấu cộng vẽ bằng hai vạch, trong vòng tròn viền xanh */
 .dau-cong {
+  position: relative;
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
+  width: var(--k-6);
+  height: var(--k-6);
+  border: 1.5px solid var(--mau-xanh-chu-dao);
   border-radius: 50%;
+}
+
+.dau-cong::before,
+.dau-cong::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 1.5px;
   background: var(--mau-xanh-chu-dao);
-  color: var(--mau-trang);
-  font-weight: var(--do-dam-dam);
+  transform: translate(-50%, -50%);
+}
+
+.dau-cong::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+@media (max-width: 980px) {
+  .khoi-dong-ho {
+    grid-template-columns: 1fr;
+  }
+
+  .tom-dong-ho {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--k-4) var(--k-6);
+  }
+
+  .cac-so-dh {
+    min-width: 200px;
+  }
+
+  .giao-tiep-dh {
+    padding: 0;
+    border: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .ds-dong-ho li {
+    grid-template-columns: 1fr;
+    padding: var(--k-3) var(--k-4);
+  }
+
+  .ds-dong-ho .dong-tieu-de {
+    display: none;
+  }
 }
 
 .ds-lap-dat {

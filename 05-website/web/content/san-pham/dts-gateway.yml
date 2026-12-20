@@ -456,6 +456,7 @@ dong_ho_tuong_thich:
   khac:
     vi: "Các hãng khác: đồng hồ có giao tiếp RS-485, Modbus RTU; DTS bổ sung theo yêu cầu"
     en: "[English draft pending Vietnamese approval]"
+  giao_tiep: "RS-485 · Modbus RTU"
   trang_thai:
     vi: da-duyet
     en: nhap

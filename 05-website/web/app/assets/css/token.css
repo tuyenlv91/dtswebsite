@@ -329,6 +329,7 @@
   --rong-chu-de: 540px;             /* .hero p max-width */
   --rong-hinh-ba-tang: 700px;       /* .hart svg max-width */
   --bo-vien-thuoc: 99px;            /* .eyebrow, .ncard .tag (viên thuốc) */
+  --bo-ma: 6px;                     /* nhãn mã kỹ thuật .nhan-ma (giao thức, model) — 20/12/2026, quy-uoc-giao-dien.md */
   --co-quang-con-tro: 840px;        /* .hglow: vòng 420px */
   --tg-hien-chu-de: .8s;            /* .hero .eyebrow, h1, p, .btns (rise) */
   --tg-hien-ba-tang: 1.1s;          /* .hart (pop) */

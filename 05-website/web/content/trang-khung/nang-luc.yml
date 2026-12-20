@@ -27,21 +27,24 @@ khoi:
       vi: "Giao thức và kết nối"
       en: "Protocols and connectivity"
     cot:
-      - ten:
+      - hinh: cong-to
+        ten:
           vi: "Kết nối hiện trường"
           en: "Field connectivity"
         the: ["RS-232", "RS-422", "RS-485", "Ethernet", "Wi-Fi", "4G"]
         mo_ta:
           vi: "Thiết bị tại hiện trường kết nối qua RS-232, RS-422, RS-485, Ethernet, Wi-Fi, 4G và kết nối khác."
           en: "[English draft pending Vietnamese approval]"
-      - ten:
+      - hinh: gateway
+        ten:
           vi: "Giao thức truyền thông"
           en: "Communication protocols"
         the: ["Modbus RTU", "Modbus TCP", "DLMS/COSEM", "OPC UA", "MQTT"]
         mo_ta:
           vi: "DTS thiết kế và tích hợp hệ thống sử dụng các giao thức Modbus RTU, Modbus TCP, DLMS/COSEM, OPC UA, MQTT và giao thức khác."
           en: "[English draft pending Vietnamese approval]"
-      - ten:
+      - hinh: tich-hop
+        ten:
           vi: "Tích hợp phần mềm"
           en: "Software integration"
         the: ["HTTPS/REST API"]
@@ -53,7 +56,8 @@ khoi:
       vi: "Tiêu chuẩn và mô hình"
       en: "Standards and models"
     cot:
-      - ten:
+      - hinh: pdca
+        ten:
           vi: "ISO 50001"
           en: "ISO 50001"
         the:
@@ -68,7 +72,8 @@ khoi:
         mo_ta:
           vi: "DTS áp dụng ISO 50001 khi xây dựng hệ thống quản lý năng lượng cho doanh nghiệp: chính sách năng lượng, đường cơ sở năng lượng, chỉ số hiệu quả năng lượng, mục tiêu và kế hoạch hành động."
           en: "[English draft pending Vietnamese approval]"
-      - ten:
+      - hinh: tang-nang-luc
+        ten:
           vi: "ISA-95"
           en: "ISA-95"
         the:
@@ -79,7 +84,8 @@ khoi:
         mo_ta:
           vi: "DTS thiết kế kiến trúc hệ thống theo mô hình ISA-95: tầng thiết bị và điều khiển (cấp 0–2), tầng điều hành và quản trị (cấp 3–4)."
           en: "[English draft pending Vietnamese approval]"
-      - ten:
+      - hinh: ho-so
+        ten:
           vi: "Tiêu chuẩn khác"
           en: "Other standards"
         mo_ta:

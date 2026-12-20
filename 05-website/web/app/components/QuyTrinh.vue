@@ -10,7 +10,7 @@
 // - Góp ý 4: mỗi đoạn có đầu mũi tên trỏ sang bước sau và dấu "››" giữa đoạn; mũi tên bừng sáng khi đoạn nạp tới nơi.
 // - Dưới 980px: trục dọc bên trái, đoạn nạp từ trên xuống, mũi tên trỏ xuống.
 // Câu chữ: content/cai-dat.yml, khối quy_trinh. Bộ kiểm dựa vào các lớp .steps, .step, b (giữ tên).
-withDefaults(defineProps<{ nen?: 'trang' | 'nhat' }>(), { nen: 'nhat' })
+withDefaults(defineProps<{ nen?: 'trang' | 'nhat', trangCon?: boolean }>(), { nen: 'nhat', trangCon: false })
 
 // Biểu tượng nét (24×24, nét currentColor) của năm bước, theo thứ tự trong cai-dat.yml
 const BIEU_TUONG = [
@@ -74,7 +74,7 @@ const trangThai = (k: number) => ({
 <template>
   <section v-if="quyTrinh" class="sec" :class="{ nhat: nen === 'nhat' }" aria-labelledby="quy-trinh-tieu-de" data-quy-trinh>
     <div class="khung">
-      <KhoiTieuDe id-tieu-de="quy-trinh-tieu-de" :nhan="chu(quyTrinh.nhan)" :tieu-de="chu(quyTrinh.tieu_de)" :mo-ta="chu(quyTrinh.mo_ta)" />
+      <KhoiTieuDe id-tieu-de="quy-trinh-tieu-de" :trang-con="trangCon" :nhan="chu(quyTrinh.nhan)" :tieu-de="chu(quyTrinh.tieu_de)" :mo-ta="chu(quyTrinh.mo_ta)" />
       <div ref="bang" v-hien-dan class="qt-bang" :style="{ '--n': soBuoc }">
         <ol class="steps">
           <li v-for="(b, i) in quyTrinh.buoc" :key="i" class="step" :class="trangThai(i)">

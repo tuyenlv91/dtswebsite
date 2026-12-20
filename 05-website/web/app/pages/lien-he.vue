@@ -40,7 +40,7 @@ useSeoMeta({
       <div class="khung split">
         <BieuMauLienHe :bieu-mau="trang.bieu_mau" />
         <div class="cinfo" data-thong-tin-lien-he>
-          <h2>{{ chu(trang.thong_tin.tieu_de) }}</h2>
+          <h2 class="nhan-khoi">{{ chu(trang.thong_tin.tieu_de) }}</h2>
           <!-- 20/12/2026 (rà soát bố cục): mỗi dòng thông tin có biểu tượng (cùng bộ nét với chân trang), nhãn nhỏ trên giá trị — trước là
                bảng nhãn – giá trị chữ trơn, nhạt so với biểu mẫu bên cạnh. dl chỉ chứa div > dt/dd; biểu tượng nằm trong dt -->
           <dl class="ds-lien-he">
@@ -94,10 +94,9 @@ useSeoMeta({
   gap: var(--k-5);
 }
 
-.cinfo h2 {
-  font-weight: var(--do-dam-dam);
-  font-size: var(--co-chu-tieu-de-khoi);
-  color: var(--mau-nen-dam);
+/* 20/12/2026 (quy-uoc-giao-dien.md mục 1): tiêu đề khối trang con (h2.nhan-khoi) — trước chữ lớn trơn, lệch kiểu các trang con khác */
+.cinfo h2.nhan-khoi {
+  margin: 0;
 }
 
 .ds-lien-he {
@@ -126,9 +125,23 @@ useSeoMeta({
   width: 44px;
   height: 48px;
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  /* cùng tông bộ biểu tượng lục giác DTS: nền xanh đậm, nét xanh sáng */
-  background: var(--mau-nen-dam);
-  color: var(--mau-xanh-sang);
+  /* 20/12/2026 (góp ý chủ dự án: "biểu tượng xanh đậm gây nặng màu"): cùng tông bộ biểu tượng lục giác bản SÁNG dùng trên nền trang
+     (quy-uoc-giao-dien.md mục 4): viền lục giác chuyển sắc xanh sáng → ngọc, lòng xanh băng, nét xanh chủ đạo — trước nền xanh đậm */
+  position: relative;
+  background: var(--chuyen-sac-sang);
+  color: var(--mau-xanh-chu-dao);
+}
+
+.ds-lien-he .bt::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  clip-path: inherit;
+  background: var(--mau-nen-muc-chon-1);
+}
+
+.ds-lien-he .bt svg {
+  position: relative;
 }
 
 .ds-lien-he svg {

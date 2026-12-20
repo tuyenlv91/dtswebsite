@@ -59,7 +59,7 @@ const laCho = (s: string) => /^\[[^\]]*\]$/.test(s.trim())
       <!-- 02/12/2026 (góp ý đợt 4, mục 14): giao thức là sơ đồ khối ba cột có mũi tên, tiêu chuẩn là bảng -->
       <KhoiTrangKhung v-if="khoi(tr, 'giao-thuc')" :khoi="khoi(tr, 'giao-thuc')!" nen="nhat" kieu-cot="luong" />
       <KhoiTrangKhung v-if="khoi(tr, 'tieu-chuan')" :khoi="khoi(tr, 'tieu-chuan')!" kieu-cot="bang" />
-      <QuyTrinh nen="nhat" />
+      <QuyTrinh nen="nhat" trang-con />
     </template>
   </TrangKhung>
 </template>

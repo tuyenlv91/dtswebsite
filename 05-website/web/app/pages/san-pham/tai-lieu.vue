@@ -46,6 +46,7 @@ const duongDanTren = computed(() => [{ ten: t('menu.sanPham'), den: hienTrang('s
     <section class="sec" aria-labelledby="tai-lieu-tieu-de" data-khoi="tai-lieu">
       <div class="khung hep">
         <KhoiTieuDe
+          trang-con
           id-tieu-de="tai-lieu-tieu-de"
           :nhan="chu(trang.dau_muc.nhan)"
           :tieu-de="chu(trang.dau_muc.tieu_de)"

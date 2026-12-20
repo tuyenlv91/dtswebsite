@@ -245,7 +245,10 @@
       "hoac": "or",
       "congDc": "DC jack"
     },
-    "hangKhac": "Other brands"
+    "hangKhac": "Other brands",
+    "hang": "brands",
+    "model": "models",
+    "hangSanXuat": "Manufacturer"
   },
   "baiViet": {
     "tacGia": "Author",

@@ -103,7 +103,7 @@ useSeoMeta({
     </section>
     <section v-if="bat('gioi_thieu', 'dinh-huong') && (trang.dinh_huong && hienDinhHuong)" class="sec nhat" aria-labelledby="dinh-huong-tieu-de" data-khoi="dinh-huong">
       <div class="khung">
-        <KhoiTieuDe id-tieu-de="dinh-huong-tieu-de" :nhan="chu(trang.dinh_huong.nhan)" :tieu-de="chu(trang.dinh_huong.tieu_de)" />
+        <KhoiTieuDe trang-con id-tieu-de="dinh-huong-tieu-de" :nhan="chu(trang.dinh_huong.nhan)" :tieu-de="chu(trang.dinh_huong.tieu_de)" />
         <ul class="ben hai-cot" data-tam-nhin-su-menh>
           <li v-for="(m, i) in [trang.dinh_huong.tam_nhin, trang.dinh_huong.su_menh]" :key="i" v-hien-dan="i" class="the-dinh-huong">
             <BieuTuongLucGiac :hinh="BIEU_TUONG_DINH_HUONG[i]!" :co="64" sang class="hx" />
@@ -118,6 +118,7 @@ useSeoMeta({
     <section v-if="bat('gioi_thieu', 'van-hoa') && (hienVanHoa)" class="sec" aria-labelledby="van-hoa-tieu-de" data-khoi="van-hoa">
       <div class="khung">
         <KhoiTieuDe
+          trang-con
           id-tieu-de="van-hoa-tieu-de"
           :nhan="chu(trang.van_hoa.nhan)"
           :tieu-de="chu(trang.van_hoa.tieu_de)"
@@ -135,7 +136,7 @@ useSeoMeta({
     <!-- 02/12/2026: ba cam kết (hồ sơ năng lực mục 6) -->
     <section v-if="bat('gioi_thieu', 'cam-ket') && trang.cam_ket?.muc.length" class="sec" aria-labelledby="cam-ket-tieu-de" data-khoi="cam-ket">
       <div class="khung">
-        <KhoiTieuDe id-tieu-de="cam-ket-tieu-de" :nhan="chu(trang.cam_ket.nhan)" :tieu-de="chu(trang.cam_ket.tieu_de)" />
+        <KhoiTieuDe trang-con id-tieu-de="cam-ket-tieu-de" :nhan="chu(trang.cam_ket.nhan)" :tieu-de="chu(trang.cam_ket.tieu_de)" />
         <ol class="cam-ket" data-cam-ket>
           <li v-for="(m, i) in trang.cam_ket.muc" :key="i" v-hien-dan="i">
             <span class="dau-cam-ket" aria-hidden="true">
@@ -148,7 +149,7 @@ useSeoMeta({
     </section>
     <section v-if="bat('gioi_thieu', 'thu-ngo') && (trang.thu_ngo && hienThuNgo)" class="sec nhat" aria-labelledby="thu-ngo-tieu-de" data-khoi="thu-ngo">
       <div class="khung">
-        <KhoiTieuDe id-tieu-de="thu-ngo-tieu-de" :nhan="chu(trang.thu_ngo.nhan)" :tieu-de="chu(trang.thu_ngo.tieu_de)" />
+        <KhoiTieuDe trang-con id-tieu-de="thu-ngo-tieu-de" :nhan="chu(trang.thu_ngo.nhan)" :tieu-de="chu(trang.thu_ngo.tieu_de)" />
         <p v-for="(d, i) in trang.thu_ngo.noi_dung" :key="i" :class="laCho(chu(d)) ? 'cho-noi-dung' : 'doan-tong-quan'">{{ chu(d) }}</p>
       </div>
     </section>

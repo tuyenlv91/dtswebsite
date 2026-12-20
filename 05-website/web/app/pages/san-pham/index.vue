@@ -56,7 +56,7 @@ const khoi = (tr: { khoi?: KhoiTrang[] | null } | null | undefined, ma: string) 
         <div class="cac-nhom-sp">
           <section v-for="g in nhomSanPham" :id="`nhom-${g.ma}`" :key="g.ma" class="khu-nhom" :data-nhom-san-pham="g.ma" :aria-labelledby="`nhom-sp-${g.ma}`">
             <header class="dau-khu">
-              <BieuTuongLucGiac :hinh="g.hinh" :co="52" />
+              <BieuTuongLucGiac :hinh="g.hinh" :co="52" sang />
               <h3 :id="`nhom-sp-${g.ma}`" class="ten-nhom-sp">{{ g.ten }}</h3>
               <p class="mo-ta-nhom">{{ g.moTa }}</p>
             </header>

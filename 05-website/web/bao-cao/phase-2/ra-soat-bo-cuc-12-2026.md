@@ -58,3 +58,54 @@ Lượt 2 (sau khi sửa): `Dựng bản tĩnh, Soát token, Câu hỏi thườn
 
 Bộ kiểm trang chủ (`kiem/kiem-trang-chu.mjs`) đổi bộ chọn liên kết "Xem tất cả" bài viết theo chỗ đặt mới (trên lưới khi có dải đội ngũ,
 dưới lưới khi không có). Lighthouse không chạy lượt này (chỉ đổi bố cục, máy đang bận). `content/cai-dat.yml` không đổi.
+
+---
+
+# Đợt 2 (20/12/2026) — góp ý của chủ dự án sau bản thử c1e91b8
+
+Góp ý (nguyên văn): "Chỗ mũi tên đang làm xấu · Bảng Tiêu chuẩn và mô hình cũng chưa đẹp, nghiên cứu rõ đẹp hơn · Thông tin liên hệ: các
+biểu tượng xanh đậm gây nặng màu → chỉnh cho hài hòa nền trang · Đồng hồ đo điện năng tương thích: bảng này chưa đẹp, phân cấp rõ… thiết kế
+ấn tượng và dễ nhìn hơn · Thống nhất ngôn ngữ làm chung cho chỉ mục, phân cấp nội dung trên trang, khung nội dung, đồ họa, màu icon…
+tránh vấn đề không đồng bộ · Làm tiếp những phần cần sửa thêm".
+
+Quy ước chung lập ra trong đợt này: **`bao-cao/phase-2/quy-uoc-giao-dien.md`** (phân cấp tiêu đề, đánh số, loại khung, biểu tượng theo
+nền, nhãn, mũi tên và đường nối, căn chữ, màu, ngoại lệ đã chốt). Mọi sửa đổi dưới đây là áp quy ước đó lên toàn site.
+
+| # | Trang, khối | Trước | Sau | Lý do / mục quy ước |
+|---|---|---|---|---|
+| 1 | `/nang-luc`, Giao thức và kết nối | Mũi tên nối là vạch kẻ + đầu mũi tên CSS đè lên mép thẻ, lệch tâm; câu mô tả cột hẹp căn đều, giãn chữ ("khác   của   doanh   nghiệp") | Mỗi cột có biểu tượng lục giác (công tơ, gateway, tích hợp) và số 01–03 cùng hàng; giữa hai cột là nút nối tròn đặc xanh có mũi tên trắng, nằm giữa khe ngang tâm biểu tượng, trên đường mảnh; câu căn trái, màu chữ phụ; điện thoại: luồng dọc, mũi tên xoay xuống | Góp ý 1. Quy ước mục 6, 7 |
+| 2 | `/nang-luc`, Tiêu chuẩn và mô hình | Bảng hai cột: cột tên nền xanh nhạt, cột chữ + nhãn tròn; hàng "Tiêu chuẩn khác" là một hàng bảng gần trống | Hai thẻ ISO 50001 / ISA-95: biểu tượng (PDCA, ba tầng) + tên lớn, câu mô tả, các thành phần thành danh sách hai cột có dấu lục giác ngọc; "Tiêu chuẩn khác" là dải ghi chú gọn dưới hai thẻ | Góp ý 2. Thành phần là nội dung, không phải nhãn (mục 3, 5) |
+| 3 | `/lien-he`, Thông tin liên hệ | Bốn biểu tượng lục giác đặc xanh đậm, nặng so với nền trắng | Lục giác bản sáng: viền chuyển sắc xanh sáng → ngọc, lòng xanh băng, nét xanh chủ đạo | Góp ý 3. Quy ước mục 4 |
+| 4 | `/san-pham/dts-gateway`, Đồng hồ đo điện năng tương thích | Lưới tám ô cùng cỡ, tên hãng và mã cùng nặng, ô "Các hãng khác" viền đứt lạc kiểu | Ô tóm tắt bên trái (biểu tượng đồng hồ, "10 model · 7 hãng" đếm từ danh sách, chuẩn giao tiếp RS-485 · Modbus RTU) + danh sách dạng bảng: hàng tiêu đề cột Hãng sản xuất / Model, mỗi hãng một hàng, model là nhãn mã; hàng cuối "Các hãng khác" nền xám có dấu cộng | Góp ý 4. Mục 3 (danh sách dạng bảng, ô tóm tắt) |
+| 5 | Nhãn giao thức (`/nang-luc`) và nhãn model (Gateway) | Hai kiểu: viên thuốc chuyển sắc / viên thuốc nền phẳng | Một kiểu "nhãn mã kỹ thuật" `.nhan-ma` (bo nhỏ `--bo-ma` 6px, viền mảnh) — khác nhãn phân loại viên thuốc | Mục 5 |
+| 6 | Biểu tượng lục giác trên nền sáng: `/san-pham` (Thiết bị, Phần mềm), Gateway (Thông số chính), trang sản phẩm (Tính năng), mọi `TheLienKet` (Tài liệu, Hỗ trợ, Câu hỏi thường gặp, Năng lực…) | Bản đặc xanh đậm, cùng vấn đề nặng màu như trang Liên hệ | Bản sáng như các thẻ hạng mục, Ứng dụng AI, Giới thiệu | Mục 4: nền sáng → bản sáng; bản đặc chỉ trên nền tối |
+| 7 | Tiêu đề khối trang con: `/gioi-thieu` (Tầm nhìn và sứ mệnh, Giá trị cốt lõi, Ba cam kết, Thư ngỏ), `/giai-phap` (Lĩnh vực hoạt động, Quy trình triển khai), `/nang-luc` (Quy trình), `/san-pham/tai-lieu`, trang nhóm (Nền tảng công nghệ) | Kiểu đầu khối trang chủ (nhãn nhỏ + tiêu đề lớn, mô tả cột phải) đứng lẫn với `h2.nhan-khoi` trên cùng trang — Giới thiệu, Giải pháp, Năng lực, trang nhóm có hai kiểu tiêu đề khối | Một kiểu `h2.nhan-khoi` (dấu lục giác, đường mảnh) + đoạn dẫn bên dưới — `KhoiTieuDe trang-con`. Kiểu hai tầng chỉ còn ở trang chủ | Mục 1. Câu tiêu đề Nền tảng giữ đúng mục 1.2 |
+| 8 | `/lien-he`, "Gửi yêu cầu" và "Thông tin liên hệ" | Chữ lớn trơn, không dấu | `h2.nhan-khoi` | Mục 1 |
+| 9 | Thẻ lĩnh vực (`/giai-phap`, trang chủ) | Dòng nhu cầu chữ đậm căn đều trong cột ~260px, giãn chữ ("Kiểm  soát  chi  phí  năng") | Căn trái trong thẻ; dải nhóm rộng vẫn căn đều | Mục 7 |
+
+Dữ liệu thêm (không bắt buộc, đã ghi trong `mo-hinh-noi-dung.mjs`): `hinh` cho từng cột / hàng của khối trang khung (`content/trang-khung/nang-luc.yml`);
+`giao_tiep` cho `dong_ho_tuong_thich` (`content/san-pham/dts-gateway.yml`). Chữ giao diện mới: `sanPham.hang`, `sanPham.model`,
+`sanPham.hangSanXuat` (vi, en). Token mới: `--bo-ma`. Câu chữ nội dung không đổi (câu mẫu DEC-59, "áp dụng ISO 50001", "thiết kế theo
+mô hình ISA-95" giữ nguyên — bộ kiểm bước 5 đạt).
+
+## Đợt 2 — đã xem, giữ nguyên
+
+- Biểu tượng nhóm lĩnh vực đặc chuyển sắc (Năng lực, Hạng mục theo lĩnh vực): nhận diện nhóm, cùng hình ở menu — ghi trong quy ước mục 4.
+- Ba thẻ Cam kết nền vàng, ba cột 01/02/03 mở đầu Giới thiệu, dấu tích tròn / ô vuông ở Phạm vi / Kết quả: ngoại lệ có chủ ý (quy ước mục 9).
+- Luồng trên nền tối (Quy trình, chuỗi Nền tảng, sơ đồ giám sát, sơ đồ kết nối Gateway): đã duyệt.
+
+## Đợt 2 — ảnh trước / sau
+
+`bao-cao/phase-2/ra-soat-bo-cuc-2/` — mỗi mục hai ảnh: `-1440.jpg` (trước trên, sau dưới) và `-390.jpg` (trước trái, sau phải):
+1 giao thức · 2 tiêu chuẩn · 3 đồng hồ tương thích · 4 liên hệ · 5 tiêu đề Giới thiệu · 6 tiêu đề Nền tảng (trang nhóm) · 7 biểu tượng
+trang Sản phẩm · 8 Thông số chính Gateway · 9 tiêu đề Quy trình (Năng lực) · 10 thẻ lĩnh vực.
+
+## Đợt 2 — kết quả kiểm (bản dựng ở thư mục tạm)
+
+`Kiểm kiểu, Dựng bản tĩnh, Soát token, Tương phản và trợ năng, Bề rộng, Bàn phím, Phase 2 bước 5 (năm mục), Phase 2 bước 6: đủ 17 biểu
+tượng, Câu hỏi thường gặp, Console sạch, Phase 2 bước 7: từ cấm, Phông`
+- Đạt: Kiểm kiểu; Dựng bản tĩnh; năm mục bước 5 ("hỗ trợ" chỉ trong bảng thông số; Năng lực đủ giao thức, tiêu chuẩn, dẫn theo DEC-59;
+  không logo / tên hãng ngoài danh sách đồng hồ; tám bài Kiến thức; liên kết 200); 17 biểu tượng lục giác; từ cấm; Phông (hai mục);
+  Bề rộng / tràn ngang; Bàn phím (hai mục); Tương phản và trợ năng (axe-core); Câu hỏi thường gặp; Console sạch (44 trang).
+- Trượt lần đầu: Soát token, 1 lỗi (`.35em` viết thẳng ở dấu lục giác danh sách thành phần). Đã sửa (`var(--k-1-5)`), chạy lại: **đạt**.
+- Không chạy: Lighthouse, bộ đầy đủ `npm run kiem` (33 phút). `content/cai-dat.yml` không đổi.
