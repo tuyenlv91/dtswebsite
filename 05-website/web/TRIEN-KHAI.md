@@ -4,6 +4,9 @@ Soạn ngày 24/11/2026 trong lượt nâng cấp 1 (`bao-cao/nang-cap-1.md`). *
 
 Cách chạy theo DAC-TA mục 3: một tiến trình Node (bản `npm run build`) chạy sau nginx. Trang công khai đã dựng sẵn trong bản dựng; chỉ trang quản trị Nuxt Studio (`/_studio`) và biểu mẫu liên hệ (`/api/lien-he`) chạy động. Cùng một cách làm chuyển nguyên được về máy chủ công ty sau này (DEC-32).
 
+> **20/12/2026: đã thuê máy chủ ảo Ubuntu 26.04 (2 vCPU, 2 GB RAM).** Làm theo `TRIEN-KHAI-UBUNTU.md` (từng bước, sửa hai lỗi của
+> mục 4 và mục 6 dưới đây); file này giữ phần giải thích và cấu hình nginx (mục 5b).
+>
 > **Bản thử hiện nay (25/11/2026, chủ dự án chọn):** chạy trên máy Windows của chủ dự án, ra Internet qua **Cloudflare Tunnel** tại `https://dev.dts-tech.vn`, người xem đăng nhập bằng email (Cloudflare Access). Xem mục 10 ở cuối file. Các mục 1–9 là phương án máy chủ Linux + nginx, giữ làm tham khảo.
 
 | Mục | Nội dung |
@@ -120,12 +123,13 @@ Environment=NODE_ENV=production
 ExecStart=/usr/bin/node --env-file=/srv/dts/kho/05-website/web/.env /srv/dts-ban/hien-tai/server/index.mjs
 Restart=always
 RestartSec=3
-# Giới hạn quyền: chỉ ghi được vào nơi lưu trạng thái biểu mẫu
+# Giới hạn quyền: chỉ ghi được nơi lưu trạng thái biểu mẫu và cơ sở dữ liệu nội dung (bản dựng ghi sẵn đường dẫn
+# <thư mục web>/.data/content/contents.sqlite; thiếu thì lỗi 500 khi chuyển trang — sửa 20/12/2026)
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
-ReadWritePaths=/var/lib/dts-web
+ReadWritePaths=/var/lib/dts-web /srv/dts/kho/05-website/web/.data
 MemoryMax=768M
 
 [Install]
