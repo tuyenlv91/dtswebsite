@@ -1,0 +1,14 @@
+# 20/12/2026: câu hỏi Claude soạn theo yêu cầu của chủ dự án (kiến thức chuyên ngành công khai); chờ kỹ sư DTS soát (trạng thái nhap).
+ma: cau-hoi-10
+thu_tu: 10
+hoi:
+  vi: "Hệ thống mới có kết nối được với phần mềm quản trị doanh nghiệp (ERP) đang dùng không?"
+  en: "[English draft pending Vietnamese approval]"
+dap:
+  vi: "Việc kết nối phụ thuộc vào cách phần mềm quản trị cho phép trao đổi dữ liệu: giao diện lập trình ứng dụng (API), cơ sở dữ liệu trung gian, hoặc trao đổi tệp theo lịch. DTS khảo sát phần mềm đang dùng, thống nhất với doanh nghiệp dữ liệu nào trao đổi theo chiều nào (lệnh sản xuất, định mức, sản lượng, tiêu thụ năng lượng) và tần suất trao đổi, rồi thiết kế phần tích hợp theo phương thức phần mềm đó cho phép."
+  en: "[English draft pending Vietnamese approval]"
+gan_voi:
+  - tich-hop-he-thong-du-lieu
+trang_thai:
+  vi: nhap
+  en: nhap

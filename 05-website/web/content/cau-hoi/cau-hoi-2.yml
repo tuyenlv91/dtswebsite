@@ -1,4 +1,5 @@
-# Phase 2, bước 2: câu hỏi chuyển từ hạng mục Giám sát điện năng của Phase 1; câu trả lời chờ phương án kỹ thuật thật của DTS.
+# Phase 2, bước 2: câu hỏi chuyển từ hạng mục Giám sát điện năng của Phase 1.
+# 20/12/2026: Claude soạn câu trả lời tiếng Việt theo cách làm phổ biến; chờ kỹ sư DTS xác nhận đúng phương án thật (trạng thái nhap).
 ma: cau-hoi-2
 thu_tu: 2
 hoi:
@@ -6,7 +7,7 @@ hoi:
   en: "Where is the data stored?"
   ma: nang-luong-016
 dap:
-  vi: "[Câu trả lời: máy chủ đặt tại đâu, ai truy cập được.]"
+  vi: "Dữ liệu được lưu trên máy chủ do doanh nghiệp chọn: máy chủ đặt tại nhà máy, trong mạng nội bộ của doanh nghiệp, hoặc trên hạ tầng đám mây. Doanh nghiệp là chủ sở hữu dữ liệu; tài khoản truy cập và quyền xem, xuất dữ liệu được phân theo vai trò do doanh nghiệp quyết định. [kỹ sư DTS xác nhận các phương án lưu trữ, thời gian lưu và cách sao lưu đang cung cấp]"
   en: "[Answer: server location and who has access.]"
   ma: nang-luong-017
 gan_voi:

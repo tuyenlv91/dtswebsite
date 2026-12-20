@@ -1,0 +1,14 @@
+# 20/12/2026: câu hỏi Claude soạn theo yêu cầu của chủ dự án (kiến thức chuyên ngành công khai); chờ kỹ sư DTS soát (trạng thái nhap).
+ma: cau-hoi-6
+thu_tu: 6
+hoi:
+  vi: "Kết quả tiết kiệm năng lượng được kiểm chứng như thế nào?"
+  en: "[English draft pending Vietnamese approval]"
+dap:
+  vi: "Kết quả được tính bằng chênh lệch giữa năng lượng tiêu thụ thực tế sau khi thực hiện giải pháp và năng lượng dự kiến tiêu thụ nếu không thực hiện, ở cùng điều kiện vận hành. Mức dự kiến lấy từ đường cơ sở năng lượng: mô hình quan hệ giữa tiêu thụ và sản lượng (thêm nhiệt độ, giờ chạy khi cần) lập từ số liệu đo trước khi thực hiện. Cách làm này theo hướng dẫn của ISO 50015 và Giao thức quốc tế đo lường và kiểm chứng hiệu quả (IPMVP); điểm đo và chu kỳ ghi số liệu được thống nhất trước khi thực hiện giải pháp."
+  en: "[English draft pending Vietnamese approval]"
+gan_voi:
+  - tiet-kiem-nang-luong
+trang_thai:
+  vi: nhap
+  en: nhap

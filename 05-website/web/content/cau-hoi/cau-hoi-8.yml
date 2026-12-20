@@ -1,0 +1,14 @@
+# 20/12/2026: câu hỏi Claude soạn theo yêu cầu của chủ dự án (kiến thức chuyên ngành công khai); chờ kỹ sư DTS soát (trạng thái nhap).
+ma: cau-hoi-8
+thu_tu: 8
+hoi:
+  vi: "Khi nào kiểm tra ngoại quan nên dùng học sâu thay cho xử lý ảnh truyền thống?"
+  en: "[English draft pending Vietnamese approval]"
+dap:
+  vi: "Xử lý ảnh truyền thống phù hợp khi lỗi có đặc điểm đo được bằng quy tắc rõ ràng: kích thước, vị trí, có hay thiếu chi tiết, trên sản phẩm có hình dạng ổn định. Học sâu phù hợp khi lỗi đa dạng, khó mô tả bằng quy tắc (vết xước, vết bẩn, lỗi bề mặt trên vật liệu có vân), và cần một bộ ảnh mẫu đủ lớn của sản phẩm đạt và sản phẩm lỗi để huấn luyện. Nhiều trạm kiểm tra kết hợp cả hai: xử lý ảnh truyền thống để định vị và đo, học sâu để phân loại lỗi bề mặt."
+  en: "[English draft pending Vietnamese approval]"
+gan_voi:
+  - thi-giac-may
+trang_thai:
+  vi: nhap
+  en: nhap

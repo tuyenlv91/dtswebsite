@@ -1,6 +1,7 @@
 ---
 # Phase 2, bước 5: bài 6 trong bảng mục 13 bản quyết định (thứ tự đăng 6; tiêu đề nguyên văn). Claude soạn nháp, người có
 # chuyên môn của DTS soát kỹ thuật trước khi đăng ("chờ soát kỹ thuật"). Thân bài: bước 8 (DEC-60: toàn văn bài 3, 2, 4; dàn ý bài 1, 5–8).
+# 20/12/2026: chủ dự án yêu cầu soạn toàn văn cả năm bài còn lại; thân bài theo dàn ý đã có, chờ soát kỹ thuật.
 ma: oee-cach-tinh-va-sai-lech
 ma_en: oee-calculation-and-errors
 tieu_de:
@@ -35,35 +36,58 @@ trang_thai:
   en: nhap
 ---
 
-::cho-noi-dung{chu="[dàn ý — toàn văn soạn sau khi dàn ý được duyệt; người có chuyên môn của DTS soát kỹ thuật trước khi đăng]"}
-::
+## OEE là gì
 
-## 1. OEE là gì
+Hiệu suất thiết bị tổng thể (tiếng Anh: overall equipment effectiveness, OEE) đo mức một máy hoặc một dây chuyền tạo ra sản phẩm đạt so với khả năng tối đa trong thời gian sản xuất theo kế hoạch. OEE là tích của ba thành phần:
 
-- Hiệu suất thiết bị tổng thể (OEE): tích của ba thành phần khả dụng, hiệu suất và chất lượng.
-- OEE dùng để làm gì và không nên dùng để làm gì.
+- OEE = Khả dụng × Hiệu suất × Chất lượng.
 
-## 2. Ba thành phần và cách tính
+Mỗi thành phần tương ứng một nhóm tổn thất: dừng máy, chạy chậm, sản phẩm lỗi. Vì vậy, giá trị của OEE nằm ở việc tách tổn thất ra theo nhóm để biết cần cải tiến ở đâu, hơn là ở bản thân con số tổng.
 
-- Khả dụng: thời gian máy chạy so với thời gian sản xuất theo kế hoạch.
-- Hiệu suất: sản lượng thực tế so với sản lượng theo chu kỳ chuẩn trong thời gian chạy.
-- Chất lượng: số sản phẩm đạt ngay lần đầu so với tổng số sản phẩm.
-- Thống nhất định nghĩa thời gian kế hoạch, chu kỳ chuẩn, sản phẩm đạt trước khi tính.
+OEE phù hợp để theo dõi một máy, một dây chuyền qua thời gian và chọn hướng cải tiến. OEE không phù hợp để xếp hạng người vận hành hoặc so sánh trực tiếp các máy có công nghệ, sản phẩm khác nhau.
 
-## 3. Sai lệch thường gặp khi thu thập số liệu thủ công
+## Ba thành phần và cách tính
 
-- Các lần dừng ngắn không được ghi, làm tổn thất bị tính sang thành phần hiệu suất.
-- Lý do dừng ghi chung chung hoặc ghi sau ca theo trí nhớ.
-- Chu kỳ chuẩn lấy theo thông số thiết kế hoặc theo số liệu cũ.
-- Sản phẩm làm lại, phế phẩm phát hiện ở công đoạn sau không được trừ đúng máy.
-- Thời gian làm tròn, đồng hồ giữa các trạm không đồng bộ.
+**Khả dụng** = Thời gian chạy / Thời gian sản xuất theo kế hoạch.
 
-## 4. Thu thập số liệu tự động
+- Thời gian sản xuất theo kế hoạch là thời gian ca trừ các khoảng không lên kế hoạch sản xuất (nghỉ giữa ca, bảo trì theo kế hoạch nếu doanh nghiệp quy ước như vậy).
+- Thời gian chạy là thời gian sản xuất theo kế hoạch trừ các lần dừng: hỏng máy, chờ vật tư, chuyển đổi mã hàng, điều chỉnh.
 
-- Tín hiệu chạy, dừng và bộ đếm sản phẩm lấy từ hệ thống điều khiển.
-- Người vận hành chọn lý do dừng trên màn hình tại trạm.
+**Hiệu suất** = (Chu kỳ chuẩn × Tổng số sản phẩm) / Thời gian chạy.
 
-## 5. Dùng OEE đúng cách
+- Chu kỳ chuẩn là thời gian lý tưởng để làm ra một sản phẩm trên máy đó.
+- Thành phần này phản ánh chạy chậm hơn chu kỳ chuẩn và các lần dừng ngắn không được ghi thành dừng máy.
 
-- So sánh cùng một máy qua thời gian, thận trọng khi so sánh giữa các máy khác nhau.
-- Phân tích tổn thất theo nhóm nguyên nhân để chọn việc cần cải tiến.
+**Chất lượng** = Số sản phẩm đạt / Tổng số sản phẩm.
+
+- Sản phẩm đạt là sản phẩm đạt ngay lần đầu, không qua làm lại.
+
+Ví dụ: ca 8 giờ, nghỉ giữa ca 30 phút, thời gian sản xuất theo kế hoạch 450 phút. Máy dừng tổng cộng 60 phút, thời gian chạy 390 phút, khả dụng 390/450 = 86,7%. Chu kỳ chuẩn 1 phút, máy làm ra 340 sản phẩm, hiệu suất 340/390 = 87,2%. Có 323 sản phẩm đạt, chất lượng 323/340 = 95,0%. OEE = 86,7% × 87,2% × 95,0% ≈ 71,8%.
+
+Trước khi tính, doanh nghiệp cần thống nhất bằng văn bản ba định nghĩa: những khoảng nào không tính vào thời gian kế hoạch, chu kỳ chuẩn của từng mã hàng trên từng máy, và thế nào là sản phẩm đạt. Định nghĩa khác nhau làm OEE của hai phân xưởng không so sánh được với nhau.
+
+## Sai lệch thường gặp khi thu thập số liệu thủ công
+
+- **Dừng ngắn không được ghi.** Các lần dừng vài chục giây đến vài phút (kẹt phôi, chỉnh cảm biến, chờ người) ít khi được ghi tay. Tổn thất này không mất đi mà bị tính sang thành phần hiệu suất, làm khả dụng có vẻ cao và che mất nguyên nhân thật.
+- **Lý do dừng ghi chung chung hoặc ghi sau ca.** Các lý do như "khác", "sự cố" hoặc ghi lại theo trí nhớ cuối ca làm phân tích nguyên nhân không dùng được; thời gian dừng thường bị làm tròn.
+- **Chu kỳ chuẩn không đúng.** Lấy chu kỳ theo thông số thiết kế khi máy đã được cải tạo, hoặc lấy theo số liệu cũ đã chậm hơn khả năng thực, làm hiệu suất bị sai lệch, có khi vượt 100%.
+- **Phế phẩm không trừ đúng máy.** Sản phẩm lỗi phát hiện ở công đoạn sau, sản phẩm làm lại, không được trả về đúng máy và đúng ca gây ra.
+- **Thời gian không đồng bộ.** Đồng hồ giữa các trạm, giữa sổ ghi và hệ thống điều khiển lệch nhau; thời gian ghi làm tròn theo 5 hoặc 10 phút.
+
+Các sai lệch này thường làm OEE tính thủ công cao hơn OEE đo tự động trên cùng một máy.
+
+## Thu thập số liệu tự động
+
+- **Tín hiệu chạy, dừng** lấy từ bộ điều khiển lập trình (PLC) của máy hoặc từ cảm biến dòng điện động cơ chính; mọi lần dừng được ghi với thời điểm bắt đầu và kết thúc.
+- **Bộ đếm sản phẩm** lấy từ PLC hoặc cảm biến đếm tại đầu ra; số sản phẩm lỗi lấy từ trạm kiểm tra hoặc do người vận hành nhập.
+- **Lý do dừng** do người vận hành chọn trên màn hình tại trạm, từ danh sách lý do thống nhất, ngay khi máy dừng. Hệ thống có thể gán sẵn lý do khi PLC báo mã lỗi.
+- **Chu kỳ chuẩn và kế hoạch sản xuất** lấy từ hệ thống điều hành sản xuất (MES) theo mã hàng đang chạy.
+
+Với số liệu tự động, OEE tính được theo ca, theo giờ và theo từng lần chuyển đổi mã hàng, và các lần dừng ngắn hiện ra thành một nhóm tổn thất riêng.
+
+## Dùng OEE đúng cách
+
+- **So sánh cùng một máy qua thời gian** là cách dùng đáng tin cậy nhất. So sánh giữa các máy khác nhau chỉ có ý nghĩa khi định nghĩa thống nhất và máy cùng loại.
+- **Xem ba thành phần, không chỉ con số tổng.** Hai máy cùng OEE 70% có thể có hướng cải tiến hoàn toàn khác nhau.
+- **Phân tích tổn thất theo nhóm nguyên nhân** (biểu đồ Pareto theo thời gian mất) để chọn việc cải tiến có tác động lớn nhất.
+- **Không đặt chỉ tiêu OEE cho người vận hành** khi số liệu còn ghi tay; chỉ tiêu dễ làm số liệu bị điều chỉnh thay vì phản ánh thực tế.

@@ -1,0 +1,14 @@
+# 20/12/2026: câu hỏi Claude soạn theo yêu cầu của chủ dự án (kiến thức chuyên ngành công khai); chờ kỹ sư DTS soát (trạng thái nhap).
+ma: cau-hoi-9
+thu_tu: 9
+hoi:
+  vi: "OEE tính tự động khác gì so với ghi chép tay?"
+  en: "[English draft pending Vietnamese approval]"
+dap:
+  vi: "Khi ghi tay, các lần dừng ngắn thường không được ghi, lý do dừng ghi sau ca theo trí nhớ và thời gian bị làm tròn, nên hiệu suất thiết bị tổng thể (OEE) thường cao hơn thực tế và tổn thất bị tính sai nhóm. Thu thập tự động lấy tín hiệu chạy, dừng và bộ đếm sản phẩm trực tiếp từ PLC hoặc cảm biến, người vận hành chọn lý do dừng trên màn hình ngay tại trạm. OEE khi đó tính được theo giờ, theo ca, theo mã hàng, và các lần dừng ngắn hiện ra thành một nhóm tổn thất riêng."
+  en: "[English draft pending Vietnamese approval]"
+gan_voi:
+  - mes
+trang_thai:
+  vi: nhap
+  en: nhap

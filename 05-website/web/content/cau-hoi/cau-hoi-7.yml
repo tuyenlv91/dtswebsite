@@ -1,0 +1,14 @@
+# 20/12/2026: câu hỏi Claude soạn theo yêu cầu của chủ dự án (kiến thức chuyên ngành công khai); chờ kỹ sư DTS soát (trạng thái nhap).
+ma: cau-hoi-7
+thu_tu: 7
+hoi:
+  vi: "Máy cũ và PLC của nhiều hãng khác nhau có đưa vào chung một hệ thống giám sát được không?"
+  en: "[English draft pending Vietnamese approval]"
+dap:
+  vi: "Được, trong phần lớn trường hợp. PLC của các hãng thường có cổng truyền thông theo giao thức của hãng hoặc giao thức mở như Modbus, OPC UA; hệ thống giám sát đọc dữ liệu qua các giao thức này hoặc qua bộ chuyển đổi giao thức. Máy cũ không có cổng truyền thông được lắp thêm bộ thu thập tín hiệu (trạng thái chạy, dừng, bộ đếm sản phẩm, dòng điện động cơ). DTS khảo sát từng máy để xác định cách kết nối và những tín hiệu lấy được."
+  en: "[English draft pending Vietnamese approval]"
+gan_voi:
+  - dieu-khien-giam-sat
+trang_thai:
+  vi: nhap
+  en: nhap

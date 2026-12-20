@@ -55,7 +55,7 @@ Công thức cơ bản:
 3. **Đơn vị sản phẩm.** Nhà máy sản xuất nhiều mã hàng cần quy đổi sản lượng về một sản phẩm tiêu chuẩn, theo hệ số phản ánh mức tiêu thụ năng lượng của từng mã hàng. Hệ số này nên dựa trên số liệu đo, không dựa trên khối lượng hay giá trị sản phẩm.
 4. **Quy đổi các dạng năng lượng.** Khi một quá trình dùng cả điện, nhiên liệu và hơi, tổng năng lượng được quy đổi về một đơn vị chung (kWh, GJ hoặc tấn dầu tương đương) theo hệ số quy đổi do cơ quan quản lý ban hành. Nên tính thêm suất tiêu hao riêng cho từng dạng năng lượng, vì mỗi dạng có giải pháp tiết kiệm khác nhau.
 
-::cho-noi-dung{chu="[cần dẫn văn bản quy định hệ số quy đổi]"}
+::cho-noi-dung{chu="[cần dẫn: hệ số quy đổi ra TOE theo phụ lục Thông tư 64/2026/TT-BCT (thay Thông tư 25/2020/TT-BCT) — đối chiếu văn bản gốc]"}
 ::
 
 ## Vì sao không so sánh trực tiếp hai con số

@@ -1,0 +1,14 @@
+# 20/12/2026: câu hỏi Claude soạn theo yêu cầu của chủ dự án (kiến thức chuyên ngành công khai); chờ kỹ sư DTS soát (trạng thái nhap).
+ma: cau-hoi-3
+thu_tu: 3
+hoi:
+  vi: "Doanh nghiệp đã có công tơ của điện lực, vì sao cần thêm hệ thống đo đếm?"
+  en: "[English draft pending Vietnamese approval]"
+dap:
+  vi: "Công tơ của điện lực đo tổng điện năng của cả cơ sở tại điểm mua bán điện, phục vụ thanh toán. Hệ thống đo đếm đặt thêm điểm đo tại khu vực, dây chuyền và phụ tải lớn, ghi số liệu theo chu kỳ 15 phút hoặc ngắn hơn, cho các dạng năng lượng điện, khí nén, hơi, nước. Từ số liệu này, doanh nghiệp biết năng lượng được dùng ở đâu, vào lúc nào, tính được suất tiêu hao năng lượng theo sản phẩm và phát hiện tiêu thụ bất thường."
+  en: "[English draft pending Vietnamese approval]"
+gan_voi:
+  - do-dem-giam-sat-nang-luong
+trang_thai:
+  vi: nhap
+  en: nhap

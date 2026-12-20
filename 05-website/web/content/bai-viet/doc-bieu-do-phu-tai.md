@@ -1,6 +1,7 @@
 ---
 # Phase 2, bước 5: bài 7 trong bảng mục 13 bản quyết định (thứ tự đăng 7; tiêu đề nguyên văn). Claude soạn nháp, người có
 # chuyên môn của DTS soát kỹ thuật trước khi đăng ("chờ soát kỹ thuật"). Thân bài: bước 8 (DEC-60: toàn văn bài 3, 2, 4; dàn ý bài 1, 5–8).
+# 20/12/2026: chủ dự án yêu cầu soạn toàn văn cả năm bài còn lại; thân bài theo dàn ý đã có, chờ soát kỹ thuật.
 ma: doc-bieu-do-phu-tai
 ma_en: reading-load-profiles
 tieu_de:
@@ -36,35 +37,71 @@ trang_thai:
   en: nhap
 ---
 
-::cho-noi-dung{chu="[dàn ý — toàn văn soạn sau khi dàn ý được duyệt; người có chuyên môn của DTS soát kỹ thuật trước khi đăng]"}
+## Biểu đồ phụ tải là gì
+
+Biểu đồ phụ tải thể hiện công suất tiêu thụ theo thời gian, mỗi điểm là công suất trung bình trong một chu kỳ ghi cố định (thường 15 phút, chi tiết hơn là 1 phút). Biểu đồ của một điểm đo tổng cho biết cách cả nhà máy dùng điện; biểu đồ của một phụ tải cho biết cách một hệ thống vận hành.
+
+Ba cách xem thường dùng:
+
+- **Theo ngày:** 24 giờ, thấy rõ ca làm việc, giờ nghỉ, thời điểm khởi động.
+- **Theo tuần:** so sánh ngày làm việc với ngày nghỉ, thấy tiêu thụ nền của những ngày không sản xuất.
+- **Chồng nhiều ngày:** đặt các ngày cùng loại lên một trục thời gian để thấy dạng biểu đồ lặp lại và những ngày khác thường.
+
+## Nhận diện công suất đỉnh
+
+Công suất đỉnh là các giá trị cao nhất trên biểu đồ. Khi đọc, cần xem ba đặc điểm:
+
+- **Thời điểm:** đỉnh xuất hiện lúc nào trong ngày, có trùng khung giờ cao điểm của lưới điện không.
+- **Độ dài:** đỉnh nhọn kéo dài một, hai chu kỳ ghi hay một đỉnh rộng kéo dài nhiều giờ.
+- **Mức lặp lại:** đỉnh xuất hiện hằng ngày vào cùng giờ hay chỉ một số ngày.
+
+Nguyên nhân thường gặp:
+
+- nhiều phụ tải lớn khởi động cùng lúc vào đầu ca: máy nén khí, hệ thống lạnh, lò gia nhiệt;
+- thời điểm đổi ca, khi ca trước chưa dừng hẳn và ca sau đã chạy;
+- chạy bù sản lượng, chạy thêm thiết bị dự phòng;
+- quá trình gia nhiệt ban đầu của lò, khuôn, bồn chứa.
+
+Công suất đỉnh quyết định dung lượng máy biến áp, tiết diện cáp, áp tô mát cần có. Đỉnh nằm trong khung giờ cao điểm còn làm tăng điện năng tiêu thụ ở khung giờ này.
+
+::cho-noi-dung{chu="[cần dẫn văn bản hiện hành quy định khung giờ cao điểm, bình thường, thấp điểm của hệ thống điện]"}
 ::
 
-## 1. Biểu đồ phụ tải là gì
+## Nhận diện tiêu thụ nền
 
-- Công suất tiêu thụ theo thời gian, ghi theo chu kỳ cố định.
-- Biểu đồ theo ngày, tuần, so sánh ngày làm việc và ngày nghỉ.
+Tiêu thụ nền là công suất còn lại khi không sản xuất: ban đêm giữa hai ca, ngày nghỉ, thời gian dừng máy. Trên biểu đồ tuần, tiêu thụ nền là mức thấp nhất mà biểu đồ không xuống dưới được.
 
-## 2. Nhận diện công suất đỉnh
+Nguồn tiêu thụ nền thường gặp:
 
-- Thời điểm xuất hiện, độ dài, mức lặp lại.
-- Nguyên nhân thường gặp: nhiều phụ tải lớn khởi động cùng lúc, đổi ca, chạy bù sản lượng.
-- Quan hệ với khung giờ cao điểm, bình thường, thấp điểm của điện lưới.
+- chiếu sáng nhà xưởng, kho bãi, khu vực ngoài trời;
+- thông gió, điều hòa không khí chạy liên tục;
+- máy nén khí chạy để bù rò rỉ trên đường ống khi không có thiết bị nào dùng khí;
+- thiết bị ở chế độ chờ, máy chạy không tải, bộ gia nhiệt giữ nhiệt;
+- máy biến áp không tải.
 
-## 3. Nhận diện tiêu thụ nền
+Một cách đánh giá nhanh: so sánh công suất nền với công suất trung bình khi sản xuất. Tỷ lệ này cao cho thấy một phần đáng kể điện năng không gắn với sản lượng; tiêu thụ nền tăng dần qua các tháng thường do rò rỉ khí nén hoặc thiết bị không được tắt.
 
-- Tiêu thụ ngoài giờ sản xuất, ngày nghỉ.
-- Nguồn tiêu thụ nền: chiếu sáng, thông gió, máy nén khí và rò rỉ khí nén, thiết bị ở chế độ chờ.
+## Các dạng biểu đồ thường gặp
 
-## 4. Các dạng biểu đồ thường gặp
+- **Đỉnh nhọn ngắn:** nhiều phụ tải khởi động đồng thời hoặc phụ tải lớn chạy theo chu kỳ (máy ép, lò cảm ứng). Hướng xem xét: trình tự khởi động, thời điểm chạy.
+- **Nền cao:** tiêu thụ ngoài giờ sản xuất lớn. Hướng xem xét: các nguồn tiêu thụ nền ở trên, đo riêng máy nén khí và hệ thống điều hòa.
+- **Bậc thang theo ca:** mỗi ca một mức công suất. Chênh lệch giữa các ca cùng sản lượng gợi ý khác biệt trong cách vận hành giữa các tổ.
+- **Dao động liên tục:** phụ tải đóng cắt liên tục, như máy nén khí điều khiển đóng cắt tải, hệ thống lạnh đóng cắt theo nhiệt độ. Hướng xem xét: chế độ điều khiển, dung lượng thiết bị so với nhu cầu.
+- **Biểu đồ ngày nghỉ gần giống ngày làm việc:** thiết bị không được tắt theo lịch sản xuất.
 
-- Đỉnh nhọn ngắn, nền cao, bậc thang theo ca, dao động liên tục: mỗi dạng gợi ý điều gì.
+## Từ biểu đồ đến giải pháp
 
-## 5. Từ biểu đồ đến giải pháp
+- **Khởi động tuần tự:** sắp xếp thứ tự và khoảng cách khởi động các phụ tải lớn đầu ca để giảm đỉnh.
+- **Dịch chuyển phụ tải:** chuyển các phụ tải có thể chạy lệch giờ (bơm cấp nước vào bể chứa, sạc xe nâng, gia nhiệt tích trữ) ra khỏi khung giờ cao điểm.
+- **Tắt theo lịch:** tắt chiếu sáng, thông gió, thiết bị chờ ngoài giờ sản xuất; điều khiển theo lịch hoặc theo tín hiệu sản xuất.
+- **Xử lý rò rỉ khí nén:** đo tiêu thụ của máy nén khí khi không sản xuất để ước lượng lưu lượng rò rỉ, khoanh vùng và sửa chữa.
+- **Điều khiển công suất theo nhu cầu:** biến tần cho bơm, quạt, máy nén khí có tải thay đổi.
 
-- Khởi động tuần tự, dịch chuyển phụ tải sang khung giờ khác.
-- Tắt thiết bị ngoài giờ sản xuất, xử lý rò rỉ khí nén.
-- Đo kiểm kết quả trên biểu đồ sau khi thực hiện.
+Sau mỗi giải pháp, so sánh biểu đồ trước và sau ở cùng loại ngày và cùng mức sản lượng để kiểm chứng kết quả; dùng thêm suất tiêu hao năng lượng khi sản lượng hai kỳ khác nhau.
 
-## 6. Số liệu cần có
+## Số liệu cần có
 
-- Chu kỳ ghi số liệu, điểm đo tổng và điểm đo phụ tải lớn, ghi chú vận hành đi kèm.
+- **Chu kỳ ghi:** 15 phút cho phân tích theo ngày, tuần; 1 phút khi cần thấy rõ các lần khởi động, đóng cắt.
+- **Điểm đo:** điểm đo tổng của nhà máy và điểm đo các phụ tải lớn, để tách được phần nào của đỉnh hay của nền thuộc về hệ thống nào.
+- **Thời gian đồng bộ** giữa các thiết bị đo, để chồng được biểu đồ các điểm đo lên nhau.
+- **Ghi chú vận hành:** lịch sản xuất, ngày nghỉ, dừng máy, bảo trì, để giải thích được các điểm bất thường.

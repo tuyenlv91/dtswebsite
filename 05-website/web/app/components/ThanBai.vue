@@ -50,4 +50,50 @@ defineProps<{
 .than-bai :deep(a) {
   color: var(--mau-xanh-chu-dao);
 }
+
+/* 20/12/2026: bảng trong bài viết (Kiến thức: ngưỡng cơ sở trọng điểm, vùng thanh ghi Modbus) — cùng kiểu bảng thông số: hàng tiêu
+   đề nền xám nhạt, đường mảnh giữa các hàng, chữ căn trên; điện thoại cỡ chữ nhỏ hơn để ba cột đọc được */
+.than-bai :deep(table) {
+  width: 100%;
+  margin: 0 0 var(--k-5);
+  border-collapse: collapse;
+  border: 1px solid var(--mau-vien-bang);
+  border-radius: var(--bo-the);
+  overflow: hidden;
+}
+
+.than-bai :deep(th),
+.than-bai :deep(td) {
+  padding: var(--k-3) var(--k-4);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--mau-vien-bang);
+}
+
+.than-bai :deep(th) {
+  background: var(--mau-nen-phu);
+  font-size: var(--co-chu-ghi-chu);
+  font-weight: var(--do-dam-dam);
+  color: var(--mau-nen-dam);
+}
+
+.than-bai :deep(tr:last-child td) {
+  border-bottom: 0;
+}
+
+.than-bai :deep(td:first-child) {
+  font-weight: var(--do-dam-dam-vua);
+  color: var(--mau-nen-dam);
+}
+
+@media (max-width: 640px) {
+  .than-bai :deep(table) {
+    font-size: var(--co-chu-ghi-chu);
+  }
+
+  .than-bai :deep(th),
+  .than-bai :deep(td) {
+    padding: var(--k-2) var(--k-2-5);
+  }
+}
 </style>

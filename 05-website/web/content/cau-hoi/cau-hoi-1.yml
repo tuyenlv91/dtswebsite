@@ -1,4 +1,5 @@
-# Phase 2, bước 2: câu hỏi chuyển từ hạng mục Giám sát điện năng của Phase 1; câu trả lời chờ phương án kỹ thuật thật của DTS.
+# Phase 2, bước 2: câu hỏi chuyển từ hạng mục Giám sát điện năng của Phase 1.
+# 20/12/2026: Claude soạn câu trả lời tiếng Việt theo cách làm phổ biến; chờ kỹ sư DTS xác nhận đúng phương án thật (trạng thái nhap).
 ma: cau-hoi-1
 thu_tu: 1
 hoi:
@@ -6,7 +7,7 @@ hoi:
   en: "Does installation require stopping production?"
   ma: nang-luong-012
 dap:
-  vi: "[Câu trả lời theo phương án kỹ thuật thật của DTS.]"
+  vi: "Phần lớn hạng mục lắp đặt không cần dừng máy. Biến dòng kiểu kẹp (lõi mở) lắp quanh dây dẫn mà không phải tháo dây; đường truyền tín hiệu, bộ thu thập dữ liệu thi công song song với sản xuất. Việc đấu nối mạch đo điện áp và lắp thiết bị đo vào tủ điện cần cắt điện ngắn tại từng tủ; DTS khảo sát từng tủ trước khi thi công và xếp các phần việc này vào lịch dừng máy, nghỉ ca hoặc bảo trì của doanh nghiệp. [kỹ sư DTS xác nhận cách thi công]"
   en: "[Answer based on the actual DTS technical approach.]"
   ma: nang-luong-013
 gan_voi:
