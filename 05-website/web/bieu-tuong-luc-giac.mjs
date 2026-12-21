@@ -86,7 +86,8 @@ export const HINH = {
   'mo-hinh': { ten: 'Mô hình tổ chức quản lý (sơ đồ phân cấp)', net: '<rect x="22.5" y="14" width="11" height="7.5" rx="1.2"/><rect x="13.5" y="33.5" width="11" height="7.5" rx="1.2"/><rect x="31.5" y="33.5" width="11" height="7.5" rx="1.2"/><path d="M28 21.5V27M19 27h18M19 27v6.5M37 27v6.5"/>' },
   'bao-cao': { ten: 'Báo cáo có biểu đồ cột', net: '<path d="M19 13.5h12l6 6v22H19z"/><path d="M31 13.5v6h6"/><path d="M23.5 36.5v-5M28 36.5v-9M32.5 36.5v-7"/>' },
   // 02/12/2026 (góp ý đợt 5, mục 13): bản mới chờ duyệt cho bảng xổ menu — Hỗ trợ và bảo hành (thay 'tro-ly'), Năng lực (thay 'muc-tieu')
-  'khien-bao-hanh': { ten: 'Khiên có dấu tích và cờ lê nhỏ: bảo hành, hỗ trợ kỹ thuật', net: '<path d="M26 12.5l11 4v8.5c0 7.6-4.7 12.6-11 15.5-6.3-2.9-11-7.9-11-15.5v-8.5z"/><path d="M20.5 26l3.8 3.8 7.2-7.6"/><path d="M36.5 34.5l5.5 5.5"/><path d="M40.5 33a3 3 0 1 0 2 5"/>' },
+  // 21/12/2026 (góp ý chủ dự án: "icon bảo hành bị lỗi"): bỏ cờ lê nhỏ — nét cờ lê chạm mép khiên, phóng lớn trông như nét vỡ; khiên căn giữa
+  'khien-bao-hanh': { ten: 'Khiên có dấu tích: bảo hành, hỗ trợ kỹ thuật', net: '<path d="M28 12.5l11 4v8.5c0 7.6-4.7 12.6-11 15.5-6.3-2.9-11-7.9-11-15.5v-8.5z"/><path d="M22.5 26.5l3.8 3.8 7.2-7.6"/>' },
   'tang-nang-luc': { ten: 'Ba tầng xếp chồng nối nhau: năng lực từ thiết bị đến điều hành', net: '<path d="M28 13.5l13 6-13 6-13-6z"/><path d="M15 27l13 6 13-6"/><path d="M15 34.5l13 6 13-6"/><circle cx="28" cy="19.5" r="1.6" fill="#fff"/>' },
   'muc-tieu': { ten: 'Bia mục tiêu', net: '<circle cx="28" cy="28" r="12.5"/><circle cx="28" cy="28" r="7"/><circle cx="28" cy="28" r="2" fill="#fff"/>' },
   // 19/12/2026 (CAP-NHAT-TU-HO-SO-NANG-LUC.md mục 16): hai hình của catalogue DTS Gateway (04-mau-tai-lieu/catalogue/hinh/), cùng nét

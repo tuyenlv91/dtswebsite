@@ -9,18 +9,14 @@
 //  5. Quy trình năm bước (QuyTrinh; câu chữ khối 4 mục 4, content/cai-dat.yml).
 // Câu chữ: content/trang-khung/nang-luc.yml. Trang chưa duyệt ở ngôn ngữ đang xem khi chạy thật: 404 (TrangKhung).
 import type { KhoiTrang } from '~/components/KhoiTrangKhung.vue'
-import { duongDanBieuTuong } from '~/utils/linh-vuc'
-import { BIEU_TUONG_HANG_MUC } from '~~/bieu-tuong-luc-giac.mjs'
 
 const { t } = useI18n()
 const { chu } = useChu()
 const nhom = useNhom()
 const hangMuc = useHangMuc()
 const { loc } = useHienThi()
-const duongDanGiaiPhap = useDuongDanGiaiPhap()
 const dsNhom = computed(() => loc(nhom.value).map((n) => ({ ...n, hangMuc: loc(hangMuc.value.filter((h) => h.nhom === n.ma)) })))
 const khoi = (tr: { khoi?: KhoiTrang[] | null } | null | undefined, ma: string) => tr?.khoi?.find((k) => k.ma === ma) ?? null
-const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)?.hinh
 const laCho = (s: string) => /^\[[^\]]*\]$/.test(s.trim())
 </script>
 
@@ -33,28 +29,10 @@ const laCho = (s: string) => /^\[[^\]]*\]$/.test(s.trim())
         </div>
       </section>
       <KhoiTrangKhung v-if="khoi(tr, 'nhom-nang-luc')" :khoi="khoi(tr, 'nhom-nang-luc')!">
-        <ul class="ds-nhom luoi-deu" :style="{ '--so-cot': soCotDeu(dsNhom.length) }" data-nhom-nang-luc>
-          <!-- 20/12/2026 (rà soát bố cục): thẻ nhóm có biểu tượng lĩnh vực (cùng hình ở trang Giải pháp) đứng cạnh tên; các hạng mục là
-               danh sách có biểu tượng lục giác nhỏ, tách khỏi đoạn mô tả bằng đường mảnh — trước là bốn thẻ chữ, hạng mục là chuỗi liên kết
-               gạch chân dày đặc, khó tách tên nhóm, mô tả và hạng mục -->
-          <li v-for="n in dsNhom" :key="n.ma" :data-nhom="n.ma">
-            <h3>
-              <NuxtLink :to="duongDanGiaiPhap(n)">
-                <img class="hx" :src="duongDanBieuTuong(n.bieu_tuong)" width="44" height="44" alt="">
-                <span>{{ chu(n.ten) }}</span>
-              </NuxtLink>
-            </h3>
-            <p>{{ chu(n.tom_tat) }}</p>
-            <ul class="ds-hang-muc">
-              <li v-for="h in n.hangMuc" :key="h.ma">
-                <NuxtLink :to="duongDanGiaiPhap(h)">
-                  <BieuTuongLucGiac v-if="hinhHangMuc(h.ma)" :hinh="hinhHangMuc(h.ma)!" :co="28" sang :ve="false" class="hx-nho" />
-                  <span>{{ chu(h.ten) }}</span>
-                </NuxtLink>
-              </li>
-            </ul>
-          </li>
-        </ul>
+        <!-- 21/12/2026 (góp ý chủ dự án): cùng kiểu thẻ "Hạng mục theo lĩnh vực" của trang Giải pháp (TheNhomHangMuc), thêm câu mô tả nhóm -->
+        <div class="ds-nhom luoi-deu" :style="{ '--so-cot': soCotDeu(dsNhom.length), '--khe-luoi': 'var(--k-6)' }" data-nhom-nang-luc>
+          <TheNhomHangMuc v-for="n in dsNhom" :key="n.ma" :nhom="n" :mo-ta="chu(n.tom_tat)" />
+        </div>
       </KhoiTrangKhung>
       <!-- 02/12/2026 (góp ý đợt 4, mục 14): giao thức là sơ đồ khối ba cột có mũi tên, tiêu chuẩn là bảng -->
       <KhoiTrangKhung v-if="khoi(tr, 'giao-thuc')" :khoi="khoi(tr, 'giao-thuc')!" nen="nhat" kieu-cot="luong" />
@@ -67,84 +45,16 @@ const laCho = (s: string) => /^\[[^\]]*\]$/.test(s.trim())
 <style scoped>
 .ds-nhom {
   margin: var(--k-5) 0 0;
+  /* .luoi-deu là flex; khối này dùng grid cùng số cột (--cot-luoi của .luoi-deu, đổi theo điểm gãy) để thẻ dùng được lưới con */
+  display: grid;
+  grid-template-columns: repeat(var(--cot-luoi), minmax(0, 1fr));
 }
 
-.ds-nhom > li {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  background: var(--mau-trang);
-  border: 1px solid var(--mau-vien);
-  border-radius: var(--bo-the);
-  padding: var(--k-6);
-  min-width: 0;
-}
-
-.ds-nhom h3 {
-  font-weight: var(--do-dam-dam);
-  font-size: var(--co-chu-tieu-de-the);
-  line-height: var(--gian-dong-tieu-de);
-  color: var(--mau-nen-dam);
-}
-
-.ds-nhom h3 a {
-  display: flex;
-  align-items: center;
-  gap: var(--k-3);
-  color: inherit;
-  text-decoration: none;
-}
-
-.ds-nhom h3 .hx {
-  flex: none;
-  width: 44px;
-  height: 44px;
-}
-
-.ds-nhom h3 a:hover {
-  color: var(--mau-xanh-chu-dao);
-}
-
-.ds-nhom h3 a:focus-visible {
-  outline: 3px solid var(--mau-xanh-phu);
-  outline-offset: 3px;
-}
-
-.ds-nhom p {
-  margin: var(--k-3) 0 0;
-  font-size: var(--co-chu-bang);
-  color: var(--mau-chu-phu);
-}
-
-.ds-hang-muc {
-  list-style: none;
-  margin: var(--k-4) 0 0;
-  padding: var(--k-3) 0 0;
-  border-top: 1px solid var(--mau-vien);
-  font-size: var(--co-chu-ghi-chu);
-}
-
-.ds-hang-muc a {
-  display: flex;
-  align-items: center;
-  gap: var(--k-2-5);
-  padding: var(--k-1-5) var(--k-2);
-  margin: 0 calc(-1 * var(--k-2));
-  border-radius: var(--bo-nut);
-  font-weight: var(--do-dam-dam-vua);
-  line-height: 1.35;
-  color: var(--mau-nen-dam);
-  text-decoration: none;
-  transition: background-color var(--tg-nhanh), color var(--tg-nhanh);
-}
-
-.ds-hang-muc a:hover,
-.ds-hang-muc a:focus-visible {
-  background: var(--mau-nen-muc-chon-1);
-  color: var(--mau-xanh-chu-dao);
-}
-
-.ds-hang-muc .hx-nho {
-  flex: none;
+/* Đầu thẻ, câu mô tả, danh sách hạng mục của các thẻ cùng hàng thẳng hàng nhau (lưới con), dù câu mô tả dài ngắn khác nhau */
+.ds-nhom > :deep(.khoi-nhom) {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
 }
 </style>

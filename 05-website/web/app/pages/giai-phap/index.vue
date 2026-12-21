@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { duongDanBieuTuong } from '~/utils/linh-vuc'
-import { BIEU_TUONG_HANG_MUC } from '~~/bieu-tuong-luc-giac.mjs'
 // TRANG GIẢI PHÁP (/giai-phap, /en/solutions). Phase 2, bước 3 (bản quyết định mục 2, 2.5, 3.1):
 //   đầu trang (hình đầu trang Giải pháp hiện có; bước 6 vẽ lại phiến tự động hóa) → lưới thẻ nhóm (LuoiTheLinhVuc, thẻ Phase 2)
 //   → hạng mục theo lĩnh vực (mỗi nhóm: tên nhóm dẫn tới trang nhóm; mỗi hạng mục: số hiệu, tên, phạm vi ngắn, liên kết)
@@ -16,14 +14,12 @@ const { chu } = useChu()
 const caiDat = useCaiDat()
 const nhom = useNhom()
 const { loc } = useHienThi()
-const duongDanGiaiPhap = useDuongDanGiaiPhap()
 const { giaiPhap } = useCauTrucMenu()
 // Bước 7 (mục 7 điểm 5): chạy thật, bản chưa duyệt của trang là 404 (máy chủ Node dựng động cũng vậy)
 const { hien } = useTrangDon()
 const { data: trang } = await useAsyncData('noi-dung:trang-giai-phap', async () => (hien('giai-phap') ? queryCollection('giai_phap_trang').first() : null))
 // Phạm vi ngắn của từng hạng mục (chỉ mục gọn trong nội dung chung không có trường này)
 const hangMuc = useHangMuc()
-const hinhHangMuc = (ma: string) => BIEU_TUONG_HANG_MUC.find((b) => b.ma === ma)?.hinh
 
 const nhomHien = computed(() => loc(nhom.value).map((n) => ({
   ...n,
@@ -68,23 +64,7 @@ useSeoMeta({
         <h2 id="hang-muc-tieu-de" class="nhan-khoi">{{ t('khuonGiaiPhap.hangMucTheoNhom') }}</h2>
         <p v-if="chu(trang?.hai_tang)" class="doan-hai-tang" :class="{ 'cho-noi-dung': laChuCho(chu(trang?.hai_tang)) }" data-hai-tang>{{ chu(trang?.hai_tang) }}</p>
         <div class="luoi-nhom luoi-deu" :style="{ '--so-cot': soCotDeu(nhomHien.length), '--khe-luoi': 'var(--k-6)' }">
-          <div v-for="n in nhomHien" :key="n.ma" class="khoi-nhom" :data-nhom="n.ma">
-            <h3 class="dau-nhom">
-              <NuxtLink :to="duongDanGiaiPhap(n)">
-                <img class="hx" :src="duongDanBieuTuong(n.bieu_tuong)" width="44" height="44" alt="">
-                <span class="ten-nhom">{{ chu(n.ten) }}<small>{{ t('khuonGiaiPhap.soHangMuc', { so: n.hangMuc.length }) }}</small></span>
-                <MuiTen />
-              </NuxtLink>
-            </h3>
-            <ul class="ds-hm">
-              <li v-for="h in n.hangMuc" :key="h.ma" :data-hang-muc="h.ma">
-                <NuxtLink :to="duongDanGiaiPhap(h)" class="dong-hm">
-                  <BieuTuongLucGiac v-if="hinhHangMuc(h.ma)" :hinh="hinhHangMuc(h.ma)!" :co="34" sang :ve="false" class="hx-nho" />
-                  <span class="ten-hm">{{ chu(h.ten) }}</span>
-                </NuxtLink>
-              </li>
-            </ul>
-          </div>
+          <TheNhomHangMuc v-for="n in nhomHien" :key="n.ma" :nhom="n" />
         </div>
         <!-- 20/12/2026 (rà soát bố cục): "AI trong công nghiệp" trước là một nút nhỏ treo lẻ dưới lưới, trông như sót lại. Nay là dải
              trải hết bề ngang dưới bốn thẻ lĩnh vực (AI ứng dụng xuyên suốt các lĩnh vực): biểu tượng mạng AI, tên, số hạng mục có AI -->
@@ -115,110 +95,6 @@ useSeoMeta({
 .doan-hai-tang {
   margin: calc(-1 * var(--k-2)) 0 var(--k-6);
   color: var(--mau-chu-phu);
-}
-
-/* Thẻ lĩnh vực (góp ý đợt 7; đợt 8: bỏ nền chuyển sắc xanh đậm — nặng mắt, trùng đầu / chân trang): đầu thẻ nền xanh băng một màu,
-   tên lĩnh vực màu xanh chủ đạo (khác màu tên hạng mục), đáy đầu thẻ là thước đo (cùng kiểu tiêu đề khối) */
-.khoi-nhom {
-  display: flex;
-  flex-direction: column;
-  background: var(--mau-trang);
-  border: 1px solid var(--mau-vien);
-  border-radius: var(--bo-the);
-  overflow: hidden;
-}
-
-.dau-nhom {
-  margin: 0;
-  font-size: var(--co-chu-tieu-de-the-tin);
-  line-height: var(--gian-dong-tieu-de);
-}
-
-.dau-nhom a {
-  display: grid;
-  grid-template-columns: 44px 1fr auto;
-  gap: var(--k-3);
-  align-items: center;
-  min-height: 100%;
-  padding: var(--k-4) var(--k-4) var(--k-5);
-  background: var(--mau-nen-muc-chon-1);
-  border-bottom: 1px solid var(--mau-vien);
-  color: var(--mau-xanh-chu-dao);
-  text-decoration: none;
-  transition: background-color var(--tg-nhanh);
-}
-
-.dau-nhom a:hover {
-  color: var(--mau-nen-dam);
-}
-
-.dau-nhom .hx {
-  width: 44px;
-  height: 44px;
-}
-
-.ten-nhom {
-  display: flex;
-  flex-direction: column;
-  gap: var(--k-0-5);
-  font-weight: var(--do-dam-dam);
-}
-
-.ten-nhom small {
-  font-size: var(--co-chu-nhan-the-tin);
-  font-weight: var(--do-dam-vua);
-  letter-spacing: .04em;
-  color: var(--mau-chu-phu);
-}
-
-.dau-nhom .mui-ten {
-  color: var(--mau-xanh-chu-dao);
-}
-
-.dau-nhom a:hover .mui-ten {
-  transform: translateX(4px);
-}
-
-.dau-nhom a:focus-visible {
-  outline: 3px solid var(--mau-xanh-chu-dao);
-  outline-offset: -3px;
-}
-
-.ds-hm {
-  list-style: none;
-  margin: 0;
-  padding: var(--k-2);
-  display: grid;
-  gap: 2px;
-}
-
-.dong-hm {
-  display: flex;
-  align-items: center;
-  gap: var(--k-2-5);
-  padding: var(--k-2) var(--k-2-5);
-  border-radius: var(--bo-nut);
-  color: var(--mau-nen-dam);
-  text-decoration: none;
-  transition: background var(--tg-nhanh), color var(--tg-nhanh);
-}
-
-.dong-hm:hover,
-.dong-hm:focus-visible {
-  background: var(--mau-nen-muc-chon-1);
-  color: var(--mau-xanh-chu-dao);
-}
-
-.dong-hm .hx-nho {
-  flex: none;
-}
-
-.ten-hm {
-  flex: 1;
-  min-width: 0;
-  font-weight: var(--do-dam-dam-vua);
-  font-size: var(--co-chu-ghi-chu);
-  line-height: 1.35;
 }
 
 .lien-ket-ai {
@@ -266,7 +142,6 @@ useSeoMeta({
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dau-nhom a:hover .mui-ten,
   .lien-ket-ai:hover .mui-ten {
     transform: none;
   }

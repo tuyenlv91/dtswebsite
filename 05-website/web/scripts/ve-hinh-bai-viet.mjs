@@ -1,248 +1,220 @@
-// Ảnh minh họa tám bài Kiến thức (20/12/2026, chủ dự án: "ảnh các bài viết bạn hãy tự tạo cho tôi").
-// Cùng bộ vẽ đẳng cự với các hình lĩnh vực, đầu trang Phase 2 (scripts/ve-hinh-phase-2.mjs): bệ 112 × 112 phát sáng, nền tối
-// kiểu thẻ, bảng màu MAU. Ảnh đứng yên (không hoạt ảnh): dùng trên thẻ tin và trên trang bài, nhiều ảnh cùng lúc trên một trang.
-// Không có chữ trong ảnh (một ảnh cho cả hai ngôn ngữ). Ra: app/assets/hinh/bai-viet-<mã bài>.svg; khai báo ở trường `hinh` của bài.
-// Chạy: node scripts/ve-hinh-bai-viet.mjs
+// ẢNH BÌA TÁM BÀI KIẾN THỨC — BÌA THEO TỪ KHÓA (21/12/2026).
+// Chủ dự án: ảnh đẳng cự cũ (20/12) "nhìn khá nhàm chán vì giống màu chung của web"; chọn "bìa theo từ khóa": mỗi bìa vẽ đúng đối
+// tượng chính của bài, kiểu bản vẽ kỹ thuật.
+// Quy tắc chung (mọi bìa giống nhau, chỉ khác hình và màu nhấn):
+//   - khổ 16 : 10 (viewBox 320 × 200, như ô ảnh của thẻ tin và trang bài), nền giấy kỹ thuật ấm có lưới ô 10 / 50 trải tới mép ô;
+//   - nét mực xanh đậm (#0B1B3F) — khác nền tối xanh của đầu trang, chân trang;
+//   - MỘT màu nhấn theo nhóm chủ đề: năng lượng = hổ phách, tự động hóa và sản xuất = xanh ngọc, truyền thông dữ liệu = san hô;
+//   - từ khóa lớn góc dưới trái là ký hiệu kỹ thuật đọc được ở cả hai ngôn ngữ (kW, OEE, Modbus…): một bìa cho cả vi và en;
+//   - không số liệu bịa: hình là minh họa định tính (đường cong, cột), không ghi giá trị.
+// Ra: app/assets/hinh/bai-viet-<mã bài>.svg (tên không đổi, trường `hinh` của bài giữ nguyên). Chạy: node scripts/ve-hinh-bai-viet.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { boVe, MAU, nenVaBe, cap, f } from './ve-hinh-phase-2.mjs'
 
 const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const RA = path.join(WEB, 'app', 'assets', 'hinh')
 
-/** Bảng đứng mỏng (màn hình, tấm tài liệu): mặt trước là mặt trái của hộp; trả cả ma trận vẽ lên mặt đó (gốc góc trên trái). */
-function bang(v, x, y, z, w, h, m = MAU.toi, d = 3) {
-  return { hinh: v.hop(x, y, z, w, d, h, m), mat: v.matTrai(x, y + d, z + h) }
+const W = 320
+const H = 200
+const MUC = '#0B1B3F'
+const MUC_PHU = '#4A5266'
+const GIAY = '#F7F4EE'
+const NHOM = {
+  'nang-luong': { nhan: '#E39A0B', nhat: '#FBE7BF' },
+  'tu-dong-hoa': { nhan: '#0E8C7F', nhat: '#CDEDE8' },
+  'du-lieu': { nhan: '#D8573F', nhat: '#F8D9D1' },
 }
 
-/** Hộp hàng nhỏ (kiện) hổ phách. */
-const kien = (v, x, y, z, c = 10) => v.hop(x, y, z, c, c, c, MAU.hoPhach)
+const n = (x) => Math.round(x * 10) / 10
+const net = (w = 1.6) => `fill="none" stroke="${MUC}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`
+const MONO = 'font-family="ui-monospace, Consolas, monospace"'
 
-// ---- 1. Cơ sở sử dụng năng lượng trọng điểm: nhà xưởng có ống khói; ba cột tiêu thụ, cột cuối vượt vạch ngưỡng; văn bản có dấu ----
-function veTrongDiem(v) {
-  const { P, hop, matTrai } = v
+/** Khung chung của bìa: giấy, lưới, vạch nhấn, từ khóa, dòng phụ. */
+function bia(ma, nhom, than, tuKhoa, phu, coTuKhoa = 38) {
+  const m = NHOM[nhom]
+  const id = `bv-${ma}`
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" font-family="inherit">`
+  s += '<!-- Sinh bởi scripts/ve-hinh-bai-viet.mjs (bìa theo từ khóa) -->'
+  s += `<defs><pattern id="${id}-o" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#E7E1D5" stroke-width=".6"/></pattern>`
+  s += `<pattern id="${id}-O" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#DCD3C2" stroke-width=".9"/></pattern></defs>`
+  // nền giấy và lưới trải rộng ra ngoài khung hình: ô ảnh khác tỉ lệ 16 : 10 (thẻ giãn rộng) thì nền vẫn tới mép ô (svg overflow visible,
+  // ô ảnh cắt), hình và từ khóa luôn hiện đủ
+  const nen = 'x="-320" y="-200" width="960" height="600"'
+  s += `<rect ${nen} fill="${GIAY}"/><rect ${nen} fill="url(#${id}-o)"/><rect ${nen} fill="url(#${id}-O)"/>`
+  s += than(m)
+  // từ khóa
+  s += `<rect x="20" y="${H - 66}" width="26" height="4" fill="${m.nhan}"/>`
+  s += `<text x="18" y="${H - 28}" font-size="${coTuKhoa}" font-weight="700" fill="${MUC}" letter-spacing="-.5">${tuKhoa}</text>`
+  if (phu) s += `<text x="20" y="${H - 13}" font-size="10" font-weight="600" fill="${MUC_PHU}" letter-spacing=".6">${phu}</text>`
+  return `${s}</svg>\n`
+}
+
+// ---- 1. Cơ sở sử dụng năng lượng trọng điểm: nhà xưởng, đồng hồ, ba cột tiêu thụ năm, cột vượt vạch ngưỡng ----
+function veTrongDiem(m) {
   let s = ''
-  // văn bản quy định đứng phía sau
-  const vb = bang(v, 62, 6, 0, 34, 46, MAU.sang)
-  s += vb.hinh + `<g transform="${vb.mat}">`
-    + '<rect x="4" y="5" width="26" height="3" rx="1" fill="#2A72A6"/>'
-    + [13, 18, 23, 28].map((y) => `<rect x="4" y="${y}" width="${y === 28 ? 16 : 26}" height="1.8" rx=".9" fill="#93A7CA"/>`).join('')
-    + '<circle cx="24" cy="37" r="5.5" fill="none" stroke="#E25563" stroke-width="1.6"/><circle cx="24" cy="37" r="2.4" fill="#E25563"/>'
-    + '</g>'
-  // nhà xưởng
-  s += hop(8, 40, 0, 46, 44, 24, MAU.thep)
-  s += `<g transform="${matTrai(8, 84, 24)}">` + [6, 17, 28].map((u) => `<rect x="${u}" y="6" width="8" height="7" rx="1" fill="#16244A" stroke="#C9DAF5" stroke-width=".5"/>`).join('')
-    + '<rect x="18" y="15" width="10" height="9" fill="#4E648C"/></g>'
-  // mái răng cưa: ba dải nghiêng trên mặt mái
-  for (const x of [8, 23.3, 38.6]) s += v.da([P(x, 40, 24), P(x, 84, 24), P(x + 15.3, 84, 32), P(x + 15.3, 40, 32)], 'fill="#CBD8EE" stroke="#fff" stroke-opacity=".4" stroke-width=".6"')
-    + v.da([P(x + 15.3, 40, 24), P(x + 15.3, 84, 24), P(x + 15.3, 84, 32), P(x + 15.3, 40, 32)], 'fill="#7F97BF"')
-  s += hop(14, 46, 32, 6, 6, 18, MAU.sang)
-  // ba cột tiêu thụ và vạch ngưỡng
-  const cot = [[66, 16, MAU.khoi], [79, 26, MAU.khoi], [92, 44, MAU.hoPhach]]
-  for (const [x, h, m] of cot) s += hop(x, 72, 0, 9, 9, h, m)
-  const [a0, a1] = [P(60, 81, 34), P(104, 81, 34)]
-  s += `<line x1="${a0[0]}" y1="${a0[1]}" x2="${a1[0]}" y2="${a1[1]}" stroke="#FFC21A" stroke-width="1.6" stroke-dasharray="4 3"/>`
+  s += `<path d="M150 118V78l20-14v14l20-14v14l20-14v54z" fill="#fff" ${net()}/>`
+  s += `<path d="M160 74V46h10v21" fill="#fff" ${net()}/>`
+  for (const x of [158, 176, 194]) s += `<rect x="${x}" y="94" width="10" height="10" ${net(1.2)}/>`
+  s += `<path d="M146 118h70" ${net(2)}/>`
+  // đồng hồ đo năng lượng
+  s += `<circle cx="248" cy="58" r="17" fill="#fff" ${net()}/><path d="M236 62a12 12 0 0 1 24 0" ${net(1.2)}/><path d="M248 62l7-8" ${net(1.8)}/><circle cx="248" cy="62" r="2" fill="${MUC}"/>`
+  s += `<path d="M231 58h-14v-6" ${net(1)} stroke-dasharray="3 3"/>`
+  // ba cột tiêu thụ theo năm, vạch ngưỡng
+  const day = 168
+  ;[[234, 30, m.nhat], [256, 40, m.nhat], [278, 62, m.nhan]].forEach(([x, h, mau]) => { s += `<rect x="${x}" y="${day - h}" width="16" height="${h}" fill="${mau}" ${net(1.2)}/>` })
+  s += `<path d="M226 ${day}h76" ${net(1.6)}/><path d="M226 ${day - 50}h80" stroke="${m.nhan}" stroke-width="1.8" stroke-dasharray="5 4"/>`
   return s
 }
 
-// ---- 2. PLC, HMI, SCADA: giá PLC có mô-đun, màn hình HMI tại máy, màn hình SCADA phía sau; cáp mạng nối ba tầng ----
-function vePlc(v) {
-  const { hop, matTrai } = v
+// ---- 2. Đọc biểu đồ phụ tải: đường cong 24 giờ, dải tiêu thụ nền, điểm đỉnh ----
+function vePhuTai(m) {
+  const [x0, y0, x1, y1] = [120, 160, 300, 30]
+  const sx = (h) => x0 + (h / 24) * (x1 - x0)
+  const sy = (p) => y0 - p * (y0 - y1)
+  const tai = [0.3, 0.28, 0.27, 0.27, 0.28, 0.33, 0.5, 0.7, 0.78, 0.8, 0.82, 0.76, 0.62, 0.74, 0.86, 0.92, 0.88, 0.74, 0.6, 0.5, 0.42, 0.36, 0.33, 0.31, 0.3]
+  const d = tai.map((p, h) => `${h ? 'L' : 'M'}${n(sx(h))} ${n(sy(p))}`).join('')
   let s = ''
-  // SCADA (sau)
-  const sc = bang(v, 30, 8, 12, 56, 34)
-  s += hop(54, 8, 0, 8, 6, 12, MAU.thep) + sc.hinh + `<g transform="${sc.mat}">`
-    + '<rect x="3" y="3" width="50" height="28" rx="1" fill="#0B1B3F" stroke="#35C2F0" stroke-width=".6"/>'
-    + '<polyline points="6,24 14,20 22,22 30,13 38,16 46,9 50,11" fill="none" stroke="#2DD4BF" stroke-width="1.4" stroke-linejoin="round"/>'
-    + [[8, 6], [20, 6], [32, 6]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="9" height="3" rx="1" fill="${i === 2 ? '#FFC21A' : '#3FA9F5'}"/>`).join('')
-    + '</g>'
-  s += cap(v, [[58, 20], [58, 50], [30, 50], [30, 62]], '')
-  s += cap(v, [[58, 50], [80, 50], [80, 74]], '')
-  // giá PLC (trái trước)
-  s += hop(12, 62, 0, 40, 14, 22, MAU.thep)
-  s += `<g transform="${matTrai(12, 76, 22)}">` + [0, 1, 2, 3, 4, 5].map((i) => `<rect x="${3 + i * 6}" y="3" width="5" height="16" rx=".6" fill="${i === 0 ? '#16244A' : '#2A72A6'}" stroke="#C9DAF5" stroke-width=".4"/>`
-    + `<circle cx="${5.5 + i * 6}" cy="6" r=".9" fill="${i === 3 ? '#FFC21A' : '#6EE7A8'}"/>`).join('') + '</g>'
-  // HMI (phải trước)
-  s += hop(78, 82, 0, 6, 6, 14, MAU.thep)
-  const hm = bang(v, 68, 84, 14, 26, 20)
-  s += hm.hinh + `<g transform="${hm.mat}">`
-    + '<rect x="2.5" y="2.5" width="21" height="15" rx="1" fill="#0B1B3F" stroke="#35C2F0" stroke-width=".5"/>'
-    + '<rect x="5" y="5" width="7" height="4" rx=".8" fill="#6EE7A8"/><rect x="14" y="5" width="7" height="4" rx=".8" fill="#3FA9F5"/>'
-    + '<rect x="5" y="11" width="16" height="3" rx=".8" fill="#2A72A6"/></g>'
+  s += `<rect x="${x0}" y="${n(sy(0.27))}" width="${x1 - x0}" height="${n(y0 - sy(0.27))}" fill="${m.nhat}"/>`
+  s += `<path d="${d}L${x1} ${y0}L${x0} ${y0}Z" fill="${m.nhan}" opacity=".18"/>`
+  s += `<path d="${d}" ${net(2.2)}/>`
+  s += `<path d="M${x0} ${y0}H${x1 + 6}M${x0} ${y0}V${y1 - 8}" ${net(1.4)}/>`
+  for (const h of [0, 6, 12, 18, 24]) s += `<path d="M${n(sx(h))} ${y0}v4" ${net(1.2)}/>`
+  const [px, py] = [sx(15), sy(0.92)]
+  s += `<path d="M${x0} ${n(py)}H${n(px)}" stroke="${m.nhan}" stroke-width="1.6" stroke-dasharray="4 3"/>`
+  s += `<circle cx="${n(px)}" cy="${n(py)}" r="5.5" fill="${m.nhan}" stroke="${MUC}" stroke-width="1.4"/>`
+  s += `<text x="${x0 + 4}" y="${n(py) - 6}" font-size="11" font-weight="700" fill="${MUC}">P<tspan font-size="7.5" dy="2">max</tspan></text>`
+  s += `<text x="${x1 - 14}" y="${y0 + 16}" font-size="9" font-weight="600" fill="${MUC_PHU}">24h</text><text x="${x0 - 4}" y="${y0 + 16}" font-size="9" font-weight="600" fill="${MUC_PHU}">0h</text>`
   return s
 }
 
-// ---- 3. Suất tiêu hao năng lượng: băng tải có kiện hàng, công tơ đo năng lượng; bảng phía sau vẽ điểm số liệu và đường hồi quy ----
-function veSuatTieuHao(v) {
-  const { hop, matTrai } = v
+// ---- 3. Lựa chọn điểm đo: sơ đồ một sợi — máy biến áp, thanh cái, các xuất tuyến; công tơ ở tổng và hai nhánh lớn ----
+function veDiemDo(m) {
   let s = ''
-  const bd = bang(v, 26, 8, 0, 60, 50)
-  s += bd.hinh + `<g transform="${bd.mat}">`
-    + '<rect x="3" y="3" width="54" height="44" rx="1" fill="#0B1B3F" stroke="#35C2F0" stroke-width=".6"/>'
-    + '<path d="M8 8V42H53" fill="none" stroke="#7F97BF" stroke-width="1"/>'
-    + '<line x1="9" y1="34" x2="52" y2="12" stroke="#FFC21A" stroke-width="1.4"/>'
-    + [[13, 33], [17, 30], [21, 31], [25, 26], [29, 27], [33, 22], [37, 23], [41, 18], [45, 17], [49, 13], [30, 18]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="1.5" fill="${i === 10 ? '#E25563' : '#2DD4BF'}"/>`).join('')
-    + '</g>'
-  // băng tải và kiện
-  s += hop(6, 66, 0, 70, 16, 8, MAU.toi)
-  s += `<g transform="${matTrai(6, 82, 8)}">` + [6, 18, 30, 42, 54, 64].map((u) => `<circle cx="${u}" cy="4" r="2" fill="#566A8E"/>`).join('') + '</g>'
-  for (const x of [14, 34, 54]) s += kien(v, x, 69, 8)
-  // công tơ
-  s += hop(86, 66, 0, 16, 12, 26, MAU.sang)
-  s += `<g transform="${matTrai(86, 78, 26)}"><rect x="2.5" y="3" width="11" height="6" rx=".8" fill="#0B1B3F"/><rect x="4" y="5" width="8" height="2" fill="#6EE7A8"/>`
-    + '<circle cx="5" cy="14" r="1.4" fill="#93A7CA"/><circle cx="11" cy="14" r="1.4" fill="#93A7CA"/></g>'
-  s += cap(v, [[94, 66], [94, 56], [80, 56]], '')
-  return s
-}
-
-// ---- 4. Thị giác máy: băng tải mang sản phẩm qua khung đỡ camera; vùng sáng chiếu xuống, khung nhận diện quanh sản phẩm lỗi ----
-function veThiGiac(v) {
-  const { P, hop, matTrai, matTren, da } = v
-  let s = ''
-  s += hop(4, 50, 0, 104, 18, 8, MAU.toi)
-  s += `<g transform="${matTrai(4, 68, 8)}">` + [6, 20, 34, 48, 62, 76, 90].map((u) => `<circle cx="${u}" cy="4" r="2" fill="#566A8E"/>`).join('') + '</g>'
-  // khung đỡ: hai cột, xà ngang theo trục y
-  s += hop(50, 42, 0, 5, 4, 54, MAU.thep)
-  // sản phẩm: một cái trước khung, một dưới camera (lỗi), một sau
-  s += hop(18, 53, 8, 12, 12, 6, MAU.sang)
-  s += hop(48, 53, 8, 12, 12, 6, MAU.sang)
-  s += hop(80, 53, 8, 12, 12, 6, MAU.sang)
-  // vết lỗi trên sản phẩm dưới camera và khung nhận diện
-  s += `<g transform="${matTren(48, 53, 14)}"><path d="M4 3l3 4 2-2 2 4" fill="none" stroke="#E25563" stroke-width="1.2" stroke-linecap="round"/>`
-    + '<rect x="1.5" y="1.5" width="10" height="10" fill="none" stroke="#FFC21A" stroke-width="1.2" stroke-dasharray="2.5 1.5"/></g>'
-  // vùng sáng từ camera
-  const [c0, c1, c2, c3] = [P(54, 59, 36), P(48, 53, 14), P(60, 53, 14), P(60, 65, 14)]
-  const c4 = P(48, 65, 14)
-  s += da([c0, c4, c3, c2], 'fill="#35C2F0" opacity=".16"') + da([c0, c1, c4], 'fill="#35C2F0" opacity=".1"')
-  // camera và đèn vòng
-  s += hop(50, 55, 36, 8, 8, 10, MAU.toi)
-  const [cx, cy] = P(54, 63, 38)
-  s += `<ellipse cx="${cx}" cy="${cy}" rx="4.2" ry="2.6" fill="#0B1B3F" stroke="#7FD8FF" stroke-width="1"/>`
-  s += hop(50, 46, 46, 5, 28, 4, MAU.thep) + hop(50, 72, 0, 5, 4, 54, MAU.thep)
-  return s
-}
-
-// ---- 5. Lựa chọn điểm đo: tủ tổng có công tơ, cáp tỏa tới ba tủ nhánh; mỗi điểm đo một nút sáng ----
-function veDiemDo(v) {
-  const { P, hop, matTrai } = v
-  let s = ''
-  const tu = (x, y, w, d, h) => {
-    let t = hop(x, y, 0, w, d, h, MAU.thep)
-    t += `<g transform="${matTrai(x, y + d, h)}"><rect x="2" y="2.5" width="${w - 4}" height="${h - 5}" rx=".8" fill="#6C84AD" stroke="#C9DAF5" stroke-width=".5"/>`
-      + `<rect x="${w / 2 - 4}" y="5" width="8" height="5" rx=".6" fill="#0B1B3F"/><rect x="${w / 2 - 2.8}" y="6.6" width="5.6" height="1.8" fill="#6EE7A8"/></g>`
-    const [nx, ny] = P(x + w / 2, y + d / 2, h + 9)
-    t += `<circle cx="${nx}" cy="${ny}" r="6" fill="#2DD4BF" opacity=".25"/><circle cx="${nx}" cy="${ny}" r="3" fill="#6EE7A8" stroke="#E4FFF8" stroke-width="1"/>`
-    return t
-  }
-  s += cap(v, [[52, 20], [52, 46], [18, 46], [18, 70]], '')
-  s += cap(v, [[52, 46], [52, 80]], '')
-  s += cap(v, [[52, 46], [92, 46], [92, 58]], '')
-  s += tu(38, 6, 28, 12, 46)
-  s += tu(86, 58, 14, 10, 24)
-  s += tu(10, 70, 16, 10, 26)
-  s += tu(44, 82, 16, 10, 22)
-  return s
-}
-
-// ---- 6. OEE: máy gia công có màn hình; bảng phía sau ba vòng đo (khả dụng, hiệu suất, chất lượng) ----
-function veOee(v) {
-  const { hop, matTrai } = v
-  let s = ''
-  const bd = bang(v, 28, 8, 4, 66, 30)
-  s += hop(58, 8, 0, 6, 5, 4, MAU.thep) + bd.hinh + `<g transform="${bd.mat}">`
-    + '<rect x="2.5" y="2.5" width="61" height="25" rx="1" fill="#0B1B3F" stroke="#35C2F0" stroke-width=".6"/>'
-    + [[14, '#3FA9F5', 0.87], [33, '#2DD4BF', 0.87], [52, '#FFC21A', 0.95]].map(([x, mau, ti]) => {
-      const c = 2 * Math.PI * 8
-      return `<circle cx="${x}" cy="15" r="8" fill="none" stroke="#16244A" stroke-width="3"/>`
-        + `<circle cx="${x}" cy="15" r="8" fill="none" stroke="${mau}" stroke-width="3" stroke-dasharray="${f(c * ti)} ${f(c)}" transform="rotate(-90 ${x} 15)" stroke-linecap="round"/>`
-    }).join('')
-    + '</g>'
-  // máy gia công
-  s += hop(14, 54, 0, 50, 30, 30, MAU.thep)
-  s += `<g transform="${matTrai(14, 84, 30)}"><rect x="6" y="5" width="26" height="18" rx="1.2" fill="#16244A" stroke="#C9DAF5" stroke-width=".6"/>`
-    + '<rect x="9" y="8" width="20" height="12" fill="#2A72A6" opacity=".5"/><rect x="37" y="5" width="9" height="7" rx=".8" fill="#0B1B3F"/>'
-    + '<rect x="38.5" y="7" width="6" height="1.6" fill="#6EE7A8"/><circle cx="41.5" cy="17" r="2" fill="#E25563"/></g>'
-  s += hop(24, 60, 30, 10, 10, 6, MAU.sang)
-  // kiện thành phẩm
-  s += kien(v, 76, 70, 0, 11) + kien(v, 90, 72, 0, 9) + kien(v, 78, 72, 11, 8)
-  return s
-}
-
-// ---- 7. Biểu đồ phụ tải: máy biến áp phía trước; màn hình lớn vẽ đường công suất 24 giờ, khung giờ cao điểm tô hổ phách ----
-function vePhuTai(v) {
-  const { P, hop, matTrai } = v
-  let s = ''
-  const bd = bang(v, 22, 8, 6, 76, 40)
-  s += hop(56, 8, 0, 8, 5, 6, MAU.thep) + bd.hinh + `<g transform="${bd.mat}">`
-    + '<rect x="2.5" y="2.5" width="71" height="35" rx="1" fill="#0B1B3F" stroke="#35C2F0" stroke-width=".6"/>'
-    + '<rect x="44" y="5" width="12" height="30" fill="#FFC21A" opacity=".18"/>'
-    + '<path d="M6 30L10 30L14 29L18 22L22 19L26 20L30 18L34 21L38 19L42 15L46 10L50 9L54 12L58 20L62 24L66 28L70 29V34H6Z" fill="#2DD4BF" opacity=".25"/>'
-    + '<polyline points="6,30 10,30 14,29 18,22 22,19 26,20 30,18 34,21 38,19 42,15 46,10 50,9 54,12 58,20 62,24 66,28 70,29" fill="none" stroke="#2DD4BF" stroke-width="1.4" stroke-linejoin="round"/>'
-    + '<circle cx="50" cy="9" r="2" fill="#FFC21A"/>'
-    + '<line x1="6" y1="34.5" x2="70" y2="34.5" stroke="#7F97BF" stroke-width=".8"/></g>'
-  // máy biến áp
-  s += hop(12, 64, 0, 30, 22, 24, MAU.thep)
-  s += `<g transform="${matTrai(12, 86, 24)}">` + [4, 8, 12, 16, 20, 24].map((u) => `<rect x="${u}" y="4" width="2" height="18" fill="#566A8E"/>`).join('') + '</g>'
-  for (const x of [17, 25, 33]) s += hop(x, 72, 24, 4, 4, 9, MAU.sang)
-  // tủ đo và cáp tới màn hình
-  s += hop(76, 70, 0, 16, 12, 22, MAU.sang)
-  s += `<g transform="${matTrai(76, 82, 22)}"><rect x="3" y="3" width="10" height="6" rx=".8" fill="#0B1B3F"/><rect x="4.5" y="5" width="7" height="2" fill="#6EE7A8"/></g>`
-  s += cap(v, [[42, 76], [76, 76]], '') + cap(v, [[84, 70], [84, 46], [60, 46], [60, 13]], '')
-  void P
-  return s
-}
-
-// ---- 8. Modbus RTU và Modbus TCP: ba đồng hồ đo nối tiếp trên đường RS-485 tới bộ chuyển đổi; cáp mạng tới máy chủ phía sau ----
-function veModbus(v) {
-  const { P, hop, matTrai } = v
-  let s = ''
-  // máy chủ (sau)
-  s += hop(44, 6, 0, 24, 18, 50, MAU.toi)
-  s += `<g transform="${matTrai(44, 24, 50)}">` + [5, 14, 23, 32, 41].map((y) => `<rect x="3" y="${y}" width="18" height="6" rx=".8" fill="#16244A" stroke="#35C2F0" stroke-width=".4"/><circle cx="18" cy="${y + 3}" r="1" fill="#6EE7A8"/>`).join('') + '</g>'
-  // cáp mạng: máy chủ → bộ chuyển đổi
-  s += `<polyline points="${v.diem([[56, 24], [56, 44], [86, 44], [86, 60]].map(([x, y]) => P(x, y, .5)))}" fill="none" stroke="#071330" stroke-width="3.4" stroke-linejoin="round"/>`
-    + `<polyline points="${v.diem([[56, 24], [56, 44], [86, 44], [86, 60]].map(([x, y]) => P(x, y, .5)))}" fill="none" stroke="#3FA9F5" stroke-width="1.6" stroke-linejoin="round"/>`
-  // đường RS-485 nối tiếp (dây xoắn đôi: hai nét)
-  const tuyen = [[16, 78], [40, 78], [64, 78], [86, 78], [86, 66]]
-  s += `<polyline points="${v.diem(tuyen.map(([x, y]) => P(x, y, .5)))}" fill="none" stroke="#071330" stroke-width="3.6" stroke-linejoin="round"/>`
-    + `<polyline points="${v.diem(tuyen.map(([x, y]) => P(x, y, .6)))}" fill="none" stroke="#FFC21A" stroke-width="1" stroke-dasharray="3 2" stroke-linejoin="round"/>`
-  // bộ chuyển đổi
-  s += hop(78, 58, 0, 18, 12, 16, MAU.khoi)
-  s += `<g transform="${matTrai(78, 70, 16)}">` + [4, 8, 12].map((u, i) => `<circle cx="${u}" cy="4" r="1.1" fill="${i === 2 ? '#FFC21A' : '#6EE7A8'}"/>`).join('')
-    + '<rect x="3" y="8" width="5" height="4" rx=".5" fill="#16244A"/><rect x="10" y="8" width="5" height="4" rx=".5" fill="#16244A"/></g>'
-  // ba đồng hồ đo
-  for (const x of [10, 34, 58]) {
-    s += hop(x, 72, 0, 12, 10, 18, MAU.sang)
-    s += `<g transform="${matTrai(x, 82, 18)}"><rect x="2" y="2.5" width="8" height="5" rx=".6" fill="#0B1B3F"/><rect x="3" y="4.2" width="6" height="1.6" fill="#6EE7A8"/>`
-      + '<circle cx="4" cy="12" r="1.1" fill="#93A7CA"/><circle cx="8" cy="12" r="1.1" fill="#93A7CA"/></g>'
+  const congTo = (x, y, nen) => `<circle cx="${x}" cy="${y}" r="9" fill="${nen}" ${net(1.6)}/><text x="${x}" y="${y + 3.5}" font-size="10" font-weight="800" text-anchor="middle" fill="${MUC}">M</text>`
+  // máy biến áp (hai vòng tròn giao nhau)
+  s += `<circle cx="214" cy="26" r="10" fill="#fff" ${net()}/><circle cx="214" cy="40" r="10" fill="none" ${net()}/>`
+  s += `<path d="M214 50v34" ${net(2)}/>`
+  s += `<path d="M214 66h16" ${net(1.2)}/>` + congTo(239, 66, m.nhan)
+  // thanh cái
+  s += `<path d="M138 86h158" ${net(3.2)}/>`
+  for (const [x, coDo] of [[148, false], [180, true], [212, false], [244, true], [276, false]]) {
+    s += `<path d="M${x} 86v18" ${net(1.6)}/><rect x="${x - 5}" y="104" width="10" height="10" fill="#fff" ${net(1.4)}/><path d="M${x} 114v40" ${net(1.6)}/>`
+    s += `<path d="M${x - 8} 154h16" ${net(1.6)}/><path d="M${x - 5} 159h10M${x - 2} 164h4" ${net(1.2)}/>`
+    if (coDo) s += `<path d="M${x} 132h10" ${net(1.2)}/>` + congTo(x + 19, 132, m.nhat)
   }
   return s
 }
 
-const CAC_BAI = [
-  ['co-so-su-dung-nang-luong-trong-diem', veTrongDiem],
-  ['plc-hmi-scada-vai-tro-va-lua-chon', vePlc],
-  ['suat-tieu-hao-nang-luong', veSuatTieuHao],
-  ['thi-giac-may-kiem-tra-ngoai-quan', veThiGiac],
-  ['lua-chon-diem-do-trong-nha-may', veDiemDo],
-  ['oee-cach-tinh-va-sai-lech', veOee],
-  ['doc-bieu-do-phu-tai', vePhuTai],
-  ['modbus-rtu-modbus-tcp-thu-thap-du-lieu', veModbus],
+// ---- 4. Suất tiêu hao năng lượng: năng lượng chia sản lượng; ba ca so với nhau, ca tốt nhất tô nhấn ----
+function veSuatTieuHao(m) {
+  let s = ''
+  s += `<path d="M156 26l-12 22h10l-6 18 18-26h-10l6-14z" fill="${m.nhan}" ${net(1.4)}/>`
+  s += `<path d="M132 76h52" ${net(2.4)}/>`
+  s += `<path d="M146 88l12-6 12 6v14l-12 6-12-6z" fill="#fff" ${net(1.4)}/><path d="M146 88l12 6 12-6M158 94v14" ${net(1.2)}/>`
+  s += `<text x="194" y="83" font-size="20" font-weight="700" fill="${MUC}">=</text>`
+  const day = 166
+  ;[[222, 70, '#fff'], [248, 52, m.nhan], [274, 80, '#fff']].forEach(([x, h, mau], i) => {
+    s += `<rect x="${x}" y="${day - h}" width="18" height="${h}" fill="${mau}" ${net(1.3)}/>`
+    for (let k = 0; k <= i; k++) s += `<circle cx="${x + 9 - i * 3 + k * 6}" cy="${day + 10}" r="1.8" fill="${MUC}"/>`
+  })
+  s += `<path d="M214 ${day}h86" ${net(1.6)}/>`
+  s += `<path d="M216 ${day - 52}h84" stroke="${m.nhan}" stroke-width="1.4" stroke-dasharray="3 3"/>`
+  return s
+}
+
+// ---- 5. Modbus RTU và Modbus TCP: khung RTU trên đôi dây xoắn RS-485; khung TCP có tiêu đề MBAP trên cáp mạng ----
+function veModbus(m) {
+  let s = ''
+  let d1 = 'M150 30'
+  let d2 = 'M150 38'
+  for (let x = 150; x < 306; x += 12) { d1 += `C${x + 4} 30 ${x + 8} 38 ${x + 12} 38`; d2 += `C${x + 4} 38 ${x + 8} 30 ${x + 12} 30` }
+  s += `<path d="${d1}" ${net(1.3)}/><path d="${d2}" fill="none" stroke="${m.nhan}" stroke-width="1.3"/>`
+  // khung RTU: 01 03 00 00 00 02 C4 0B — trạm 1, hàm 03 đọc 2 thanh ghi từ địa chỉ 0, CRC C4 0B
+  ;['01', '03', '00', '00', '00', '02', 'C4', '0B'].forEach((b, i) => {
+    const x = 150 + i * 20
+    s += `<rect x="${x}" y="48" width="18" height="18" rx="2" fill="${i >= 6 ? m.nhat : '#fff'}" ${net(1.2)}/><text x="${x + 9}" y="61" font-size="9" font-weight="700" text-anchor="middle" fill="${MUC}" ${MONO}>${b}</text>`
+  })
+  s += `<text x="150" y="82" font-size="9" font-weight="700" fill="${MUC_PHU}" letter-spacing=".8">RTU · RS-485</text>`
+  // TCP: cáp mạng, đầu RJ45; khung MBAP + đơn vị dữ liệu
+  s += `<path d="M150 108h128" ${net(3)}/><path d="M278 98h22v20h-22z" fill="#fff" ${net(1.4)}/>`
+  for (const x of [283, 288, 293]) s += `<path d="M${x} 102v6" ${net(1.2)}/>`
+  let x = 150
+  for (const [t, w, mau] of [['MBAP', 54, m.nhan], ['03', 20, '#fff'], ['00 00', 43, '#fff'], ['00 02', 43, '#fff']]) {
+    s += `<rect x="${x}" y="124" width="${w - 2}" height="18" rx="2" fill="${mau}" ${net(1.2)}/><text x="${x + (w - 2) / 2}" y="137" font-size="9" font-weight="700" text-anchor="middle" fill="${MUC}" ${MONO}>${t}</text>`
+    x += w
+  }
+  s += `<text x="150" y="158" font-size="9" font-weight="700" fill="${MUC_PHU}" letter-spacing=".8">TCP · 502</text>`
+  return s
+}
+
+// ---- 6. PLC, HMI, SCADA: ba tầng — màn hình SCADA, tấm HMI, giá PLC; nấc thang (ladder) dưới cùng ----
+function vePlc(m) {
+  let s = ''
+  s += `<rect x="186" y="18" width="104" height="52" rx="3" fill="#fff" ${net()}/><path d="M228 70v8h20v-8" ${net(1.4)}/>`
+  s += `<path d="M194 58l14-10 12 6 16-18 14 8 16-14 18 6" fill="none" stroke="${m.nhan}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
+  s += `<rect x="134" y="58" width="58" height="42" rx="3" fill="#fff" ${net()}/><rect x="141" y="65" width="31" height="28" rx="1.5" fill="${m.nhat}" ${net(1)}/>`
+  for (const y of [69, 79, 89]) s += `<circle cx="182" cy="${y}" r="3" fill="${y === 69 ? m.nhan : '#fff'}" ${net(1)}/>`
+  s += `<path d="M206 98h90" ${net(1.2)}/>`
+  for (let i = 0; i < 6; i++) {
+    const x = 210 + i * 14
+    s += `<rect x="${x}" y="88" width="12" height="40" rx="1.5" fill="${i === 0 ? m.nhan : '#fff'}" ${net(1.3)}/><path d="M${x + 3} 96h6M${x + 3} 102h6" ${net(0.9)}/>`
+  }
+  s += `<path d="M238 78v10M192 80h14v8" ${net(1.2)} stroke-dasharray="3 3"/>`
+  // nấc thang: tiếp điểm thường mở, thường đóng, cuộn dây
+  const y = 158
+  s += `<path d="M130 144v28M300 144v28" ${net(1.8)}/>`
+  s += `<path d="M130 ${y}h30M160 ${y - 7}v14M168 ${y - 7}v14M168 ${y}h34M202 ${y - 7}v14M210 ${y - 7}v14M200 ${y + 7}l12-14M210 ${y}h40" ${net(1.6)}/>`
+  s += `<path d="M256 ${y - 8}a10 10 0 0 0 0 16M270 ${y - 8}a10 10 0 0 1 0 16" ${net(1.6)}/><path d="M276 ${y}h24" ${net(1.6)}/>`
+  return s
+}
+
+// ---- 7. OEE: ba thanh A, P, Q (sẵn sàng, hiệu suất, chất lượng) nhân lại thành OEE ----
+function veOee(m) {
+  let s = ''
+  const hang = [['A', 0.86], ['P', 0.78], ['Q', 0.94]]
+  hang.forEach(([k, p], i) => {
+    const y = 26 + i * 34
+    s += `<text x="132" y="${y + 14}" font-size="15" font-weight="800" fill="${MUC}">${k}</text>`
+    s += `<rect x="152" y="${y}" width="140" height="18" rx="3" fill="#fff" ${net(1.3)}/><rect x="152" y="${y}" width="${n(140 * p)}" height="18" rx="3" fill="${m.nhat}" ${net(1.3)}/>`
+    if (i < 2) s += `<text x="298" y="${y + 30}" font-size="13" font-weight="700" fill="${MUC_PHU}">×</text>`
+  })
+  s += `<path d="M152 132h140" ${net(2.2)}/>`
+  const ket = hang.reduce((a, [, p]) => a * p, 1)
+  s += `<text x="132" y="158" font-size="15" font-weight="800" fill="${MUC}">=</text>`
+  s += `<rect x="152" y="142" width="140" height="22" rx="3" fill="#fff" ${net(1.4)}/><rect x="152" y="142" width="${n(140 * ket)}" height="22" rx="3" fill="${m.nhan}" ${net(1.4)}/>`
+  return s
+}
+
+// ---- 8. Thị giác máy: camera trên băng tải, vùng nhìn, khung nhận dạng OK / NG trên sản phẩm ----
+function veThiGiac(m) {
+  let s = ''
+  s += `<rect x="196" y="14" width="34" height="24" rx="3" fill="#fff" ${net()}/><path d="M204 38h18v8h-18z" fill="#fff" ${net(1.4)}/><path d="M200 50h26" stroke="${m.nhan}" stroke-width="3" stroke-linecap="round"/>`
+  s += `<path d="M206 52L150 128h126L220 52z" fill="${m.nhat}" opacity=".7"/><path d="M206 52L150 128M220 52l56 76" ${net(1)} stroke-dasharray="4 3"/>`
+  s += `<path d="M150 146h156" ${net(2)}/><path d="M150 160h156" ${net(1.4)}/>`
+  for (const x of [158, 298]) s += `<circle cx="${x}" cy="153" r="7" fill="#fff" ${net(1.4)}/>`
+  for (const [x, ok] of [[164, true], [204, true], [244, false]]) {
+    s += `<rect x="${x}" y="122" width="24" height="24" rx="2" fill="#fff" ${net(1.4)}/>`
+    if (!ok) s += `<path d="M${x + 6} 128l5 6-3 6" fill="none" stroke="${MUC}" stroke-width="1.4" stroke-linecap="round"/>`
+    const mau = ok ? m.nhan : NHOM['du-lieu'].nhan
+    s += `<rect x="${x - 4}" y="118" width="32" height="32" rx="2" fill="none" stroke="${mau}" stroke-width="1.8"/>`
+    s += `<rect x="${x - 4}" y="106" width="${ok ? 19 : 21}" height="12" fill="${mau}"/><text x="${x - 1}" y="115" font-size="8.5" font-weight="800" fill="#fff">${ok ? 'OK' : 'NG'}</text>`
+  }
+  return s
+}
+
+const BIA = [
+  ['co-so-su-dung-nang-luong-trong-diem', 'nang-luong', veTrongDiem, 'TOE', 'kWh · GJ · TOE'],
+  ['doc-bieu-do-phu-tai', 'nang-luong', vePhuTai, 'kW', 'P(t) · 0–24h'],
+  ['lua-chon-diem-do-trong-nha-may', 'nang-luong', veDiemDo, 'kWh', 'M1 · M2 · M3'],
+  ['suat-tieu-hao-nang-luong', 'nang-luong', veSuatTieuHao, 'kWh/t', 'E ÷ Q', 34],
+  ['modbus-rtu-modbus-tcp-thu-thap-du-lieu', 'du-lieu', veModbus, 'Modbus', 'RTU · TCP', 32],
+  ['plc-hmi-scada-vai-tro-va-lua-chon', 'tu-dong-hoa', vePlc, 'PLC', 'HMI · SCADA'],
+  ['oee-cach-tinh-va-sai-lech', 'tu-dong-hoa', veOee, 'OEE', 'A × P × Q'],
+  ['thi-giac-may-kiem-tra-ngoai-quan', 'tu-dong-hoa', veThiGiac, 'OK/NG', 'CV · CNN', 32],
 ]
 
-for (const [ma, ve] of CAC_BAI) {
-  const ten = `bai-viet-${ma}`
-  const v = boVe(ten)
-  // nền: mảng tối liền tràn rộng, quầng sáng xanh phía sau bệ (không dùng các mảng chéo của thẻ lĩnh vực: dừng ở mép 300 nên lộ cạnh
-  // khi ô rộng hơn ảnh); bệ và quầng ngọc dưới bệ như các hình đầu trang
-  const { defs, nen } = nenVaBe(v, 'dau-trang')
-  const canh = ve(v)
-  // Khung ôm cảnh (bệ và vật thể), hiện đủ ở mọi tỉ lệ ô (thẻ 16 : 10, thẻ rộng hàng cuối): nền tối tràn rộng ra ngoài khung,
-  // ô chứa đặt overflow: visible cho svg và tự cắt ở mép ô (TheTin, trang bài)
-  const nenRong = '<rect x="-600" y="-400" width="1500" height="1043" fill="#0B1B3F"/>'
-    + `<ellipse cx="150" cy="110" rx="230" ry="150" fill="url(#${v.id('g-halo2')})"/>`
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 22 300 204" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><style>/* Sinh bởi scripts/ve-hinh-bai-viet.mjs */\n</style>${defs}</defs>${nenRong}${nen}${canh}</svg>\n`
-  fs.writeFileSync(path.join(RA, `${ten}.svg`), svg)
-  console.log(`${ten}.svg  ${svg.length} byte`)
+for (const [ma, nhom, ve, tuKhoa, phu, co] of BIA) {
+  fs.writeFileSync(path.join(RA, `bai-viet-${ma}.svg`), bia(ma, nhom, ve, tuKhoa, phu, co))
+  console.log(`bai-viet-${ma}.svg`)
 }

@@ -40,6 +40,7 @@ Luật:
 | Thẻ chữ | thẻ chỉ có chữ | nền trắng, viền `--mau-vien`, bo `--bo-the`, vạch chỉ thị ngắn trên mép (`.the-chi-thi`) |
 | Thẻ có biểu tượng, tĩnh | thẻ có biểu tượng lục giác, không bấm được | nền trắng, viền mảnh, bo `--bo-the`; KHÔNG vạch chỉ thị, KHÔNG viền năng lượng |
 | Thẻ có ảnh hoặc biểu tượng, bấm được | thẻ dẫn tới trang nội dung | như trên + viền năng lượng khi rê (`VienNangLuong kieu="the"`) |
+| Thẻ lĩnh vực có danh sách hạng mục | Hạng mục theo lĩnh vực (Giải pháp), Các nhóm năng lực (Năng lực) | `TheNhomHangMuc`: đầu thẻ nền `--mau-nen-muc-chon-1` (biểu tượng, tên, số hạng mục, mũi tên), câu mô tả nếu có, danh sách hạng mục có biểu tượng nhỏ; các thẻ cùng hàng thẳng hàng |
 | Thẻ liên kết trang | dẫn sang trang khác của site (Tài liệu, Hỗ trợ, Câu hỏi thường gặp…) | `TheLienKet`: biểu tượng 44px, tên, mô tả, mũi tên; rê thì nhấc nhẹ, viền xanh |
 | Bảng số liệu | thông số kỹ thuật, cổng kết nối | `table.bang`, hàng tiêu đề nền xám, đường kẻ ngang mảnh |
 | Danh sách dạng bảng | danh mục có hai trường (hãng / model) | khung trắng viền mảnh, hàng tiêu đề cột chữ hoa nhỏ nền xám, mỗi mục một hàng kẻ ngang; hàng "khác" nền xám có dấu cộng |
@@ -104,6 +105,11 @@ Thành phần nội dung (các yếu tố của ISO 50001, các cấp ISA-95) kh
 
 - Ba cột 01/02/03 mở đầu trang Giới thiệu: số có cờ, căn đều (chủ dự án chọn).
 - Ba thẻ Cam kết (Giới thiệu): nền vàng nhạt, biểu tượng lục giác hổ phách — một điểm nhấn riêng của trang.
+- Thẻ cam kết Bảo hành (Hỗ trợ và bảo hành): phần trái nền `--mau-nen-muc-chon-1` có khiên bảo hành lớn (bản sáng), tên xanh chủ đạo;
+  phần phải mỗi câu một dòng có dấu tích tròn. Một điểm nhấn riêng của trang (chủ dự án: "đúng chất bảo hành").
+- Ảnh bìa bài Kiến thức (`scripts/ve-hinh-bai-viet.mjs`): bìa theo từ khóa, kiểu bản vẽ kỹ thuật — nền giấy ấm có lưới ô, nét mực
+  `#0B1B3F`, từ khóa lớn là ký hiệu kỹ thuật (kW, OEE…, đọc được ở cả vi và en). Màu nhấn theo nhóm chủ đề: năng lượng hổ phách, tự
+  động hóa và sản xuất xanh ngọc, truyền thông dữ liệu san hô. Không ghi số liệu trên bìa. Có chủ ý khác màu chung của site.
 - Phạm vi cung cấp (dấu tích tròn) và Kết quả bàn giao (ô vuông có dấu tích) ở trang hạng mục: hai ký hiệu khác nhau có chủ ý — phạm
   vi là việc DTS làm, kết quả là hồ sơ, hạng mục bàn giao.
 
@@ -128,6 +134,9 @@ tiêu đề nền `--mau-nen-phu`, đường mảnh `--mau-vien-bang`, cột đ�
 
 ## 11. Lịch sử
 
+- 21/12/2026: thẻ lĩnh vực dùng chung `TheNhomHangMuc` cho Giải pháp và Năng lực (mục 3); thẻ ý Tổng quan, Nhu cầu về nền trắng
+  theo mục 3 (trước nền xám nhạt), giữ vạch chỉ thị; thẻ cam kết Bảo hành, ảnh bìa bài theo từ khóa
+  (mục 9).
 - 20/12/2026: lập file; áp toàn site (xem `ra-soat-bo-cuc-12-2026.md`, đợt 2).
 - 20/12/2026 (đợt 4): nhãn phụ trang con xanh chủ đạo (mục 1); liên kết giá trị trong danh sách thông tin (mục 10).
 - 20/12/2026 (đợt 3): thêm mục 10; thêm nhãn phụ trang con (mục 1); bỏ `.tu-kiem-tra` khỏi danh sách căn đều (mục 7).

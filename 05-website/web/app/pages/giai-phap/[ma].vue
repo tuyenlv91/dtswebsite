@@ -461,7 +461,8 @@ const soCotY = (n: number) => (n % 3 === 0 ? 3 : Math.min(2, n))
   display: flex;
   flex-direction: column;
   padding: var(--k-5);
-  background: var(--mau-nen-phu);
+  /* 21/12/2026 (chủ dự án chọn): nền trắng theo quy ước thẻ chữ, giữ vạch chỉ thị — trước nền xám nhạt, lệch quy ước */
+  background: var(--mau-trang);
   border: 1px solid var(--mau-vien);
   border-radius: var(--bo-the);
 }
