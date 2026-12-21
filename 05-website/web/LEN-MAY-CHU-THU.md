@@ -4,8 +4,22 @@ Soạn 21/12/2026. Dùng file này cho lần đưa bản thử lên máy chủ �
 `TRIEN-KHAI-UBUNTU.md` (SSH, tường lửa, swap, múi giờ) đã làm xong nên không nhắc lại ở đây. `TRIEN-KHAI-UBUNTU.md` vẫn giữ làm tài liệu
 đầy đủ cho giai đoạn chạy thật.
 
+Tên miền: **`dts-tech.vn`** (địa chỉ chính, khớp mã QR đã in); `www.dts-tech.vn` tự chuyển về đó. Website chạy ở chế độ **bản thử**:
+hiện cả trang nháp và chỗ `[ngoặc vuông]`, chặn Google lập chỉ mục. Khi nội dung đã duyệt hết, chuyển sang chạy thật theo mục cuối.
+
 Cách làm: mở SSH vào máy chủ, **chép từng khung lệnh, dán, Enter**, so kết quả với dòng "Đúng khi". Khác thì dừng, gửi kết quả cho Claude.
-Chỗ viết `<…>` là giá trị phải tự điền.
+
+## ⚠ Chỗ bạn phải tự sửa trước khi dán
+
+Chỉ có 3 chỗ. Mỗi chỗ trong bài đều có dòng **⚠ SỬA** ngay trên khung lệnh; dán nguyên văn mà chưa sửa thì lệnh sai hoặc lộ giá trị mẫu.
+
+| Chỗ | Ở bước | Thay bằng |
+|---|---|---|
+| `<IP máy chủ>` | 0c (Cloudflare) | địa chỉ IPv4 của máy chủ, ví dụ `103.x.x.x` |
+| `<mat-khau-trang-quan-tri>` | 4 (trong `nano`) | mật khẩu dài, khó đoán để vào `/quan-tri/tai-lieu` |
+| `<email-quan-tri>` | 7c (certbot) | email nhận thư báo chứng chỉ HTTPS sắp hết hạn |
+
+Mọi chỗ khác (tên miền, thư mục, khóa bí mật) đã điền sẵn hoặc tạo tự động.
 
 ## Không đụng gì của team kia
 
@@ -33,13 +47,18 @@ Muốn gỡ hẳn website DTS khỏi máy: bước 9, máy trở lại như trư
 git -C F:\DEV\DTS\website push origin master
 ```
 
-**b) Chọn tên miền cho bản thử**, ví dụ `beta.dts-tech.vn` (không dùng `dts-tech.vn` khi đang có website cũ, không dùng `dev.dts-tech.vn`).
+**b) Tên miền:** `dts-tech.vn` và `www.dts-tech.vn` (đã chốt, không cần chọn).
 
-**c) Trỏ tên miền về máy chủ:** Cloudflare → `dts-tech.vn` → DNS → Add record:
+**c) Trỏ tên miền về máy chủ:** Cloudflare → `dts-tech.vn` → DNS → Add record, thêm 2 bản ghi:
+
+> **⚠ SỬA:** thay `<IP máy chủ>` bằng IPv4 của máy chủ (cả 2 dòng).
 
 | Type | Name | IPv4 address | Proxy status |
 |---|---|---|---|
-| A | `beta` | `<IP máy chủ>` | **DNS only** (đám mây xám) |
+| A | `@` | `<IP máy chủ>` | **DNS only** (đám mây xám) |
+| A | `www` | `<IP máy chủ>` | **DNS only** (đám mây xám) |
+
+Không sửa, không xóa các bản ghi khác (`MX`, `TXT`… của thư điện tử).
 
 ---
 
@@ -113,13 +132,12 @@ sudo -u dts-website git -C /srv/dts-website/repo log -1 --oneline
 
 ## Bước 4. File cấu hình `.env`
 
-Thay `beta.dts-tech.vn` ở dòng đầu bằng tên miền đã chọn, rồi dán cả khung. Hai khóa bí mật được tạo ngẫu nhiên tự động.
+Dán nguyên khung. Hai khóa bí mật được tạo ngẫu nhiên tự động.
 
 ```bash
-TEN=beta.dts-tech.vn
 B1=$(openssl rand -hex 32); B2=$(openssl rand -hex 32)
 sudo -u dts-website tee /srv/dts-website/repo/05-website/web/.env >/dev/null <<EOF
-SITE_URL=https://$TEN
+SITE_URL=https://dts-tech.vn
 STUDIO_REPO_OWNER=tuyenlv91
 STUDIO_REPO_NAME=dtswebsite
 STUDIO_REPO_BRANCH=master
@@ -136,8 +154,14 @@ sudo chmod 600 /srv/dts-website/repo/05-website/web/.env
 sudo -u dts-website -H nano /srv/dts-website/repo/05-website/web/.env
 ```
 
-Trong `nano`: sửa `<mat-khau-trang-quan-tri>` thành mật khẩu dài, khó đoán (dùng để vào `/quan-tri/tai-lieu`). Lưu: Ctrl+O, Enter;
-thoát: Ctrl+X.
+> **⚠ SỬA:** lệnh cuối mở `nano`. Sửa dòng `NUXT_QUAN_TRI_MAT_KHAU=<mat-khau-trang-quan-tri>`: thay cả `<mat-khau-trang-quan-tri>`
+> (gồm hai dấu `<` `>`) bằng mật khẩu dài, khó đoán, dùng để vào `/quan-tri/tai-lieu`. Lưu: Ctrl+O, Enter; thoát: Ctrl+X.
+
+Kiểm đã sửa (lệnh in `0` là đúng):
+
+```bash
+sudo grep -c '<mat-khau' /srv/dts-website/repo/05-website/web/.env
+```
 
 Thư của biểu mẫu liên hệ (`NUXT_LIEN_HE_SMTP_…`) và khóa GitHub của trang quản trị chưa cần cho bản thử; thêm sau theo `QUAN-TRI.md`
 rồi gõ `dts restart`.
@@ -317,53 +341,60 @@ Báo `LỖI dựng`: gửi Claude kết quả của `tail -n 40 /srv/dts-website
 
 ## Bước 7. Nối tên miền, HTTPS
 
-Mọi khung lệnh bước này bắt đầu bằng dòng `TEN=…`: thay bằng tên miền đã chọn ở bước 0.
+**Đã làm bước 4 với tên miền khác** (ví dụ `beta.dts-tech.vn`)? Đổi sang `dts-tech.vn` rồi dựng lại (khoảng 10 phút); làm lần đầu theo
+bài này thì bỏ qua khung này:
+
+```bash
+sudo sed -i 's|^SITE_URL=.*|SITE_URL=https://dts-tech.vn|' /srv/dts-website/repo/05-website/web/.env
+sudo grep '^SITE_URL' /srv/dts-website/repo/05-website/web/.env
+dts update
+```
+
+Đúng khi: in `SITE_URL=https://dts-tech.vn`, rồi `Đã chạy bản …`.
 
 **a) Kiểm tên miền đã trỏ về máy chủ:**
 
 ```bash
-TEN=beta.dts-tech.vn
-getent hosts $TEN
+getent hosts dts-tech.vn; getent hosts www.dts-tech.vn
 ```
 
-Đúng khi: in IP máy chủ. Chưa ra thì đợi 5 phút, thử lại.
+Đúng khi: cả hai dòng in IP máy chủ. Chưa ra thì đợi 5 phút, thử lại.
 
 **b) Mở cổng 80 cho tên miền DTS để xin chứng chỉ:**
 
 ```bash
-TEN=beta.dts-tech.vn
 sudo install -d -m 755 /var/www/dts-website-acme
 sudo tee /etc/nginx/sites-available/dts-website >/dev/null <<'EOF'
 server {
     listen 80;
-    server_name TEN_MIEN;
+    server_name dts-tech.vn www.dts-tech.vn;
     location /.well-known/acme-challenge/ { root /var/www/dts-website-acme; }
     location / { return 404; }
 }
 EOF
-sudo sed -i "s/TEN_MIEN/$TEN/g" /etc/nginx/sites-available/dts-website
 sudo ln -sfn /etc/nginx/sites-available/dts-website /etc/nginx/sites-enabled/dts-website
 sudo nginx -t && sudo systemctl reload nginx || { sudo rm -f /etc/nginx/sites-enabled/dts-website; echo "LOI: da go cau hinh DTS, nginx giu nhu cu"; }
 ```
 
 Đúng khi: in `syntax is ok` và `test is successful`. In `LOI: …`: cấu hình DTS đã tự gỡ, nginx giữ như cũ; gửi kết quả cho Claude.
 
-**c) Xin chứng chỉ HTTPS** (chỉ cho tên miền DTS; tự gia hạn, gia hạn xong tự nạp lại nginx):
+**c) Xin chứng chỉ HTTPS** (một chứng chỉ cho cả hai tên; tự gia hạn, gia hạn xong tự nạp lại nginx):
+
+> **⚠ SỬA:** thay `<email-quan-tri>` bằng email của bạn (bỏ cả hai dấu `<` `>`), ví dụ `-m ten@dts-tech.vn`. Let's Encrypt gửi thư
+> vào đây khi chứng chỉ sắp hết hạn mà chưa gia hạn được.
 
 ```bash
-TEN=beta.dts-tech.vn
-sudo certbot certonly --webroot -w /var/www/dts-website-acme -d $TEN \
+sudo certbot certonly --webroot -w /var/www/dts-website-acme -d dts-tech.vn -d www.dts-tech.vn \
      --deploy-hook "systemctl reload nginx" -m <email-quan-tri> --agree-tos --no-eff-email
 ```
 
-Đúng khi: in `Successfully received certificate`.
+Đúng khi: in `Successfully received certificate`. In `No such file or directory` hoặc `syntax error`: chưa thay `<email-quan-tri>`.
 
-**d) Cấu hình đầy đủ: HTTPS, chuyển tới website, trang 404 khi website đang khởi động lại:**
+**d) Cấu hình đầy đủ: HTTPS, `www` và `http://` chuyển về `https://dts-tech.vn`, trang 404 khi website đang khởi động lại:**
 
 ```bash
-TEN=beta.dts-tech.vn
 sudo tee /etc/nginx/sites-available/dts-website >/dev/null <<'EOF'
-# Website DTS (LEN-MAY-CHU-THU.md). Chỉ nhận tên miền TEN_MIEN.
+# Website DTS (LEN-MAY-CHU-THU.md). Chỉ nhận dts-tech.vn và www.dts-tech.vn.
 map $uri $dts_trang_404 {
     ~^/en(/|$)  /en/404.html;
     default     /404.html;
@@ -374,15 +405,22 @@ upstream dts_node {
 }
 server {
     listen 80;
-    server_name TEN_MIEN;
+    server_name dts-tech.vn www.dts-tech.vn;
     location /.well-known/acme-challenge/ { root /var/www/dts-website-acme; }
-    location / { return 301 https://TEN_MIEN$request_uri; }
+    location / { return 301 https://dts-tech.vn$request_uri; }
 }
 server {
     listen 443 ssl;
-    server_name TEN_MIEN;
-    ssl_certificate     /etc/letsencrypt/live/TEN_MIEN/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/TEN_MIEN/privkey.pem;
+    server_name www.dts-tech.vn;
+    ssl_certificate     /etc/letsencrypt/live/dts-tech.vn/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/dts-tech.vn/privkey.pem;
+    return 301 https://dts-tech.vn$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name dts-tech.vn;
+    ssl_certificate     /etc/letsencrypt/live/dts-tech.vn/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/dts-tech.vn/privkey.pem;
 
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
@@ -430,7 +468,6 @@ server {
     error_page 404 $dts_trang_404;
 }
 EOF
-sudo sed -i "s/TEN_MIEN/$TEN/g" /etc/nginx/sites-available/dts-website
 sudo nginx -t && sudo systemctl reload nginx || { sudo rm -f /etc/nginx/sites-enabled/dts-website; echo "LOI: da go cau hinh DTS, nginx giu nhu cu"; }
 ```
 
@@ -440,20 +477,19 @@ của team kia không ảnh hưởng); gửi kết quả cho Claude.
 **e) Trang "tạm dừng" dùng khi gõ `dts stop`:**
 
 ```bash
-TEN=beta.dts-tech.vn
 sudo tee /etc/nginx/sites-available/dts-website-off >/dev/null <<'EOF'
 # Website DTS đang TẮT (dts stop). Bật lại: dts start
 server {
     listen 80;
-    server_name TEN_MIEN;
+    server_name dts-tech.vn www.dts-tech.vn;
     location /.well-known/acme-challenge/ { root /var/www/dts-website-acme; }
-    location / { return 301 https://TEN_MIEN$request_uri; }
+    location / { return 301 https://dts-tech.vn$request_uri; }
 }
 server {
     listen 443 ssl;
-    server_name TEN_MIEN;
-    ssl_certificate     /etc/letsencrypt/live/TEN_MIEN/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/TEN_MIEN/privkey.pem;
+    server_name dts-tech.vn www.dts-tech.vn;
+    ssl_certificate     /etc/letsencrypt/live/dts-tech.vn/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/dts-tech.vn/privkey.pem;
     default_type text/html;
     charset utf-8;
     location / {
@@ -462,29 +498,34 @@ server {
     }
 }
 EOF
-sudo sed -i "s/TEN_MIEN/$TEN/g" /etc/nginx/sites-available/dts-website-off
 ```
+
+Trang tạm dừng ghi Hotline `0985.858.079`; số khác thì sửa trong khung trên trước khi dán.
 
 ---
 
 ## Bước 8. Kiểm
 
 ```bash
-TEN=beta.dts-tech.vn
 dts status
-curl -s -o /dev/null -w '%{http_code}\n' https://$TEN/
-curl -s https://$TEN/robots.txt
+curl -s -o /dev/null -w '%{http_code}\n' https://dts-tech.vn/
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://www.dts-tech.vn/
+curl -s https://dts-tech.vn/robots.txt
 ```
 
-Đúng khi: `dts status` in `active`, `vào được website`, `mã 200`; lệnh `curl` thứ nhất in `200`; `robots.txt` có dòng
-`Disallow: /` (bản thử không lên Google).
+Đúng khi:
 
-Mở trình duyệt: `https://beta.dts-tech.vn` (tên miền đã chọn). Thử một vòng tắt, bật: `dts stop` → tải lại trang, thấy "đang tạm dừng" →
-`dts start` → website như cũ.
+- `dts status` in `active`, `vào được website`, `mã 200`;
+- `curl` thứ nhất in `200`; thứ hai in `301 https://dts-tech.vn/`;
+- `robots.txt` có dòng `Disallow: /` (bản thử chưa lên Google).
+
+Mở trình duyệt: `https://dts-tech.vn`. Thử một vòng tắt, bật: `dts stop` → tải lại trang, thấy "đang tạm dừng" → `dts start` → website
+như cũ.
 
 Kiểm ứng dụng của team kia vẫn chạy: mở trang của họ trên trình duyệt như mọi khi.
 
-Bản thử không khóa mật khẩu: ai có địa chỉ đều xem được, kể cả bản nháp. Chỉ gửi địa chỉ cho người cần xem.
+Bản thử không khóa mật khẩu: ai vào `dts-tech.vn` đều xem được, kể cả trang nháp và chỗ `[ngoặc vuông]`. Mã QR trên tem, catalogue
+cũng trỏ về đây.
 
 ---
 
@@ -509,15 +550,32 @@ Bản thử không khóa mật khẩu: ai có địa chỉ đều xem được, 
 Trả máy chủ về như trước khi cài, không đụng phần của team kia:
 
 ```bash
-TEN=beta.dts-tech.vn
 sudo rm -f /etc/nginx/sites-enabled/dts-website
 sudo nginx -t && sudo systemctl reload nginx
 sudo systemctl disable --now dts-website
 sudo rm -f /etc/systemd/system/dts-website.service /usr/local/bin/dts /etc/nginx/sites-available/dts-website /etc/nginx/sites-available/dts-website-off
 sudo systemctl daemon-reload
-sudo certbot delete --cert-name $TEN
+sudo certbot delete --cert-name dts-tech.vn
 sudo userdel dts-website
 sudo rm -rf /srv/dts-website /srv/dts-website/releases /var/lib/dts-website /var/www/dts-website-acme
 ```
 
-Sau đó xóa bản ghi `beta` trên Cloudflare và Deploy key `dts-website-server` trên GitHub.
+Sau đó xóa 2 bản ghi `A` (`@`, `www`) trên Cloudflare và Deploy key `dts-website-server` trên GitHub.
+
+---
+
+## Chuyển sang chạy thật (khi nội dung đã duyệt hết)
+
+Chạy thật: chỉ hiện trang đã duyệt, Google được lập chỉ mục, có `sitemap.xml`.
+
+1. Trên máy Windows: `npm run san-sang` (thư mục `05-website/web`) không còn dòng nào; đẩy mã lên GitHub.
+2. Trên máy chủ:
+
+```bash
+echo 'DTS_CHE_DO=chay-that' | sudo -u dts-website tee -a /srv/dts-website/repo/05-website/web/.env
+dts update
+curl -s https://dts-tech.vn/robots.txt
+```
+
+Đúng khi: `Đã chạy bản …`; `robots.txt` có `Allow: /`. Báo `LỖI dựng`: trang đã duyệt còn `[ngoặc vuông]`; website vẫn chạy bản cũ,
+gửi Claude kết quả `tail -n 40 /srv/dts-website/build.log`.
