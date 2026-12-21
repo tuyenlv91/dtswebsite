@@ -242,7 +242,7 @@ case "${1:-}" in
     fi
     # Giữ bản đang chạy và 2 bản trước, xóa bản cũ hơn
     HT=$(readlink -f "$BANS/current")
-    ls -1dt "$BANS"/20* | grep -vxF "$HT" | tail -n +3 | xargs -r rm -rf
+    ls -1dt "$BANS"/20* | grep -vxF "$HT" | tail -n +3 | xargs -r rm -rf || true
     echo "Đã chạy bản $MA." ;;
   restart)
     systemctl restart dts-website
