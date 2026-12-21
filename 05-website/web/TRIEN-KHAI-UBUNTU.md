@@ -6,6 +6,9 @@ cụ thể cho máy đó. Giải thích sâu từng phần (vì sao chọn cách
 
 Chỗ viết `<…>` là giá trị phải tự điền. Lệnh có `sudo` chạy trên máy chủ; lệnh ghi "trên máy Windows" chạy ở máy dựng hiện nay.
 
+**Đưa bản thử lên máy chủ dùng chung: làm theo `LEN-MAY-CHU-THU.md`** (bản ngắn, chỉ các bước cần, cách ly với ứng dụng của
+team kia). File này giữ làm tài liệu đầy đủ cho giai đoạn chạy thật.
+
 **Máy chủ dùng chung (cập nhật 21/12/2026):** máy chủ đã chạy ứng dụng của team khác. Website DTS cài tách riêng: Node riêng ở
 `/opt/node22`, cổng nội bộ `3100`, file nginx riêng, không xóa hay sửa gì của team kia (mục 3.0). Bật, tắt, chạy lại, cập nhật bằng
 một lệnh gọn `dts` (mục 9.2).
