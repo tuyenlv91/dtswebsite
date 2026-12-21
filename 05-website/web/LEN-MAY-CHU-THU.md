@@ -237,6 +237,7 @@ doi_nginx() {
 
 case "${1:-}" in
   update)
+    echo "Đang lấy mã mới từ GitHub..."
     TRUOC=$(la_dts git -C "$KHO" rev-parse HEAD)
     la_dts git -C "$KHO" fetch --quiet origin "$NHANH"
     la_dts git -C "$KHO" merge --ff-only --quiet "origin/$NHANH"
@@ -250,13 +251,16 @@ case "${1:-}" in
          runuser -u dts-website -- env HOME=/srv/dts-website CAI=$CAI BAN="$BAN" bash -c '
            cd /srv/dts-website/repo/05-website/web
            [ "$CAI" = 1 ] && { npm ci --no-audit --no-fund || exit 1; }
-           env -u DEBUG NODE_OPTIONS=--max-old-space-size=1536 DTS_THU_MUC_RA="$BAN" nice -n 10 npm run build' >"$NHAT_KY_DUNG" 2>&1 \
+           env -u DEBUG NODE_OPTIONS=--max-old-space-size=1536 DTS_THU_MUC_RA="$BAN" timeout 45m nice -n 10 npm run build' \
+         </dev/null >"$NHAT_KY_DUNG" 2>&1 \
        || [ ! -f "$BAN/server/index.mjs" ]; then
       rm -rf "$BAN"; echo "LỖI dựng: website vẫn chạy bản cũ. Xem: tail -n 40 $NHAT_KY_DUNG"; exit 1
     fi
+    echo "Dựng xong. Đang chuyển sang bản mới..."
     CU=$(readlink -f "$BANS/current" 2>/dev/null || true)
     ln -sfn "$BAN" "$BANS/current"
-    systemctl restart dts-website
+    timeout 120 systemctl restart dts-website || echo "Khởi động lại quá 2 phút, vẫn kiểm tiếp..."
+    echo "Đang chờ website trả lời (tối đa 4 phút)..."
     if ! cho_chay; then
       echo "LỖI: bản $MA không chạy được."
       if [ -n "$CU" ] && [ -d "$CU" ]; then
