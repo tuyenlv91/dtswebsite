@@ -6,6 +6,10 @@ cụ thể cho máy đó. Giải thích sâu từng phần (vì sao chọn cách
 
 Chỗ viết `<…>` là giá trị phải tự điền. Lệnh có `sudo` chạy trên máy chủ; lệnh ghi "trên máy Windows" chạy ở máy dựng hiện nay.
 
+**Máy chủ dùng chung (cập nhật 21/12/2026):** máy chủ đã chạy ứng dụng của team khác. Website DTS cài tách riêng: Node riêng ở
+`/opt/node22`, cổng nội bộ `3100`, file nginx riêng, không xóa hay sửa gì của team kia (mục 3.0). Bật, tắt, chạy lại, cập nhật bằng
+một lệnh gọn `dts` (mục 9.2).
+
 **Chưa chạy thử trên Ubuntu 26.04 thật.** Các lệnh đã đối chiếu với mã của website và với cách chạy đã thử trên máy Windows (bản thử
 cổng 3300, dev.dts-tech.vn). Phần riêng của Ubuntu 26.04 ghi ở mục 12; gặp lỗi thì xem mục 11 trước.
 
@@ -16,13 +20,13 @@ cổng 3300, dev.dts-tech.vn). Phần riêng của Ubuntu 26.04 ghi ở mục 12
 | 0 | Chuẩn bị trước khi đụng máy chủ | Chủ dự án (+ Claude) | 30 phút |
 | 1 | Vào máy chủ lần đầu, khóa SSH, tường lửa | Chủ dự án | 30 phút |
 | 2 | Bộ nhớ đệm (swap), múi giờ, cập nhật tự động | Chủ dự án | 10 phút |
-| 3 | Cài Node 22, git, nginx, certbot | Chủ dự án | 15 phút |
+| 3 | Kiểm máy chủ dùng chung; cài Node 22 riêng, git, nginx, certbot | Chủ dự án | 15 phút |
 | 4 | Người dùng riêng, thư mục, lấy mã từ GitHub | Chủ dự án | 15 phút |
 | 5 | Điền `.env` | Chủ dự án | 20 phút |
 | 6 | Dựng lần đầu | Chủ dự án | 10–20 phút |
 | 7 | Chạy website như dịch vụ (systemd) | Chủ dự án | 10 phút |
 | 8 | Tên miền, nginx, HTTPS | Chủ dự án | 30 phút |
-| 9 | Tự cập nhật khi có commit mới | Chủ dự án | 15 phút |
+| 9 | Tự cập nhật khi có commit mới; lệnh gọn `dts` (bật, tắt, chạy lại) | Chủ dự án | 20 phút |
 | 10 | Kiểm sau khi lên | Chủ dự án | 20 phút |
 | 11 | Sự cố thường gặp và cách xử lý | — | — |
 | 12 | Điểm riêng của Ubuntu 26.04 và máy 2 GB | — | — |
@@ -172,7 +176,7 @@ sudo ufw status            # OpenSSH, 80, 443: ALLOW
 sudo apt install -y fail2ban    # chặn IP dò mật khẩu SSH; cấu hình mặc định đủ dùng
 ```
 
-Nếu nhà cung cấp có **tường lửa ngoài** (trên trang quản lý máy chủ), mở 22, 80, 443 ở đó nữa. Cổng 3000 của website **không** mở ra ngoài.
+Nếu nhà cung cấp có **tường lửa ngoài** (trên trang quản lý máy chủ), mở 22, 80, 443 ở đó nữa. Cổng 3100 của website **không** mở ra ngoài.
 
 ---
 
@@ -218,38 +222,53 @@ Thỉnh thoảng (mỗi tháng) vào máy chạy `sudo apt update && sudo apt fu
 
 ## 3. Cài Node 22, git, nginx, certbot
 
-### 3.1. Node 22
+### 3.0. Máy chủ đang chạy ứng dụng của team khác: kiểm trước
 
-Website cần **Node 22, bản từ 22.13 trở lên** (dùng `node:sqlite` không cần cờ; máy dựng hiện dùng 22.23). Không dùng Node 20; Node 24
-chưa thử.
+Website DTS cài **tách riêng**, không đụng phần của team kia:
 
-Cách 1 — kho NodeSource (tự nhận bản vá qua `apt upgrade`):
+| Phần | Website DTS dùng | Vì sao |
+|---|---|---|
+| Node | bản riêng ở `/opt/node22`; không thay `/usr/bin/node` | ứng dụng kia có thể cần bản Node khác |
+| Cổng nội bộ | `3100` (không dùng 3000) | 3000 hay bị ứng dụng khác dùng |
+| nginx | file riêng `sites-available/dts-web`, chỉ nhận tên miền của DTS; không xóa `default` hay file của team kia | không làm hỏng trang của họ |
+| Người dùng, thư mục | `dts-web`, `/srv/dts`, `/srv/dts-ban`, `/var/lib/dts-web` | tách quyền, tách dữ liệu |
+
+Các lệnh chỉ đọc, không đổi gì:
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_22.x -o /tmp/nodesource.sh
-sudo bash /tmp/nodesource.sh
-sudo apt install -y nodejs
-node -v          # v22.x (x ≥ 13)
-which node       # /usr/bin/node
+uname -m                                       # x86_64 (aarch64: ở 3.1 thay linux-x64 bằng linux-arm64)
+which node && node -v                          # Node của team kia (nếu có) — giữ nguyên
+sudo ss -ltnp | grep -E ':(80|443|3100)\b'     # 80, 443: nginx; KHÔNG được có dòng :3100
+ls -l /etc/nginx/sites-enabled/                # file nginx đang bật (của team kia)
+free -h; df -h /                               # RAM, swap, đĩa trống
 ```
 
-Nếu bước `nodesource.sh` báo không hỗ trợ Ubuntu 26.04 (bản Ubuntu mới, NodeSource có thể chưa liệt kê), dùng cách 2.
+- Có dòng `:3100`: chọn cổng khác (ví dụ 3200) và thay `3100` ở mọi chỗ trong file này.
+- Cổng 80/443 không phải `nginx` giữ (team kia dùng Caddy, Traefik, Docker…), hay chưa cài nginx: **dừng lại, gửi kết quả cho Claude**
+  — cách nối tên miền sẽ khác mục 8.
+- `free -h` cột `used` đã quá 1 GB, hoặc chưa có dòng `Swap` 2 GB: gửi kết quả cho Claude trước khi dựng (mục 6 cần khoảng 1,5 GB).
+- `df -h /` còn dưới 5 GB: dọn trước (mỗi bản dựng khoảng 150 MB, `node_modules` khoảng 600 MB).
 
-Cách 2 — bản chính thức từ nodejs.org (tự cập nhật bằng tay, mục 13.6):
+### 3.1. Node 22 riêng cho website
+
+Website cần **Node 22, bản từ 22.13 trở lên** (dùng `node:sqlite` không cần cờ). Cài bản chính thức từ nodejs.org vào `/opt/node22`,
+**không** tạo liên kết vào `/usr/bin` để không đổi Node của ứng dụng khác:
 
 ```bash
 cd /tmp
 BAN=$(curl -fsSL https://nodejs.org/dist/latest-v22.x/SHASUMS256.txt | grep -o 'node-v22[^ ]*-linux-x64.tar.xz' | head -1)
 curl -fsSLO https://nodejs.org/dist/latest-v22.x/$BAN
 curl -fsSL https://nodejs.org/dist/latest-v22.x/SHASUMS256.txt | grep " $BAN\$" | sha256sum -c -     # phải ra: OK
-sudo mkdir -p /opt/node && sudo tar -xJf $BAN -C /opt/node --strip-components=1
-sudo ln -sf /opt/node/bin/node /usr/bin/node
-sudo ln -sf /opt/node/bin/npm /usr/bin/npm
-sudo ln -sf /opt/node/bin/npx /usr/bin/npx
-node -v && npm -v
+sudo mkdir -p /opt/node22 && sudo tar -xJf $BAN -C /opt/node22 --strip-components=1
+/opt/node22/bin/node -v          # v22.x (x ≥ 13)
 ```
 
-Không dùng gói `nodejs` có sẵn của Ubuntu trừ khi `apt-cache policy nodejs` cho bản 22.13 trở lên.
+Dịch vụ (mục 7) và script cập nhật (mục 9) đã ghi sẵn đường dẫn này. Khi gõ tay lệnh `npm` của website (mục 6), dán trước dòng này
+một lần mỗi lần đăng nhập:
+
+```bash
+P=PATH=/opt/node22/bin:/usr/local/bin:/usr/bin:/bin
+```
 
 ### 3.2. Các gói còn lại
 
@@ -257,6 +276,8 @@ Không dùng gói `nodejs` có sẵn của Ubuntu trừ khi `apt-cache policy no
 sudo apt install -y git nginx certbot python3-certbot-nginx apache2-utils curl
 nginx -v            # 1.25 trở lên (cấu hình dùng "http2 on;")
 ```
+
+Gói nào team kia đã cài thì `apt` bỏ qua, không cài lại.
 
 `apache2-utils` chỉ để có lệnh `htpasswd` (mật khẩu giai đoạn 1); không cài máy chủ Apache.
 
@@ -312,7 +333,7 @@ Kho khoảng 250 MB; trên HDD mất vài phút.
 cd /srv/dts/kho/05-website/web
 sudo -u dts-web cp .env.example .env
 sudo chmod 600 .env
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"     # chạy 2 lần, lấy 2 chuỗi cho 2 dòng BI_MAT, SESSION_SECRET
+/opt/node22/bin/node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"     # chạy 2 lần, lấy 2 chuỗi cho 2 dòng BI_MAT, SESSION_SECRET
 sudo -u dts-web nano .env
 ```
 
@@ -328,7 +349,7 @@ STUDIO_REPO_BRANCH=master                    # trùng nhánh chạy
 
 # --- Máy chủ (đọc lúc CHẠY: đổi thì chỉ cần khởi động lại) ---
 HOST=127.0.0.1
-PORT=3000
+PORT=3100                                    # cổng riêng của DTS (mục 3.0)
 NUXT_LIEN_HE_TIN_PROXY=true
 NUXT_LIEN_HE_SO_PROXY=1
 NUXT_LIEN_HE_TEP_LUU=/var/lib/dts-web/lien-he.sqlite
@@ -366,9 +387,10 @@ NUXT_STUDIO_AUTH_SESSION_SECRET=<chuỗi ngẫu nhiên 2>
 
 ```bash
 cd /srv/dts/kho/05-website/web
-sudo -u dts-web npm ci --no-audit --no-fund          # 3–10 phút trên HDD
+P=PATH=/opt/node22/bin:/usr/local/bin:/usr/bin:/bin      # đã dán ở 3.1 thì bỏ qua
+sudo -u dts-web env $P npm ci --no-audit --no-fund          # 3–10 phút trên HDD
 BAN=/srv/dts-ban/$(date +%Y%m%d-%H%M%S)-$(git -C /srv/dts/kho rev-parse --short HEAD)
-sudo -u dts-web env -u DEBUG NODE_OPTIONS=--max-old-space-size=1536 DTS_THU_MUC_RA="$BAN" npm run build
+sudo -u dts-web env -u DEBUG $P NODE_OPTIONS=--max-old-space-size=1536 DTS_THU_MUC_RA="$BAN" npm run build
 ls "$BAN/server/index.mjs" "$BAN/public/index.html" "$BAN/public/en/404.html"     # đủ 3 file
 sudo -u dts-web ln -sfn "$BAN" /srv/dts-ban/hien-tai
 ```
@@ -379,8 +401,8 @@ bình thường).
 Thử chạy tay trước khi làm dịch vụ:
 
 ```bash
-sudo -u dts-web bash -c 'cd /srv/dts/kho/05-website/web && node --env-file=.env /srv/dts-ban/hien-tai/server/index.mjs' &
-sleep 5; curl -sI http://127.0.0.1:3000/ | head -1      # HTTP/1.1 200 OK
+sudo -u dts-web bash -c 'cd /srv/dts/kho/05-website/web && /opt/node22/bin/node --env-file=.env /srv/dts-ban/hien-tai/server/index.mjs' &
+sleep 5; curl -sI http://127.0.0.1:3100/ | head -1      # HTTP/1.1 200 OK
 kill %1
 ```
 
@@ -401,7 +423,8 @@ User=dts-web
 Group=dts-web
 WorkingDirectory=/srv/dts/kho/05-website/web
 Environment=NODE_ENV=production
-ExecStart=/usr/bin/node --env-file=/srv/dts/kho/05-website/web/.env /srv/dts-ban/hien-tai/server/index.mjs
+Environment=PATH=/opt/node22/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/opt/node22/bin/node --env-file=/srv/dts/kho/05-website/web/.env /srv/dts-ban/hien-tai/server/index.mjs
 Restart=always
 RestartSec=3
 NoNewPrivileges=true
@@ -419,8 +442,8 @@ EOF
 sudo systemctl daemon-reload
 sudo systemctl enable --now dts-web
 systemctl status dts-web --no-pager | head -5         # active (running)
-curl -sI http://127.0.0.1:3000/ | head -1             # HTTP/1.1 200 OK
-curl -s http://127.0.0.1:3000/kien-thuc -o /dev/null -w '%{http_code}\n'     # 200
+curl -sI http://127.0.0.1:3100/ | head -1             # HTTP/1.1 200 OK
+curl -s http://127.0.0.1:3100/kien-thuc -o /dev/null -w '%{http_code}\n'     # 200
 ```
 
 Cho `dts-web` khởi động lại đúng dịch vụ này mà không cần mật khẩu (dùng ở mục 9):
@@ -460,26 +483,32 @@ ngữ khi Node đang khởi động lại). Chép sang máy chủ và thay tên 
 cd /srv/dts/kho/05-website/web
 sudo awk '/^### 5b\./{f=1} f&&/^```nginx/{p=1;next} p&&/^```/{exit} p' TRIEN-KHAI.md | sudo tee /etc/nginx/sites-available/dts-web >/dev/null
 sudo sed -i 's/<tên-miền>/dts-tech.vn/g' /etc/nginx/sites-available/dts-web      # thay dts-tech.vn bằng <tên-miền> đã chọn
+sudo sed -i 's/127.0.0.1:3000/127.0.0.1:3100/' /etc/nginx/sites-available/dts-web  # cổng riêng của DTS (mục 3.0)
+grep -n '3100\|server_name' /etc/nginx/sites-available/dts-web
 ```
+
+File này chỉ trả lời các tên miền của DTS; trang của team kia (tên miền khác) nginx vẫn chuyển đúng chỗ cũ.
 
 Nếu `<tên-miền>` là tên con (ví dụ `moi.dts-tech.vn`): mở file (`sudo nano /etc/nginx/sites-available/dts-web`), bỏ `www.moi.dts-tech.vn`
 khỏi `server_name` đầu tiên và xóa nguyên khối `server { … server_name www.… }` thứ hai.
 
 ### 8.3. Xin chứng chỉ HTTPS
 
-Khối 443 cần chứng chỉ đã có, nên lần đầu tạm chỉ bật khối 80:
+Khối 443 cần chứng chỉ đã có, nên lần đầu tạm chỉ bật khối 80, **chỉ cho tên miền của DTS** (không xóa `default` hay file của team
+kia):
 
 ```bash
 sudo tee /etc/nginx/sites-available/dts-tam >/dev/null <<'EOF'
 server {
     listen 80;
     listen [::]:80;
-    server_name _;
+    server_name <tên-miền> www.<tên-miền>;
     location /.well-known/acme-challenge/ { root /var/www/html; }
     location / { return 404; }
 }
 EOF
-sudo rm -f /etc/nginx/sites-enabled/default
+sudo sed -i 's/<tên-miền>/dts-tech.vn/g' /etc/nginx/sites-available/dts-tam       # thay như 8.2
+sudo install -d /var/www/html/.well-known/acme-challenge
 sudo ln -sf /etc/nginx/sites-available/dts-tam /etc/nginx/sites-enabled/dts-tam
 sudo nginx -t && sudo systemctl reload nginx
 
@@ -488,7 +517,8 @@ sudo certbot certonly --webroot -w /var/www/html -d dts-tech.vn -d www.dts-tech.
 ```
 
 Cấu hình 5b dùng hai file `options-ssl-nginx.conf`, `ssl-dhparams.pem` mà certbot chỉ tạo khi xin bằng cách `--nginx`. Xin bằng cách
-`--webroot` (như trên) thì thay hai dòng đó bằng cấu hình TLS viết thẳng:
+`--webroot` (như trên) thì thay hai dòng đó bằng cấu hình TLS viết thẳng (nếu team kia đã từng dùng `certbot --nginx` thì hai file đã
+có, lệnh dưới không đổi gì):
 
 ```bash
 ls /etc/letsencrypt/options-ssl-nginx.conf 2>/dev/null || sudo sed -i \
@@ -497,7 +527,8 @@ ls /etc/letsencrypt/options-ssl-nginx.conf 2>/dev/null || sudo sed -i \
   /etc/nginx/sites-available/dts-web
 ```
 
-Bật cấu hình chính:
+Bật cấu hình chính. Luôn chạy `nginx -t` trước `reload`: cấu hình lỗi thì `nginx -t` báo và không nạp gì, trang của team kia vẫn
+chạy như cũ.
 
 ```bash
 sudo rm -f /etc/nginx/sites-enabled/dts-tam
@@ -549,6 +580,9 @@ sudo tee /srv/dts/cap-nhat.sh >/dev/null <<'EOF'
 # Cập nhật website DTS: kéo mã → dựng vào thư mục mới → chạy bản mới → thử → lỗi thì quay lại bản cũ.
 # Chạy bằng người dùng dts-web. --ep: dựng lại dù không có commit mới (sau khi đổi .env phần đọc lúc dựng).
 set -euo pipefail
+export PATH=/opt/node22/bin:/usr/local/bin:/usr/bin:/bin      # Node riêng của website (mục 3.1)
+# Đang tắt website hay tạm dừng tự cập nhật (dts tat, dts tam-dung): không làm gì, trừ khi gọi tay với --ep
+[ -f /srv/dts/tam-dung-cap-nhat ] && [ "${1:-}" != "--ep" ] && exit 0
 NHANH=master
 KHO=/srv/dts/kho
 WEB=$KHO/05-website/web
@@ -591,7 +625,7 @@ CU=$(readlink -f "$BANS/hien-tai" || true)
 ln -sfn "$BAN" "$BANS/hien-tai"
 sudo /usr/bin/systemctl restart dts-web
 sleep 5
-if ! curl -fsS -o /dev/null http://127.0.0.1:3000/ || ! curl -fsS -o /dev/null http://127.0.0.1:3000/en; then
+if ! curl -fsS -o /dev/null http://127.0.0.1:3100/ || ! curl -fsS -o /dev/null http://127.0.0.1:3100/en; then
   ghi "LỖI bản $MA không trả lời — quay lại $CU"
   [ -n "$CU" ] && ln -sfn "$CU" "$BANS/hien-tai" && sudo /usr/bin/systemctl restart dts-web
   echo "$MOI" >"$DA_LOI"; exit 1
@@ -620,6 +654,171 @@ sudo crontab -u dts-web -l
 ```
 
 Xem: `tail -n 20 /srv/dts/cap-nhat.log`. Không có commit mới thì script thoát ngay, không ghi gì.
+
+### 9.2. Lệnh gọn `dts`: bật, tắt, chạy lại, cập nhật, quay lại
+
+Cài một lần. Sau đó việc hằng ngày trên máy chủ chỉ còn `dts <việc>` (máy hỏi mật khẩu `sudo` của `quantri`):
+
+| Lệnh | Làm gì |
+|---|---|
+| `dts` | in danh sách lệnh |
+| `dts trang-thai` | website đang bật hay tắt, chạy bản (commit) nào, tự cập nhật có bật không, trang chủ trả mã gì |
+| `dts chay-lai` | khởi động lại website (sau khi sửa `.env`, khi website treo) |
+| `dts tat` | **tắt website**: người xem thấy trang "tạm dừng" (mã 503), website không tự chạy lại khi khởi động máy, ngừng tự cập nhật |
+| `dts bat` | bật lại website như cũ |
+| `dts cap-nhat` | lấy mã mới nhất trên GitHub, dựng và chạy ngay (không chờ cron) |
+| `dts tam-dung` / `dts tiep-tuc` | tạm dừng / bật lại tự cập nhật (website vẫn chạy bản hiện tại) |
+| `dts quay-lai` | chạy bản dựng ngay trước bản đang chạy; gọi lần nữa thì lùi thêm một bản (giữ 5 bản) |
+| `dts nhat-ky` / `dts nhat-ky-cap-nhat` | 50 dòng nhật ký website / nhật ký tự cập nhật và lần dựng gần nhất |
+
+Chỉ `sudo systemctl stop dts-web` **không** tắt được website: nginx vẫn trả các trang dựng sẵn (phần dự phòng ở mục 8.2), chỉ biểu mẫu
+và trang quản trị ngừng. Muốn tắt hẳn thì dùng `dts tat`.
+
+**a) Trang "tạm dừng"** (nginx trả khi website tắt):
+
+```bash
+sudo install -d -m 755 /srv/dts-tam-dong
+sudo tee /srv/dts-tam-dong/index.html >/dev/null <<'EOF'
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DTS – tạm dừng</title>
+<body style="font-family:system-ui,sans-serif;max-width:36rem;margin:15vh auto;padding:0 1.5rem;color:#0B1B3F;line-height:1.5">
+<h1 style="font-size:1.5rem">Website DTS đang tạm dừng để cập nhật</h1>
+<p>Vui lòng quay lại sau. Hotline: 0985.858.079</p>
+<p lang="en" style="color:#4A5266">The DTS website is temporarily unavailable. Please check back later.</p>
+</body>
+</html>
+EOF
+```
+
+**b) Cấu hình nginx khi tắt** (cùng tên miền, cùng chứng chỉ với mục 8.2; mọi địa chỉ trả trang trên, mã 503):
+
+```bash
+sudo tee /etc/nginx/sites-available/dts-web-tat >/dev/null <<'EOF'
+# Website DTS ĐANG TẮT (lệnh "dts tat"). "dts bat" đổi về sites-available/dts-web.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name <tên-miền> www.<tên-miền>;
+    location /.well-known/acme-challenge/ { root /var/www/html; }
+    location / { return 301 https://<tên-miền>$request_uri; }
+}
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name <tên-miền> www.<tên-miền>;
+    ssl_certificate     /etc/letsencrypt/live/<tên-miền>/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/<tên-miền>/privkey.pem;
+    root /srv/dts-tam-dong;
+    error_page 503 /index.html;
+    location = /index.html {
+        internal;
+        add_header Retry-After 3600 always;
+        add_header Cache-Control "no-store" always;
+    }
+    location / { return 503; }
+}
+EOF
+sudo sed -i 's/<tên-miền>/dts-tech.vn/g' /etc/nginx/sites-available/dts-web-tat     # thay như 8.2
+```
+
+**c) Lệnh `dts`:**
+
+```bash
+sudo tee /usr/local/bin/dts >/dev/null <<'EOF'
+#!/usr/bin/env bash
+# Lệnh gọn quản lý website DTS trên máy chủ (TRIEN-KHAI-UBUNTU.md mục 9.2). Gõ "dts" để xem danh sách.
+set -euo pipefail
+CONG=3100
+BANS=/srv/dts-ban
+NG=/etc/nginx/sites
+TAM_DUNG=/srv/dts/tam-dung-cap-nhat
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+
+ma_trang_chu() { curl -s -o /dev/null -m 10 -w '%{http_code}' "http://127.0.0.1:$CONG/" || true; }
+
+# Trỏ sites-enabled/dts-web tới cấu hình $1 (dts-web hoặc dts-web-tat); cấu hình lỗi thì trả lại như cũ
+doi_nginx() {
+  local cu; cu=$(readlink "$NG-enabled/dts-web" || true)
+  ln -sfn "$NG-available/$1" "$NG-enabled/dts-web"
+  if nginx -t 2>/dev/null; then
+    systemctl reload nginx
+  else
+    nginx -t || true
+    if [ -n "$cu" ]; then ln -sfn "$cu" "$NG-enabled/dts-web"; else rm -f "$NG-enabled/dts-web"; fi
+    echo "Cấu hình nginx lỗi: giữ nguyên như cũ."; exit 1
+  fi
+}
+
+case "${1:-}" in
+  trang-thai)
+    echo "Website (Node):  $(systemctl is-active dts-web || true); tự chạy khi khởi động máy: $(systemctl is-enabled dts-web 2>/dev/null || true)"
+    case "$(readlink "$NG-enabled/dts-web" || true)" in
+      *dts-web-tat) echo "Người xem:       thấy trang TẠM DỪNG (mở lại: dts bat)" ;;
+      *dts-web)     echo "Người xem:       vào được website" ;;
+      *)            echo "Người xem:       nginx chưa bật website DTS" ;;
+    esac
+    if [ -f "$TAM_DUNG" ]; then echo "Tự cập nhật:     TẠM DỪNG (bật lại: dts tiep-tuc)"; else echo "Tự cập nhật:     bật"; fi
+    echo "Bản đang chạy:   $(basename "$(readlink -f "$BANS/hien-tai")")"
+    echo "Trang chủ:       mã $(ma_trang_chu)"
+    echo "--- nhật ký tự cập nhật (3 dòng cuối):"; tail -n 3 /srv/dts/cap-nhat.log 2>/dev/null || true ;;
+  chay-lai)
+    systemctl restart dts-web; sleep 5; echo "Đã khởi động lại. Trang chủ: mã $(ma_trang_chu)" ;;
+  tat)
+    doi_nginx dts-web-tat
+    systemctl disable --now dts-web
+    touch "$TAM_DUNG"
+    echo "Đã TẮT website DTS: người xem thấy trang tạm dừng, không tự chạy lại khi khởi động máy, ngừng tự cập nhật. Mở lại: dts bat" ;;
+  bat)
+    rm -f "$TAM_DUNG"
+    systemctl enable --now dts-web; sleep 5
+    doi_nginx dts-web
+    echo "Đã BẬT website DTS. Trang chủ: mã $(ma_trang_chu)" ;;
+  cap-nhat)
+    sudo -u dts-web /srv/dts/cap-nhat.sh --ep || true
+    echo "(Không in dòng nào: đang có lần cập nhật khác chạy; xem: dts nhat-ky-cap-nhat)" ;;
+  tam-dung)
+    touch "$TAM_DUNG"; echo "Đã tạm dừng tự cập nhật: commit mới trên GitHub chưa lên website. Bật lại: dts tiep-tuc" ;;
+  tiep-tuc)
+    rm -f "$TAM_DUNG"; echo "Đã bật lại tự cập nhật: commit mới nhất sẽ lên website trong vài phút." ;;
+  quay-lai)
+    HT=$(readlink -f "$BANS/hien-tai")
+    TRUOC=$(ls -1d "$BANS"/20* | sort | grep -B1 -xF "$HT" | head -1 || true)
+    if [ -z "$TRUOC" ] || [ "$TRUOC" = "$HT" ]; then echo "Không còn bản nào cũ hơn $(basename "$HT")."; exit 1; fi
+    ln -sfn "$TRUOC" "$BANS/hien-tai"; chown -h dts-web:dts-web "$BANS/hien-tai"
+    systemctl restart dts-web; sleep 5
+    echo "Đã quay lại bản $(basename "$TRUOC"). Trang chủ: mã $(ma_trang_chu)"
+    echo "Bản này chạy tới khi có commit mới trên GitHub (sửa lỗi rồi đẩy lên là tự lên bản mới)." ;;
+  nhat-ky)
+    journalctl -u dts-web -n 50 --no-pager ;;
+  nhat-ky-cap-nhat)
+    tail -n 20 /srv/dts/cap-nhat.log 2>/dev/null || true
+    echo "--- lần dựng gần nhất (20 dòng cuối):"; tail -n 20 /srv/dts/dung-gan-nhat.log 2>/dev/null || true ;;
+  *)
+    cat <<'HD'
+Dùng: dts <việc>
+  trang-thai        website bật hay tắt, bản nào, tự cập nhật
+  chay-lai          khởi động lại website (sau khi sửa .env, khi website treo)
+  tat               tắt website: người xem thấy trang tạm dừng
+  bat               bật lại website
+  cap-nhat          lấy mã mới nhất trên GitHub, dựng và chạy ngay
+  tam-dung          tạm dừng tự cập nhật
+  tiep-tuc          bật lại tự cập nhật
+  quay-lai          chạy bản dựng trước bản đang chạy
+  nhat-ky           50 dòng nhật ký website
+  nhat-ky-cap-nhat  nhật ký tự cập nhật, lần dựng gần nhất
+HD
+    ;;
+esac
+EOF
+sudo chmod 755 /usr/local/bin/dts
+dts trang-thai
+```
+
+Thử một vòng: `dts tat` → mở trình duyệt thấy trang tạm dừng → `dts bat` → website như cũ.
 
 ---
 
@@ -661,7 +860,7 @@ Trên trình duyệt:
 | `npm ci` hay `npm run build` dừng với **Killed** | hết RAM, hệ điều hành giết tiến trình | kiểm swap (`free -h`, mục 2.1); tạm dừng website khi dựng tay (`systemctl stop dts-web`); nâng RAM (mục 14) |
 | Dựng báo **JavaScript heap out of memory** | Node hết bộ nhớ được cấp | đã đặt `NODE_OPTIONS=--max-old-space-size=1536`; vẫn lỗi thì tăng lên 2048 (cần swap) |
 | Dựng **dừng vì ngoặc vuông / nhãn MẪU** (giai đoạn 2) | trang đã duyệt còn chỗ chờ | trên máy Windows `npm run san-sang` → điền nội dung hoặc chuyển trang đó về `nhap` → commit, đẩy lên. Website vẫn chạy bản cũ trong lúc đó |
-| `No such built-in module: node:sqlite` | Node cũ hơn 22.13 | cài lại Node (mục 3.1), `node -v` |
+| `No such built-in module: node:sqlite` | chạy nhầm Node của máy (của team kia), hoặc Node cũ hơn 22.13 | dịch vụ, script phải gọi `/opt/node22/bin/node` (mục 7, 9); `/opt/node22/bin/node -v` |
 | **Lỗi 500 khi chuyển trang** (trang mở thẳng thì được), nhật ký có `SQLITE_CANTOPEN` / `EROFS` / `contents.sqlite` | website không ghi được `.data/content/contents.sqlite` | kiểm dòng `ReadWritePaths` (mục 7) và thư mục `.data` thuộc `dts-web` (`sudo chown -R dts-web: /srv/dts/kho/05-website/web/.data`) |
 | **502 Bad Gateway** | website không chạy | `systemctl status dts-web`, `journalctl -u dts-web -n 50`. Lỗi `.env`: sửa rồi `systemctl restart dts-web` |
 | certbot báo **Timeout / Connection refused** | DNS chưa trỏ đúng, cổng 80 đóng ở tường lửa ngoài, đang bật proxy Cloudflare | `getent hosts <tên-miền>` ra đúng IP; mở 80 ở trang nhà cung cấp; để DNS only (mục 8.1) |
@@ -701,6 +900,8 @@ nhất), `/var/log/nginx/error.log` (nginx).
 
 ## 13. Việc hằng ngày: sửa, cập nhật, quay lại bản cũ
 
+Bật, tắt, chạy lại, cập nhật ngay, quay lại bản trước: lệnh `dts` (mục 9.2).
+
 ### 13.1. Sửa chữ, thêm bài, dự án (không cần máy Windows)
 
 Vào `https://<tên-miền>/_studio` → đăng nhập GitHub → sửa → lưu. Studio ghi commit lên GitHub; 3–5 phút sau website có nội dung mới.
@@ -728,8 +929,8 @@ tail -n 5 /srv/dts/cap-nhat.log
 
 ### 13.4. Đổi `.env`
 
-- Phần đọc lúc **chạy** (SMTP, Studio, biểu mẫu): `sudo -u dts-web nano /srv/dts/kho/05-website/web/.env` → `sudo systemctl restart dts-web`.
-- Phần đọc lúc **dựng** (`SITE_URL`, `DTS_CHE_DO`, `STUDIO_REPO_*`): sửa `.env` → `sudo -u dts-web /srv/dts/cap-nhat.sh --ep`.
+- Phần đọc lúc **chạy** (SMTP, Studio, biểu mẫu): `sudo -u dts-web nano /srv/dts/kho/05-website/web/.env` → `dts chay-lai`.
+- Phần đọc lúc **dựng** (`SITE_URL`, `DTS_CHE_DO`, `STUDIO_REPO_*`): sửa `.env` → `dts cap-nhat`.
 
 ### 13.5. Chuyển từ giai đoạn 1 sang chạy thật
 
@@ -745,9 +946,7 @@ tail -n 5 /srv/dts/cap-nhat.log
 ### 13.6. Quay lại bản trước (khi bản mới chạy nhưng sai nội dung)
 
 ```bash
-ls -1dt /srv/dts-ban/20*                                  # bản mới nhất ở trên
-sudo -u dts-web ln -sfn /srv/dts-ban/<thư-mục-bản-trước> /srv/dts-ban/hien-tai
-sudo systemctl restart dts-web
+dts quay-lai          # lùi một bản; gọi lần nữa lùi thêm một bản
 ```
 
 Đây là cách tạm. Lần có commit mới, máy chủ lại dựng bản mới nhất — nên sửa gốc trên GitHub (`git revert <commit>` trên máy Windows rồi
@@ -771,8 +970,8 @@ Nếu nhà cung cấp có **ảnh chụp máy chủ (snapshot)**: chụp một b
 
 ### 13.8. Cập nhật Node, hệ điều hành
 
-- Node cài từ NodeSource: theo `apt full-upgrade` hằng tháng; sau đó `sudo systemctl restart dts-web`.
-- Node cài từ nodejs.org: làm lại cách 2 mục 3.1 (bản 22 mới nhất), rồi khởi động lại dịch vụ.
+- Node riêng của website: làm lại mục 3.1 (tải bản 22 mới nhất đè lên `/opt/node22`), rồi `dts chay-lai`. Không đụng Node của
+  team kia.
 - Lên Node 24 hay Ubuntu bản mới: thử trên máy Windows trước, báo Claude.
 
 ---
