@@ -27,7 +27,7 @@ import YAML from 'yaml'
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '..')
 const KHO = join(WEB, '..', '..')
 export const NGUON_PY = join(KHO, '04-mau-tai-lieu', 'catalogue', 'build_catalogue.py')
-export const NGUON_PDF = join(KHO, '04-mau-tai-lieu', 'catalogue', 'bia-5', 'catalogue-bia5-dts-gateway.pdf')
+export const NGUON_PDF = join(KHO, '04-mau-tai-lieu', 'catalogue', 'bia-5', 'DTS-Gateway-Catalogue-v30.pdf')
 export const DICH_YML = join(WEB, 'content', 'san-pham', 'dts-gateway.yml')
 export const DICH_PDF = join(WEB, 'public', 'tai-lieu', 'dts-gateway-catalogue.pdf')
 const CHO_EN = '[English draft pending Vietnamese approval]'
