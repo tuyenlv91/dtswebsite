@@ -47,7 +47,7 @@ Vì vậy đi hai giai đoạn trên cùng một máy chủ, cùng các lệnh:
 |---|---|---|
 | `.env` | không có `DTS_CHE_DO` | `DTS_CHE_DO=chay-that` |
 | Hiện gì | mọi trang, kể cả bản nháp, bôi vàng chỗ cần rà soát | chỉ trang đã duyệt, không bôi vàng |
-| Ai xem được | chỉ người có mật khẩu (nginx hỏi mật khẩu, mục 8.4) | mọi người |
+| Ai xem được | ai có địa chỉ (không khóa mật khẩu, mục 8.4); không lên Google | mọi người, có trên Google |
 | Google | chặn lập chỉ mục (robots.txt + header) | cho lập chỉ mục, có sitemap.xml |
 | Chuyển sang | — | sửa `.env`, bỏ khóa mật khẩu, dựng lại (mục 13.5) |
 
@@ -249,10 +249,25 @@ free -h; df -h /                               # RAM, swap, đĩa trống
 - `free -h` cột `used` đã quá 1 GB, hoặc chưa có dòng `Swap` 2 GB: gửi kết quả cho Claude trước khi dựng (mục 6 cần khoảng 1,5 GB).
 - `df -h /` còn dưới 5 GB: dọn trước (mỗi bản dựng khoảng 150 MB, `node_modules` khoảng 600 MB).
 
-### 3.1. Node 22 riêng cho website
+### 3.1. Node 22 cho website
 
-Website cần **Node 22, bản từ 22.13 trở lên** (dùng `node:sqlite` không cần cờ). Cài bản chính thức từ nodejs.org vào `/opt/node22`,
-**không** tạo liên kết vào `/usr/bin` để không đổi Node của ứng dụng khác:
+Website cần **Node 22, bản từ 22.13 trở lên** (dùng `node:sqlite` không cần cờ). Mọi lệnh, dịch vụ, script của website gọi Node qua
+`/opt/node22/bin`.
+
+**Máy chủ hiện có (kiểm 21/12/2026): `/usr/bin/node` v22.24.0, `npm` 10.9.9, người dùng khác chạy được → dùng luôn**, chỉ tạo đường
+dẫn tắt:
+
+```bash
+sudo mkdir -p /opt/node22/bin
+sudo ln -sf /usr/bin/node /opt/node22/bin/node
+sudo ln -sf /usr/bin/npm  /opt/node22/bin/npm
+/opt/node22/bin/node -v && /opt/node22/bin/npm -v     # v22.24.0, 10.9.9
+```
+
+Node này dùng chung với ứng dụng của team kia: báo họ website DTS cần giữ Node 22 (từ 22.13). Khi họ cần đổi bản Node, hoặc máy chưa
+có Node phù hợp (`which node` trỏ vào thư mục nhà của ai đó, như `~/.nvm`; bản dưới 22.13): cài Node riêng vào `/opt/node22` như dưới
+(xóa hai đường dẫn tắt trước: `sudo rm -rf /opt/node22`), rồi `dts chay-lai`. Không tạo liên kết vào `/usr/bin` để không đổi Node của
+ứng dụng khác:
 
 ```bash
 cd /tmp
@@ -273,13 +288,13 @@ P=PATH=/opt/node22/bin:/usr/local/bin:/usr/bin:/bin
 ### 3.2. Các gói còn lại
 
 ```bash
-sudo apt install -y git nginx certbot python3-certbot-nginx apache2-utils curl
+sudo apt install -y git nginx certbot python3-certbot-nginx curl
 nginx -v            # 1.25 trở lên (cấu hình dùng "http2 on;")
 ```
 
 Gói nào team kia đã cài thì `apt` bỏ qua, không cài lại.
 
-`apache2-utils` chỉ để có lệnh `htpasswd` (mật khẩu giai đoạn 1); không cài máy chủ Apache.
+Không khóa mật khẩu cả website (quyết định 21/12/2026, mục 8.4) nên không cần gói `apache2-utils`.
 
 ---
 
@@ -545,27 +560,29 @@ echo -e '#!/bin/sh\nsystemctl reload nginx' | sudo tee /etc/letsencrypt/renewal-
 sudo chmod 755 /etc/letsencrypt/renewal-hooks/deploy/nap-lai-nginx.sh
 ```
 
-### 8.4. Giai đoạn 1: khóa mật khẩu cả website
+### 8.4. Giai đoạn 1: không khóa mật khẩu
+
+Quyết định của chủ dự án (21/12/2026): bản thử trên máy chủ **không** đặt mật khẩu. Ai có địa chỉ đều xem được, kể cả trang nháp và
+phần bôi vàng chờ rà soát. Google vẫn không lập chỉ mục: khi chưa đặt `DTS_CHE_DO=chay-that`, website trả `robots.txt` chặn toàn bộ
+và header `X-Robots-Tag: noindex, nofollow` (kiểm ở mục 10).
+
+Vì vậy chỉ gửi địa chỉ cho người cần xem; chưa in, chưa dán địa chỉ này lên tài liệu, mạng xã hội.
+
+Khi cần khóa lại (ví dụ cho khách xem trước nội dung chưa duyệt):
 
 ```bash
+sudo apt install -y apache2-utils                               # chỉ để có lệnh htpasswd
 sudo htpasswd -c /etc/nginx/dts-mat-khau <tên-đăng-nhập>        # nhập mật khẩu 2 lần; thêm người: bỏ -c
 sudo chown root:www-data /etc/nginx/dts-mat-khau && sudo chmod 640 /etc/nginx/dts-mat-khau
 ```
 
-Trong `/etc/nginx/sites-available/dts-web`, khối `server` cuối (khối có `proxy_pass`), thêm ngay dưới dòng `server_name <tên-miền>;`:
+Trong `/etc/nginx/sites-available/dts-web`, khối `server` cuối (khối có `proxy_pass`), thêm ngay dưới dòng `server_name <tên-miền>;`
+hai dòng sau, rồi `sudo nginx -t && sudo systemctl reload nginx`:
 
 ```nginx
-    # GIAI ĐOẠN 1 — bỏ hai dòng này khi chạy thật (mục 13.5)
     auth_basic "Website DTS - ban thu";
     auth_basic_user_file /etc/nginx/dts-mat-khau;
 ```
-
-```bash
-sudo nginx -t && sudo systemctl reload nginx
-curl -sI https://<tên-miền>/ | head -1        # HTTP/2 401 (chưa có mật khẩu: đúng)
-```
-
-Mở trình duyệt vào `https://<tên-miền>`, nhập tên và mật khẩu. Gửi cho người cần xem qua kênh riêng (không chung một tin với địa chỉ).
 
 ---
 
@@ -824,7 +841,7 @@ Thử một vòng: `dts tat` → mở trình duyệt thấy trang tạm dừng �
 
 ## 10. Kiểm sau khi lên
 
-Giai đoạn 1 (có mật khẩu) thêm `-u <tên>:<mật khẩu>` vào các lệnh `curl` gọi `https://`.
+Nếu đã khóa mật khẩu (mục 8.4) thì thêm `-u <tên>:<mật khẩu>` vào các lệnh `curl` gọi `https://`.
 
 ```bash
 T=https://<tên-miền>
@@ -939,7 +956,7 @@ tail -n 5 /srv/dts/cap-nhat.log
    `server_name`/đường dẫn chứng chỉ trong cấu hình nginx, sửa callback OAuth App.
 3. `.env`: `SITE_URL=https://dts-tech.vn`, bỏ dấu `#` ở `DTS_CHE_DO=chay-that`.
 4. `sudo -u dts-web /srv/dts/cap-nhat.sh --ep` → `Đã chạy bản …`. Nếu `LỖI dựng`: xem `/srv/dts/dung-gan-nhat.log` (thường là ngoặc vuông).
-5. Xóa hai dòng `auth_basic` (mục 8.4), `sudo nginx -t && sudo systemctl reload nginx`.
+5. Nếu đã khóa mật khẩu: xóa hai dòng `auth_basic` (mục 8.4), `sudo nginx -t && sudo systemctl reload nginx`.
 6. Kiểm mục 10, đặc biệt `robots.txt` có `Allow: /` và mã QR. Sau vài ngày ổn định: bật HSTS (dòng `Strict-Transport-Security` đang tắt
    trong cấu hình nginx).
 
