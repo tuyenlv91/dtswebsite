@@ -237,7 +237,10 @@ doi_nginx() {
 
 case "${1:-}" in
   update)
-    echo "Đang lấy mã mới từ GitHub..."
+    # Cửa sổ SSH rớt giữa chừng thì lệnh vẫn chạy tiếp đến hết; khi đó xem kết quả bằng: dts status
+    trap '' HUP PIPE
+    bao() { echo "$@" 2>/dev/null || true; }
+    bao "Đang lấy mã mới từ GitHub..."
     TRUOC=$(la_dts git -C "$KHO" rev-parse HEAD)
     la_dts git -C "$KHO" fetch --quiet origin "$NHANH"
     la_dts git -C "$KHO" merge --ff-only --quiet "origin/$NHANH"
@@ -245,33 +248,41 @@ case "${1:-}" in
     BAN=$BANS/$(date +%Y%m%d-%H%M%S)-$MA
     CAI=0
     if [ ! -d "$WEB/node_modules" ] || ! la_dts git -C "$KHO" diff --quiet "$TRUOC" HEAD -- 05-website/web/package-lock.json; then CAI=1; fi
-    echo "Đang dựng bản $MA (5–15 phút; xem tiến độ ở cửa sổ khác: tail -f $NHAT_KY_DUNG)..."
+    bao "Đang dựng bản $MA (5–15 phút, mỗi phút báo một dòng)..."
+    # Mỗi phút in một dòng: biết lệnh còn chạy, và kết nối SSH không bị ngắt vì đứng im quá lâu
+    BD=$SECONDS
+    ( while sleep 60; do bao "  ... đang dựng, đã $(( (SECONDS - BD) / 60 )) phút"; done ) &
+    NHAC=$!
+    tat_nhac() { [ -n "$NHAC" ] || return 0; pkill -P "$NHAC" 2>/dev/null || true; kill "$NHAC" 2>/dev/null || true; wait "$NHAC" 2>/dev/null || true; NHAC=; }
+    trap tat_nhac EXIT
     # Dựng trong vùng giới hạn: tối đa 1,8 GB bộ nhớ, nhường CPU và đĩa cho ứng dụng khác
-    if ! systemd-run --quiet --scope -p MemoryMax=1800M -p CPUWeight=20 -p IOWeight=20 \
+    LOI=0
+    systemd-run --quiet --scope -p MemoryMax=1800M -p CPUWeight=20 -p IOWeight=20 \
          runuser -u dts-website -- env HOME=/srv/dts-website CAI=$CAI BAN="$BAN" bash -c '
            cd /srv/dts-website/repo/05-website/web
            [ "$CAI" = 1 ] && { npm ci --no-audit --no-fund || exit 1; }
            env -u DEBUG NODE_OPTIONS=--max-old-space-size=1536 DTS_THU_MUC_RA="$BAN" timeout 45m nice -n 10 npm run build' \
-         </dev/null >"$NHAT_KY_DUNG" 2>&1 \
-       || [ ! -f "$BAN/server/index.mjs" ]; then
-      rm -rf "$BAN"; echo "LỖI dựng: website vẫn chạy bản cũ. Xem: tail -n 40 $NHAT_KY_DUNG"; exit 1
+         </dev/null >"$NHAT_KY_DUNG" 2>&1 || LOI=1
+    tat_nhac
+    if [ "$LOI" = 1 ] || [ ! -f "$BAN/server/index.mjs" ]; then
+      rm -rf "$BAN"; bao "LỖI dựng: website vẫn chạy bản cũ. Xem: tail -n 40 $NHAT_KY_DUNG"; exit 1
     fi
-    echo "Dựng xong. Đang chuyển sang bản mới..."
+    bao "Dựng xong sau $(( (SECONDS - BD) / 60 )) phút. Đang chuyển sang bản mới..."
     CU=$(readlink -f "$BANS/current" 2>/dev/null || true)
     ln -sfn "$BAN" "$BANS/current"
-    timeout 120 systemctl restart dts-website || echo "Khởi động lại quá 2 phút, vẫn kiểm tiếp..."
-    echo "Đang chờ website trả lời (tối đa 4 phút)..."
+    timeout 120 systemctl restart dts-website || bao "Khởi động lại quá 2 phút, vẫn kiểm tiếp..."
+    bao "Đang chờ website trả lời (tối đa 4 phút)..."
     if ! cho_chay; then
-      echo "LỖI: bản $MA không chạy được."
+      bao "LỖI: bản $MA không chạy được."
       if [ -n "$CU" ] && [ -d "$CU" ]; then
-        ln -sfn "$CU" "$BANS/current"; systemctl restart dts-website; echo "Đã quay lại bản cũ $(basename "$CU")."
+        ln -sfn "$CU" "$BANS/current"; systemctl restart dts-website; bao "Đã quay lại bản cũ $(basename "$CU")."
       fi
       exit 1
     fi
     # Giữ bản đang chạy và 2 bản trước, xóa bản cũ hơn
     HT=$(readlink -f "$BANS/current")
     ls -1dt "$BANS"/20* | grep -vxF "$HT" | tail -n +3 | xargs -r rm -rf || true
-    echo "Đã chạy bản $MA." ;;
+    bao "XONG: đã chạy bản $MA." ;;
   restart)
     systemctl restart dts-website
     if cho_chay; then echo "Đã khởi động lại, website chạy bình thường."; else echo "Website chưa trả lời. Xem: dts logs"; fi ;;
@@ -299,7 +310,17 @@ case "${1:-}" in
       *dts-website)     echo "Người xem:      vào được website" ;;
       *)            echo "Người xem:      nginx chưa bật website DTS" ;;
     esac
-    echo "Bản đang chạy:  $(basename "$(readlink -f "$BANS/current" 2>/dev/null || echo chua-co)")"
+    BAN=$(basename "$(readlink -f "$BANS/current" 2>/dev/null || echo chua-co)")
+    MA=$(la_dts git -C "$KHO" rev-parse --short HEAD 2>/dev/null || echo "?")
+    echo "Bản đang chạy:  $BAN"
+    if pgrep -f 'dts update' >/dev/null; then
+      echo "Cập nhật:       ĐANG CHẠY dts update (xem tiến độ: tail -f $NHAT_KY_DUNG)"
+    else
+      case "$BAN" in
+        *-"$MA") echo "Cập nhật:       xong, đang chạy đúng mã mới nhất đã lấy về ($MA)" ;;
+        *)       echo "Cập nhật:       đang chạy bản cũ hơn mã đã lấy về ($MA): chưa update, update lỗi hoặc đã rollback" ;;
+      esac
+    fi
     echo "Trang chủ:      mã $(ma_trang_chu) (200 là bình thường)" ;;
   logs)
     journalctl -u dts-website -n 50 --no-pager ;;
@@ -331,7 +352,7 @@ dts
 dts update
 ```
 
-Lần đầu mất 10–20 phút (tải thư viện rồi dựng). Đúng khi: dòng cuối là `Đã chạy bản …`.
+Lần đầu mất 10–20 phút (tải thư viện rồi dựng). Đúng khi: dòng cuối là `XONG: đã chạy bản …`. Trong lúc dựng, mỗi phút lệnh in một dòng `... đang dựng, đã N phút`.
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3100/
@@ -354,7 +375,7 @@ sudo grep '^SITE_URL' /srv/dts-website/repo/05-website/web/.env
 dts update
 ```
 
-Đúng khi: in `SITE_URL=https://dts-tech.vn`, rồi `Đã chạy bản …`.
+Đúng khi: in `SITE_URL=https://dts-tech.vn`, rồi `XONG: đã chạy bản …`.
 
 **a) Kiểm tên miền đã trỏ về máy chủ:**
 
@@ -547,6 +568,26 @@ cũng trỏ về đây.
 
 `dts update` dựng lỗi thì website vẫn chạy bản cũ; bản mới dựng xong mà không chạy được thì tự quay lại bản cũ.
 
+**Cửa sổ `dts update` đứng im, không in thêm dòng nào quá 2 phút:** kết nối SSH đã rớt, không phải lệnh treo. Lệnh vẫn chạy tiếp trên
+máy chủ. Mở cửa sổ SSH mới, gõ `dts status` và đọc dòng `Cập nhật`:
+
+- `ĐANG CHẠY dts update`: chưa xong, đợi vài phút rồi gõ lại;
+- `xong, đang chạy đúng mã mới nhất đã lấy về`: bản mới đã lên;
+- `đang chạy bản cũ hơn mã đã lấy về`: lần update vừa rồi lỗi, gửi Claude kết quả `tail -n 40 /srv/dts-website/build.log`.
+
+**Khi tài liệu này sửa lệnh `dts`** (Claude sẽ báo), thay lệnh trên máy chủ bằng khung dưới; khung này chỉ thay file
+`/usr/local/bin/dts`, không dựng lại và không đụng website đang chạy:
+
+```bash
+sudo -u dts-website -H git -C /srv/dts-website/repo fetch --quiet origin master
+sudo -u dts-website git -C /srv/dts-website/repo show origin/master:05-website/web/LEN-MAY-CHU-THU.md | awk '/^sudo tee \/usr\/local\/bin\/dts/{f=1;next} f&&/^EOF$/{exit} f' > /tmp/dts.moi
+bash -n /tmp/dts.moi && sudo install -m 755 /tmp/dts.moi /usr/local/bin/dts && echo "DA THAY LENH DTS"
+rm -f /tmp/dts.moi
+dts status
+```
+
+Đúng khi: in `DA THAY LENH DTS`, và `dts status` có dòng `Cập nhật`.
+
 ---
 
 ## Bước 9. Gỡ hẳn website DTS (chỉ khi cần)
@@ -581,5 +622,5 @@ dts update
 curl -s https://dts-tech.vn/robots.txt
 ```
 
-Đúng khi: `Đã chạy bản …`; `robots.txt` có `Allow: /`. Báo `LỖI dựng`: trang đã duyệt còn `[ngoặc vuông]`; website vẫn chạy bản cũ,
+Đúng khi: `XONG: đã chạy bản …`; `robots.txt` có `Allow: /`. Báo `LỖI dựng`: trang đã duyệt còn `[ngoặc vuông]`; website vẫn chạy bản cũ,
 gửi Claude kết quả `tail -n 40 /srv/dts-website/build.log`.
