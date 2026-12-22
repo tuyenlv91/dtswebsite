@@ -2,8 +2,9 @@
 ma: kien-thuc
 # Phase 2, bước 5 (mục 3.2, DEC-67): trang Kiến thức ba nhóm và Công cụ tự kiểm tra. Câu giới thiệu, chỗ chờ tin tức do Claude soạn
 # nên bản tiếng Việt trở về nhap. thong_bao_mau chỉ hiện khi còn bài viết mẫu (mau: true).
+# 22/12/2026: bỏ "tin tức và sự kiện", "công cụ tự kiểm tra" khỏi câu giới thiệu vì hai phần này chưa có trên bản chạy thật; thêm lại khi có.
 mo_ta:
-  vi: "Bài viết kỹ thuật do kỹ sư DTS biên soạn, tin tức và sự kiện, câu hỏi thường gặp và công cụ tự kiểm tra."
+  vi: "Bài viết kỹ thuật về năng lượng, tự động hóa, thu thập dữ liệu trong nhà máy và câu hỏi thường gặp."
   en: "Technical articles written by DTS engineers, news and events, frequently asked questions and a self-check tool."
 cho_tin_tuc:
   vi: "[cần bổ sung khi có tin tức, sự kiện]"
@@ -13,6 +14,7 @@ thong_bao_mau:
   vi: Trang mẫu. Các ô dưới đây là chỗ của bài viết thật.
   en: Sample page. The items below are placeholders for actual articles.
   ma: tin-tuc-003
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

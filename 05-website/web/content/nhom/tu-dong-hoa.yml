@@ -61,6 +61,7 @@ seo:
     vi: "DTS thiết kế, tích hợp hệ thống PLC, HMI, SCADA; tự động hóa máy, dây chuyền, robot; thị giác máy; kho tự động; tủ điện và tủ điều khiển."
     en: "DTS designs PLC, HMI and SCADA control systems, machine and line automation, machine vision, warehouse automation and electrical and control panels."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

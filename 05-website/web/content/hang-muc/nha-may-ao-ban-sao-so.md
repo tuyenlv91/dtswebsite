@@ -53,7 +53,8 @@ seo:
     vi: "DTS xây dựng nhà máy ảo và bản sao số: mô hình 3D dây chuyền nối dữ liệu vận hành, mô phỏng phương án sản xuất, màn hình giám sát tổng hợp, huấn luyện vận hành."
     en: "DTS builds virtual factories and digital twins: 3D line models linked to operating data, production simulation, monitoring screens and operator training."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

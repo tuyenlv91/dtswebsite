@@ -27,12 +27,12 @@ giai_phap:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Trợ lý phân tích nối kho dữ liệu, trả lời bằng bảng và biểu đồ."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Thống nhất phương án lưu trữ, xử lý dữ liệu. [cần DTS xác nhận: triển khai trên máy chủ của doanh nghiệp khi dữ liệu cần giữ trong nội bộ]"
+  - vi: "Thống nhất phương án lưu trữ, xử lý dữ liệu."
     en: "[English draft pending Vietnamese approval]"
 pham_vi_cung_cap:
   - vi: "Trợ lý tra cứu tài liệu nội bộ; trợ lý phân tích dữ liệu."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Chatbot chăm sóc khách hàng [cần DTS xác nhận: kênh triển khai: website, ứng dụng nhắn tin]."
+  - vi: "Chatbot chăm sóc khách hàng."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Chuẩn bị dữ liệu, phân quyền truy cập."
     en: "[English draft pending Vietnamese approval]"
@@ -60,7 +60,8 @@ seo:
     vi: "DTS xây dựng trợ lý AI cho doanh nghiệp: tra cứu tài liệu nội bộ có dẫn nguồn, chatbot chăm sóc khách hàng, phân tích dữ liệu bằng câu hỏi tự nhiên, phân quyền."
     en: "DTS builds enterprise AI assistants: internal document search with cited sources, customer service chatbots and natural-language data analysis."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

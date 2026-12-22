@@ -61,7 +61,8 @@ seo:
     vi: "DTS triển khai hệ thống điều hành sản xuất (MES): kế hoạch và theo dõi sản xuất, OEE, thời gian dừng máy, truy xuất nguồn gốc, chất lượng, thiết bị và bảo trì."
     en: "DTS delivers manufacturing execution systems (MES): production planning and tracking, OEE, downtime, traceability, quality and maintenance management."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

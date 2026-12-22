@@ -78,8 +78,6 @@ giai_phap:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Quản lý công suất đỉnh; bù công suất phản kháng, lọc sóng hài."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "[cần DTS xác nhận: đo kiểm kết quả tiết kiệm, so sánh với số liệu trước khi thực hiện, có hiệu chỉnh theo sản lượng]"
-    en: "[English draft pending Vietnamese approval]"
 pham_vi_cung_cap:
   - vi: "Phân tích số liệu, khảo sát, xác định cơ hội tiết kiệm."
     en: "[English draft pending Vietnamese approval]"
@@ -87,14 +85,10 @@ pham_vi_cung_cap:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Biến tần bơm, quạt; tối ưu khí nén, lạnh, chiếu sáng."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "[cần DTS xác nhận: đo kiểm kết quả tiết kiệm sau khi thực hiện]"
-    en: "[English draft pending Vietnamese approval]"
 ket_qua_ban_giao:
   - vi: "Phương án kỹ thuật kèm số liệu hiện trạng."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Hệ thống đã lắp đặt, chạy thử, nghiệm thu."
-    en: "[English draft pending Vietnamese approval]"
-  - vi: "[cần DTS xác nhận: báo cáo đo kiểm kết quả tiết kiệm]"
     en: "[English draft pending Vietnamese approval]"
   - vi: "Tài liệu vận hành, đào tạo; bảo hành và hỗ trợ kỹ thuật."
     en: "[English draft pending Vietnamese approval]"
@@ -106,7 +100,8 @@ seo:
     vi: "DTS triển khai giải pháp tiết kiệm năng lượng: quản lý công suất đỉnh, biến tần cho bơm, quạt, tối ưu khí nén, lạnh, chiếu sáng, bù công suất phản kháng."
     en: "DTS delivers energy efficiency solutions: peak demand management, variable speed drives for pumps and fans, compressed air, cooling and lighting optimization."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

@@ -58,7 +58,8 @@ seo:
     vi: "DTS thiết kế trạm thị giác máy kiểm tra chất lượng: kiểm tra ngoại quan, đo, đếm, phân loại, đọc mã, dẫn hướng robot; học sâu cho lỗi bề mặt."
     en: "DTS designs in-line machine vision stations for visual inspection, measurement, counting, sorting, code reading and robot guidance."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

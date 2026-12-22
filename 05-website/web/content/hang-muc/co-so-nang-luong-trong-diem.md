@@ -10,7 +10,7 @@ ten:
   en: "Compliance Solutions for Key Energy Users"
 # Phạm vi: nháp của Claude theo bản quyết định mục 2 (chủ dự án và kỹ sư DTS soát).
 pham_vi:
-  vi: "Hệ thống đo đếm, số liệu, mô hình quản lý năng lượng, hồ sơ báo cáo và kế hoạch phục vụ nghĩa vụ của cơ sở sử dụng năng lượng trọng điểm [cần đối chiếu Luật 77/2025/QH15 và văn bản hướng dẫn]."
+  vi: "Hệ thống đo đếm, số liệu, mô hình quản lý năng lượng, hồ sơ báo cáo và kế hoạch phục vụ nghĩa vụ của cơ sở sử dụng năng lượng trọng điểm."
   en: "[English draft pending Vietnamese approval]"
 lien_quan:
   - ma: quan-ly-nang-luong-iso-50001
@@ -62,7 +62,7 @@ so_do:
   duong_goi: [do-dem, so-lieu, mo-hinh, ho-so]
 # --- Bước 8: nội dung nháp (Claude soạn theo mục 1.3 và cột Phạm vi mục 2; chờ chủ dự án, kỹ sư DTS duyệt) ---
 nhu_cau:
-  - vi: "Cơ sở trọng điểm phải báo cáo, lập kế hoạch và thực hiện mô hình quản lý năng lượng [cần đối chiếu Luật 77/2025/QH15 và văn bản hướng dẫn]."
+  - vi: "Cơ sở trọng điểm phải báo cáo, lập kế hoạch và thực hiện mô hình quản lý năng lượng."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Muốn vậy cần số liệu tiêu thụ đầy đủ, rõ nguồn gốc và hồ sơ cập nhật theo từng kỳ."
     en: "[English draft pending Vietnamese approval]"
@@ -71,12 +71,12 @@ giai_phap:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Xây dựng mô hình quản lý năng lượng tại cơ sở."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Lập hồ sơ báo cáo và kế hoạch sử dụng năng lượng theo biểu mẫu quy định [cần đối chiếu Luật 77/2025/QH15 và văn bản hướng dẫn]."
+  - vi: "Lập hồ sơ báo cáo và kế hoạch sử dụng năng lượng theo biểu mẫu quy định."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Theo dõi thực hiện kế hoạch trong năm trên màn hình giám sát."
     en: "[English draft pending Vietnamese approval]"
 pham_vi_cung_cap:
-  - vi: "Xác định hồ sơ, báo cáo cơ sở cần lập [cần đối chiếu Luật 77/2025/QH15 và văn bản hướng dẫn]."
+  - vi: "Xác định hồ sơ, báo cáo cơ sở cần lập."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Hệ thống đo đếm, giám sát cung cấp số liệu báo cáo."
     en: "[English draft pending Vietnamese approval]"
@@ -89,7 +89,7 @@ ket_qua_ban_giao:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Tài liệu mô hình quản lý năng lượng của cơ sở."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Hồ sơ báo cáo, kế hoạch theo biểu mẫu quy định [cần đối chiếu Luật 77/2025/QH15 và văn bản hướng dẫn]."
+  - vi: "Hồ sơ báo cáo, kế hoạch theo biểu mẫu quy định."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Tài liệu vận hành, đào tạo; bảo hành và hỗ trợ kỹ thuật."
     en: "[English draft pending Vietnamese approval]"
@@ -101,7 +101,8 @@ seo:
     vi: "DTS triển khai hệ thống đo đếm, mô hình quản lý năng lượng, phục vụ hồ sơ báo cáo và kế hoạch sử dụng năng lượng của cơ sở sử dụng năng lượng trọng điểm."
     en: "DTS delivers metering systems and energy management models that support the reports and energy use plans of designated key energy users."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

@@ -64,7 +64,13 @@ muc:
       vi: "Quyền của người gửi thông tin"
       en: "[English draft pending Vietnamese approval]"
     doan:
-      - vi: "Người gửi có quyền yêu cầu DTS cho biết thông tin đang lưu, sửa thông tin sai, xóa thông tin hoặc ngừng liên hệ, bằng cách gửi yêu cầu tới địa chỉ thư điện tử ở mục Liên hệ dưới đây. DTS phản hồi trong thời hạn pháp luật quy định. [cần DTS hoặc luật sư xác nhận: văn bản pháp luật về bảo vệ dữ liệu cá nhân áp dụng và thời hạn phản hồi]"
+      # 22/12/2026: viết theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (Điều 4, Điều 10) và Nghị định 356/2025/NĐ-CP (Điều 5), đọc từ bản Công báo;
+      # Nghị định 13/2023/NĐ-CP đã hết hiệu lực từ 01/01/2026. Chưa phải ý kiến pháp lý: trang vẫn tạm ẩn chờ DTS quyết các chỗ ngoặc vuông.
+      - vi: "Theo Điều 4 Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, người gửi thông tin có quyền: được biết về hoạt động xử lý dữ liệu cá nhân của mình; đồng ý hoặc không đồng ý, yêu cầu rút lại sự đồng ý; xem, chỉnh sửa hoặc yêu cầu chỉnh sửa dữ liệu; yêu cầu cung cấp, xóa, hạn chế xử lý và phản đối việc xử lý dữ liệu; khiếu nại, tố cáo, khởi kiện và yêu cầu bồi thường thiệt hại theo quy định của pháp luật."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Yêu cầu thực hiện các quyền trên được gửi bằng văn bản hoặc thư điện tử tới địa chỉ ở mục Liên hệ dưới đây. DTS phản hồi trong thời hạn 02 ngày làm việc kể từ khi nhận được yêu cầu và thực hiện trong thời hạn quy định tại Điều 5 Nghị định số 356/2025/NĐ-CP: 10 ngày đối với yêu cầu xem, chỉnh sửa, cung cấp dữ liệu; 15 ngày đối với yêu cầu rút lại sự đồng ý, hạn chế hoặc phản đối xử lý; 20 ngày đối với yêu cầu xóa dữ liệu."
+        en: "[English draft pending Vietnamese approval]"
+      - vi: "Việc rút lại sự đồng ý không ảnh hưởng đến hoạt động xử lý dữ liệu đã thực hiện trước thời điểm yêu cầu. Trường hợp cho rằng quyền của mình không được bảo đảm, người gửi thông tin có thể phản ánh tới cơ quan chuyên trách bảo vệ dữ liệu cá nhân thuộc Bộ Công an."
         en: "[English draft pending Vietnamese approval]"
   - tieu_de:
       vi: "Thay đổi chính sách"

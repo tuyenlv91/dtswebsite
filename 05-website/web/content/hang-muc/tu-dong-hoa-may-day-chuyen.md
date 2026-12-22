@@ -19,14 +19,14 @@ nhu_cau:
   - vi: "Đổi sản phẩm hoặc tăng sản lượng: cải tạo, nâng cấp, bổ sung máy cho dây chuyền."
     en: "[English draft pending Vietnamese approval]"
 giai_phap:
-  - vi: "Máy chuyên dụng cho từng công đoạn: lập trình, lắp đặt, chạy thử. [cần DTS xác nhận: thiết kế cơ khí, khí nén và chế tạo máy]"
+  - vi: "Máy chuyên dụng cho từng công đoạn: lập trình, lắp đặt, chạy thử."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Robot công nghiệp, robot cộng tác cho công đoạn cần linh hoạt; vùng làm việc theo đánh giá rủi ro."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Cải tạo: khảo sát thiết bị, giữ phần còn dùng, thi công theo lịch sản xuất."
     en: "[English draft pending Vietnamese approval]"
 pham_vi_cung_cap:
-  - vi: "Máy chuyên dụng [cần DTS xác nhận: thiết kế cơ khí, chế tạo]."
+  - vi: "Máy chuyên dụng."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Cải tạo, nâng cấp, bổ sung máy cho dây chuyền."
     en: "[English draft pending Vietnamese approval]"
@@ -35,7 +35,7 @@ pham_vi_cung_cap:
   - vi: "Kết nối hệ thống điều khiển; lắp đặt, chạy thử, nghiệm thu."
     en: "[English draft pending Vietnamese approval]"
 ket_qua_ban_giao:
-  - vi: "Hồ sơ thiết kế điện, điều khiển, danh mục thiết bị [cần DTS xác nhận: hồ sơ thiết kế cơ khí, khí nén]."
+  - vi: "Hồ sơ thiết kế điện, điều khiển, danh mục thiết bị."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Máy, dây chuyền đã chạy thử, nghiệm thu."
     en: "[English draft pending Vietnamese approval]"
@@ -51,7 +51,8 @@ seo:
     vi: "DTS cung cấp máy chuyên dụng; cải tạo, nâng cấp dây chuyền sản xuất; tích hợp robot công nghiệp, robot cộng tác cho công đoạn gắp đặt, lắp ráp, đóng gói."
     en: "DTS supplies special-purpose machines, upgrades production lines, and integrates industrial and collaborative robots for handling, assembly, packing."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

@@ -63,6 +63,7 @@ seo:
     vi: "DTS triển khai hệ thống điều hành sản xuất (MES), tích hợp dữ liệu giữa xưởng và quản trị, nhà máy ảo, bản sao số và trợ lý AI cho doanh nghiệp."
     en: "DTS delivers manufacturing execution systems (MES), shop-floor to enterprise data integration, virtual factories, digital twins and AI assistants for industry."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

@@ -58,7 +58,8 @@ seo:
     vi: "DTS tích hợp hệ thống và dữ liệu: kết nối ERP, MES, SCADA; xây dựng kho dữ liệu, báo cáo quản trị; số hóa biểu mẫu, quy trình phê duyệt cho nhà máy."
     en: "DTS integrates ERP, MES and SCADA systems, builds data warehouses and management reports, and digitalises forms and approval workflows for manufacturers."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

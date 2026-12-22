@@ -5,12 +5,12 @@ hoi:
   vi: "Làm sao biết doanh nghiệp có thuộc diện cơ sở sử dụng năng lượng trọng điểm?"
   en: "[English draft pending Vietnamese approval]"
 dap:
-  vi: "Theo Nghị định 30/2026/NĐ-CP, cơ sở sản xuất công nghiệp, nông nghiệp, đơn vị vận tải có tổng tiêu thụ năng lượng trong năm quy đổi từ 1.000 tấn dầu tương đương (TOE) trở lên, và công trình xây dựng như văn phòng, khách sạn, siêu thị từ 500 TOE trở lên, thuộc diện trọng điểm. Tổng tiêu thụ gồm mọi dạng năng lượng (điện, than, dầu, khí…) tính tại từng địa chỉ hoạt động. Ủy ban nhân dân cấp tỉnh ban hành danh sách hằng năm trước ngày 31/3; doanh nghiệp tra cứu trên Hệ thống cơ sở dữ liệu sử dụng năng lượng quốc gia (dataenergy.vn). [cần đối chiếu văn bản gốc trước khi đăng]"
+  vi: "Theo Nghị định 30/2026/NĐ-CP, cơ sở sản xuất công nghiệp, nông nghiệp, đơn vị vận tải có tổng tiêu thụ năng lượng trong năm quy đổi từ 1.000 tấn dầu tương đương (TOE) trở lên, và công trình xây dựng như văn phòng, khách sạn, siêu thị từ 500 TOE trở lên, thuộc diện trọng điểm. Tổng tiêu thụ gồm mọi dạng năng lượng (điện, than, dầu, khí…) tính tại từng địa chỉ hoạt động. Ủy ban nhân dân cấp tỉnh ban hành danh sách hằng năm trước ngày 31/3; quyết định ban hành danh sách của các tỉnh, thành phố được đăng trên Hệ thống cơ sở dữ liệu sử dụng năng lượng quốc gia (dataenergy.vn)."
   en: "[English draft pending Vietnamese approval]"
 gan_voi:
   - co-so-nang-luong-trong-diem
-# 20/12/2026: còn cần rà soát (bôi vàng trên bản thử); bỏ dòng dưới khi đã soát
-can_soat: true
+# 22/12/2026: đã đối chiếu Điều 3, Điều 4 Nghị định 30/2026/NĐ-CP (bản gốc trên moit.gov.vn) và mục danh sách trên dataenergy.vn.
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

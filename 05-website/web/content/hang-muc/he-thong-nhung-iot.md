@@ -20,7 +20,7 @@ nhu_cau:
   - vi: "Doanh nghiệp cần thiết bị điện tử, IoT chuyên dụng để đo, điều khiển, thu thập dữ liệu tại hiện trường theo yêu cầu riêng."
     en: "[English draft pending Vietnamese approval]"
 giai_phap:
-  - vi: "Thiết kế mạch vi điều khiển, viết phần mềm nhúng (firmware), thử nghiệm theo yêu cầu. [cần DTS xác nhận: thiết kế vỏ, chế tạo mẫu, sản xuất loạt sau mẫu thử]"
+  - vi: "Thiết kế mạch vi điều khiển, viết phần mềm nhúng (firmware), thử nghiệm theo yêu cầu."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Kết nối qua Modbus RTU, Modbus TCP, DLMS/COSEM, OPC UA, MQTT; đường truyền RS-232, RS-422, RS-485, Ethernet, Wi-Fi, 4G."
     en: "[English draft pending Vietnamese approval]"
@@ -30,8 +30,6 @@ pham_vi_cung_cap:
   - vi: "Mạch vi điều khiển, mạch in, phần mềm nhúng."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Gateway thu thập, truyền dữ liệu; giao thức công nghiệp."
-    en: "[English draft pending Vietnamese approval]"
-  - vi: "[cần DTS xác nhận: thiết kế vỏ, chế tạo mẫu]"
     en: "[English draft pending Vietnamese approval]"
   - vi: "Tích hợp với máy chủ và phần mềm giám sát."
     en: "[English draft pending Vietnamese approval]"
@@ -52,7 +50,8 @@ seo:
     vi: "DTS phát triển hệ thống nhúng và thiết bị IoT: mạch vi điều khiển, phần mềm nhúng, gateway, kết nối Modbus, MQTT, RS-232/422/485, Ethernet, Wi-Fi, 4G."
     en: "DTS develops embedded systems and IoT devices: microcontroller boards, embedded software and gateways connecting over Modbus, MQTT, RS-485, Ethernet and 4G."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

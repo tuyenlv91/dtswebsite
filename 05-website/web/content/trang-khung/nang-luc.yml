@@ -91,6 +91,7 @@ khoi:
         mo_ta:
           vi: "DTS áp dụng các tiêu chuẩn khác theo yêu cầu của từng dự án."
           en: "[English draft pending Vietnamese approval]"
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

@@ -20,6 +20,7 @@ seo:
     vi: "Ứng dụng trí tuệ nhân tạo (AI) trong giải pháp của DTS: dự báo phụ tải, phát hiện tiêu thụ bất thường, kiểm tra ngoại quan, bảo trì dự đoán, trợ lý AI."
     en: "Artificial intelligence in DTS solutions: load forecasting, energy anomaly detection, visual inspection, predictive maintenance and enterprise AI assistants."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

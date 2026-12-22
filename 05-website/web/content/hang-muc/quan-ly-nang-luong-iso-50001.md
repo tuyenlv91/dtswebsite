@@ -122,7 +122,8 @@ seo:
     vi: "DTS xây dựng hệ thống quản lý năng lượng theo ISO 50001: chính sách, đường cơ sở, chỉ số hiệu quả năng lượng, kế hoạch hành động, phần mềm theo dõi."
     en: "DTS builds ISO 50001 energy management systems: energy policy, baseline, performance indicators, action plans and software to track specific energy use."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

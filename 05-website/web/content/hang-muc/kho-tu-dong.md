@@ -56,7 +56,8 @@ seo:
     vi: "DTS triển khai kho tự động và vận chuyển nội bộ: nhận dạng bằng mã vạch, RFID; băng tải, hệ thống phân loại, xe tự hành; phần mềm quản lý kho."
     en: "DTS delivers warehouse automation and intralogistics: barcode and RFID identification, conveyors, sorting, autonomous vehicles and warehouse software."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

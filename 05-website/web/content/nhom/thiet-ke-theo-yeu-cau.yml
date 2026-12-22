@@ -60,6 +60,7 @@ seo:
     vi: "DTS phát triển theo đặc tả của doanh nghiệp: phần mềm web, di động, công nghiệp; phần cứng nhúng, IoT; điện tử công suất, mạch in, mẫu thử."
     en: "DTS designs and develops to customer specifications: web, mobile and industrial software, embedded systems and IoT devices, power electronics and prototypes."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

@@ -132,7 +132,8 @@ export function soatNguon(thuMucWeb = THU_MUC_WEB) {
       }
       for (const [truong, s] of chuoi) {
         for (const m of String(s).matchAll(/\[[^\]\n]{1,300}\]/g)) {
-          if (/^\[[a-z0-9-]+\]\(/.test(String(s).slice(m.index))) continue
+          // 22/12/2026: bỏ qua chữ của liên kết Markdown [chữ](địa chỉ) trong thân bài (bài viết có mục Nguồn tham khảo)
+          if (String(s)[m.index + m[0].length] === '(') continue
           ra.push({ tep: tepTuongDoi, ngonNgu: nn, truong, doan: m[0] })
         }
       }

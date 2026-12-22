@@ -6,9 +6,7 @@ ma_en: machine-vision-visual-inspection
 tieu_de:
   vi: "Thị giác máy trong kiểm tra ngoại quan: khi nào dùng xử lý ảnh truyền thống, khi nào dùng học sâu"
   en: "Machine vision for visual inspection: when to use classical image processing and when to use deep learning"
-ngay:
-  vi: "[Ngày đăng]"
-  en: "[Publication date]"
+ngay: "2026-12-22"
 loai: bai-viet-ky-thuat
 tom_tat:
   vi: "So sánh xử lý ảnh truyền thống và học sâu trong kiểm tra ngoại quan, và các căn cứ chọn cách làm cho từng bài toán kiểm tra."
@@ -34,8 +32,9 @@ seo:
 mau: false
 # 20/12/2026: ảnh minh họa (scripts/ve-hinh-bai-viet.mjs)
 hinh: bai-viet-thi-giac-may-kiem-tra-ngoai-quan.svg
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---
 
@@ -53,13 +52,13 @@ Phù hợp với:
 
 - Đo kích thước, khoảng cách, góc, đường kính.
 - Kiểm tra có hoặc không có chi tiết, đúng vị trí lắp ráp.
-- Đọc mã vạch, mã ma trận, ký tự in.
+- Đọc mã vạch, mã ma trận, ký tự in rõ nét.
 - Lỗi có tương phản rõ với nền, hình dạng ít thay đổi.
 
 Đặc điểm:
 
-- Cần ít ảnh mẫu để cài đặt; chạy nhanh trên bộ xử lý nhỏ.
-- Kết quả có tính xác định: cùng một ảnh luôn cho cùng một kết quả.
+- Quy tắc do kỹ sư định nghĩa nên chỉ cần ít ảnh mẫu để cài đặt; yêu cầu phần cứng tính toán thấp hơn học sâu.
+- Kết quả có [tính xác định](https://www.mvtec.com/knowledge-base/technologies/deep-learning/comparison): cùng một ảnh luôn cho cùng một kết quả.
 - Gặp khó khi bề mặt có vân tự nhiên (gỗ, vải, da, kim loại đúc), khi lỗi có hình dạng đa dạng, hoặc khi điều kiện ánh sáng và vị trí sản phẩm thay đổi nhiều. Số quy tắc phải viết tăng nhanh và dễ báo nhầm.
 
 ## Học sâu
@@ -68,8 +67,8 @@ Mô hình mạng nơ-ron học đặc trưng của sản phẩm đạt và lỗi
 
 - **Phân loại:** cả ảnh thuộc loại đạt hay loại lỗi nào.
 - **Phát hiện đối tượng:** khoanh vùng từng lỗi trên ảnh.
-- **Phân vùng:** đánh dấu chính xác vùng ảnh bị lỗi, dùng khi cần đo diện tích lỗi.
-- **Phát hiện bất thường:** mô hình học từ ảnh sản phẩm đạt và báo những ảnh khác thường; dùng được khi ảnh lỗi còn ít.
+- **Phân vùng:** gán nhãn cho từng điểm ảnh để đánh dấu chính xác vùng bị lỗi, dùng khi cần đo diện tích lỗi.
+- **Phát hiện bất thường:** mô hình [chỉ học từ ảnh sản phẩm đạt](https://www.mvtec.com/company/research/datasets/mvtec-ad) và báo những ảnh khác thường; dùng được khi chưa có hoặc còn ít ảnh lỗi.
 
 Phù hợp với:
 
@@ -79,8 +78,8 @@ Phù hợp với:
 
 Đặc điểm:
 
-- Cần tập ảnh đủ lớn, đại diện cho các loại lỗi và các biến thể của sản phẩm, được gán nhãn thống nhất.
-- Cần bộ xử lý có khả năng tính toán cao hơn, như bộ xử lý đồ họa hoặc bộ tăng tốc chuyên dụng, để đáp ứng tốc độ dây chuyền.
+- Cần tập ảnh đại diện cho các loại lỗi và các biến thể của sản phẩm, được gán nhãn thống nhất; số ảnh cần có khác nhau theo bài toán và công cụ sử dụng.
+- Cần phần cứng tính toán mạnh hơn xử lý truyền thống. Huấn luyện mô hình thường dùng bộ xử lý đồ họa; khi chạy trên dây chuyền, tùy công cụ và tốc độ yêu cầu mà dùng bộ xử lý đồ họa, bộ tăng tốc chuyên dụng hoặc bộ xử lý thông thường.
 - Khó giải thích từng quyết định hơn xử lý truyền thống; cần quy trình đánh giá và cập nhật mô hình khi sản phẩm, nguyên liệu thay đổi.
 
 ## Khi nào dùng cách nào
@@ -111,12 +110,21 @@ Cách này giữ được độ chính xác và tốc độ của phép đo truy
 
 ## Chiếu sáng và quang học đi trước thuật toán
 
-Với cả hai cách, chất lượng ảnh quyết định phần lớn kết quả. Kiểu chiếu sáng (chiếu sáng nền, chiếu sáng góc thấp, chiếu sáng đồng trục, ánh sáng khuếch tán), độ phân giải camera, ống kính và thời gian phơi sáng được chọn theo kích thước lỗi nhỏ nhất cần phát hiện và tốc độ di chuyển của sản phẩm. Một lỗi không hiện rõ trên ảnh thì không thuật toán nào phát hiện ổn định được.
+Với cả hai cách, chất lượng ảnh là một trong những yếu tố quyết định kết quả. [Kiểu chiếu sáng](https://www.keyence.com/products/vision/vision-sys/resources/vision-sys-resources/basics-of-lighting-selection.jsp) (chiếu sáng từ phía sau, chiếu sáng góc thấp, chiếu sáng đồng trục, ánh sáng khuếch tán dạng vòm), độ phân giải camera, ống kính và thời gian phơi sáng được chọn theo kích thước lỗi nhỏ nhất cần phát hiện và tốc độ di chuyển của sản phẩm. Một lỗi không hiện rõ trên ảnh thì không thuật toán nào phát hiện ổn định được.
 
 ## Đánh giá trước khi đưa vào dây chuyền
 
 - Thống nhất với bộ phận chất lượng định nghĩa từng loại lỗi và ảnh mẫu đạt, lỗi, giáp ranh.
-- Đánh giá trên một tập ảnh độc lập, không dùng để cài đặt hay huấn luyện, theo hai chỉ số: tỷ lệ bỏ sót sản phẩm lỗi và tỷ lệ loại nhầm sản phẩm đạt.
+- Đánh giá trên một [tập ảnh độc lập](https://docs.cognex.com/deep-learning_301/web/EN/deep-learning/Content/deep-learning-Topics/training-green-hd/interpret-results.htm), không dùng để cài đặt hay huấn luyện, theo hai chỉ số: tỷ lệ bỏ sót sản phẩm lỗi và tỷ lệ loại nhầm sản phẩm đạt.
 - Chọn ngưỡng quyết định theo mức ảnh hưởng của từng loại sai: bỏ sót lỗi tới tay khách hàng thường nghiêm trọng hơn loại nhầm một sản phẩm đạt.
 - Chạy song song với kiểm tra thủ công trong một thời gian, so sánh kết quả trước khi để trạm kiểm tra tự quyết định.
 - Lưu ảnh các trường hợp báo lỗi và giáp ranh để bổ sung dữ liệu, cập nhật mô hình khi cần.
+
+## Nguồn tham khảo
+
+1. [Classical Machine Vision vs. Deep Learning](https://www.mvtec.com/knowledge-base/technologies/deep-learning/comparison), MVTec Software GmbH.
+2. [Deep learning in the field of machine vision](https://www.mvtec.com/knowledge-base/machine-vision-insights/deep-learning-in-the-field-of-machine-vision), MVTec Software GmbH.
+3. [What is Cognex VisionPro Deep Learning](https://docs.cognex.com/deep-learning_301/web/EN/deep-learning/Content/deep-learning-Topics/what-is-vpdl/what-is-vpdl.htm), Cognex Corporation.
+4. [Interpret Results, tài liệu trợ giúp Cognex VisionPro Deep Learning](https://docs.cognex.com/deep-learning_301/web/EN/deep-learning/Content/deep-learning-Topics/training-green-hd/interpret-results.htm), Cognex Corporation.
+5. [The MVTec Anomaly Detection Dataset (MVTec AD)](https://www.mvtec.com/company/research/datasets/mvtec-ad), MVTec Software GmbH.
+6. [Machine Vision Lighting Selection Guide](https://www.keyence.com/products/vision/vision-sys/resources/vision-sys-resources/basics-of-lighting-selection.jsp), Keyence Corporation.

@@ -5,12 +5,12 @@ hoi:
   vi: "Áp dụng ISO 50001 có bắt buộc không?"
   en: "[English draft pending Vietnamese approval]"
 dap:
-  vi: "ISO 50001 là tiêu chuẩn quốc tế tự nguyện về hệ thống quản lý năng lượng; pháp luật không bắt buộc doanh nghiệp chứng nhận theo tiêu chuẩn này. Cơ sở sử dụng năng lượng trọng điểm có nghĩa vụ áp dụng mô hình quản lý năng lượng theo quy định của Bộ Công Thương. Mô hình theo quy định và ISO 50001 cùng dựa trên chu trình lập kế hoạch – thực hiện – kiểm tra – cải tiến, nên doanh nghiệp vận hành theo ISO 50001 dùng lại được phần lớn quy trình và số liệu cho nghĩa vụ theo quy định."
+  vi: "ISO 50001 là tiêu chuẩn quốc tế tự nguyện về hệ thống quản lý năng lượng; pháp luật không bắt buộc doanh nghiệp chứng nhận theo tiêu chuẩn này. Cơ sở sử dụng năng lượng trọng điểm có nghĩa vụ áp dụng mô hình quản lý năng lượng theo quy định của Bộ Công Thương. Mô hình theo quy định và ISO 50001 cùng dựa trên chu trình lập kế hoạch, thực hiện, kiểm tra, cải tiến, nên doanh nghiệp vận hành theo ISO 50001 dùng lại được phần lớn quy trình và số liệu cho nghĩa vụ theo quy định."
   en: "[English draft pending Vietnamese approval]"
 gan_voi:
   - quan-ly-nang-luong-iso-50001
-# 20/12/2026: còn cần rà soát (bôi vàng trên bản thử); bỏ dòng dưới khi đã soát
-can_soat: true
+# 22/12/2026: đã đối chiếu điểm đ khoản 1 Điều 33 Luật (sửa bởi Luật 77/2025/QH15) và Điều 6 Thông tư 64/2026/TT-BCT.
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

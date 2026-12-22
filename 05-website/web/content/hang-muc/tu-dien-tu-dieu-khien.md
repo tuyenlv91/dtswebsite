@@ -28,7 +28,7 @@ giai_phap:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Lắp ráp, đi dây, đánh dấu dây theo hồ sơ thiết kế."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Thử nghiệm tại xưởng trước khi xuất; lắp đặt, đấu nối, chạy thử tại hiện trường. [cần kỹ sư DTS xác nhận: tiêu chuẩn áp dụng cho tủ, ví dụ IEC 61439]"
+  - vi: "Thử nghiệm tại xưởng trước khi xuất; lắp đặt, đấu nối, chạy thử tại hiện trường."
     en: "[English draft pending Vietnamese approval]"
 pham_vi_cung_cap:
   - vi: "Sơ đồ nguyên lý, đấu nối, bố trí, danh mục thiết bị."
@@ -55,7 +55,8 @@ seo:
   mo_ta:
     vi: "DTS thiết kế, lắp ráp, đấu nối và thử nghiệm tủ phân phối, tủ động lực, tủ điều khiển PLC, tủ biến tần cho máy, dây chuyền và nhà xưởng."
     en: "DTS designs, assembles, wires and tests distribution, power, PLC control and drive panels for machines, production lines and factories."
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

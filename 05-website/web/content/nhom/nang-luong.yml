@@ -26,7 +26,7 @@ tong_quan:
 tong_quan_chi_tiet:
   - vi: "Người quản lý thấy tiêu thụ theo khu vực, ca, suất tiêu hao và phụ tải bất thường để ưu tiên giải pháp."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Cơ sở trọng điểm có số liệu và mô hình quản lý cho hồ sơ, kế hoạch theo quy định [cần đối chiếu Luật 77/2025/QH15 và văn bản hướng dẫn]."
+  - vi: "Cơ sở trọng điểm có số liệu và mô hình quản lý cho hồ sơ, kế hoạch theo quy định."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Triển khai từ một khu vực đến toàn nhà máy, mở rộng khi thêm điểm đo."
     en: "[English draft pending Vietnamese approval]"
@@ -86,6 +86,7 @@ nen_tang:
     - vi: Tối ưu
       en: Optimize
   # 02/12/2026: chủ dự án bỏ màn hình giám sát minh họa khỏi trang chủ (thành phần vẫn ở Bảng duyệt hình)
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

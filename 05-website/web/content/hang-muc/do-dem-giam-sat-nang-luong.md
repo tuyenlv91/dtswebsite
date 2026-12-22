@@ -125,7 +125,8 @@ seo:
     vi: "DTS đo đếm và giám sát năng lượng: thu thập số liệu điện, nước, khí nén, hơi tại điểm đo; màn hình giám sát, cảnh báo, phân bổ theo khu vực, phụ tải."
     en: "DTS energy metering and monitoring: electricity, water, compressed air and steam data from metering points, monitoring screens, alerts and allocation by area."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

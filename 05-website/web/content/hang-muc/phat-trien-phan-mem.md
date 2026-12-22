@@ -30,16 +30,12 @@ giai_phap:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Phần mềm máy chủ cung cấp API cho hệ thống khác."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "[cần DTS xác nhận: quy trình quản lý phiên bản mã nguồn, kiểm thử]"
-    en: "[English draft pending Vietnamese approval]"
 pham_vi_cung_cap:
   - vi: "Ứng dụng web, di động; phần mềm máy tính công nghiệp."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Phần mềm máy chủ, API."
     en: "[English draft pending Vietnamese approval]"
   - vi: "Mô hình trí tuệ nhân tạo (AI) theo đặt hàng."
-    en: "[English draft pending Vietnamese approval]"
-  - vi: "[cần DTS xác nhận: bảo trì, nâng cấp phần mềm sau bàn giao]"
     en: "[English draft pending Vietnamese approval]"
 ket_qua_ban_giao:
   - vi: "Đặc tả yêu cầu và thiết kế."
@@ -63,7 +59,8 @@ seo:
     vi: "DTS phát triển phần mềm theo yêu cầu của doanh nghiệp: ứng dụng web, di động, phần mềm máy tính công nghiệp, phần mềm máy chủ, API và mô hình AI theo đặt hàng."
     en: "DTS develops custom software for businesses: web and mobile applications, industrial PC software, server software and APIs, and AI models built to order."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

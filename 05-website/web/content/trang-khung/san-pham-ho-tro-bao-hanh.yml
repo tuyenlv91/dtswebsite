@@ -33,14 +33,10 @@ khoi:
           vi: "Cách tiếp nhận yêu cầu hỗ trợ"
           en: "How support requests are received"
         mo_ta:
-          vi: "[cần bổ sung]"
-          en: "[pending]"
-      - ten:
-          vi: "Thời gian phản hồi"
-          en: "Response time"
-        mo_ta:
-          vi: "[cần bổ sung]"
-          en: "[pending]"
+          vi: "DTS tiếp nhận yêu cầu hỗ trợ qua số điện thoại 0985.858.079, thư điện tử dtstech.contact@gmail.com hoặc biểu mẫu trên trang Liên hệ. Khi gửi yêu cầu, doanh nghiệp nêu tên hệ thống hoặc số sê-ri thiết bị và mô tả hiện tượng để kỹ sư phụ trách nắm tình trạng trước khi liên hệ lại."
+          en: "[English draft pending Vietnamese approval]"
+      # 22/12/2026: bỏ mục "Thời gian phản hồi" (chờ DTS cung cấp cam kết thời gian); thêm lại khi có
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

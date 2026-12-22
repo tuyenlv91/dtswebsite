@@ -55,7 +55,8 @@ seo:
     vi: "DTS thiết kế, lập trình, lắp đặt hệ thống điều khiển và giám sát: PLC, HMI, SCADA, truyền động; nâng cấp điều khiển cho dây chuyền đang chạy."
     en: "DTS designs, programs and installs control and SCADA systems: PLC, HMI, SCADA and drives, including control upgrades on running lines."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

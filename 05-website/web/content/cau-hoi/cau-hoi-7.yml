@@ -11,6 +11,7 @@ gan_voi:
   - dieu-khien-giam-sat
 # 20/12/2026: còn cần rà soát (bôi vàng trên bản thử); bỏ dòng dưới khi đã soát
 can_soat: true
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

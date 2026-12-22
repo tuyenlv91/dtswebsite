@@ -9,6 +9,7 @@ dap:
   en: "[English draft pending Vietnamese approval]"
 gan_voi:
   - thi-giac-may
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap

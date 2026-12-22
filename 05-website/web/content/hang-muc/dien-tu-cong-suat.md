@@ -21,7 +21,7 @@ giai_phap:
     en: "[English draft pending Vietnamese approval]"
   - vi: "Tính chọn linh kiện công suất, tản nhiệt, mạch bảo vệ; thiết kế mạch in."
     en: "[English draft pending Vietnamese approval]"
-  - vi: "Chế tạo mẫu, thử nghiệm thông số điện, nhiệt ở điều kiện tải yêu cầu. [cần DTS xác nhận: hoàn thiện thiết kế cho sản xuất loạt]"
+  - vi: "Chế tạo mẫu, thử nghiệm thông số điện, nhiệt ở điều kiện tải yêu cầu."
     en: "[English draft pending Vietnamese approval]"
 pham_vi_cung_cap:
   - vi: "Mạch nguồn; bộ biến đổi AC/DC, DC/DC, DC/AC."
@@ -49,7 +49,8 @@ seo:
     vi: "DTS thiết kế điện tử công suất theo yêu cầu: mạch nguồn, bộ biến đổi AC/DC, DC/DC, DC/AC, điều khiển động cơ; thiết kế mạch in, chế tạo mẫu và thử nghiệm."
     en: "DTS designs power electronics to specification: power supplies, AC/DC, DC/DC and DC/AC converters, motor control, PCB design, prototyping and testing."
 # --- hết nội dung bước 8 ---
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
 ---

@@ -7,13 +7,14 @@ hoi:
   en: "Does installation require stopping production?"
   ma: nang-luong-012
 dap:
-  vi: "Phần lớn hạng mục lắp đặt không cần dừng máy. Biến dòng kiểu kẹp (lõi mở) lắp quanh dây dẫn mà không phải tháo dây; đường truyền tín hiệu, bộ thu thập dữ liệu thi công song song với sản xuất. Việc đấu nối mạch đo điện áp và lắp thiết bị đo vào tủ điện cần cắt điện ngắn tại từng tủ; DTS khảo sát từng tủ trước khi thi công và xếp các phần việc này vào lịch dừng máy, nghỉ ca hoặc bảo trì của doanh nghiệp. [kỹ sư DTS xác nhận cách thi công]"
+  vi: "Phần lớn hạng mục lắp đặt không cần dừng máy. Biến dòng kiểu kẹp (lõi mở) lắp quanh dây dẫn mà không phải tháo dây; đường truyền tín hiệu, bộ thu thập dữ liệu thi công song song với sản xuất. Việc đấu nối mạch đo điện áp và lắp thiết bị đo vào tủ điện cần cắt điện ngắn tại từng tủ; DTS khảo sát từng tủ trước khi thi công và xếp các phần việc này vào lịch dừng máy, nghỉ ca hoặc bảo trì của doanh nghiệp."
   en: "[Answer based on the actual DTS technical approach.]"
   ma: nang-luong-013
 gan_voi:
   - do-dem-giam-sat-nang-luong
 # 20/12/2026: còn cần rà soát (bôi vàng trên bản thử); bỏ dòng dưới khi đã soát
 can_soat: true
+# 22/12/2026: duyệt bản tiếng Việt theo yêu cầu của chủ dự án (nội dung tra cứu được đã đối chiếu nguồn).
 trang_thai:
-  vi: nhap
+  vi: da-duyet
   en: nhap
