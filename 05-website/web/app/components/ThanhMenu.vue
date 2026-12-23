@@ -19,7 +19,7 @@ const { t } = useI18n()
 const duongTrangChu = useDuongTrangChu()
 const route = useRoute()
 const { mucDangChon, nhomDangXem } = useMucDangChon()
-const { cacMuc, lienHe, dienThoai } = useCauTrucMenu()
+const { cacMuc, lienHe } = useCauTrucMenu()
 
 const daCuon = ref(false)
 const tienDo = ref(0)
@@ -368,12 +368,8 @@ onBeforeUnmount(() => {
       </nav>
 
       <div class="cum-phai">
-        <!-- 02/12/2026 (góp ý đợt 5, mục 9): hotline luôn hiện trên thanh menu máy tính (≥ 981px; 981–1100px chỉ biểu tượng, số hiện
-             khi rê chuột / focus qua nhãn aria). Điện thoại: thanh liên hệ ở đáy (NutLienHeNhanh). -->
-        <a v-if="dienThoai" class="hotline chi-mt" :href="dienThoai.tel" :aria-label="`${t('menu.hotline')} ${dienThoai.so}`" data-hotline>
-          <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
-          <span class="hotline-chu" aria-hidden="true"><small>{{ t('menu.hotline') }}</small><b>{{ dienThoai.so }}</b></span>
-        </a>
+        <!-- Hotline: luôn hiện trên thanh menu máy tính (≥ 981px); nhiều số thì có bảng xổ (HotlineMenu, 23/12/2026) -->
+        <HotlineMenu class="chi-mt" />
         <DoiNgonNgu />
         <NuxtLink
           v-if="lienHe"
@@ -496,69 +492,6 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: var(--k-2);
-}
-
-/* Hotline (góp ý đợt 5): biểu tượng tròn viền sáng + "Hotline" nhỏ trên số điện thoại */
-.hotline {
-  display: flex;
-  align-items: center;
-  gap: var(--k-2);
-  padding: var(--k-1) var(--k-3) var(--k-1) var(--k-1);
-  border-radius: 999px;
-  color: var(--mau-trang);
-  text-decoration: none;
-  transition: background var(--tg-nhanh);
-}
-
-.hotline:hover {
-  background: var(--p2-rgba-53-194-240-14);
-}
-
-.hotline:focus-visible {
-  outline: 3px solid var(--mau-xanh-sang);
-  outline-offset: 2px;
-}
-
-.hotline svg {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  padding: var(--k-2);
-  border-radius: 50%;
-  border: 1px solid var(--p2-rgba-53-194-240-45);
-  fill: none;
-  stroke: var(--mau-xanh-ngoc);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.hotline-chu {
-  display: flex;
-  flex-direction: column;
-  line-height: var(--gian-dong-gon);
-}
-
-.hotline-chu small {
-  font-size: var(--co-chu-nhan-the-tin);
-  color: var(--mau-chu-menu-toi);
-}
-
-.hotline-chu b {
-  font-size: var(--co-chu-menu);
-  font-weight: var(--do-dam-dam);
-  letter-spacing: .01em;
-  white-space: nowrap;
-}
-
-@media (max-width: 1100px) {
-  .hotline {
-    padding-right: var(--k-1);
-  }
-
-  .hotline-chu {
-    display: none;
-  }
 }
 
 .muc {

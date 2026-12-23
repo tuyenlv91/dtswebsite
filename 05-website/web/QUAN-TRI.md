@@ -232,6 +232,26 @@ Có thêm một lớp proxy nữa (ví dụ Cloudflare đứng trước nginx) t
 
 Mọi dòng của biểu mẫu bắt đầu bằng `[lien-he]`; lọc bằng `npm run may-chu 2>&1 | grep "\[lien-he\]"` hoặc trong systemd `journalctl -u <dịch vụ> | grep "\[lien-he\]"`. Dòng `[nitro-runtime] request: …` cho mọi yêu cầu (có ở bản máy chủ trước vòng sửa 1 bước 5) đã tắt bằng `nitro.debug: false` trong `nuxt.config.ts`.
 
+### Số điện thoại: thêm, bớt, đổi thứ tự
+
+Mọi số điện thoại khai báo ở một chỗ: `content/cai-dat.yml` (Studio: mục cai-dat). Sửa ở đó thì thanh menu, nút liên hệ nhanh, chân trang, trang Liên hệ, Giới thiệu, Hỗ trợ và bảo hành đổi theo.
+
+- `dien_thoai`: số chính. Đây là số hiện sẵn trên thanh menu máy tính và đứng đầu mọi danh sách.
+- `dien_thoai_them`: các số khác, hiện theo thứ tự ghi trong file. Thêm số: chép một mục. Bớt số: xóa mục đó.
+- `nhan` (không bắt buộc): bộ phận phụ trách, hiện cạnh số. Nhãn của số chính ghi ở `dien_thoai_nhan`. Nên ghi nhãn cho tất cả hoặc không ghi số nào.
+
+```yaml
+dien_thoai_them:
+  - so:
+      vi: 0867.525.740
+      en: (+84) 867.525.740
+    nhan:
+      vi: Kỹ thuật
+      en: Technical
+```
+
+Ba chỗ không tự đổi theo: nút Zalo và WhatsApp (`lien_he_nhanh`, `lien_ket` trong cùng file); câu chữ có ghi số ở `content/trang-khung/dieu-khoan-su-dung.yml`, `content/trang/chinh-sach-bao-mat.yml`; trang tạm dừng trên máy chủ (`LEN-MAY-CHU-THU.md`).
+
 ### Điện thoại, email: hai chỗ chờ
 
 Trang Liên hệ hiện chỗ chờ riêng của trang (`[Số điện thoại]`, `[Địa chỉ email]`, dòng CSV `lien-he-013`, `lien-he-015`, trong `content/trang/lien-he.yml`, `thong_tin.cho_dien_thoai`, `cho_email`) khi `content/cai-dat.yml` (`dien_thoai`, `email`, dòng CSV `chung-chan-trang-002`, dùng cho chân trang và trang Giới thiệu) còn chỗ chờ. Khi có số và email thật, chỉ cần điền `cai-dat.yml` (hoặc dòng `chung-chan-trang-002` của CSV); trang Liên hệ tự hiện giá trị thật (thành liên kết gọi / gửi thư). Nên điền `lien-he-013`, `lien-he-015` cùng giá trị cho CSV đồng nhất.

@@ -300,6 +300,12 @@ export async function kiemMenuChanTrang(trinhDuyet, { gocUrl = GOC_URL, thuMucRa
     const tel = await trang.getAttribute('[data-dien-thoai]', 'href').catch(() => null)
     const telMongDoi = 'tel:' + String(caiDat.dien_thoai?.[nn] ?? '').replace(/[^\d+]/g, '')
     if (tel !== telMongDoi) loi.push(`${trangChu}: liên kết ☎ ${tel}, mong đợi ${telMongDoi} (cai-dat.yml)`)
+    // 23/12/2026: nhiều số điện thoại — cụm liên hệ nhanh và bảng hotline có đủ các số, đúng thứ tự cai-dat.yml
+    const cacTel = [caiDat.dien_thoai, ...(caiDat.dien_thoai_them ?? []).map((m) => m.so)].map((s) => 'tel:' + String(s?.[nn] ?? '').replace(/[^\d+]/g, ''))
+    for (const [ten, chon] of [['cụm liên hệ nhanh', '[data-kenh="dien-thoai"]'], ...(cacTel.length > 1 ? [['bảng hotline', '[data-bang-hotline] a']] : [])]) {
+      const co = await trang.$$eval(chon, (ds) => ds.map((a) => a.getAttribute('href')))
+      if (JSON.stringify(co) !== JSON.stringify(cacTel)) loi.push(`${trangChu}: ${ten} có ${JSON.stringify(co)}, mong đợi ${JSON.stringify(cacTel)} (cai-dat.yml)`)
+    }
     // Bảng Giải pháp (không còn nhóm nào và trang AI chưa bật: "Giải pháp" là liên kết thường, không có bảng)
     if (nhomHien.length || coAi) {
       await trang.hover('[data-muc-giai-phap]')

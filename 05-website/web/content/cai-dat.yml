@@ -12,6 +12,12 @@ dia_chi:
 dien_thoai:
   vi: 0985.858.079
   en: (+84) 985.858.079
+# 23/12/2026 (chủ dự án): các số điện thoại khác, hiện sau số chính ở mọi nơi. Thêm số: chép một mục "- so" bên dưới. Muốn ghi bộ phận phụ
+# trách thì thêm "nhan" (vi, en) vào mục; nhãn của số chính ghi ở dien_thoai_nhan. Xem QUAN-TRI.md, mục "Số điện thoại".
+dien_thoai_them:
+  - so:
+      vi: 0867.525.740
+      en: (+84) 867.525.740
 email:
   vi: dtstech.contact@gmail.com
   en: dtstech.contact@gmail.com

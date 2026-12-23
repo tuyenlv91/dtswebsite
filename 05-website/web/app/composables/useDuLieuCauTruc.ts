@@ -26,6 +26,7 @@ export function useDuLieuCauTruc(khoa: string, duLieu: () => Record<string, unkn
 export function useToChucDts() {
   const caiDat = useCaiDat()
   const { chu } = useChu()
+  const { cacDienThoai } = useDienThoai()
   const tuyetDoi = useDiaChiTuyetDoi()
   return computed(() => {
     const cd = caiDat.value
@@ -42,6 +43,8 @@ export function useToChucDts() {
       logo: tuyetDoi('/logo/logo-dts-448.png'),
       ...(diaChi ? { address: { '@type': 'PostalAddress', streetAddress: diaChi, addressCountry: 'VN' } } : {}),
       telephone: lay(cd.dien_thoai),
+      // 23/12/2026: nhiều số điện thoại — số chính ở telephone, đủ các số ở contactPoint
+      ...(cacDienThoai.value.length > 1 ? { contactPoint: cacDienThoai.value.map((m) => ({ '@type': 'ContactPoint', telephone: m.so, contactType: m.nhan || 'customer service' })) } : {}),
       email: lay(cd.email),
       // 02/12/2026 (mục 14.1, DEC-81): không đặt foundingDate
     }

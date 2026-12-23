@@ -16,6 +16,8 @@ const { data: trang } = await useAsyncData('noi-dung:trang-lien-he', async () =>
 const laCho = (s: string) => /\[[^\]]*\]/.test(s)
 // Còn chỗ chờ thì hiện chỗ chờ riêng của trang (câu v9/CSV "[Số điện thoại]", "[Địa chỉ email]" — soát bước 5, T7).
 const dienThoai = computed(() => (laCho(chu(caiDat.value?.dien_thoai)) ? chu(trang.value?.thong_tin.cho_dien_thoai) : chu(caiDat.value?.dien_thoai)))
+// 23/12/2026: nhiều số điện thoại (cai-dat.yml dien_thoai, dien_thoai_them), mỗi số một dòng
+const { cacDienThoai } = useDienThoai()
 const email = computed(() => (laCho(chu(caiDat.value?.email)) ? chu(trang.value?.thong_tin.cho_email) : chu(caiDat.value?.email)))
 
 const moTa = computed(() => `${chu(caiDat.value?.ten_cong_ty)} · ${chu(caiDat.value?.dia_chi)}`)
@@ -56,7 +58,9 @@ useSeoMeta({
               <dt><span class="bt-luc-giac" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg></span><span class="nhan nhan-truong">{{ chu(trang.thong_tin.dien_thoai) }}</span></dt>
               <dd class="noi">
                 <span v-if="laCho(dienThoai)">{{ dienThoai }}</span>
-                <a v-else :href="`tel:${dienThoai.replace(/[^\d+]/g, '')}`">{{ dienThoai }}</a>
+                <template v-else>
+                  <template v-for="(m, i) in cacDienThoai" :key="m.tel"><span v-if="i" class="ngan" aria-hidden="true"> · </span><span class="dong"><a :href="m.tel">{{ m.so }}</a><span v-if="m.nhan" class="nhan-so"> {{ m.nhan }}</span></span></template>
+                </template>
               </dd>
             </div>
             <div>
@@ -139,6 +143,26 @@ useSeoMeta({
 
 .ds-lien-he dd.noi {
   font-weight: var(--do-dam-dam-vua);
+}
+
+/* nhiều số: mỗi số một dòng; dấu ngăn giữ trong văn bản (đọc, sao chép, bộ kiểm) */
+.ds-lien-he dd .dong {
+  display: block;
+}
+
+.ds-lien-he dd .dong ~ .dong {
+  margin-top: var(--k-1);
+}
+
+.ds-lien-he dd .ngan {
+  display: none;
+}
+
+.ds-lien-he .nhan-so {
+  margin-left: var(--k-1);
+  font-size: var(--co-chu-ghi-chu);
+  font-weight: var(--do-dam-thuong);
+  color: var(--mau-chu-ghi-chu);
 }
 
 /* 20/12/2026 (đợt 4, đề xuất đợt 3 được duyệt): điện thoại, email là liên kết nhưng chữ xanh đen như nội dung khác, gạch chân xanh chủ

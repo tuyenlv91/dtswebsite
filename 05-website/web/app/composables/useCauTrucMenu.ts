@@ -129,14 +129,5 @@ export function useCauTrucMenu() {
     trangDon('so-do-trang'),
   ]))
 
-  /** Số điện thoại (content/cai-dat.yml) và địa chỉ tel: (chỉ chữ số và dấu + đầu). */
-  const caiDat = useCaiDat()
-  const dienThoai = computed(() => {
-    const so = chu(caiDat.value?.dien_thoai)
-    if (!so || so.startsWith('[')) return null
-    const tel = so.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '')
-    return tel.length >= 8 ? { so, tel: `tel:${tel}` } : null
-  })
-
-  return { cacMuc, giaiPhap, sanPham: sanPhamMenu, veDts, lienHe, phapLy, dienThoai }
+  return { cacMuc, giaiPhap, sanPham: sanPhamMenu, veDts, lienHe, phapLy }
 }

@@ -13,6 +13,7 @@
   },
   "menu": {
     "hotline": "Hotline",
+    "cacSo": "Các số điện thoại",
     "nhan": "Menu chính",
     "trangChu": "Trang chủ",
     "gioiThieu": "Giới thiệu",
@@ -272,6 +273,7 @@
     "buoc4": "Số liệu hiện trên màn hình giám sát"
   },
   "lienHeNhanh": {
+    "chonSo": "Chọn số để gọi",
     "nhan": "Liên hệ nhanh",
     "nutMo": "Liên hệ"
   }

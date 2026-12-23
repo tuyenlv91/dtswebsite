@@ -7,6 +7,9 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const { chu } = useChu()
 const caiDat = useCaiDat()
+const { cacDienThoai } = useDienThoai()
+// Kênh liên hệ: các số điện thoại rồi email, mỗi kênh một dòng (23/12/2026: nhiều số)
+const kenhHoTro = computed(() => [chu(caiDat.value?.dien_thoai), ...cacDienThoai.value.slice(1).map((m) => m.so), chu(caiDat.value?.email)])
 const { hien } = useTrangDon()
 const duongDan = computed(() => [{ ten: t('menu.sanPham'), den: hien('san-pham') ? localePath('san-pham') : undefined }])
 // 21/12/2026 (góp ý chủ dự án: khung bảo hành cần ấn tượng hơn, "đúng chất bảo hành"): khối Bảo hành không dùng thẻ chữ chung của
@@ -35,7 +38,7 @@ const cauCua = (s: string) => s.split(/(?<=\.)\s+(?=\p{Lu})/u).map((x) => x.trim
         </div>
         <dl v-if="k.ma === 'ho-tro'" class="bang-dl lien-he-ho-tro" data-kenh-ho-tro>
           <dt>{{ t('menu.lienHe') }}</dt>
-          <dd>{{ chu(caiDat?.dien_thoai) }} · {{ chu(caiDat?.email) }}</dd>
+          <dd><template v-for="(s, x) in kenhHoTro" :key="s"><span v-if="x" class="ngan" aria-hidden="true"> · </span><span class="dong">{{ s }}</span></template></dd>
         </dl>
         <NuxtLink v-if="k.ma === 'ho-tro' && hien('lien-he')" class="lien-ket-them lien-ket-lh" :to="localePath('lien-he')">{{ chu(caiDat?.keu_goi.nut) }} →</NuxtLink>
       </KhoiTrangKhung>
@@ -135,6 +138,15 @@ const cauCua = (s: string) => s.split(/(?<=\.)\s+(?=\p{Lu})/u).map((x) => x.trim
 
 .lien-he-ho-tro {
   margin-top: var(--k-5);
+}
+
+.lien-he-ho-tro .dong {
+  display: block;
+}
+
+/* dấu ngăn giữ trong văn bản (đọc, sao chép) */
+.lien-he-ho-tro .ngan {
+  display: none;
 }
 
 .lien-ket-lh {

@@ -85,7 +85,7 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
     bang(u, 'bốn đoạn mở đầu', d.ab, gt.mo_dau.map((x) => x[nn]))
     // 02/12/2026 (mục 14.1, DEC-81): không có dòng Ngày thành lập; trang không nhắc năm, ngày thành lập
     bang(u, 'nhãn thông tin doanh nghiệp', d.factsDt, [gt.thong_tin_nhan.ten_doanh_nghiep[nn], gt.thong_tin_nhan.tru_so[nn], i18n[nn].menu.lienHe])
-    bang(u, 'thông tin doanh nghiệp', d.factsDd, [cd.ten_cong_ty[nn], cd.dia_chi[nn], `${cd.dien_thoai[nn]} · ${cd.email[nn]}`])
+    bang(u, 'thông tin doanh nghiệp', d.factsDd, [cd.ten_cong_ty[nn], cd.dia_chi[nn], [cd.dien_thoai[nn], ...(cd.dien_thoai_them ?? []).map((m) => m.so[nn]), cd.email[nn]].join(' · ')])
     {
       // chữ hiển thị và dữ liệu có cấu trúc (JSON-LD); dữ liệu trang (payload) vẫn có khóa ngay_thanh_lap theo mục 14.1 điểm 2
       const chuHien = await trang.evaluate(() => document.body.innerText + ' ' + [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => x.textContent).join(' '))
@@ -134,7 +134,7 @@ export async function kiemNoiDungBuoc5(trinhDuyet) {
     bang(u, 'nhãn thông tin liên hệ', d.dt, [lhT.thong_tin.cong_ty[nn], lhT.thong_tin.dia_chi[nn], lhT.thong_tin.dien_thoai[nn], lhT.thong_tin.email[nn]])
     // Soát vòng 1, T7: còn chỗ chờ thì hiện đúng câu v9/CSV của trang Liên hệ ("[Số điện thoại]", "[Địa chỉ email]")
     const choHayThat = (g, cho) => (/\[[^\]]+\]/.test(g[nn]) ? cho[nn] : g[nn])
-    bang(u, 'thông tin liên hệ', d.dd, [cd.ten_cong_ty[nn], cd.dia_chi[nn], choHayThat(cd.dien_thoai, lhT.thong_tin.cho_dien_thoai), choHayThat(cd.email, lhT.thong_tin.cho_email)])
+    bang(u, 'thông tin liên hệ', d.dd, [cd.ten_cong_ty[nn], cd.dia_chi[nn], [choHayThat(cd.dien_thoai, lhT.thong_tin.cho_dien_thoai) + (cd.dien_thoai_nhan ? ` ${cd.dien_thoai_nhan[nn]}` : ''), ...(cd.dien_thoai_them ?? []).map((m) => m.so[nn] + (m.nhan ? ` ${m.nhan[nn]}` : ''))].join(' · '), choHayThat(cd.email, lhT.thong_tin.cho_email)])
     // 02/12/2026 (góp ý đợt 5, mục 3): trang chính sách tạm ẩn (tam_an) thì dưới biểu mẫu là câu nói rõ mục đích dùng thông tin
     if (cs.tam_an) {
       bang(u, 'liên kết Chính sách bảo mật trên biểu mẫu (trang tạm ẩn)', d.chinhSach, [])

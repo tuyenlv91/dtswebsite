@@ -174,7 +174,7 @@ export async function kiemDichTrenTrang(trinhDuyet) {
     const chanLv = await trang.$$eval('[data-chan-trang] li a', (ds) => ds.map((x) => x.textContent?.trim()))
     for (const t of mongDoi) if (!chanLv.includes(t)) loi.push(`${duongDan}: chân trang thiếu lĩnh vực "${t}"`)
     const cd = CAI_DAT_ND
-    for (const t of [cd.ten_cong_ty[nn], cd.dia_chi[nn], cd.dien_thoai[nn], cd.email[nn]]) if (!chan.includes(t)) loi.push(`${duongDan}: chân trang thiếu "${t}" (cai-dat.yml, ${nn})`)
+    for (const t of [cd.ten_cong_ty[nn], cd.dia_chi[nn], cd.dien_thoai[nn], ...(cd.dien_thoai_them ?? []).map((m) => m.so[nn]), cd.email[nn]]) if (!chan.includes(t)) loi.push(`${duongDan}: chân trang thiếu "${t}" (cai-dat.yml, ${nn})`)
     // Góp ý 4 (25/11/2026): chủ dự án bỏ mã số thuế khỏi website
     if (/0111191430|\bMST\b|Mã số thuế|Tax code/.test(chan)) loi.push(`${duongDan}: chân trang còn mã số thuế`)
     const keuGoi = (await trang.$('[data-keu-goi]')) ? ((await trang.textContent('[data-keu-goi]')) || '') : null
