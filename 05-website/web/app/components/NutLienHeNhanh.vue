@@ -4,7 +4,7 @@
 // trong cai-dat.yml — biểu tượng đã có ở BIEU_TUONG; kênh chưa có biểu tượng thì thêm một nét vẽ ở đây và một giá trị ở mo-hinh-noi-dung.mjs.
 //   - "dien-thoai": các số lấy từ cai-dat.yml `dien_thoai`, `dien_thoai_them` (tel:; useDienThoai); "email": địa chỉ từ `email` (mailto:); kênh khác: `lien_ket` https://.
 // Trình bày:
-//   - Máy tính, máy tính bảng (≥ 641px): nút góc phải dưới; bấm thì mở cụm kênh (nút tròn có nhãn) phía trên, bấm lại, Esc
+//   - Máy tính, máy tính bảng (≥ 641px): nút góc phải dưới; bấm thì mở bảng liên hệ phía trên, bấm lại, Esc
 //     hoặc bấm ra ngoài thì đóng.
 //   02/12/2026 (góp ý đợt 6: nút tròn có bóng thoại "khó gây ấn tượng, khó nhận biết"). Bóng thoại ba chấm gợi "chat trực tuyến" —
 //   DTS không có người trực chat, khách bấm vào lại thấy danh sách kênh. Làm lại theo kiểu nút nổi mở rộng (extended FAB):
@@ -15,17 +15,21 @@
 //       cho khách thấy bấm vào có những kênh gì; đồng thời hai vòng sóng lan ra ba lượt. Tổng dưới 5 s (WCAG 2.2.2), rồi đứng yên.
 //       Chạy lại MỘT lần khi khách đọc quá nửa trang. Giảm chuyển động: không đổi biểu tượng, không sóng.
 //   - Điện thoại (≤ 640px): thanh cố định ở đáy màn hình, mỗi kênh một ô (biểu tượng + tên ngắn), trang chừa đệm dưới bằng chiều cao thanh.
-// 23/12/2026 (chủ dự án: nhiều số điện thoại). Từ hai số trở lên:
-//   - Máy tính, máy tính bảng: mỗi số một dòng trong cụm kênh.
-//   - Điện thoại: thanh đáy vẫn MỘT ô "Gọi" (thêm số không làm các ô hẹp lại); chạm thì mở bảng chọn số ngay trên thanh, mỗi số một dòng
-//     cao đủ chạm. Chạm ra ngoài, Esc hoặc chọn xong thì đóng. Chỉ có một số thì ô "Gọi" gọi thẳng như trước.
+// 23/12/2026 (chủ dự án: nhiều số điện thoại, số nào cũng có Zalo, WhatsApp). MỘT bảng liên hệ dùng cho cả hai cỡ màn hình, xếp theo SỐ:
+// mỗi số một hàng (số, bộ phận) và một cột cho mỗi kênh — thêm số chỉ thêm một hàng, không nhân lên theo số kênh.
+//   - Máy tính, máy tính bảng: nút "Liên hệ" mở cả bảng; email và kênh có liên kết riêng nằm dưới các số.
+//   - Điện thoại: thanh đáy vẫn mỗi kênh một ô. Kênh có từ hai số trở lên: chạm ô thì bảng mở ngay trên thanh, chỉ hiện kênh vừa chọn, cả
+//     hàng là vùng chạm. Kênh chỉ có một địa chỉ thì mở thẳng.
+// Zalo, WhatsApp không ghi `lien_ket` trong cai-dat.yml thì lấy theo từng số (useDienThoai).
 // Hotline luôn hiện trên thanh menu máy tính (HotlineMenu, cạnh nút Liên hệ).
 const { t } = useI18n()
 const { chu } = useChu()
 const caiDat = useCaiDat()
 const { cacDienThoai } = useDienThoai()
 
-type Kenh = { ma: string, nhan: string, ngan: string, den: string, ngoai: boolean, cacSo?: { nhan: string, den: string }[] }
+type LienKet = { nhan: string, den: string, ngoai: boolean }
+/** Một kênh (một ô của thanh đáy). `theoSo`: kênh lấy theo số điện thoại — một cột của bảng, `ds` có một liên kết cho mỗi số có kênh đó. */
+type Kenh = { ma: string, ngan: string, chu: string, theoSo: boolean, ds: LienKet[] }
 // Nét vẽ 24×24 (không dùng logo thương hiệu)
 const BIEU_TUONG: Record<string, string> = {
   zalo: 'M12 3.5c-5 0-9 3.4-9 7.6 0 2.4 1.3 4.5 3.3 5.9L5.6 20.5l3.9-2c.8.2 1.6.3 2.5.3 5 0 9-3.4 9-7.7S17 3.5 12 3.5z M8.8 8.8h6.2l-6.2 5.3h6.2',
@@ -41,29 +45,43 @@ const BIEU_TUONG: Record<string, string> = {
 const MO = 'M4.5 13.5V12a7.5 7.5 0 0 1 15 0v1.5 M4.5 13.5h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1z M19.5 13.5h-2a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1z M18.5 18.5c0 1.6-1.6 2.5-3.5 2.5h-2'
 const DONG = 'M6 6l12 12M18 6L6 18'
 
+const lienKetSo = (ma: string, nhan: string, m: SoDienThoai): LienKet | null => {
+  const den = ma === 'dien-thoai' ? m.tel : ma === 'zalo' ? m.zalo : ma === 'whatsapp' ? m.whatsapp : undefined
+  return den ? { nhan: `${nhan} ${m.so}${m.nhan ? ` (${m.nhan})` : ''}`, den, ngoai: ma !== 'dien-thoai' } : null
+}
 const cacKenh = computed<Kenh[]>(() => (caiDat.value?.lien_he_nhanh ?? []).flatMap((k): Kenh[] => {
   if (!BIEU_TUONG[k.kenh]) return []
-  const ngan = chu(k.nhan_ngan) || chu(k.nhan)
-  if (k.kenh === 'dien-thoai') {
-    const cacSo = cacDienThoai.value.map((m) => ({ nhan: `${chu(k.nhan)} ${m.so}${m.nhan ? ` · ${m.nhan}` : ''}`, den: m.tel }))
-    return cacSo[0] ? [{ ma: k.kenh, ...cacSo[0], ngan, ngoai: false, cacSo }] : []
-  }
+  const nhan = chu(k.nhan)
+  const kq = (theoSo: boolean, ds: LienKet[], chuHien = nhan) => (ds.length ? [{ ma: k.kenh, ngan: chu(k.nhan_ngan) || nhan, chu: chuHien, theoSo, ds }] : [])
   if (k.kenh === 'email') {
     const e = chu(caiDat.value?.email).trim()
-    return /^[^\s@]+@[^\s@]+$/.test(e) ? [{ ma: k.kenh, nhan: `${chu(k.nhan)} ${e}`, ngan, den: `mailto:${e}`, ngoai: false }] : []
+    return /^[^\s@]+@[^\s@]+$/.test(e) ? kq(false, [{ nhan: `${nhan} ${e}`, den: `mailto:${e}`, ngoai: false }], e) : []
   }
-  const den = k.lien_ket ?? ''
-  return /^https:\/\//.test(den) ? [{ ma: k.kenh, nhan: chu(k.nhan), ngan, den, ngoai: true }] : []
+  if (k.kenh !== 'dien-thoai' && k.lien_ket) return /^https:\/\//.test(k.lien_ket) ? kq(false, [{ nhan, den: k.lien_ket, ngoai: true }]) : []
+  return kq(true, cacDienThoai.value.flatMap((m) => lienKetSo(k.kenh, nhan, m) ?? []))
 }))
+/** Cột của bảng (kênh theo số) và các hàng dưới cùng (email, kênh có liên kết riêng) */
+const cotKenh = computed(() => cacKenh.value.filter((k) => k.theoSo))
+const kenhRieng = computed(() => cacKenh.value.filter((k) => !k.theoSo))
+const hangSo = computed(() => cacDienThoai.value.map((m) => ({
+  ...m, o: cotKenh.value.map((k) => ({ ma: k.ma, lk: lienKetSo(k.ma, chu(caiDat.value?.lien_he_nhanh?.find((x) => x.kenh === k.ma)?.nhan), m) })),
+})))
 
-const mo = ref(false)
+/** Bảng đang mở: 'tat-ca' (nút "Liên hệ") hoặc mã kênh (ô của thanh đáy điện thoại) */
+const dangMo = ref<string | null>(null)
+const mo = computed(() => dangMo.value === 'tat-ca')
 const goc = ref<HTMLElement | null>(null)
-/** Điện thoại: bảng chọn số đang mở */
-const moSo = ref(false)
-const nutChonSo = ref<HTMLButtonElement[]>([])
-const dong = () => { mo.value = false; moSo.value = false }
-const khiEsc = () => { const traFocus = moSo.value; dong(); if (traFocus) nutChonSo.value[0]?.focus() }
-const khiBamNgoai = (e: PointerEvent) => { if ((mo.value || moSo.value) && goc.value && !goc.value.contains(e.target as Node)) dong() }
+let nutVuaBam: HTMLElement | null = null
+const dong = () => { dangMo.value = null }
+const khiEsc = () => { if (!dangMo.value) return; dong(); nutVuaBam?.focus() }
+const khiBamNgoai = (e: PointerEvent) => { if (dangMo.value && !goc.value?.contains(e.target as Node)) dong() }
+const khiFocusRa = (e: FocusEvent) => { if (dangMo.value && e.relatedTarget && !goc.value?.contains(e.relatedTarget as Node)) dong() }
+function batTat(ma: string, e: MouseEvent) {
+  nutVuaBam = e.currentTarget as HTMLElement
+  dangMo.value = dangMo.value === ma ? null : ma
+  // Mở bằng bàn phím (detail = 0): bảng đứng trước nút trong trang nên đưa focus vào liên kết đầu đang hiện
+  if (dangMo.value && e.detail === 0) nextTick(() => [...(goc.value?.querySelectorAll<HTMLElement>('#bang-lien-he a') ?? [])].find((a) => a.getClientRects().length)?.focus())
+}
 
 // Nút rộng (có chữ) ở đầu trang; cuộn quá 240px thì thu gọn
 const rong = ref(true)
@@ -121,38 +139,44 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <nav v-if="cacKenh.length" ref="goc" class="lien-he-nhanh" :class="{ mo }" :aria-label="t('lienHeNhanh.nhan')" data-lien-he-nhanh @keydown.esc="khiEsc">
-    <ul id="ds-kenh-lien-he" class="ds-kenh">
-      <li v-for="(k, i) in cacKenh" :key="k.ma" :style="{ '--i': cacKenh.length - 1 - i }">
-        <template v-if="k.cacSo && k.cacSo.length > 1">
-          <button ref="nutChonSo" type="button" class="nut-kenh kenh-dien-thoai nut-chon-so" :aria-expanded="moSo ? 'true' : 'false'" aria-controls="ds-so-goi" :aria-label="`${k.ngan}: ${t('lienHeNhanh.chonSo')}`" data-nut-chon-so @click="moSo = !moSo">
-            <span class="tron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path :d="BIEU_TUONG[k.ma]" /></svg></span>
-            <span class="ngan" aria-hidden="true">{{ k.ngan }}</span>
-          </button>
-          <ul id="ds-so-goi" class="ds-so" :class="{ 'mo-so': moSo }" :aria-label="t('lienHeNhanh.chonSo')" data-ds-so>
-            <li v-for="(s, j) in k.cacSo" :key="s.den">
-              <a class="nut-kenh kenh-dien-thoai" :href="s.den" :aria-label="s.nhan" data-kenh="dien-thoai" :data-dien-thoai="j ? undefined : ''" @click="moSo = false">
-                <span class="nhan" aria-hidden="true">{{ s.nhan }}</span>
-                <span class="tron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path :d="BIEU_TUONG[k.ma]" /></svg></span>
-              </a>
-            </li>
-          </ul>
-        </template>
-        <a
-          v-else
-          class="nut-kenh"
-          :class="`kenh-${k.ma}`"
-          :href="k.den"
-          :target="k.ngoai ? '_blank' : undefined"
-          :rel="k.ngoai ? 'noopener' : undefined"
-          :aria-label="k.nhan"
-          :data-kenh="k.ma"
-          :data-dien-thoai="k.ma === 'dien-thoai' ? '' : undefined"
-        >
-          <span class="nhan" aria-hidden="true">{{ k.nhan }}</span>
-          <span class="tron" aria-hidden="true">
-            <svg viewBox="0 0 24 24" focusable="false"><path :d="BIEU_TUONG[k.ma]" /></svg>
-          </span>
+  <nav v-if="cacKenh.length" ref="goc" class="lien-he-nhanh" :aria-label="t('lienHeNhanh.nhan')" data-lien-he-nhanh @keydown.esc="khiEsc" @focusout="khiFocusRa">
+    <div id="bang-lien-he" class="bang" :class="{ hien: dangMo, 'chon-mot': dangMo && !mo }" :style="{ '--so-cot': cotKenh.length }" data-bang-lien-he>
+      <div v-if="cotKenh.length" class="hang dau-bang" aria-hidden="true">
+        <span v-for="(k, i) in cotKenh" :key="k.ma" :style="{ gridColumn: i + 2 }">{{ k.ngan }}</span>
+      </div>
+      <ul>
+        <li v-for="(m, i) in hangSo" :key="m.tel" class="hang hang-so" :class="{ 'khong-co': dangMo && !mo && !m.o.some((x) => x.ma === dangMo && x.lk) }">
+          <span class="chu-hang" aria-hidden="true"><b>{{ m.so }}</b><small v-if="m.nhan">{{ m.nhan }}</small></span>
+          <template v-for="(x, j) in m.o" :key="x.ma">
+            <a
+              v-if="x.lk"
+              class="nut-kenh"
+              :class="[`kenh-${x.ma}`, { 'dang-chon': x.ma === dangMo }]"
+              :style="{ '--cot': j + 2 }"
+              :href="x.lk.den"
+              :target="x.lk.ngoai ? '_blank' : undefined"
+              :rel="x.lk.ngoai ? 'noopener' : undefined"
+              :aria-label="x.lk.nhan"
+              :data-kenh="x.ma"
+              :data-dien-thoai="x.ma === 'dien-thoai' && !i ? '' : undefined"
+              @click="dong"
+            ><span class="tron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path :d="BIEU_TUONG[x.ma]" /></svg></span></a>
+          </template>
+        </li>
+        <li v-for="k in kenhRieng" :key="k.ma" class="hang hang-rieng">
+          <span class="chu-hang" aria-hidden="true"><b>{{ k.chu }}</b></span>
+          <a class="nut-kenh ca-hang" :class="`kenh-${k.ma}`" :href="k.ds[0]!.den" :target="k.ds[0]!.ngoai ? '_blank' : undefined" :rel="k.ds[0]!.ngoai ? 'noopener' : undefined" :aria-label="k.ds[0]!.nhan" :data-kenh="k.ma" @click="dong"><span class="tron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path :d="BIEU_TUONG[k.ma]" /></svg></span></a>
+        </li>
+      </ul>
+    </div>
+    <ul class="thanh-day" data-thanh-day>
+      <li v-for="k in cacKenh" :key="k.ma">
+        <button v-if="k.ds.length > 1" type="button" class="o-kenh" :class="`kenh-${k.ma}`" :aria-expanded="dangMo === k.ma ? 'true' : 'false'" aria-controls="bang-lien-he" :aria-label="`${k.ngan}: ${t('lienHeNhanh.chonSo')}`" :data-o-kenh="k.ma" @click="batTat(k.ma, $event)">
+          <span class="tron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path :d="BIEU_TUONG[k.ma]" /></svg></span>
+          <span class="ngan" aria-hidden="true">{{ k.ngan }}</span>
+        </button>
+        <a v-else class="o-kenh" :class="`kenh-${k.ma}`" :href="k.ds[0]!.den" :target="k.ds[0]!.ngoai ? '_blank' : undefined" :rel="k.ds[0]!.ngoai ? 'noopener' : undefined" :aria-label="k.ds[0]!.nhan" :data-o-kenh="k.ma">
+          <span class="tron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path :d="BIEU_TUONG[k.ma]" /></svg></span>
           <span class="ngan" aria-hidden="true">{{ k.ngan }}</span>
         </a>
       </li>
@@ -162,10 +186,10 @@ onBeforeUnmount(() => {
       class="nut-mo"
       :class="{ rong: rong && !mo, 'goi-y': goiY && !mo }"
       :aria-expanded="mo ? 'true' : 'false'"
-      aria-controls="ds-kenh-lien-he"
+      aria-controls="bang-lien-he"
       :aria-label="t('lienHeNhanh.nhan')"
       data-nut-mo-lien-he
-      @click="mo = !mo"
+      @click="batTat('tat-ca', $event)"
     >
       <span class="vong-bieu-tuong" aria-hidden="true">
         <span class="song" /><span class="song song-2" />
@@ -204,69 +228,109 @@ html {
   gap: var(--k-3);
 }
 
-.ds-kenh {
+.bang ul,
+.thanh-day {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--k-3);
 }
 
-/* đóng: cụm kênh ẩn (không nhận focus); mở: các nút hiện dần từ dưới lên */
-.lien-he-nhanh:not(.mo) .ds-kenh {
+.thanh-day {
+  display: none;
+}
+
+/* Bảng liên hệ: cùng nền, viền, bóng với bảng xổ của menu. Đóng thì các liên kết không nhận focus */
+.bang {
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--k-5));
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  padding: var(--k-3) var(--k-3) var(--k-2) var(--k-5);
+  background: var(--mau-nen-dam);
+  border: 1px solid var(--p2-rgba-53-194-240-45);
+  border-radius: var(--bo-menu);
+  box-shadow: var(--bong-bang-menu-toi);
+  color: var(--mau-trang);
   visibility: hidden;
-  pointer-events: none;
-}
-
-.ds-kenh > li {
   opacity: 0;
-  transform: translateY(10px) scale(.9);
-  transition: opacity var(--tg-nhanh), transform var(--tg-nhanh);
-  transition-delay: calc(var(--i) * 30ms);
+  transform: translateY(8px);
+  transition: opacity var(--tg-nhanh), transform var(--tg-nhanh), visibility 0s var(--tg-nhanh);
 }
 
-.mo .ds-kenh > li {
+.bang.hien {
+  pointer-events: auto;
+  visibility: visible;
   opacity: 1;
   transform: none;
+  transition: opacity var(--tg-nhanh), transform var(--tg-nhanh);
 }
 
-/* nhiều số điện thoại (máy tính, máy tính bảng): mỗi số một dòng, cùng nhịp với các kênh khác */
-.ds-so {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* một hàng: chữ bên trái, mỗi kênh một cột bằng nhau */
+.hang {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) repeat(var(--so-cot, 1), 68px);
+  align-items: center;
+  min-height: 58px;
+}
+
+.hang + .hang {
+  border-top: 1px solid var(--mau-trang-14);
+}
+
+.dau-bang {
+  min-height: 0;
+  padding-bottom: var(--k-1);
+  text-align: center;
+  font-size: var(--co-chu-nhan-the-tin);
+  font-weight: var(--do-dam-dam-vua);
+  color: var(--mau-chu-menu-toi);
+}
+
+.chu-hang {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: var(--k-3);
+  line-height: var(--gian-dong-gon);
+  white-space: nowrap;
 }
 
-/* chỉ có trên thanh đáy của điện thoại; hai lớp để thắng display: flex của .nut-kenh */
-.nut-kenh.nut-chon-so {
-  display: none;
-  width: 100%;
-  border: 0;
-  background: none;
-  font: inherit;
-  cursor: pointer;
+.chu-hang b {
+  font-size: var(--co-chu-menu);
+  font-weight: var(--do-dam-dam);
+  letter-spacing: .01em;
 }
 
-.mo .ds-kenh {
-  pointer-events: auto;
+.chu-hang small {
+  margin-top: var(--k-1);
+  font-size: var(--co-chu-ghi-chu);
+  color: var(--mau-chu-menu-toi);
+}
+
+/* email, kênh có liên kết riêng: chữ dài chiếm các cột đầu, nút ở cột cuối, cả hàng bấm được */
+.hang-rieng .chu-hang {
+  grid-column: 1 / -2;
+}
+
+.hang-rieng .chu-hang b {
+  font-size: var(--co-chu-ghi-chu);
+  font-weight: var(--do-dam-dam-vua);
 }
 
 .nut-kenh {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--k-2-5);
-  border-radius: 999px;
+  grid-column: var(--cot, -2);
+  justify-self: center;
+  border-radius: 50%;
   text-decoration: none;
 }
 
+.ca-hang::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
 .nut-kenh:focus-visible,
+.o-kenh:focus-visible,
 .nut-mo:focus-visible {
   outline: 3px solid var(--mau-xanh-sang);
   outline-offset: 3px;
@@ -278,13 +342,13 @@ html {
   place-items: center;
   border-radius: 50%;
   color: var(--mau-trang);
-  box-shadow: 0 10px 26px var(--p2-rgba-11-27-63-35), inset 0 0 0 1px var(--p2-rgba-255-255-255-25);
+  box-shadow: inset 0 0 0 1px var(--p2-rgba-255-255-255-25);
   transition: transform var(--tg-nhanh), box-shadow var(--tg-nhanh);
 }
 
 .tron {
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
 }
 
 .nut-mo {
@@ -415,7 +479,7 @@ html {
 
 .nut-kenh:hover .tron,
 .nut-kenh:focus-visible .tron {
-  transform: translateY(-2px) scale(1.05);
+  transform: scale(1.08);
 }
 
 .nut-mo:hover {
@@ -435,24 +499,6 @@ html {
   80% { transform: rotate(4deg); }
 }
 
-/* nhãn bên trái nút: luôn hiện khi cụm mở (máy tính, máy tính bảng) */
-.nhan {
-  white-space: nowrap;
-  padding: var(--k-2) var(--k-3-5);
-  border-radius: 999px;
-  background: var(--mau-nen-dam);
-  border: 1px solid var(--p2-rgba-53-194-240-45);
-  color: var(--mau-trang);
-  font-size: var(--co-chu-ghi-chu);
-  font-weight: var(--do-dam-dam-vua);
-  box-shadow: 0 8px 20px var(--p2-rgba-11-27-63-3);
-  line-height: 20px;
-}
-
-.ngan {
-  display: none;
-}
-
 /* Điện thoại: thanh cố định ở đáy, mỗi kênh một ô bằng nhau (biểu tượng + tên ngắn); không có nút mở */
 @media (max-width: 640px) {
   .lien-he-nhanh {
@@ -464,125 +510,98 @@ html {
     background: var(--mau-nen-dam);
     border-top: 1px solid var(--p2-rgba-53-194-240-3);
     box-shadow: 0 -8px 24px var(--p2-rgba-11-27-63-3);
-  }
-
-  .ds-kenh {
-    flex-direction: row;
-    gap: var(--k-1);
-  }
-
-  .lien-he-nhanh,
-  .lien-he-nhanh:not(.mo) .ds-kenh {
-    visibility: visible;
     pointer-events: auto;
   }
 
-  .ds-kenh > li,
-  .mo .ds-kenh > li {
-    flex: 1 1 0;
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .nut-mo {
+    display: none;
   }
 
-  .nut-kenh {
-    flex-direction: column;
+  .thanh-day {
+    display: flex;
     gap: var(--k-1);
-    padding: var(--k-1) 0;
-    border-radius: var(--bo-nut);
   }
 
-  .tron {
+  .thanh-day li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .o-kenh {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--k-1);
+    width: 100%;
+    padding: var(--k-1) 0;
+    border: 0;
+    border-radius: var(--bo-nut);
+    background: none;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .o-kenh[aria-expanded='true'] {
+    background: var(--mau-trang-14);
+  }
+
+  .o-kenh .tron {
     width: 30px;
     height: 30px;
     box-shadow: none;
   }
 
-  .tron svg {
+  .o-kenh .tron svg {
     width: 17px;
     height: 17px;
   }
 
-  .nhan,
-  .nut-mo {
-    display: none;
-  }
-
   .ngan {
-    display: block;
     font-size: var(--co-chu-nhan-the-tin);
     font-weight: var(--do-dam-dam-vua);
     color: var(--mau-trang);
     line-height: var(--gian-dong-gon);
   }
 
-  /* nhiều số: ô "Gọi" mở bảng chọn số nằm ngay trên thanh, rộng bằng thanh; mỗi số một dòng (biểu tượng trái, số phải) */
-  .nut-kenh.nut-chon-so {
-    display: flex;
-  }
-
-  .nut-chon-so[aria-expanded='true'] {
-    background: var(--mau-trang-14);
-  }
-
-  .ds-so {
+  /* bảng nằm ngay trên thanh, rộng bằng thanh; chỉ hiện kênh vừa chọn, cả hàng là vùng chạm */
+  .bang {
     position: absolute;
     left: var(--k-2);
     right: var(--k-2);
     bottom: calc(100% + var(--k-2));
+    width: auto;
+    max-width: none;
     max-height: 60vh;
-    overflow-y: auto;
-    align-items: stretch;
-    gap: var(--k-1);
-    padding: var(--k-2);
-    background: var(--mau-nen-dam);
-    border: 1px solid var(--p2-rgba-53-194-240-45);
+    padding: var(--k-1) var(--k-4);
     border-radius: var(--bo-menu-dien-thoai);
-    box-shadow: 0 8px 20px var(--p2-rgba-11-27-63-3);
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity var(--tg-nhanh), transform var(--tg-nhanh), visibility var(--tg-nhanh);
   }
 
-  .ds-so.mo-so {
-    visibility: visible;
-    opacity: 1;
-    transform: none;
+  .dau-bang,
+  .hang-rieng,
+  .hang.khong-co,
+  .hang-so .nut-kenh:not(.dang-chon) {
+    display: none;
   }
 
-  .ds-so .nut-kenh {
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-    gap: var(--k-3);
-    min-height: 52px;
-    padding: var(--k-2) var(--k-3);
+  .hang-so {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .ds-so .nut-kenh:active {
-    background: var(--mau-trang-14);
+  .hang-so .nut-kenh {
+    grid-column: 2;
   }
 
-  .ds-so .tron {
-    flex: none;
-    width: 36px;
-    height: 36px;
-  }
-
-  .ds-so .nhan {
-    display: block;
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    font-size: var(--co-chu-menu);
-    white-space: normal;
+  .hang-so .nut-kenh::after {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-kenh > li,
-  .ds-so,
+  .bang,
+  .bang.hien,
   .tron,
   .nut-mo,
   .chu-nut,

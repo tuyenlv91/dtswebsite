@@ -239,6 +239,7 @@ Mọi số điện thoại khai báo ở một chỗ: `content/cai-dat.yml` (Stu
 - `dien_thoai`: số chính. Đây là số hiện sẵn trên thanh menu máy tính và đứng đầu mọi danh sách.
 - `dien_thoai_them`: các số khác, hiện theo thứ tự ghi trong file. Thêm số: chép một mục. Bớt số: xóa mục đó.
 - `nhan` (không bắt buộc): bộ phận phụ trách, hiện cạnh số. Nhãn của số chính ghi ở `dien_thoai_nhan`. Nên ghi nhãn cho tất cả hoặc không ghi số nào.
+- `kenh` (không bắt buộc): số đó dùng Zalo, WhatsApp thì ghi `[zalo, whatsapp]`, chỉ một kênh thì ghi một. Liên kết nhắn tin tự sinh từ số. Của số chính: `dien_thoai_kenh`.
 
 ```yaml
 dien_thoai_them:
@@ -248,9 +249,10 @@ dien_thoai_them:
     nhan:
       vi: Kỹ thuật
       en: Technical
+    kenh: [zalo, whatsapp]
 ```
 
-Ba chỗ không tự đổi theo: nút Zalo và WhatsApp (`lien_he_nhanh`, `lien_ket` trong cùng file); câu chữ có ghi số ở `content/trang-khung/dieu-khoan-su-dung.yml`, `content/trang/chinh-sach-bao-mat.yml`; trang tạm dừng trên máy chủ (`LEN-MAY-CHU-THU.md`).
+Hai chỗ không tự đổi theo: câu chữ có ghi số ở `content/trang-khung/dieu-khoan-su-dung.yml`, `content/trang/chinh-sach-bao-mat.yml`; trang tạm dừng trên máy chủ (`LEN-MAY-CHU-THU.md`).
 
 ### Điện thoại, email: hai chỗ chờ
 

@@ -407,11 +407,13 @@ export const caiDat = z.object({
   dien_thoai: chu.describe('số điện thoại chính: hiện trên thanh menu, đứng đầu mọi danh sách số'),
   // 23/12/2026 (chủ dự án: thêm số, dự kiến nhiều hơn hai số): các số khác, theo thứ tự hiện. Thêm số: thêm một mục; nhan không bắt buộc
   dien_thoai_nhan: chu.optional().describe('nhãn của số chính, ví dụ Kinh doanh; không ghi thì chỉ hiện số'),
-  dien_thoai_them: z.array(z.object({ so: chu, nhan: chu.optional() }).strict()).optional().describe('các số điện thoại khác, theo thứ tự hiện'),
+  dien_thoai_kenh: z.array(z.enum(['zalo', 'whatsapp'])).optional().describe('số chính có dùng Zalo, WhatsApp: liên kết tự sinh từ số'),
+  dien_thoai_them: z.array(z.object({ so: chu, nhan: chu.optional(), kenh: z.array(z.enum(['zalo', 'whatsapp'])).optional() }).strict()).optional().describe('các số điện thoại khác, theo thứ tự hiện'),
   email: chu,
   chi_tieng_viet: z.boolean().optional().describe('true: ẩn nút chọn ngôn ngữ (tạm thời chỉ tiếng Việt, 02/12/2026)'),
   // 01/12/2026: nút liên hệ nhanh góc phải dưới (NutLienHeNhanh.vue). kenh "dien-thoai" lấy số từ dien_thoai; kênh khác cần lien_ket https://
   // 02/12/2026 (góp ý đợt 5, mục 9): thêm whatsapp, email (lấy từ email), và sẵn messenger, telegram, viber (đã có biểu tượng);
+  // 23/12/2026: zalo, whatsapp không ghi lien_ket thì lấy theo từng số điện thoại (dien_thoai_kenh, dien_thoai_them[].kenh)
   // nhan_ngan: tên ngắn trên thanh liên hệ ở đáy màn hình điện thoại
   lien_he_nhanh: z.array(z.object({
     kenh: z.enum(['dien-thoai', 'zalo', 'whatsapp', 'email', 'messenger', 'telegram', 'viber']).describe('thêm kênh mới: thêm giá trị ở đây và biểu tượng ở NutLienHeNhanh.vue'),

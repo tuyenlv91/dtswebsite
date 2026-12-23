@@ -35,7 +35,7 @@ function khiEsc() {
       </button>
       <ul id="bang-so-hotline" class="bang-so" :aria-label="t('menu.cacSo')" data-bang-hotline>
         <li v-for="m in cacDienThoai" :key="m.tel">
-          <a :href="m.tel"><b>{{ m.so }}</b><small v-if="m.nhan">{{ m.nhan }}</small></a>
+          <a :href="m.tel"><b>{{ m.so }}</b><small v-if="m.nhan">{{ ` ${m.nhan}` }}</small></a>
         </li>
       </ul>
     </template>

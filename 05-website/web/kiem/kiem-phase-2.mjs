@@ -306,6 +306,12 @@ export async function kiemMenuChanTrang(trinhDuyet, { gocUrl = GOC_URL, thuMucRa
       const co = await trang.$$eval(chon, (ds) => ds.map((a) => a.getAttribute('href')))
       if (JSON.stringify(co) !== JSON.stringify(cacTel)) loi.push(`${trangChu}: ${ten} có ${JSON.stringify(co)}, mong đợi ${JSON.stringify(cacTel)} (cai-dat.yml)`)
     }
+    // Zalo, WhatsApp: đúng các số khai báo kênh đó, liên kết sinh từ số
+    for (const [kenh, goc] of [['zalo', 'https://zalo.me/0'], ['whatsapp', 'https://wa.me/84']]) {
+      const mong = [{ so: caiDat.dien_thoai, kenh: caiDat.dien_thoai_kenh }, ...(caiDat.dien_thoai_them ?? [])].filter((m) => m.kenh?.includes(kenh)).map((m) => goc + String(m.so[nn]).replace(/\D/g, '').replace(/^(84|0)/, ''))
+      const co = await trang.$$eval(`[data-kenh="${kenh}"]`, (ds) => ds.map((a) => a.getAttribute('href')))
+      if (JSON.stringify(co) !== JSON.stringify(mong)) loi.push(`${trangChu}: kênh ${kenh} có ${JSON.stringify(co)}, mong đợi ${JSON.stringify(mong)} (cai-dat.yml)`)
+    }
     // Bảng Giải pháp (không còn nhóm nào và trang AI chưa bật: "Giải pháp" là liên kết thường, không có bảng)
     if (nhomHien.length || coAi) {
       await trang.hover('[data-muc-giai-phap]')

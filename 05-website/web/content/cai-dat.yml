@@ -12,12 +12,21 @@ dia_chi:
 dien_thoai:
   vi: 0985.858.079
   en: (+84) 985.858.079
-# 23/12/2026 (chủ dự án): các số điện thoại khác, hiện sau số chính ở mọi nơi. Thêm số: chép một mục "- so" bên dưới. Muốn ghi bộ phận phụ
-# trách thì thêm "nhan" (vi, en) vào mục; nhãn của số chính ghi ở dien_thoai_nhan. Xem QUAN-TRI.md, mục "Số điện thoại".
+# 23/12/2026 (chủ dự án): hai số hiện có thuộc Kỹ thuật, đều dùng Zalo và WhatsApp; số Kinh doanh thêm sau
+dien_thoai_nhan:
+  vi: Kỹ thuật
+  en: Technical
+dien_thoai_kenh: [zalo, whatsapp]
+# 23/12/2026 (chủ dự án): các số điện thoại khác, hiện sau số chính ở mọi nơi. Thêm số: chép một mục "- so" bên dưới. nhan: bộ phận phụ
+# trách. kenh: số đó dùng Zalo, WhatsApp hay không (liên kết tự sinh từ số). Của số chính: dien_thoai_nhan, dien_thoai_kenh. Xem QUAN-TRI.md, mục "Số điện thoại".
 dien_thoai_them:
   - so:
       vi: 0867.525.740
       en: (+84) 867.525.740
+    nhan:
+      vi: Kỹ thuật
+      en: Technical
+    kenh: [zalo, whatsapp]
 email:
   vi: dtstech.contact@gmail.com
   en: dtstech.contact@gmail.com
@@ -26,10 +35,9 @@ chi_tieng_viet: true
 # 02/12/2026 (góp ý đợt 5, mục 8): ghim bản đồ trang Liên hệ theo link Google Maps chủ dự án gửi (Tổ dân phố Đoàn Kết, WPPG+795;
 # địa chỉ hành chính mới là Phường Dương Nội — khác tên do sắp xếp địa giới, cùng một chỗ)
 toa_do: "20.9356333,105.7259706"
-# 01/12/2026 (góp ý chủ dự án mục 9): nút liên hệ nhanh góc phải dưới. Zalo theo số điện thoại DEC-71 (cần DTS xác nhận số này có
-# tài khoản Zalo). Thêm kênh khác: thêm một mục (xem mo-hinh-noi-dung.mjs, caiDat.lien_he_nhanh).
+# 01/12/2026 (góp ý chủ dự án mục 9): nút liên hệ nhanh góc phải dưới. Thêm kênh khác: thêm một mục (xem mo-hinh-noi-dung.mjs, caiDat.lien_he_nhanh).
 lien_he_nhanh:
-  # 02/12/2026 (góp ý đợt 5, mục 9): bốn kênh; WhatsApp theo số 0985.858.079 (cần DTS xác nhận số này có tài khoản WhatsApp).
+  # 02/12/2026 (góp ý đợt 5, mục 9): bốn kênh. 23/12/2026: Zalo, WhatsApp lấy theo từng số điện thoại ở trên (kenh).
   # Kênh sẵn biểu tượng để thêm sau: messenger, telegram, viber (cần lien_ket https://…).
   - kenh: dien-thoai
     nhan:
@@ -45,7 +53,6 @@ lien_he_nhanh:
     nhan_ngan:
       vi: Zalo
       en: Zalo
-    lien_ket: https://zalo.me/0985858079
   - kenh: whatsapp
     nhan:
       vi: Nhắn WhatsApp
@@ -53,7 +60,6 @@ lien_he_nhanh:
     nhan_ngan:
       vi: WhatsApp
       en: WhatsApp
-    lien_ket: https://wa.me/84985858079
   - kenh: email
     nhan:
       vi: Gửi email

@@ -59,7 +59,7 @@ useSeoMeta({
               <dd class="noi">
                 <span v-if="laCho(dienThoai)">{{ dienThoai }}</span>
                 <template v-else>
-                  <template v-for="(m, i) in cacDienThoai" :key="m.tel"><span v-if="i" class="ngan" aria-hidden="true"> · </span><span class="dong"><a :href="m.tel">{{ m.so }}</a><span v-if="m.nhan" class="nhan-so"> {{ m.nhan }}</span></span></template>
+                  <template v-for="(m, i) in cacDienThoai" :key="m.tel"><span v-if="i" class="ngan" aria-hidden="true"> · </span><span class="dong"><a :href="m.tel">{{ m.so }}</a><span v-if="m.nhan" class="nhan-so">{{ ` ${m.nhan}` }}</span></span></template>
                 </template>
               </dd>
             </div>
