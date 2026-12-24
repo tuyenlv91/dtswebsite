@@ -148,18 +148,23 @@ function khiEsc() {
   transform: rotate(180deg);
 }
 
-/* bảng đủ các số: cùng nền, viền, bóng với bảng xổ của menu; căn mép phải của cụm */
+/* bảng đủ các số: cùng khoảng hở, nền, viền, bóng, vạch sáng với bảng xổ của menu (.ddm trong ThanhMenu); căn mép phải của cụm.
+   Cụm cao 42px, mục menu cao 39px, cùng đứng giữa thanh: trừ 1,5px để mép trên hai loại bảng thẳng nhau (24/12/2026) */
 .bang-so {
   list-style: none;
   position: absolute;
-  top: calc(100% + var(--k-5));
+  top: calc(100% + var(--k-4) - var(--k-0-5) * .75);
   right: 0;
   min-width: 100%;
   margin: 0;
   padding: var(--k-2);
   display: grid;
   gap: var(--k-0-5);
-  background: var(--nen-bang-menu-toi);
+  background:
+    radial-gradient(120% 70% at 0% 0%, var(--p2-rgba-53-194-240-16), transparent 60%),
+    linear-gradient(var(--p2-rgba-53-194-240-05) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, var(--p2-rgba-53-194-240-05) 1px, transparent 1px) 0 0 / 22px 22px,
+    var(--nen-bang-menu-toi);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   backdrop-filter: blur(16px) saturate(1.4);
   border: 1px solid var(--vien-bang-menu-toi);
@@ -167,7 +172,8 @@ function khiEsc() {
   box-shadow: var(--bong-bang-menu-toi);
   visibility: hidden;
   opacity: 0;
-  transform: translateY(6px);
+  transform: translateY(8px) scale(.98);
+  transform-origin: top right;
   transition: opacity var(--tg-bang), transform var(--tg-bang), visibility var(--tg-bang);
 }
 
@@ -178,7 +184,21 @@ function khiEsc() {
   left: 0;
   right: 0;
   bottom: 100%;
-  height: var(--k-5);
+  height: var(--k-4);
+}
+
+/* vạch sáng trên đỉnh bảng */
+.bang-so::after {
+  content: '';
+  position: absolute;
+  left: var(--k-5);
+  right: var(--k-5);
+  top: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--chuyen-sac-gach);
+  box-shadow: 0 0 12px var(--p2-rgba-45-212-191-7);
+  pointer-events: none;
 }
 
 .hotline-cum:hover .bang-so,
@@ -189,20 +209,41 @@ function khiEsc() {
 }
 
 .bang-so a {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--k-4);
   padding: var(--k-2-5) var(--k-3);
-  border-radius: var(--bo-nut);
+  border-radius: var(--bo-muc-bang);
   color: var(--mau-trang);
   text-decoration: none;
   white-space: nowrap;
+  transition: background var(--tg-nhanh);
+}
+
+.bang-so a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--mau-xanh-sang), var(--mau-xanh-ngoc));
+  box-shadow: 0 0 10px var(--p2-rgba-45-212-191-8);
+  transform: scaleY(0);
+  transition: transform var(--tg-nhanh) var(--duong-cong);
+}
+
+.bang-so a:hover::before,
+.bang-so a:focus-visible::before {
+  transform: scaleY(1);
 }
 
 .bang-so a:hover,
 .bang-so a:focus-visible {
-  background: var(--mau-trang-14);
+  background: linear-gradient(90deg, var(--p2-rgba-53-194-240-2), var(--p2-rgba-53-194-240-04) 80%);
 }
 
 .bang-so b {
@@ -239,6 +280,8 @@ function khiEsc() {
 
 @media (prefers-reduced-motion: reduce) {
   .bang-so,
+  .bang-so a,
+  .bang-so a::before,
   .nut-so svg {
     transition: none;
   }
